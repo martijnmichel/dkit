@@ -1,7 +1,15 @@
 import { getServices, serviceImageUrl } from "@/lib/dkit/services";
 import { joinModulePath, moduleBasePath } from "@/lib/dkit/config";
+import { Badge } from "@/components/ui/badge";
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 
-/** Styled with shadcn theme tokens — inherits your app theme (Next shadcn/ui). */
+/** Uses your project's shadcn/ui components. */
 export async function ServiceList({
   basePath = moduleBasePath("services", "/services"),
 }: {
@@ -10,33 +18,32 @@ export async function ServiceList({
   const services = await getServices();
 
   return (
-    <div className="relative mx-auto max-w-3xl px-6 py-16 sm:py-20">
-      <header className="mb-12 border-b border-border pb-10">
+    <div className="mx-auto max-w-5xl px-6 py-16 sm:py-20">
+      <header className="mb-12 max-w-xl">
         <p className="mb-3 text-xs font-medium tracking-[0.2em] text-primary uppercase">
           What we offer
         </p>
-        <h1 className="text-4xl font-semibold leading-tight tracking-tight text-foreground sm:text-5xl">
+        <h1 className="text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
           Services
         </h1>
-        <p className="mt-4 max-w-md text-base leading-relaxed text-muted-foreground">
-          Explore our capabilities.
-        </p>
+        <p className="mt-4 text-muted-foreground">Explore our capabilities.</p>
       </header>
 
       {services.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-border bg-muted/40 px-6 py-10 text-center text-muted-foreground">
+        <p className="rounded-xl border border-dashed border-border px-6 py-12 text-center text-muted-foreground">
           No published services yet.
         </p>
       ) : (
-        <ul className="grid gap-8 sm:grid-cols-2">
+        <div className="grid gap-5 sm:grid-cols-2">
           {services.map((service) => {
             const imageUrl = serviceImageUrl(service);
             return (
-              <li key={service.id}>
-                <a
-                  href={joinModulePath(basePath, service.slug)}
-                  className="group block overflow-hidden rounded-xl border border-border bg-card transition-shadow hover:shadow-md"
-                >
+              <a
+                key={service.id}
+                href={joinModulePath(basePath, service.slug)}
+                className="group block no-underline transition hover:-translate-y-0.5"
+              >
+                <Card className="h-full overflow-hidden pt-0 pb-6 shadow-sm transition group-hover:border-primary/40 group-hover:shadow-md">
                   {imageUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -45,30 +52,35 @@ export async function ServiceList({
                       className="aspect-[16/10] w-full object-cover"
                     />
                   ) : (
-                    <div className="flex aspect-[16/10] w-full items-center justify-center bg-muted/60">
-                      <span className="text-3xl text-muted-foreground/40">✦</span>
-                    </div>
+                    <div className="aspect-[16/10] w-full bg-muted" />
                   )}
-                  <div className="p-5">
-                    <h2 className="text-lg font-semibold tracking-tight text-foreground transition-colors group-hover:text-primary">
-                      {service.title}
-                    </h2>
+                  <CardHeader>
                     {service.price_label ? (
-                      <p className="mt-1.5 text-sm font-medium text-primary">
+                      <Badge variant="secondary" className="mb-1 w-fit">
                         {service.price_label}
-                      </p>
+                      </Badge>
                     ) : null}
-                    {service.summary ? (
-                      <p className="mt-3 text-sm leading-relaxed text-muted-foreground line-clamp-3">
+                    <CardTitle className="text-xl transition-colors group-hover:text-primary">
+                      {service.title}
+                    </CardTitle>
+                  </CardHeader>
+                  {service.summary ? (
+                    <CardContent>
+                      <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">
                         {service.summary}
                       </p>
-                    ) : null}
-                  </div>
-                </a>
-              </li>
+                    </CardContent>
+                  ) : null}
+                  <CardFooter>
+                    <span className="text-sm font-medium text-primary">
+                      Learn more →
+                    </span>
+                  </CardFooter>
+                </Card>
+              </a>
             );
           })}
-        </ul>
+        </div>
       )}
     </div>
   );

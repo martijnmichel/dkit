@@ -1,5 +1,6 @@
 import { getServiceBySlug, serviceImageUrl } from "@/lib/dkit/services";
 import { moduleBasePath } from "@/lib/dkit/config";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
 /** Uses your project's shadcn/ui components. */
@@ -46,9 +47,9 @@ export async function ServiceDetail({
           {service.title}
         </h1>
         {service.price_label ? (
-          <p className="mt-4 text-lg font-medium text-primary">
+          <Badge variant="secondary" className="mt-4">
             {service.price_label}
-          </p>
+          </Badge>
         ) : null}
         {service.summary ? (
           <p className="mt-4 text-base leading-relaxed text-muted-foreground">

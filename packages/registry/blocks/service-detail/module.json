@@ -6,7 +6,7 @@
   "version": "0.1.0",
   "frameworks": ["next"],
   "uiKits": ["shadcn", "minimal"],
-  "shadcnComponents": ["button"],
+  "shadcnComponents": ["badge", "button"],
   "slot": "detail",
   "route": { "kind": "slug" },
   "registryDependencies": ["services"],

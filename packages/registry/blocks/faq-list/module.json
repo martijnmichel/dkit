@@ -6,6 +6,7 @@
   "version": "0.1.0",
   "frameworks": ["next"],
   "uiKits": ["shadcn", "minimal"],
+  "shadcnComponents": ["accordion"],
   "slot": "list",
   "route": { "kind": "static" },
   "registryDependencies": ["faq"],

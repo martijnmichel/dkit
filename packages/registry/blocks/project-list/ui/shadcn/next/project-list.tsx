@@ -1,7 +1,15 @@
 import { getProjects, projectImageUrl } from "@/lib/dkit/projects";
 import { joinModulePath, moduleBasePath } from "@/lib/dkit/config";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 
-/** Styled with shadcn theme tokens — inherits your app theme (Next shadcn/ui). */
+/** Uses your project's shadcn/ui components. */
 export async function ProjectList({
   basePath = moduleBasePath("projects", "/projects"),
 }: {
@@ -10,33 +18,34 @@ export async function ProjectList({
   const projects = await getProjects();
 
   return (
-    <div className="relative mx-auto max-w-3xl px-6 py-16 sm:py-20">
-      <header className="mb-12 border-b border-border pb-10">
+    <div className="mx-auto max-w-5xl px-6 py-16 sm:py-20">
+      <header className="mb-12 max-w-xl">
         <p className="mb-3 text-xs font-medium tracking-[0.2em] text-primary uppercase">
           Portfolio
         </p>
-        <h1 className="text-4xl font-semibold leading-tight tracking-tight text-foreground sm:text-5xl">
+        <h1 className="text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
           Projects
         </h1>
-        <p className="mt-4 max-w-md text-base leading-relaxed text-muted-foreground">
+        <p className="mt-4 text-muted-foreground">
           Selected work and case studies.
         </p>
       </header>
 
       {projects.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-border bg-muted/40 px-6 py-10 text-center text-muted-foreground">
+        <p className="rounded-xl border border-dashed border-border px-6 py-12 text-center text-muted-foreground">
           No published projects yet.
         </p>
       ) : (
-        <ul className="grid gap-8 sm:grid-cols-2">
+        <div className="grid gap-5 sm:grid-cols-2">
           {projects.map((project) => {
             const imageUrl = projectImageUrl(project);
             return (
-              <li key={project.id}>
-                <a
-                  href={joinModulePath(basePath, project.slug)}
-                  className="group block overflow-hidden rounded-xl border border-border bg-card transition-shadow hover:shadow-md"
-                >
+              <a
+                key={project.id}
+                href={joinModulePath(basePath, project.slug)}
+                className="group block no-underline transition hover:-translate-y-0.5"
+              >
+                <Card className="h-full overflow-hidden pt-0 pb-6 shadow-sm transition group-hover:border-primary/40 group-hover:shadow-md">
                   {imageUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -45,34 +54,37 @@ export async function ProjectList({
                       className="aspect-[16/10] w-full object-cover"
                     />
                   ) : (
-                    <div className="flex aspect-[16/10] w-full items-center justify-center bg-muted/60">
-                      <span className="text-3xl text-muted-foreground/40">◇</span>
-                    </div>
+                    <div className="aspect-[16/10] w-full bg-muted" />
                   )}
-                  <div className="p-5">
-                    <h2 className="text-lg font-semibold tracking-tight text-foreground transition-colors group-hover:text-primary">
-                      {project.title}
-                    </h2>
+                  <CardHeader>
                     {project.client || project.location ? (
-                      <p className="mt-1.5 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
-                        {project.client ? <span>{project.client}</span> : null}
-                        {project.client && project.location ? (
-                          <span aria-hidden>·</span>
-                        ) : null}
-                        {project.location ? <span>{project.location}</span> : null}
-                      </p>
+                      <CardDescription>
+                        {[project.client, project.location]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </CardDescription>
                     ) : null}
-                    {project.summary ? (
-                      <p className="mt-3 text-sm leading-relaxed text-muted-foreground line-clamp-3">
+                    <CardTitle className="text-xl transition-colors group-hover:text-primary">
+                      {project.title}
+                    </CardTitle>
+                  </CardHeader>
+                  {project.summary ? (
+                    <CardContent>
+                      <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">
                         {project.summary}
                       </p>
-                    ) : null}
-                  </div>
-                </a>
-              </li>
+                    </CardContent>
+                  ) : null}
+                  <CardFooter>
+                    <span className="text-sm font-medium text-primary">
+                      View project →
+                    </span>
+                  </CardFooter>
+                </Card>
+              </a>
             );
           })}
-        </ul>
+        </div>
       )}
     </div>
   );
