@@ -1,5 +1,5 @@
-import { List } from "@/components/dkit/blog";
+import { BlogList } from "@/components/dkit/blog/list";
 
 export default function Page() {
-  return <List />;
+  return <BlogList />;
 }

@@ -109,6 +109,39 @@ export function listBlockUiConflicts(
   return conflicts;
 }
 
+/**
+ * When install shortens `projects-carousel-client.tsx` → `carousel-client.tsx`,
+ * rewrite relative imports inside the same block so they still resolve.
+ */
+export function rewriteShortenedRelativeImports(
+  source: string,
+  moduleId: string,
+  blockId: string,
+  framework: DkitProjectConfig["framework"],
+  uiRels: string[],
+): string {
+  const stemOf = (rel: string) =>
+    path.basename(rel).replace(/\.(tsx|ts|jsx|js|vue)$/i, "");
+  const renames = new Map<string, string>();
+  for (const rel of uiRels) {
+    const from = stemOf(rel);
+    const destRel = blockUiDestRel(moduleId, blockId, framework, rel);
+    const to = stemOf(destRel);
+    if (from !== to) renames.set(from, to);
+  }
+  if (!renames.size) return source;
+
+  let out = source;
+  for (const [from, to] of renames) {
+    const escaped = from.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    out = out.replace(
+      new RegExp(`(["'])(\\.\\.?\\/)${escaped}\\1`, "g"),
+      `$1$2${to}$1`,
+    );
+  }
+  return out;
+}
+
 export function writeBlockUi(
   projectRoot: string,
   config: DkitProjectConfig,
@@ -119,6 +152,7 @@ export function writeBlockUi(
   fs.mkdirSync(outDir, { recursive: true });
   const written: string[] = [];
   const skipped: string[] = [];
+  const uiRels = block.uiFiles.map((f) => f.rel);
   for (const file of block.uiFiles) {
     const rel = blockUiDestRel(
       moduleId,
@@ -133,6 +167,13 @@ export function writeBlockUi(
       continue;
     }
     let source = fs.readFileSync(file.abs, "utf8");
+    source = rewriteShortenedRelativeImports(
+      source,
+      moduleId,
+      block.manifest.id,
+      config.framework,
+      uiRels,
+    );
     if (
       block.uiKit === "shadcn" &&
       config.framework === "next" &&

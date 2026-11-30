@@ -6,8 +6,9 @@ export const ModuleInstallConfigSchema = z.object({
   /** Blocks installed for this module */
   blocks: z.array(z.string()).optional(),
   /**
-   * Which installed block drives each slot’s page alias (List / Detail / Form).
+   * Which installed block is scaffolded for each slot’s route.
    * e.g. `{ "list": "blog-list-cards", "detail": "blog-detail" }`
+   * Routes import that block file directly (no module barrel).
    */
   slots: z.record(z.string()).optional(),
 });

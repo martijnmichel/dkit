@@ -6,7 +6,11 @@ import type {
   Framework,
   RegistryIndex,
 } from "@dkit/shared";
-import { slotExportAlias } from "./block-paths.js";
+import {
+  blockExportName,
+  blockPrimaryUiRel,
+  blockUiDestRel,
+} from "./block-paths.js";
 import { isNextAtLeast } from "./dep-version.js";
 import {
   appRouteFsSegments,
@@ -35,11 +39,69 @@ export function blockIdsWithRoutes(
   });
 }
 
+/** Concrete UI file + named export for a scaffolded route. */
+export type RouteTarget = {
+  blockId: string;
+  /** Component export, e.g. BlogListCards */
+  exportName: string;
+  /** Import path, e.g. @/components/dkit/blog/list-cards */
+  importPath: string;
+};
+
 /**
- * Map route kinds → barrel export name from installed blocks.
+ * Map route kinds → direct import targets from installed blocks.
  * When `slotPrimaries` is set, only the primary block for each slot contributes
  * (so two list variants don’t both claim the index page).
  */
+export function routeTargetsFromBlocks(
+  blocks: Array<{
+    manifest: {
+      id?: string;
+      route?: { kind: BlockRouteKind };
+      slot?: string;
+    };
+    uiFiles?: Array<{ rel: string }>;
+  }>,
+  opts: {
+    componentsAlias: string;
+    moduleId: string;
+    framework: Framework;
+    slotPrimaries?: Record<string, string>;
+  },
+): Partial<Record<BlockRouteKind, RouteTarget>> {
+  const { componentsAlias, moduleId, framework, slotPrimaries } = opts;
+  const alias = componentsAlias.replace(/\/$/, "");
+  const out: Partial<Record<BlockRouteKind, RouteTarget>> = {};
+
+  for (const b of blocks) {
+    const kind = b.manifest.route?.kind;
+    const id = b.manifest.id;
+    if (!kind || !id) continue;
+    const slot = b.manifest.slot;
+    if (slot && slotPrimaries?.[slot] && slotPrimaries[slot] !== id) {
+      continue;
+    }
+
+    const uiRel = blockPrimaryUiRel(id, b.uiFiles ?? [{ rel: `${id}.tsx` }]);
+    const destRel = blockUiDestRel(moduleId, id, framework, uiRel);
+    const stem = destRel
+      .replace(/\\/g, "/")
+      .replace(/\.(tsx|ts|jsx|js|vue)$/i, "");
+    const importPath =
+      framework === "nuxt"
+        ? `${alias}/${moduleId}/${stem}.vue`
+        : `${alias}/${moduleId}/${stem}`;
+
+    out[kind] = {
+      blockId: id,
+      exportName: blockExportName(id),
+      importPath,
+    };
+  }
+  return out;
+}
+
+/** @deprecated use routeTargetsFromBlocks — kept for summary URL kind checks */
 export function routeExportsFromBlocks(
   blocks: Array<{
     manifest: {
@@ -47,30 +109,21 @@ export function routeExportsFromBlocks(
       route?: { kind: BlockRouteKind };
       slot?: string;
     };
+    uiFiles?: Array<{ rel: string }>;
   }>,
   slotPrimaries?: Record<string, string>,
 ): Partial<Record<BlockRouteKind, string>> {
+  const targets = routeTargetsFromBlocks(blocks, {
+    componentsAlias: "@/components/dkit",
+    moduleId: "_",
+    framework: "next",
+    slotPrimaries,
+  });
   const out: Partial<Record<BlockRouteKind, string>> = {};
-  for (const b of blocks) {
-    const kind = b.manifest.route?.kind;
-    if (!kind) continue;
-    const slot = b.manifest.slot;
-    const id = b.manifest.id;
-    if (
-      slot &&
-      slotPrimaries?.[slot] &&
-      id &&
-      slotPrimaries[slot] !== id
-    ) {
-      continue;
-    }
-    out[kind] = slot
-      ? slotExportAlias(slot)
-      : kind === "index"
-        ? "List"
-        : kind === "static"
-          ? "Form"
-          : "Detail";
+  for (const [kind, target] of Object.entries(targets) as Array<
+    [BlockRouteKind, RouteTarget]
+  >) {
+    out[kind] = target.exportName;
   }
   return out;
 }
@@ -119,17 +172,17 @@ function writeStaticBasePathPage(opts: {
   moduleId: string;
   basePath: string;
   overwrite: boolean;
-  /** Barrel export to render (List, Form, …) */
-  exportName: string;
+  target: RouteTarget;
   /** Optional page heading for form-style pages */
   heading?: string;
 }): RouteWriteResult {
-  const { config, moduleId, basePath, overwrite, exportName, heading } = opts;
+  const { config, basePath, overwrite, target, heading } = opts;
+  const { exportName, importPath } = target;
   const framework = config.framework;
   const app = resolveAppRoot(opts.projectRoot, framework);
   if (!app) {
     return {
-      note: `No app/ or pages/ router found — add a page at ${basePath} that imports ${exportName} from ${config.aliases.components}/${moduleId}`,
+      note: `No app/ or pages/ router found — add a page at ${basePath} that imports ${exportName} from ${importPath}`,
     };
   }
 
@@ -141,8 +194,6 @@ function writeStaticBasePathPage(opts: {
     framework === "next" && app.kind === "app"
       ? appRouteFsSegments(opts.projectRoot, framework, basePath, config)
       : basePathToFsSegments(basePath);
-  const componentsAlias = config.aliases.components.replace(/\/$/, "");
-  const exportId = exportSafe(moduleId);
   const localeParam = localeSeg ? localeParamName(localeSeg) : null;
 
   if (framework === "next" && app.kind === "app") {
@@ -155,15 +206,13 @@ function writeStaticBasePathPage(opts: {
     const contents = localeParam
       ? nextLocaleIndexPage({
           projectRoot: opts.projectRoot,
-          componentsAlias,
-          moduleId,
+          importPath,
           exportName,
-          exportId,
           localeParam,
           heading,
           localeAdapter: config.localeAdapter,
         })
-      : `import { ${exportName} } from "${componentsAlias}/${moduleId}";
+      : `import { ${exportName} } from "${importPath}";
 
 export default function Page() {
 ${
@@ -201,7 +250,7 @@ ${
   </main>`
         : `  <${exportName} />`;
     const contents = `<script setup lang="ts">
-import { ${exportName} } from "${componentsAlias}/${moduleId}"
+import { ${exportName} } from "${importPath}"
 </script>
 
 <template>
@@ -228,7 +277,7 @@ ${templateBody}
     </main>
   );`
       : `  return <${exportName} />;`;
-  const contents = `import { ${exportName} } from "${componentsAlias}/${moduleId}";
+  const contents = `import { ${exportName} } from "${importPath}";
 
 export default function Page() {
 ${pagesBody}
@@ -249,7 +298,7 @@ export function writeModuleIndexRoute(
   moduleId: string,
   basePath: string,
   overwrite: boolean,
-  exportName = "List",
+  target: RouteTarget,
 ): RouteWriteResult {
   return writeStaticBasePathPage({
     projectRoot,
@@ -257,7 +306,7 @@ export function writeModuleIndexRoute(
     moduleId,
     basePath,
     overwrite,
-    exportName,
+    target,
   });
 }
 
@@ -271,7 +320,7 @@ export function writeModuleFormRoute(
   moduleId: string,
   basePath: string,
   overwrite: boolean,
-  exportName = "Form",
+  target: RouteTarget,
 ): RouteWriteResult {
   return writeStaticBasePathPage({
     projectRoot,
@@ -279,7 +328,7 @@ export function writeModuleFormRoute(
     moduleId,
     basePath,
     overwrite,
-    exportName,
+    target,
     heading: formPageHeading(moduleId),
   });
 }
@@ -298,11 +347,12 @@ function normalizeUrl(basePath: string): string {
 export function writeModuleSlugRoute(
   projectRoot: string,
   config: DkitProjectConfig,
-  moduleId: string,
+  _moduleId: string,
   basePath: string,
   overwrite: boolean,
-  exportName = "Detail",
+  target: RouteTarget,
 ): RouteWriteResult {
+  const { exportName, importPath } = target;
   const framework = config.framework;
   const app = resolveAppRoot(projectRoot, framework);
   if (!app) {
@@ -328,17 +378,15 @@ export function writeModuleSlugRoute(
       return { skipped: file };
     }
     fs.mkdirSync(dir, { recursive: true });
-    const componentsAlias = config.aliases.components.replace(/\/$/, "");
     const contents = localeParam
       ? nextLocaleSlugPage({
           projectRoot,
-          componentsAlias,
-          moduleId,
+          importPath,
           exportName,
           localeParam,
           localeAdapter: config.localeAdapter,
         })
-      : `import { ${exportName} } from "${componentsAlias}/${moduleId}";
+      : `import { ${exportName} } from "${importPath}";
 
 export default async function Page({
   params,
@@ -375,9 +423,8 @@ export default async function Page({
   fs.mkdirSync(path.dirname(file), { recursive: true });
 
   if (framework === "nuxt") {
-    const componentsAlias = config.aliases.components.replace(/\/$/, "");
     const contents = `<script setup lang="ts">
-import { ${exportName} } from "${componentsAlias}/${moduleId}"
+import { ${exportName} } from "${importPath}"
 const route = useRoute()
 const slug = computed(() => String(route.params.slug ?? ''))
 </script>
@@ -388,8 +435,7 @@ const slug = computed(() => String(route.params.slug ?? ''))
 `;
     fs.writeFileSync(file, contents, "utf8");
   } else {
-    const componentsAlias = config.aliases.components.replace(/\/$/, "");
-    const contents = `import { ${exportName} } from "${componentsAlias}/${moduleId}";
+    const contents = `import { ${exportName} } from "${importPath}";
 
 export default function Page() {
   // pages router — prefer app/ router for async Server Components
@@ -408,14 +454,6 @@ export default function Page() {
   };
 }
 
-function exportSafe(moduleId: string): string {
-  return moduleId
-    .split(/[^a-zA-Z0-9]+/)
-    .filter(Boolean)
-    .map((p) => p.charAt(0).toUpperCase() + p.slice(1))
-    .join("");
-}
-
 /** `[locale]` → `locale` */
 function localeParamName(segment: string): string {
   const m = /^\[([^\]]+)\]$/.exec(segment);
@@ -424,17 +462,15 @@ function localeParamName(segment: string): string {
 
 function nextLocaleIndexPage(opts: {
   projectRoot: string;
-  componentsAlias: string;
-  moduleId: string;
+  importPath: string;
   exportName: string;
-  exportId: string;
   localeParam: string;
   heading?: string;
   localeAdapter?: string;
 }): string {
   const {
     projectRoot,
-    componentsAlias,
+    importPath,
     exportName,
     localeParam,
     heading,
@@ -451,7 +487,7 @@ function nextLocaleIndexPage(opts: {
   );`
       : `  return <${exportName} />;`;
 
-  return `${withSetLocale ? `import { setRequestLocale } from "next-intl/server";\n` : ""}import { ${exportName} } from "${componentsAlias}/${opts.moduleId}";
+  return `${withSetLocale ? `import { setRequestLocale } from "next-intl/server";\n` : ""}import { ${exportName} } from "${importPath}";
 
 export default async function Page({
   params,
@@ -466,23 +502,21 @@ ${withSetLocale ? `  setRequestLocale(${localeParam});\n` : ""}${render}
 
 function nextLocaleSlugPage(opts: {
   projectRoot: string;
-  componentsAlias: string;
-  moduleId: string;
+  importPath: string;
   exportName: string;
   localeParam: string;
   localeAdapter?: string;
 }): string {
   const {
     projectRoot,
-    componentsAlias,
-    moduleId,
+    importPath,
     exportName,
     localeParam,
     localeAdapter,
   } = opts;
   const withSetLocale = useSetRequestLocale(projectRoot, localeAdapter);
 
-  return `${withSetLocale ? `import { setRequestLocale } from "next-intl/server";\n` : ""}import { ${exportName} } from "${componentsAlias}/${moduleId}";
+  return `${withSetLocale ? `import { setRequestLocale } from "next-intl/server";\n` : ""}import { ${exportName} } from "${importPath}";
 
 export default async function Page({
   params,

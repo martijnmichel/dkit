@@ -60,11 +60,11 @@ import {
   blockIdsWithRoutes,
   joinModulePath,
   routeExportsFromBlocks,
+  routeTargetsFromBlocks,
   writeModuleFormRoute,
   writeModuleIndexRoute,
   writeModuleSlugRoute,
 } from "../lib/write-routes.js";
-import { writeModuleUiEntry } from "../lib/write-ui-entry.js";
 import { DKIT_PROSE_REL, writeSharedProse } from "../lib/write-prose.js";
 import {
   DKIT_MINIMAL_REL,
@@ -702,7 +702,7 @@ export function addCommand(): Command {
           }
         }
 
-        // Static entry re-exports so app routes don't dynamic-import optional templates
+        // Scaffold routes that import the chosen block file directly (no barrel).
         if (!opts.dryRun && !opts.schemaOnly && installedBlocks.length) {
           const moduleIds = new Set<string>([
             ...plan.modules,
@@ -716,7 +716,7 @@ export function addCommand(): Command {
           }
           for (const moduleId of moduleIds) {
             const recorded = config.modules?.[moduleId]?.blocks ?? [];
-            const barrelBlocks: LoadedBlock[] = [];
+            const routeBlocks: LoadedBlock[] = [];
             const seen = new Set<string>();
             for (const blockId of recorded) {
               if (seen.has(blockId)) continue;
@@ -725,7 +725,7 @@ export function addCommand(): Command {
                 (b) => b.manifest.id === blockId,
               );
               if (fromPending) {
-                barrelBlocks.push(fromPending);
+                routeBlocks.push(fromPending);
                 continue;
               }
               try {
@@ -735,30 +735,23 @@ export function addCommand(): Command {
                   framework,
                   config.uiAdapter,
                 );
-                if (loaded.kind === "block") barrelBlocks.push(loaded.item);
+                if (loaded.kind === "block") routeBlocks.push(loaded.item);
               } catch {
                 // Previously recorded id no longer in registry — skip
               }
             }
-            if (!barrelBlocks.length) continue;
+            if (!routeBlocks.length) continue;
             const slotPrimaries = config.modules?.[moduleId]?.slots;
-            const entry = writeModuleUiEntry(
-              projectRoot,
-              config,
-              moduleId,
-              barrelBlocks,
-              slotPrimaries,
-            );
-            p.log.step(`wrote ${entry}`);
-
             const basePath =
               moduleBasePaths[moduleId] ??
               config.modules?.[moduleId]?.basePath;
-            const routeExports = routeExportsFromBlocks(
-              barrelBlocks,
+            const routeTargets = routeTargetsFromBlocks(routeBlocks, {
+              componentsAlias: config.aliases.components,
+              moduleId,
+              framework,
               slotPrimaries,
-            );
-            if (!basePath || !Object.keys(routeExports).length) continue;
+            });
+            if (!basePath || !Object.keys(routeTargets).length) continue;
 
             const logRoute = (route: {
               written?: string;
@@ -770,7 +763,7 @@ export function addCommand(): Command {
               if (route.note) p.log.info(route.note);
             };
 
-            if (routeExports.index) {
+            if (routeTargets.index) {
               logRoute(
                 writeModuleIndexRoute(
                   projectRoot,
@@ -778,11 +771,11 @@ export function addCommand(): Command {
                   moduleId,
                   basePath,
                   overwriteUi,
-                  routeExports.index,
+                  routeTargets.index,
                 ),
               );
             }
-            if (routeExports.slug) {
+            if (routeTargets.slug) {
               logRoute(
                 writeModuleSlugRoute(
                   projectRoot,
@@ -790,11 +783,11 @@ export function addCommand(): Command {
                   moduleId,
                   basePath,
                   overwriteUi,
-                  routeExports.slug,
+                  routeTargets.slug,
                 ),
               );
             }
-            if (routeExports.static) {
+            if (routeTargets.static) {
               logRoute(
                 writeModuleFormRoute(
                   projectRoot,
@@ -802,7 +795,7 @@ export function addCommand(): Command {
                   moduleId,
                   basePath,
                   overwriteUi,
-                  routeExports.static,
+                  routeTargets.static,
                 ),
               );
             }

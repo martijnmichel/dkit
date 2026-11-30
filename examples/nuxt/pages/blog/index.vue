@@ -1,12 +1,9 @@
 <script setup lang="ts">
-import { List, installed } from "@/components/dkit/blog";
+import { BlogList } from "@/components/dkit/blog/BlogList.vue"
 </script>
 
 <template>
   <main class="container py-16">
-    <p v-if="!installed">
-      Run <code>pnpm example:nuxt:setup</code> from the monorepo root.
-    </p>
-    <List v-else />
+    <BlogList />
   </main>
 </template>

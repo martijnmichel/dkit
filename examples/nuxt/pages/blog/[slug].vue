@@ -1,13 +1,10 @@
 <script setup lang="ts">
-import { Detail, installed } from "@/components/dkit/blog";
+import { BlogDetail } from "@/components/dkit/blog/BlogDetail.vue"
 
-const route = useRoute();
-const slug = computed(() => String(route.params.slug ?? ""));
+const route = useRoute()
+const slug = computed(() => String(route.params.slug ?? ""))
 </script>
 
 <template>
-  <p v-if="!installed">
-    Run <code>dkit add blog</code> to install UI.
-  </p>
-  <Detail v-else :slug="slug" />
+  <BlogDetail :slug="slug" />
 </template>

@@ -1,4 +1,4 @@
-import { Detail } from "@/components/dkit/blog";
+import { BlogDetail } from "@/components/dkit/blog/detail";
 
 export default async function Page({
   params,
@@ -6,5 +6,5 @@ export default async function Page({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  return <Detail slug={slug} />;
+  return <BlogDetail slug={slug} />;
 }

@@ -1,15 +1,13 @@
 import type { ReactNode } from "react";
-import {
-  installed as settingsInstalled,
-  MaintenanceGate,
-  SiteBrand,
-  SocialLinks,
-} from "@/components/dkit/settings";
-import {
-  installed as navigationInstalled,
-  NavFooter,
-  NavHeader,
-} from "@/components/dkit/navigation";
+import { modules } from "@/lib/dkit/config";
+import { MaintenanceGate } from "@/components/dkit/settings/maintenance-gate";
+import { SiteBrand } from "@/components/dkit/settings/site-brand";
+import { SocialLinks } from "@/components/dkit/settings/social-links";
+import { NavFooter } from "@/components/dkit/navigation/nav-footer";
+import { NavHeader } from "@/components/dkit/navigation/nav-header";
+
+const settingsInstalled = "settings" in modules;
+const navigationInstalled = "navigation" in modules;
 
 /**
  * Layout chrome: when settings / navigation are installed, compose seeded

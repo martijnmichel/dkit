@@ -5,6 +5,7 @@ import {
   blockUiDestRel,
   shortBlockFileBase,
 } from "./block-paths.js";
+import { rewriteShortenedRelativeImports } from "./write-files.js";
 
 describe("shortBlockFileBase", () => {
   it("strips module prefix", () => {
@@ -65,5 +66,19 @@ describe("blockPrimaryUiRel", () => {
       blockPrimaryUiRel("contact-form-ui", [{ rel: "contact-form.tsx" }]),
       "contact-form.tsx",
     );
+  });
+});
+
+describe("rewriteShortenedRelativeImports", () => {
+  it("rewrites projects-carousel-client → carousel-client", () => {
+    const src = `import { X } from "./projects-carousel-client";\n`;
+    const out = rewriteShortenedRelativeImports(
+      src,
+      "projects",
+      "projects-carousel",
+      "next",
+      ["projects-carousel.tsx", "projects-carousel-client.tsx"],
+    );
+    assert.equal(out, `import { X } from "./carousel-client";\n`);
   });
 });

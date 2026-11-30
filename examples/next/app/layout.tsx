@@ -4,8 +4,10 @@ import { Fraunces, Geist } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import { SiteShell } from "./_components/site-shell";
-import { installed as settingsInstalled } from "@/components/dkit/settings";
+import { modules } from "@/lib/dkit/config";
 import { getSiteMetadata } from "@/lib/dkit/settings";
+
+const settingsInstalled = "settings" in modules;
 
 const display = Fraunces({
   subsets: ["latin"],

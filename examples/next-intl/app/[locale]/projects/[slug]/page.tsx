@@ -1,5 +1,5 @@
 import { setRequestLocale } from "next-intl/server";
-import { Detail } from "@/components/dkit/projects";
+import { ProjectDetail } from "@/components/dkit/projects/project-detail";
 
 export default async function Page({
   params,
@@ -8,5 +8,5 @@ export default async function Page({
 }) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
-  return <Detail slug={slug} />;
+  return <ProjectDetail slug={slug} />;
 }
