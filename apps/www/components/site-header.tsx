@@ -155,6 +155,11 @@ export function SiteFooter() {
                 </FooterLink>
               </li>
               <li>
+                <FooterLink href="https://directusmobile.app" external>
+                  Directus Mobile
+                </FooterLink>
+              </li>
+              <li>
                 <FooterLink href="https://kurbo.dev" external>
                   Kurbo
                 </FooterLink>
