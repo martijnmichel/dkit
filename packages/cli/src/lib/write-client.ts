@@ -17,6 +17,27 @@ const COLLECTION_TYPES: Record<
   block_hero: { moduleId: "page-builder", typeName: "BlockHero" },
   block_richtext: { moduleId: "page-builder", typeName: "BlockRichtext" },
   block_cta: { moduleId: "page-builder", typeName: "BlockCta" },
+  block_faq: { moduleId: "page-builder", typeName: "BlockFaq" },
+  block_faq_items: { moduleId: "page-builder", typeName: "BlockFaqItem" },
+  block_card_grid: { moduleId: "page-builder", typeName: "BlockCardGrid" },
+  block_card_grid_cards: {
+    moduleId: "page-builder",
+    typeName: "BlockCardGridCard",
+  },
+  block_carousel: { moduleId: "page-builder", typeName: "BlockCarousel" },
+  block_carousel_slides: {
+    moduleId: "page-builder",
+    typeName: "BlockCarouselSlide",
+  },
+  block_featured_blog: {
+    moduleId: "page-builder",
+    typeName: "BlockFeaturedBlog",
+  },
+  block_featured_blog_posts: {
+    moduleId: "page-builder",
+    typeName: "BlockFeaturedBlogPostsRow",
+  },
+  block_contact: { moduleId: "page-builder", typeName: "BlockContact" },
   builder_pages_blocks: {
     moduleId: "page-builder",
     typeName: "BuilderPagesBlocksRow",

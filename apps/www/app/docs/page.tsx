@@ -48,7 +48,8 @@ export default function DocsIndexPage() {
       >
       <DocsSection id="start" title="Start here" icon={Compass}>
         <p>
-          New to dkit? Work through{" "}
+          New to dkit? Read{" "}
+          <a href="/docs/why/">Why dkit</a>, work through{" "}
           <a href="/docs/getting-started/">Getting started</a>, then browse{" "}
           <a href="/docs/modules/">modules</a> and install one with{" "}
           <code className="font-mono">dkit add</code>.

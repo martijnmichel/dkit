@@ -61,6 +61,10 @@ import {
 } from "../lib/write-routes.js";
 import { writeModuleUiEntry } from "../lib/write-ui-entry.js";
 import { DKIT_PROSE_REL, writeSharedProse } from "../lib/write-prose.js";
+import {
+  applyPageBuilderCompanions,
+  writePageBuilderPeers,
+} from "../lib/page-builder-companions.js";
 
 function cancelIf<T>(value: T | symbol): asserts value is T {
   if (p.isCancel(value)) {
@@ -461,7 +465,19 @@ export function addCommand(): Command {
         for (const moduleId of plan.modules) {
           const loaded = await loadItem(moduleId, config.registry, framework);
           if (loaded.kind !== "module") continue;
-          const mod = loaded.item;
+          const installedForCompanions = new Set([
+            ...Object.keys(existingConfig?.modules ?? {}),
+            ...plan.modules,
+          ]);
+          const { module: mod, unlocked } = applyPageBuilderCompanions(
+            loaded.item,
+            installedForCompanions,
+          );
+          if (unlocked.length) {
+            p.log.step(
+              `page-builder companions unlocked: ${unlocked.join(", ")} (re-run after installing peers anytime)`,
+            );
+          }
           for (const c of mod.manifest.collections) allLogicalCollections.add(c);
 
           const alreadyInstalled = Boolean(
@@ -759,10 +775,12 @@ export function addCommand(): Command {
             config,
             collectionMap,
           );
+          const peers = writePageBuilderPeers(projectRoot, config);
           writeProjectConfig(projectRoot, config);
           p.log.step(`wrote ${configFile}`);
           p.log.step(`wrote ${client}`);
           p.log.step(`wrote ${schema}`);
+          if (peers) p.log.step(`wrote ${peers}`);
           p.log.step(`updated dkit.json (prefix + module paths)`);
         }
 

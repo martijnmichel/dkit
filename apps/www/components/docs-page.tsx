@@ -3,6 +3,7 @@ import {
   OnThisPageRail,
   type TocItem,
 } from "@/components/on-this-page";
+import { cn } from "@/lib/utils";
 import type { LucideIcon } from "lucide-react";
 
 export function DocsPage({
@@ -11,17 +12,25 @@ export function DocsPage({
   toc,
   icon: Icon,
   children,
+  className,
 }: {
   title: string;
   description?: string;
   toc?: TocItem[];
   icon?: LucideIcon;
   children: React.ReactNode;
+  /** Outer width; default matches docs shell (max-w-7xl). Home-aligned pages use max-w-5xl. */
+  className?: string;
 }) {
   const items = toc ?? [];
 
   return (
-    <div className="bg-background px-6 py-10 lg:px-10">
+    <div
+      className={cn(
+        "mx-auto w-full max-w-7xl bg-background px-6 py-10 lg:px-10",
+        className,
+      )}
+    >
       <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_11rem] xl:gap-12">
         <article className="module-prose min-w-0">
           {items.length ? <OnThisPageMobile items={items} /> : null}

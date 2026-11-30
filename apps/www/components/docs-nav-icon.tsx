@@ -3,6 +3,7 @@ import type { DocsNavIcon } from "@/lib/docs-nav";
 import { cn } from "@/lib/utils";
 import {
   Bot,
+  Compass,
   Library,
   Palette,
   Rocket,
@@ -11,6 +12,7 @@ import {
 } from "lucide-react";
 
 const LUCIDE: Record<Exclude<DocsNavIcon, "module">, LucideIcon> = {
+  compass: Compass,
   rocket: Rocket,
   terminal: Terminal,
   library: Library,

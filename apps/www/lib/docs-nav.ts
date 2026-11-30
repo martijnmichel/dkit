@@ -1,4 +1,5 @@
 export type DocsNavIcon =
+  | "compass"
   | "rocket"
   | "terminal"
   | "library"
@@ -21,6 +22,12 @@ export type DocsNavSection = {
 };
 
 export const DOCS_GUIDES: DocsNavLink[] = [
+  {
+    href: "/docs/why/",
+    title: "Why dkit",
+    description: "What the CLI is for",
+    icon: "compass",
+  },
   {
     href: "/docs/getting-started/",
     title: "Getting started",

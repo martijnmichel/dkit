@@ -1,7 +1,7 @@
 import { DkitWordmark } from "@/components/dkit-logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
-import { BookOpen, Boxes } from "lucide-react";
+import { BookOpen, Boxes, Compass } from "lucide-react";
 import type { ReactNode } from "react";
 
 function GitHubIcon({ className }: { className?: string }) {
@@ -28,6 +28,12 @@ export function SiteHeader() {
           <DkitWordmark />
         </a>
         <nav className="flex items-center gap-1">
+          <Button asChild variant="ghost" size="sm" className="gap-1.5">
+            <a href="/docs/why/">
+              <Compass className="size-3.5" aria-hidden />
+              Why
+            </a>
+          </Button>
           <Button asChild variant="ghost" size="sm" className="gap-1.5">
             <a href="/docs/">
               <BookOpen className="size-3.5" aria-hidden />
@@ -96,6 +102,9 @@ export function SiteFooter() {
           <div>
             <p className="text-sm font-medium text-foreground">Product</p>
             <ul className="mt-3 space-y-2 text-sm">
+              <li>
+                <FooterLink href="/docs/why/">Why dkit</FooterLink>
+              </li>
               <li>
                 <FooterLink href="/docs/">Docs</FooterLink>
               </li>

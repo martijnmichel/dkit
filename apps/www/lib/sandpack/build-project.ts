@@ -15,6 +15,7 @@ import {
   buildConfigMockSource,
   buildContactMockSource,
   buildPageBuilderMockSource,
+  buildPageBuilderPeersMockSource,
   buildNavigationMockSource,
   buildPagesMockSource,
   buildSeedAssetMap,
@@ -223,6 +224,8 @@ function sharedLibFiles(
   }
   if (moduleId === "page-builder") {
     files[`${prefix}/dkit/page-builder.ts`] = buildPageBuilderMockSource();
+    files[`${prefix}/dkit/page-builder-peers.tsx`] =
+      buildPageBuilderPeersMockSource();
   }
   if (moduleId === "settings") {
     files[`${prefix}/dkit/settings.ts`] = buildSettingsMockSource();

@@ -361,15 +361,80 @@ export function buildPageBuilderMockSource(): string {
   item: Record<string, unknown>;
 };
 
+function sortBySort(rows) {
+  if (!Array.isArray(rows)) return [];
+  return [...rows].sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0));
+}
+
+export function blockImageUrl() { return null; }
+export function faqItems(block) { return sortBySort(block?.items); }
+export function cardGridCards(block) { return sortBySort(block?.cards); }
+export function carouselSlides(block) { return sortBySort(block?.slides); }
+export function featuredBlogPosts(raw) {
+  return Array.isArray(raw) ? raw.filter((p) => p && p.title && p.slug) : [];
+}
+export async function resolveFeaturedBlogPosts(item) {
+  return featuredBlogPosts(item?.posts);
+}
+
 const SAMPLE = {
   id: "preview-builder",
   slug: "sample",
   title: "Sample composed page",
   status: "published",
   blocks: [
-    { collection: "block_hero", item: { heading: "Composable blocks", subheading: "M2A sections from the page-builder module" } },
-    { collection: "block_richtext", item: { title: "What you get", content: "<p>Install this module to create pages from hero, rich text, and CTA blocks in Directus. Use the renderer UI in your Next.js app to output the composed page.</p>" } },
-    { collection: "block_cta", item: { label: "Browse modules", href: "/docs/modules/" } },
+    {
+      collection: "block_hero",
+      item: {
+        heading: "Sample: compose pages from blocks",
+        subheading: "Demo page-builder content — hero, rich text, FAQ, cards, carousel, and CTA.",
+        primary_label: "Browse modules",
+        primary_href: "/docs/modules/",
+        secondary_label: "Getting started",
+        secondary_href: "/docs/getting-started/",
+        trustline: "Sample trust line — replace before production",
+      },
+    },
+    {
+      collection: "block_richtext",
+      item: {
+        title: "What to verify",
+        content: "<p>Install this module to create pages from M2A blocks in Directus. Confirm block order after <code>dkit add page-builder --seed</code>.</p>",
+      },
+    },
+    {
+      collection: "block_card_grid",
+      item: {
+        title: "Sample: what ships with the module",
+        description: "Three demo cards for grid layout.",
+        cards: [
+          { id: "c1", title: "Schema", description: "Builder pages plus typed M2A collections.", sort: 1 },
+          { id: "c2", title: "Blocks", description: "Hero, rich text, CTA, FAQ, card grid, carousel.", sort: 2 },
+          { id: "c3", title: "Access", description: "Public read for published composed pages.", sort: 3 },
+        ],
+      },
+    },
+    {
+      collection: "block_faq",
+      item: {
+        title: "Sample FAQ",
+        items: [
+          { id: "f1", question: "How do I open this composed page?", answer: "Visit /composed/sample after install.", sort: 1 },
+          { id: "f2", question: "Can I add featured blog or contact blocks?", answer: "Install blog and/or contact-form, then re-run dkit add page-builder.", sort: 2 },
+        ],
+      },
+    },
+    {
+      collection: "block_cta",
+      item: {
+        title: "Ready to build your own page?",
+        description: "Edit this sample in Directus or create a new composed page.",
+        primary_label: "Read the CLI docs",
+        primary_href: "/docs/cli/",
+        secondary_label: "All modules",
+        secondary_href: "/docs/modules/",
+      },
+    },
   ],
 };
 
@@ -382,6 +447,14 @@ export function getPageBuilderPageBySlug(slug: string) {
 export function getPageBuilderPageById(id: string) {
   return id === SAMPLE.id ? SAMPLE : null;
 }
+`;
+}
+
+export function buildPageBuilderPeersMockSource(): string {
+  return `export async function fetchLatestBlogPosts() { return []; }
+export function PageBuilderContactForm() { return null; }
+export const contactFormInstalled = false;
+export const peers = { blog: false, contactForm: false };
 `;
 }
 
@@ -482,6 +555,11 @@ export function buildConfigMockSource(): string {
   block_hero: "block_hero",
   block_richtext: "block_richtext",
   block_cta: "block_cta",
+  block_faq: "block_faq",
+  block_card_grid: "block_card_grid",
+  block_carousel: "block_carousel",
+  block_featured_blog: "block_featured_blog",
+  block_contact: "block_contact",
 } as const;
 
 export function moduleBasePath(moduleId: string, fallback = "/") {

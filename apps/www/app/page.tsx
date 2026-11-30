@@ -1,4 +1,5 @@
 import { DkitLogo } from "@/components/dkit-logo";
+import { WhyHomeSections } from "@/components/why-home-sections";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -94,32 +95,44 @@ export default function HomePage() {
             <a href="/docs/getting-started/">Get started</a>
           </Button>
           <Button asChild variant="outline">
-            <a href="/docs/modules/">Browse modules</a>
+            <a href="/docs/why/">Why dkit</a>
           </Button>
           <Button asChild variant="ghost">
-            <a href="https://github.com/martijnmichel/dkit">GitHub</a>
+            <a href="/docs/modules/">Browse modules</a>
           </Button>
         </div>
         <pre className="code mt-10">{`npx @kurbo/dkit init
 npx @kurbo/dkit add blog --seed`}</pre>
-        <section className="mt-16 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {FEATURES.map(({ title, body, href, icon: Icon }) => (
-            <a
-              key={title}
-              href={href}
-              className="block no-underline hover:no-underline"
-            >
-              <Card className="h-full transition-colors hover:border-primary/40">
-                <CardHeader className="gap-3">
-                  <div className="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                    <Icon className="size-4" aria-hidden />
-                  </div>
-                  <CardTitle className="text-base">{title}</CardTitle>
-                  <CardDescription>{body}</CardDescription>
-                </CardHeader>
-              </Card>
-            </a>
-          ))}
+
+        <WhyHomeSections />
+
+        <section className="mt-24 sm:mt-28">
+          <h2 className="text-2xl font-semibold tracking-tight text-foreground">
+            Explore
+          </h2>
+          <p className="mt-2 max-w-2xl text-muted-foreground">
+            Guides, modules, and tooling for installing dkit into your Next.js
+            project.
+          </p>
+          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {FEATURES.map(({ title, body, href, icon: Icon }) => (
+              <a
+                key={title}
+                href={href}
+                className="block no-underline hover:no-underline"
+              >
+                <Card className="h-full transition-colors hover:border-primary/40">
+                  <CardHeader className="gap-3">
+                    <div className="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                      <Icon className="size-4" aria-hidden />
+                    </div>
+                    <CardTitle className="text-base">{title}</CardTitle>
+                    <CardDescription>{body}</CardDescription>
+                  </CardHeader>
+                </Card>
+              </a>
+            ))}
+          </div>
         </section>
       </div>
     </div>
