@@ -10,15 +10,23 @@
       "description": "Posts, authors, and categories with M2O/M2M relations",
       "version": "0.1.0",
       "path": "modules/blog",
-      "defaultBlocks": ["blog-list", "blog-detail"],
+      "defaultBlocks": [
+        "blog-list",
+        "blog-detail"
+      ],
       "templates": {
         "list": {
           "default": "blog-list",
-          "options": ["blog-list", "blog-list-cards"]
+          "options": [
+            "blog-list",
+            "blog-list-cards"
+          ]
         },
         "detail": {
           "default": "blog-detail",
-          "options": ["blog-detail"]
+          "options": [
+            "blog-detail"
+          ]
         }
       }
     },
@@ -29,11 +37,21 @@
       "description": "Stacked post list with optional thumbnails",
       "version": "0.1.0",
       "path": "blocks/blog-list",
-      "registryDependencies": ["blog"],
+      "registryDependencies": [
+        "blog"
+      ],
       "slot": "list",
-      "route": { "kind": "index" },
-      "frameworks": ["next", "nuxt"],
-      "uiKits": ["shadcn", "minimal"]
+      "route": {
+        "kind": "index"
+      },
+      "frameworks": [
+        "next",
+        "nuxt"
+      ],
+      "uiKits": [
+        "shadcn",
+        "minimal"
+      ]
     },
     {
       "id": "blog-list-cards",
@@ -42,11 +60,21 @@
       "description": "Card grid of posts with date, excerpt, and hover accent",
       "version": "0.1.0",
       "path": "blocks/blog-list-cards",
-      "registryDependencies": ["blog"],
+      "registryDependencies": [
+        "blog"
+      ],
       "slot": "list",
-      "route": { "kind": "index" },
-      "frameworks": ["next", "nuxt"],
-      "uiKits": ["shadcn", "minimal"]
+      "route": {
+        "kind": "index"
+      },
+      "frameworks": [
+        "next",
+        "nuxt"
+      ],
+      "uiKits": [
+        "shadcn",
+        "minimal"
+      ]
     },
     {
       "id": "blog-detail",
@@ -55,11 +83,21 @@
       "description": "Article page with categories, byline, and rich text",
       "version": "0.1.0",
       "path": "blocks/blog-detail",
-      "registryDependencies": ["blog"],
+      "registryDependencies": [
+        "blog"
+      ],
       "slot": "detail",
-      "route": { "kind": "slug" },
-      "frameworks": ["next", "nuxt"],
-      "uiKits": ["shadcn", "minimal"]
+      "route": {
+        "kind": "slug"
+      },
+      "frameworks": [
+        "next",
+        "nuxt"
+      ],
+      "uiKits": [
+        "shadcn",
+        "minimal"
+      ]
     },
     {
       "id": "pages",
@@ -68,11 +106,15 @@
       "description": "Simple published pages with a rich-text body",
       "version": "0.1.0",
       "path": "modules/pages",
-      "defaultBlocks": ["page-detail"],
+      "defaultBlocks": [
+        "page-detail"
+      ],
       "templates": {
         "detail": {
           "default": "page-detail",
-          "options": ["page-detail"]
+          "options": [
+            "page-detail"
+          ]
         }
       }
     },
@@ -83,11 +125,21 @@
       "description": "WYSIWYG page view with title, excerpt, and body",
       "version": "0.1.0",
       "path": "blocks/page-detail",
-      "registryDependencies": ["pages"],
+      "registryDependencies": [
+        "pages"
+      ],
       "slot": "detail",
-      "route": { "kind": "slug" },
-      "frameworks": ["next", "nuxt"],
-      "uiKits": ["shadcn", "minimal"]
+      "route": {
+        "kind": "slug"
+      },
+      "frameworks": [
+        "next",
+        "nuxt"
+      ],
+      "uiKits": [
+        "shadcn",
+        "minimal"
+      ]
     },
     {
       "id": "contact-form",
@@ -96,7 +148,9 @@
       "description": "Public form → Directus inbox; optional email if Directus mail is configured",
       "version": "0.1.0",
       "path": "modules/contact-form",
-      "defaultBlocks": ["contact-form-ui"]
+      "defaultBlocks": [
+        "contact-form-ui"
+      ]
     },
     {
       "id": "contact-form-ui",
@@ -105,11 +159,21 @@
       "description": "Validated contact form (Next Server Action / Nuxt client submit)",
       "version": "0.1.0",
       "path": "blocks/contact-form-ui",
-      "registryDependencies": ["contact-form"],
+      "registryDependencies": [
+        "contact-form"
+      ],
       "slot": "form",
-      "route": { "kind": "static" },
-      "frameworks": ["next", "nuxt"],
-      "uiKits": ["shadcn", "minimal"]
+      "route": {
+        "kind": "static"
+      },
+      "frameworks": [
+        "next",
+        "nuxt"
+      ],
+      "uiKits": [
+        "shadcn",
+        "minimal"
+      ]
     },
     {
       "id": "page-builder",
@@ -118,7 +182,9 @@
       "description": "Composable pages with M2A blocks — hero, rich text, CTA, FAQ, card grid, carousel; featured blog and contact unlock with peers",
       "version": "0.2.0",
       "path": "modules/page-builder",
-      "defaultBlocks": ["page-renderer"]
+      "defaultBlocks": [
+        "page-renderer"
+      ]
     },
     {
       "id": "page-renderer",
@@ -127,11 +193,21 @@
       "description": "Renders composed page-builder blocks for Next.js (shadcn + minimal)",
       "version": "0.2.0",
       "path": "blocks/page-renderer",
-      "registryDependencies": ["page-builder"],
+      "registryDependencies": [
+        "page-builder"
+      ],
       "slot": "renderer",
-      "route": { "kind": "slug" },
-      "frameworks": ["next", "nuxt"],
-      "uiKits": ["shadcn", "minimal"]
+      "route": {
+        "kind": "slug"
+      },
+      "frameworks": [
+        "next",
+        "nuxt"
+      ],
+      "uiKits": [
+        "shadcn",
+        "minimal"
+      ]
     },
     {
       "id": "settings",
@@ -140,7 +216,12 @@
       "description": "Site brand and config singleton — name, logo, contact, socials, feature flags",
       "version": "0.1.0",
       "path": "modules/settings",
-      "defaultBlocks": ["site-logo", "site-brand", "social-links", "maintenance-gate"]
+      "defaultBlocks": [
+        "site-logo",
+        "site-brand",
+        "social-links",
+        "maintenance-gate"
+      ]
     },
     {
       "id": "site-logo",
@@ -149,10 +230,17 @@
       "description": "Renders the settings logo image only — optional link wrap",
       "version": "0.1.0",
       "path": "blocks/site-logo",
-      "registryDependencies": ["settings"],
+      "registryDependencies": [
+        "settings"
+      ],
       "slot": "logo",
-      "frameworks": ["next"],
-      "uiKits": ["shadcn", "minimal"]
+      "frameworks": [
+        "next"
+      ],
+      "uiKits": [
+        "shadcn",
+        "minimal"
+      ]
     },
     {
       "id": "site-brand",
@@ -161,10 +249,17 @@
       "description": "Logo, site name, and tagline from settings — compose into header/footer layouts",
       "version": "0.1.0",
       "path": "blocks/site-brand",
-      "registryDependencies": ["settings"],
+      "registryDependencies": [
+        "settings"
+      ],
       "slot": "brand",
-      "frameworks": ["next"],
-      "uiKits": ["shadcn", "minimal"]
+      "frameworks": [
+        "next"
+      ],
+      "uiKits": [
+        "shadcn",
+        "minimal"
+      ]
     },
     {
       "id": "social-links",
@@ -173,10 +268,17 @@
       "description": "Renders settings social_links (platform dropdown) as a link row",
       "version": "0.1.0",
       "path": "blocks/social-links",
-      "registryDependencies": ["settings"],
+      "registryDependencies": [
+        "settings"
+      ],
       "slot": "social",
-      "frameworks": ["next"],
-      "uiKits": ["shadcn", "minimal"]
+      "frameworks": [
+        "next"
+      ],
+      "uiKits": [
+        "shadcn",
+        "minimal"
+      ]
     },
     {
       "id": "maintenance-gate",
@@ -185,10 +287,17 @@
       "description": "Wraps the app — shows a maintenance screen when settings.maintenance_mode is on",
       "version": "0.1.0",
       "path": "blocks/maintenance-gate",
-      "registryDependencies": ["settings"],
+      "registryDependencies": [
+        "settings"
+      ],
       "slot": "gate",
-      "frameworks": ["next"],
-      "uiKits": ["shadcn", "minimal"]
+      "frameworks": [
+        "next"
+      ],
+      "uiKits": [
+        "shadcn",
+        "minimal"
+      ]
     },
     {
       "id": "navigation",
@@ -197,15 +306,22 @@
       "description": "Named menus and link trees for headers, footers, and inline nav",
       "version": "0.1.0",
       "path": "modules/navigation",
-      "defaultBlocks": ["nav-header", "nav-footer"],
+      "defaultBlocks": [
+        "nav-header",
+        "nav-footer"
+      ],
       "templates": {
         "header": {
           "default": "nav-header",
-          "options": ["nav-header"]
+          "options": [
+            "nav-header"
+          ]
         },
         "footer": {
           "default": "nav-footer",
-          "options": ["nav-footer"]
+          "options": [
+            "nav-footer"
+          ]
         }
       }
     },
@@ -216,10 +332,17 @@
       "description": "Primary menu nav (desktop + mobile) — no brand; compose with site-brand yourself",
       "version": "0.1.0",
       "path": "blocks/nav-header",
-      "registryDependencies": ["navigation"],
+      "registryDependencies": [
+        "navigation"
+      ],
       "slot": "header",
-      "frameworks": ["next"],
-      "uiKits": ["shadcn", "minimal"]
+      "frameworks": [
+        "next"
+      ],
+      "uiKits": [
+        "shadcn",
+        "minimal"
+      ]
     },
     {
       "id": "nav-footer",
@@ -228,10 +351,297 @@
       "description": "Footer menu link row — no brand/socials; compose with site-brand / social-links yourself",
       "version": "0.1.0",
       "path": "blocks/nav-footer",
-      "registryDependencies": ["navigation"],
+      "registryDependencies": [
+        "navigation"
+      ],
       "slot": "footer",
-      "frameworks": ["next"],
-      "uiKits": ["shadcn", "minimal"]
+      "frameworks": [
+        "next"
+      ],
+      "uiKits": [
+        "shadcn",
+        "minimal"
+      ]
+    },
+    {
+      "id": "projects",
+      "type": "dkit:module",
+      "title": "Projects",
+      "description": "Portfolio / case studies for makers, builders, and studios",
+      "version": "0.1.0",
+      "path": "modules/projects",
+      "defaultBlocks": [
+        "project-list",
+        "project-detail"
+      ],
+      "templates": {
+        "list": {
+          "default": "project-list",
+          "options": [
+            "project-list"
+          ]
+        },
+        "detail": {
+          "default": "project-detail",
+          "options": [
+            "project-detail"
+          ]
+        }
+      }
+    },
+    {
+      "id": "project-list",
+      "type": "dkit:block",
+      "title": "Project list",
+      "description": "Portfolio grid with optional images, client, and location",
+      "version": "0.1.0",
+      "path": "blocks/project-list",
+      "registryDependencies": [
+        "projects"
+      ],
+      "slot": "list",
+      "route": {
+        "kind": "index"
+      },
+      "frameworks": [
+        "next"
+      ],
+      "uiKits": [
+        "shadcn",
+        "minimal"
+      ]
+    },
+    {
+      "id": "project-detail",
+      "type": "dkit:block",
+      "title": "Project detail",
+      "description": "Case study page with image, meta, and rich text",
+      "version": "0.1.0",
+      "path": "blocks/project-detail",
+      "registryDependencies": [
+        "projects"
+      ],
+      "slot": "detail",
+      "route": {
+        "kind": "slug"
+      },
+      "frameworks": [
+        "next"
+      ],
+      "uiKits": [
+        "shadcn",
+        "minimal"
+      ]
+    },
+    {
+      "id": "services",
+      "type": "dkit:module",
+      "title": "Services",
+      "description": "Service offerings with optional pricing labels",
+      "version": "0.1.0",
+      "path": "modules/services",
+      "defaultBlocks": [
+        "service-list",
+        "service-detail"
+      ],
+      "templates": {
+        "list": {
+          "default": "service-list",
+          "options": [
+            "service-list"
+          ]
+        },
+        "detail": {
+          "default": "service-detail",
+          "options": [
+            "service-detail"
+          ]
+        }
+      }
+    },
+    {
+      "id": "service-list",
+      "type": "dkit:block",
+      "title": "Service list",
+      "description": "Services grid with summary and optional price label",
+      "version": "0.1.0",
+      "path": "blocks/service-list",
+      "registryDependencies": [
+        "services"
+      ],
+      "slot": "list",
+      "route": {
+        "kind": "index"
+      },
+      "frameworks": [
+        "next"
+      ],
+      "uiKits": [
+        "shadcn",
+        "minimal"
+      ]
+    },
+    {
+      "id": "service-detail",
+      "type": "dkit:block",
+      "title": "Service detail",
+      "description": "Service page with image, price label, and rich text",
+      "version": "0.1.0",
+      "path": "blocks/service-detail",
+      "registryDependencies": [
+        "services"
+      ],
+      "slot": "detail",
+      "route": {
+        "kind": "slug"
+      },
+      "frameworks": [
+        "next"
+      ],
+      "uiKits": [
+        "shadcn",
+        "minimal"
+      ]
+    },
+    {
+      "id": "testimonials",
+      "type": "dkit:module",
+      "title": "Testimonials",
+      "description": "Client quotes for social proof",
+      "version": "0.1.0",
+      "path": "modules/testimonials",
+      "defaultBlocks": [
+        "testimonials-list"
+      ]
+    },
+    {
+      "id": "testimonials-list",
+      "type": "dkit:block",
+      "title": "Testimonials list",
+      "description": "Quote cards with author, role, and company",
+      "version": "0.1.0",
+      "path": "blocks/testimonials-list",
+      "registryDependencies": [
+        "testimonials"
+      ],
+      "slot": "list",
+      "route": {
+        "kind": "static"
+      },
+      "frameworks": [
+        "next"
+      ],
+      "uiKits": [
+        "shadcn",
+        "minimal"
+      ]
+    },
+    {
+      "id": "team",
+      "type": "dkit:module",
+      "title": "Team",
+      "description": "People / staff profiles",
+      "version": "0.1.0",
+      "path": "modules/team",
+      "defaultBlocks": [
+        "team-list"
+      ],
+      "templates": {
+        "list": {
+          "default": "team-list",
+          "options": [
+            "team-list"
+          ]
+        }
+      }
+    },
+    {
+      "id": "team-list",
+      "type": "dkit:block",
+      "title": "Team list",
+      "description": "Staff grid with photo, role, and bio",
+      "version": "0.1.0",
+      "path": "blocks/team-list",
+      "registryDependencies": [
+        "team"
+      ],
+      "slot": "list",
+      "route": {
+        "kind": "index"
+      },
+      "frameworks": [
+        "next"
+      ],
+      "uiKits": [
+        "shadcn",
+        "minimal"
+      ]
+    },
+    {
+      "id": "booking-form",
+      "type": "dkit:module",
+      "title": "Booking request",
+      "description": "Public booking request → Directus inbox; optional email if Directus mail is configured",
+      "version": "0.1.0",
+      "path": "modules/booking-form",
+      "defaultBlocks": [
+        "booking-form-ui"
+      ]
+    },
+    {
+      "id": "booking-form-ui",
+      "type": "dkit:block",
+      "title": "Booking form UI",
+      "description": "Validated booking request form (Next Server Action)",
+      "version": "0.1.0",
+      "path": "blocks/booking-form-ui",
+      "registryDependencies": [
+        "booking-form"
+      ],
+      "slot": "form",
+      "route": {
+        "kind": "static"
+      },
+      "frameworks": [
+        "next"
+      ],
+      "uiKits": [
+        "shadcn",
+        "minimal"
+      ]
+    },
+    {
+      "id": "faq",
+      "type": "dkit:module",
+      "title": "FAQ",
+      "description": "Frequently asked questions for public sites",
+      "version": "0.1.0",
+      "path": "modules/faq",
+      "defaultBlocks": [
+        "faq-list"
+      ]
+    },
+    {
+      "id": "faq-list",
+      "type": "dkit:block",
+      "title": "FAQ list",
+      "description": "Accordion FAQ list with optional categories",
+      "version": "0.1.0",
+      "path": "blocks/faq-list",
+      "registryDependencies": [
+        "faq"
+      ],
+      "slot": "list",
+      "route": {
+        "kind": "static"
+      },
+      "frameworks": [
+        "next"
+      ],
+      "uiKits": [
+        "shadcn",
+        "minimal"
+      ]
     }
   ]
 }

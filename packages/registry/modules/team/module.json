@@ -1,0 +1,19 @@
+{
+  "type": "dkit:module",
+  "id": "team",
+  "title": "Team",
+  "description": "People / staff profiles",
+  "version": "0.1.0",
+  "directus": { "min": "11.0.0" },
+  "dependencies": ["@directus/sdk"],
+  "layers": ["schema", "access", "services", "types"],
+  "defaultBlocks": ["team-list"],
+  "templates": {
+    "list": {
+      "default": "team-list",
+      "options": ["team-list"]
+    }
+  },
+  "defaultBasePath": "/team",
+  "collections": ["people", "team_members"]
+}

@@ -1,0 +1,14 @@
+{
+  "type": "dkit:block",
+  "id": "faq-list",
+  "title": "FAQ list",
+  "description": "Accordion-style FAQ list grouped by category",
+  "version": "0.1.0",
+  "frameworks": ["next"],
+  "uiKits": ["shadcn", "minimal"],
+  "slot": "list",
+  "route": { "kind": "static" },
+  "registryDependencies": ["faq"],
+  "dependencies": ["@directus/sdk"],
+  "layers": ["ui"]
+}

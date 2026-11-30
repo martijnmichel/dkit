@@ -1,0 +1,30 @@
+{
+  "items": {
+    "projects": [
+      {
+        "id": "a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a1a1",
+        "status": "published",
+        "title": "Sample: brand identity redesign",
+        "slug": "sample-brand-identity-redesign",
+        "summary": "Sample project — a visual identity refresh including logo, type system, and colour palette.",
+        "client": "Acme Corp",
+        "location": "Amsterdam, NL",
+        "completed_on": "2025-09-15",
+        "sort": 1,
+        "body": "<p>This is <strong>sample seed data</strong> from the projects module. Replace or delete it once your own case studies are ready.</p><h2>What to verify</h2><p>Use this project to confirm the public API, featured image, client/location metadata, and rich-text rendering in your app.</p><blockquote><p>Sample HTML includes headings, quotes, and lists so you can judge layout and <code>.dkit-prose</code> immediately after install.</p></blockquote><h3>Scope</h3><ul><li>Logo concept and refinement</li><li>Typography and colour palette</li><li>Brand guidelines document</li></ul><h3>Outcome</h3><ol><li>Open this item in Directus to edit fields</li><li>Confirm list and detail views render correctly</li><li>Replace every sample field before going to production</li></ol><p>Safe to delete after verifying the install.</p>"
+      },
+      {
+        "id": "b2b2b2b2-b2b2-4b2b-8b2b-b2b2b2b2b2b2",
+        "status": "published",
+        "title": "Sample: mobile app launch",
+        "slug": "sample-mobile-app-launch",
+        "summary": "Sample project — end-to-end product development for a cross-platform mobile application.",
+        "client": "Widgets Inc",
+        "location": "Remote",
+        "completed_on": "2026-02-28",
+        "sort": 2,
+        "body": "<p>A second sample project lets you test sorting, card layouts, and empty featured-image fallbacks.</p><h2>Fields to check</h2><p><code>status</code> gates public reads. <code>completed_on</code> is the date shown on the detail page. <code>client</code> and <code>location</code> appear as metadata in the list and detail views.</p><h3>Deliverables</h3><ul><li>UX research and wireframes</li><li>UI design and prototyping</li><li>React Native implementation</li><li>App Store and Play Store submission</li></ul><blockquote><p>After install, open this project in your app and confirm list + detail layouts look right before you replace the sample content.</p></blockquote><p>Safe to delete once you have verified the install.</p>"
+      }
+    ]
+  }
+}

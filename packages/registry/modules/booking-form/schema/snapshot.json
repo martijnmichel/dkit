@@ -1,0 +1,294 @@
+{
+  "format": "dkit.rest",
+  "collections": [
+    {
+      "collection": "site",
+      "schema": null,
+      "meta": {
+        "icon": "web",
+        "color": "#0F766E",
+        "collapse": "open",
+        "translations": [
+          {
+            "language": "en-US",
+            "translation": "Site",
+            "singular": "Site",
+            "plural": "Site"
+          }
+        ],
+        "note": "Site content and chrome — pages, settings, navigation, contact, page builder"
+      }
+    },
+    {
+      "collection": "booking_requests",
+      "schema": {},
+      "meta": {
+        "icon": "event_available",
+        "color": "#0F766E",
+        "group": "site",
+        "display_template": "{{name}} — {{email}}",
+        "archive_field": "status",
+        "archive_value": "archived",
+        "unarchive_value": "new",
+        "archive_app_filter": true,
+        "sort": 10,
+        "translations": [
+          {
+            "language": "en-US",
+            "translation": "Booking requests",
+            "singular": "Booking request",
+            "plural": "Booking requests"
+          }
+        ],
+        "note": "Stored in Directus as an inbox. Wire the optional notify flow only if email is configured."
+      },
+      "fields": [
+        {
+          "field": "id",
+          "type": "uuid",
+          "meta": {
+            "hidden": true,
+            "readonly": true,
+            "interface": "input",
+            "special": ["uuid"],
+            "sort": 1,
+            "width": "full",
+            "translations": [{ "language": "en-US", "translation": "ID" }]
+          },
+          "schema": {
+            "is_primary_key": true,
+            "length": 36,
+            "has_auto_increment": false
+          }
+        },
+        {
+          "field": "status",
+          "type": "string",
+          "meta": {
+            "interface": "select-dropdown",
+            "display": "labels",
+            "width": "half",
+            "sort": 2,
+            "options": {
+              "choices": [
+                { "text": "New", "value": "new" },
+                { "text": "Read", "value": "read" },
+                { "text": "Archived", "value": "archived" }
+              ]
+            },
+            "display_options": {
+              "choices": [
+                {
+                  "text": "New",
+                  "value": "new",
+                  "foreground": "#FFFFFF",
+                  "background": "#0F766E"
+                },
+                {
+                  "text": "Read",
+                  "value": "read",
+                  "foreground": "#44403C",
+                  "background": "#E7E5E4"
+                },
+                {
+                  "text": "Archived",
+                  "value": "archived",
+                  "foreground": "#FFFFFF",
+                  "background": "#A8A29E"
+                }
+              ]
+            },
+            "translations": [{ "language": "en-US", "translation": "Status" }],
+            "note": "Inbox triage in the Directus dashboard",
+            "validation": {
+              "_and": [{ "status": { "_in": ["new", "read", "archived"] } }]
+            },
+            "validation_message": "Choose New, Read, or Archived."
+          },
+          "schema": { "default_value": "new", "is_nullable": false }
+        },
+        {
+          "field": "created_at",
+          "type": "timestamp",
+          "meta": {
+            "interface": "datetime",
+            "display": "datetime",
+            "special": ["date-created"],
+            "readonly": true,
+            "width": "half",
+            "sort": 3,
+            "translations": [
+              { "language": "en-US", "translation": "Received at" }
+            ],
+            "note": "Set automatically when the submission is created"
+          },
+          "schema": {}
+        },
+        {
+          "field": "name",
+          "type": "string",
+          "meta": {
+            "interface": "input",
+            "required": true,
+            "width": "half",
+            "sort": 4,
+            "options": { "trim": true },
+            "translations": [{ "language": "en-US", "translation": "Name" }],
+            "validation": {
+              "_and": [{ "name": { "_regex": "^.{1,120}$" } }]
+            },
+            "validation_message": "Name is required (max 120 characters)."
+          },
+          "schema": { "is_nullable": false, "max_length": 120 }
+        },
+        {
+          "field": "email",
+          "type": "string",
+          "meta": {
+            "interface": "input",
+            "required": true,
+            "width": "half",
+            "sort": 5,
+            "options": {
+              "trim": true,
+              "placeholder": "name@example.com",
+              "iconLeft": "email"
+            },
+            "translations": [{ "language": "en-US", "translation": "Email" }],
+            "note": "Reply-to address",
+            "validation": {
+              "_and": [
+                {
+                  "email": {
+                    "_regex": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+                  }
+                }
+              ]
+            },
+            "validation_message": "Enter a valid email address."
+          },
+          "schema": { "is_nullable": false, "max_length": 200 }
+        },
+        {
+          "field": "phone",
+          "type": "string",
+          "meta": {
+            "interface": "input",
+            "width": "half",
+            "sort": 6,
+            "options": {
+              "trim": true,
+              "placeholder": "+1 555 123 4567",
+              "iconLeft": "phone"
+            },
+            "translations": [{ "language": "en-US", "translation": "Phone" }],
+            "note": "Optional contact number",
+            "validation": {
+              "_and": [
+                {
+                  "_or": [
+                    { "phone": { "_null": true } },
+                    { "phone": { "_empty": true } },
+                    { "phone": { "_regex": "^[\\+\\d\\s\\-\\(\\)]{3,40}$" } }
+                  ]
+                }
+              ]
+            },
+            "validation_message": "Enter a valid phone number (max 40 characters)."
+          },
+          "schema": { "max_length": 40 }
+        },
+        {
+          "field": "service",
+          "type": "string",
+          "meta": {
+            "interface": "input",
+            "width": "half",
+            "sort": 7,
+            "options": { "trim": true },
+            "translations": [{ "language": "en-US", "translation": "Service" }],
+            "note": "What the visitor wants to book (free text)",
+            "validation": {
+              "_and": [
+                {
+                  "_or": [
+                    { "service": { "_null": true } },
+                    { "service": { "_empty": true } },
+                    { "service": { "_regex": "^.{1,120}$" } }
+                  ]
+                }
+              ]
+            },
+            "validation_message": "Service must be at most 120 characters."
+          },
+          "schema": { "max_length": 120 }
+        },
+        {
+          "field": "preferred_date",
+          "type": "date",
+          "meta": {
+            "interface": "datetime",
+            "display": "datetime",
+            "width": "half",
+            "sort": 8,
+            "options": { "includeSeconds": false },
+            "translations": [{ "language": "en-US", "translation": "Preferred date" }],
+            "note": "Desired booking date (optional)"
+          },
+          "schema": {}
+        },
+        {
+          "field": "preferred_time",
+          "type": "string",
+          "meta": {
+            "interface": "input",
+            "width": "half",
+            "sort": 9,
+            "options": { "trim": true, "placeholder": "e.g. 10:00 AM" },
+            "translations": [{ "language": "en-US", "translation": "Preferred time" }],
+            "note": "Desired time of day (free text, optional)",
+            "validation": {
+              "_and": [
+                {
+                  "_or": [
+                    { "preferred_time": { "_null": true } },
+                    { "preferred_time": { "_empty": true } },
+                    { "preferred_time": { "_regex": "^.{1,40}$" } }
+                  ]
+                }
+              ]
+            },
+            "validation_message": "Preferred time must be at most 40 characters."
+          },
+          "schema": { "max_length": 40 }
+        },
+        {
+          "field": "message",
+          "type": "text",
+          "meta": {
+            "interface": "input-multiline",
+            "width": "full",
+            "sort": 10,
+            "options": { "trim": true },
+            "translations": [{ "language": "en-US", "translation": "Message" }],
+            "note": "Additional details or special requests (optional)",
+            "validation": {
+              "_and": [
+                {
+                  "_or": [
+                    { "message": { "_null": true } },
+                    { "message": { "_empty": true } },
+                    { "message": { "_regex": "^[\\s\\S]{1,5000}$" } }
+                  ]
+                }
+              ]
+            },
+            "validation_message": "Message must be at most 5000 characters."
+          },
+          "schema": {}
+        }
+      ]
+    }
+  ],
+  "relations": []
+}

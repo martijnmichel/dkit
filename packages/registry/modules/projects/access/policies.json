@@ -1,0 +1,31 @@
+{
+  "policies": [
+    {
+      "name": "dkit Projects Public Read",
+      "icon": "public",
+      "description": "Public read for portfolio collections (flat rules — Core-compatible). UI filters published status.",
+      "admin_access": false,
+      "app_access": false
+    }
+  ],
+  "permissions": [
+    {
+      "policy": "dkit Projects Public Read",
+      "collection": "projects",
+      "action": "read",
+      "fields": ["*"]
+    },
+    {
+      "policy": "dkit Projects Public Read",
+      "collection": "directus_files",
+      "action": "read",
+      "fields": ["*"]
+    }
+  ],
+  "access": [
+    {
+      "role": "$public",
+      "policy": "dkit Projects Public Read"
+    }
+  ]
+}

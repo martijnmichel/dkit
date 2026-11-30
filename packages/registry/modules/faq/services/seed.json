@@ -1,0 +1,38 @@
+{
+  "items": {
+    "faq_items": [
+      {
+        "id": "fa000001-faq0-4faq-8faq-faqitem000001",
+        "status": "published",
+        "sort": 1,
+        "question": "Sample: How do I request a quote?",
+        "answer": "Use the contact or booking form on this site. Include your project type, timeline, and location so we can respond with next steps. Replace this sample answer before launch.",
+        "category": "Getting started"
+      },
+      {
+        "id": "fa000002-faq0-4faq-8faq-faqitem000002",
+        "status": "published",
+        "sort": 2,
+        "question": "Sample: What areas do you serve?",
+        "answer": "This sample FAQ item confirms category grouping on the list. Edit or delete it once you have verified the install.",
+        "category": "Getting started"
+      },
+      {
+        "id": "fa000003-faq0-4faq-8faq-faqitem000003",
+        "status": "published",
+        "sort": 3,
+        "question": "Sample: How long does a typical project take?",
+        "answer": "Timelines vary by scope. Small renovations may take a few weeks; larger builds can run several months. Use this item to check sort order and accordion layout.",
+        "category": "Projects"
+      },
+      {
+        "id": "fa000004-faq0-4faq-8faq-faqitem000004",
+        "status": "published",
+        "sort": 4,
+        "question": "Sample: Do you offer site visits?",
+        "answer": "Yes — site visits can be requested through the booking form. Safe to delete this sample once your own FAQ content is ready.",
+        "category": "Projects"
+      }
+    ]
+  }
+}

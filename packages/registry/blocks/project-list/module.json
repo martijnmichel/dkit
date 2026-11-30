@@ -1,0 +1,14 @@
+{
+  "type": "dkit:block",
+  "id": "project-list",
+  "title": "Project list",
+  "description": "Portfolio grid with optional images, client, and location",
+  "version": "0.1.0",
+  "frameworks": ["next"],
+  "uiKits": ["shadcn", "minimal"],
+  "slot": "list",
+  "route": { "kind": "index" },
+  "registryDependencies": ["projects"],
+  "dependencies": ["@directus/sdk"],
+  "layers": ["ui"]
+}

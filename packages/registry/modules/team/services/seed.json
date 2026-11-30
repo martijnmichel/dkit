@@ -1,0 +1,34 @@
+{
+  "items": {
+    "team_members": [
+      {
+        "id": "d4d4d4d4-d4d4-4d4d-8d4d-d4d4d4d4d4d4",
+        "status": "published",
+        "name": "Morgan Lee",
+        "slug": "morgan-lee",
+        "role": "Lead Developer",
+        "bio": "Sample: This team member verifies the name, role, bio, and photo fields render correctly. Replace with your own staff profile before launch.",
+        "email": "morgan@example.com",
+        "sort": 1
+      },
+      {
+        "id": "e5e5e5e5-e5e5-4e5e-8e5e-e5e5e5e5e5e5",
+        "status": "published",
+        "name": "Taylor Kim",
+        "slug": "taylor-kim",
+        "role": "Design Director",
+        "bio": "Sample: A second profile confirms grid layout, sort order, and optional-field fallbacks. Safe to delete once verified.",
+        "sort": 2
+      },
+      {
+        "id": "f6f6f6f6-f6f6-4f6f-8f6f-f6f6f6f6f6f6",
+        "status": "published",
+        "name": "Jordan Reeves",
+        "slug": "jordan-reeves",
+        "role": "Project Manager",
+        "bio": "Sample: Third member exercises the list with varying optional fields — no email, no photo. Check card spacing and empty-state handling.",
+        "sort": 3
+      }
+    ]
+  }
+}

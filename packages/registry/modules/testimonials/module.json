@@ -1,0 +1,13 @@
+{
+  "type": "dkit:module",
+  "id": "testimonials",
+  "title": "Testimonials",
+  "description": "Client quotes for social proof",
+  "version": "0.1.0",
+  "directus": { "min": "11.0.0" },
+  "dependencies": ["@directus/sdk"],
+  "layers": ["schema", "access", "services", "types"],
+  "defaultBlocks": ["testimonials-list"],
+  "defaultBasePath": "/testimonials",
+  "collections": ["proof", "testimonials"]
+}

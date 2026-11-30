@@ -1,0 +1,15 @@
+{
+  "type": "dkit:block",
+  "id": "project-detail",
+  "title": "Project detail",
+  "description": "Case study page with meta, image, and rich text",
+  "version": "0.1.0",
+  "frameworks": ["next"],
+  "uiKits": ["shadcn", "minimal"],
+  "shadcnComponents": ["button"],
+  "slot": "detail",
+  "route": { "kind": "slug" },
+  "registryDependencies": ["projects"],
+  "dependencies": ["@directus/sdk"],
+  "layers": ["ui"]
+}

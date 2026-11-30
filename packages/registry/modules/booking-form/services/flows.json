@@ -1,0 +1,19 @@
+{
+  "flows": [
+    {
+      "name": "dkit Booking Request Notify",
+      "icon": "mail",
+      "color": "#0F766E",
+      "description": "Optional: fires on new booking_requests. Inactive by default — inbox works without mail. Enable and add a Send Email operation after configuring Directus email (EMAIL_* / SMTP).",
+      "status": "inactive",
+      "trigger": "event",
+      "accountability": "all",
+      "options": {
+        "type": "action",
+        "scope": ["items.create"],
+        "collections": ["booking_requests"]
+      }
+    }
+  ],
+  "operations": []
+}

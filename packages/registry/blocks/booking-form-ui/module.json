@@ -1,0 +1,15 @@
+{
+  "type": "dkit:block",
+  "id": "booking-form-ui",
+  "title": "Booking form UI",
+  "description": "Validated booking request form (Next Server Action)",
+  "version": "0.1.0",
+  "frameworks": ["next"],
+  "uiKits": ["shadcn", "minimal"],
+  "shadcnComponents": ["button", "input", "label", "textarea"],
+  "slot": "form",
+  "route": { "kind": "static" },
+  "registryDependencies": ["booking-form"],
+  "dependencies": ["@directus/sdk"],
+  "layers": ["ui"]
+}

@@ -1,0 +1,68 @@
+import { getServiceBySlug, serviceImageUrl } from "@/lib/dkit/services";
+import { moduleBasePath } from "@/lib/dkit/config";
+import { Button } from "@/components/ui/button";
+
+/** Uses your project's shadcn/ui components. */
+export async function ServiceDetail({
+  slug,
+  basePath = moduleBasePath("services", "/services"),
+}: {
+  slug: string;
+  basePath?: string;
+}) {
+  const service = await getServiceBySlug(slug);
+  if (!service) {
+    return (
+      <div className="mx-auto max-w-2xl px-6 py-20 text-center text-muted-foreground">
+        <p className="text-2xl font-semibold text-foreground">
+          Service not found
+        </p>
+        <Button asChild variant="link" className="mt-4">
+          <a href={basePath}>← Back to services</a>
+        </Button>
+      </div>
+    );
+  }
+
+  const imageUrl = serviceImageUrl(service);
+
+  return (
+    <article className="mx-auto max-w-2xl px-6 py-16 sm:py-20">
+      <Button asChild variant="ghost" className="mb-10 px-0">
+        <a href={basePath}>← All services</a>
+      </Button>
+
+      {imageUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={imageUrl}
+          alt=""
+          className="mb-10 aspect-[16/9] w-full rounded-xl object-cover ring-1 ring-border"
+        />
+      ) : null}
+
+      <header className="border-b border-border pb-10">
+        <h1 className="text-4xl font-semibold leading-[1.15] tracking-tight text-foreground sm:text-5xl">
+          {service.title}
+        </h1>
+        {service.price_label ? (
+          <p className="mt-4 text-lg font-medium text-primary">
+            {service.price_label}
+          </p>
+        ) : null}
+        {service.summary ? (
+          <p className="mt-4 text-base leading-relaxed text-muted-foreground">
+            {service.summary}
+          </p>
+        ) : null}
+      </header>
+
+      {service.body ? (
+        <div
+          className="dkit-prose mt-10"
+          dangerouslySetInnerHTML={{ __html: service.body }}
+        />
+      ) : null}
+    </article>
+  );
+}

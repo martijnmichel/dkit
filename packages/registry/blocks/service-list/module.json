@@ -1,0 +1,14 @@
+{
+  "type": "dkit:block",
+  "id": "service-list",
+  "title": "Service list",
+  "description": "Service offerings grid with optional images and pricing",
+  "version": "0.1.0",
+  "frameworks": ["next"],
+  "uiKits": ["shadcn", "minimal"],
+  "slot": "list",
+  "route": { "kind": "index" },
+  "registryDependencies": ["services"],
+  "dependencies": ["@directus/sdk"],
+  "layers": ["ui"]
+}

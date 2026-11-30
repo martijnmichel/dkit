@@ -1,0 +1,14 @@
+{
+  "type": "dkit:block",
+  "id": "team-list",
+  "title": "Team list",
+  "description": "Card grid with photo, name, role, and bio snippet",
+  "version": "0.1.0",
+  "frameworks": ["next"],
+  "uiKits": ["shadcn", "minimal"],
+  "slot": "list",
+  "route": { "kind": "index" },
+  "registryDependencies": ["team"],
+  "dependencies": ["@directus/sdk"],
+  "layers": ["ui"]
+}

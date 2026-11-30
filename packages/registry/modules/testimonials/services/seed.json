@@ -1,0 +1,31 @@
+{
+  "items": {
+    "testimonials": [
+      {
+        "id": "a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a1a1",
+        "status": "published",
+        "quote": "Sample: This testimonial verifies the quote field renders properly. Replace this text with a real client quote before launch.",
+        "author_name": "Sample Author",
+        "author_role": "Head of Product",
+        "company": "Acme Corp",
+        "sort": 1
+      },
+      {
+        "id": "b2b2b2b2-b2b2-4b2b-8b2b-b2b2b2b2b2b2",
+        "status": "published",
+        "quote": "Sample: Use this entry to confirm the grid layout, avatar fallback, and optional company field. Safe to delete once verified.",
+        "author_name": "Jane Doe",
+        "author_role": "Engineering Lead",
+        "company": "Globex Inc",
+        "sort": 2
+      },
+      {
+        "id": "c3c3c3c3-c3c3-4c3c-8c3c-c3c3c3c3c3c3",
+        "status": "published",
+        "quote": "Sample: A third testimonial exercises the list when more than two items are present. Check sort order and card spacing.",
+        "author_name": "Alex Rivera",
+        "sort": 3
+      }
+    ]
+  }
+}

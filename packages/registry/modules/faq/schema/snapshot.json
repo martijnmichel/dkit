@@ -1,0 +1,180 @@
+{
+  "format": "dkit.rest",
+  "collections": [
+    {
+      "collection": "help",
+      "schema": null,
+      "meta": {
+        "icon": "help_outline",
+        "color": "#0F766E",
+        "collapse": "open",
+        "translations": [
+          {
+            "language": "en-US",
+            "translation": "Help",
+            "singular": "Help",
+            "plural": "Help"
+          }
+        ],
+        "note": "Help and support content — FAQ, knowledge base"
+      }
+    },
+    {
+      "collection": "faq_items",
+      "schema": {},
+      "meta": {
+        "icon": "quiz",
+        "color": "#0F766E",
+        "group": "help",
+        "display_template": "{{question}}",
+        "archive_field": "status",
+        "archive_value": "draft",
+        "unarchive_value": "published",
+        "archive_app_filter": true,
+        "sort_field": "sort",
+        "sort": 1,
+        "translations": [
+          {
+            "language": "en-US",
+            "translation": "FAQ items",
+            "singular": "FAQ item",
+            "plural": "FAQ items"
+          }
+        ],
+        "note": "Questions and answers displayed on the public site"
+      },
+      "fields": [
+        {
+          "field": "id",
+          "type": "uuid",
+          "meta": {
+            "hidden": true,
+            "readonly": true,
+            "interface": "input",
+            "special": ["uuid"],
+            "sort": 1,
+            "width": "full",
+            "translations": [{ "language": "en-US", "translation": "ID" }]
+          },
+          "schema": {
+            "is_primary_key": true,
+            "length": 36,
+            "has_auto_increment": false
+          }
+        },
+        {
+          "field": "status",
+          "type": "string",
+          "meta": {
+            "interface": "select-dropdown",
+            "display": "labels",
+            "width": "half",
+            "sort": 2,
+            "options": {
+              "choices": [
+                { "text": "Published", "value": "published" },
+                { "text": "Draft", "value": "draft" }
+              ]
+            },
+            "display_options": {
+              "choices": [
+                {
+                  "text": "Published",
+                  "value": "published",
+                  "foreground": "#FFFFFF",
+                  "background": "#0F766E"
+                },
+                {
+                  "text": "Draft",
+                  "value": "draft",
+                  "foreground": "#44403C",
+                  "background": "#E7E5E4"
+                }
+              ]
+            },
+            "translations": [{ "language": "en-US", "translation": "Status" }],
+            "note": "Only published items appear on the public site",
+            "validation": {
+              "_and": [{ "status": { "_in": ["published", "draft"] } }]
+            },
+            "validation_message": "Choose Published or Draft."
+          },
+          "schema": { "default_value": "draft", "is_nullable": false }
+        },
+        {
+          "field": "sort",
+          "type": "integer",
+          "meta": {
+            "interface": "input",
+            "hidden": true,
+            "width": "half",
+            "sort": 3,
+            "translations": [{ "language": "en-US", "translation": "Sort" }]
+          },
+          "schema": {}
+        },
+        {
+          "field": "question",
+          "type": "string",
+          "meta": {
+            "interface": "input",
+            "required": true,
+            "width": "full",
+            "sort": 4,
+            "options": { "trim": true },
+            "translations": [{ "language": "en-US", "translation": "Question" }],
+            "validation": {
+              "_and": [{ "question": { "_regex": "^.{1,300}$" } }]
+            },
+            "validation_message": "Question is required (max 300 characters)."
+          },
+          "schema": { "is_nullable": false, "max_length": 300 }
+        },
+        {
+          "field": "answer",
+          "type": "text",
+          "meta": {
+            "interface": "input-multiline",
+            "required": true,
+            "width": "full",
+            "sort": 5,
+            "options": { "trim": true },
+            "translations": [{ "language": "en-US", "translation": "Answer" }],
+            "note": "Plain-text answer shown in the accordion",
+            "validation": {
+              "_and": [{ "answer": { "_regex": "^[\\s\\S]{1,5000}$" } }]
+            },
+            "validation_message": "Answer is required (max 5000 characters)."
+          },
+          "schema": { "is_nullable": false }
+        },
+        {
+          "field": "category",
+          "type": "string",
+          "meta": {
+            "interface": "input",
+            "width": "half",
+            "sort": 6,
+            "options": { "trim": true },
+            "translations": [{ "language": "en-US", "translation": "Category" }],
+            "note": "Optional grouping label (e.g. General, Billing)",
+            "validation": {
+              "_and": [
+                {
+                  "_or": [
+                    { "category": { "_null": true } },
+                    { "category": { "_empty": true } },
+                    { "category": { "_regex": "^.{1,80}$" } }
+                  ]
+                }
+              ]
+            },
+            "validation_message": "Category must be at most 80 characters."
+          },
+          "schema": { "max_length": 80 }
+        }
+      ]
+    }
+  ],
+  "relations": []
+}

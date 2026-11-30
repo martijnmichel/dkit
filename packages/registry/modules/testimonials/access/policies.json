@@ -1,0 +1,31 @@
+{
+  "policies": [
+    {
+      "name": "dkit Testimonials Public Read",
+      "icon": "public",
+      "description": "Public read for testimonials collections (flat rules — Core-compatible). UI filters published status.",
+      "admin_access": false,
+      "app_access": false
+    }
+  ],
+  "permissions": [
+    {
+      "policy": "dkit Testimonials Public Read",
+      "collection": "testimonials",
+      "action": "read",
+      "fields": ["*"]
+    },
+    {
+      "policy": "dkit Testimonials Public Read",
+      "collection": "directus_files",
+      "action": "read",
+      "fields": ["*"]
+    }
+  ],
+  "access": [
+    {
+      "role": "$public",
+      "policy": "dkit Testimonials Public Read"
+    }
+  ]
+}

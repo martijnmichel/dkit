@@ -1,0 +1,17 @@
+{
+  "type": "dkit:module",
+  "id": "projects",
+  "title": "Projects",
+  "description": "Portfolio / case studies for makers, builders, and studios",
+  "version": "0.1.0",
+  "directus": { "min": "11.0.0" },
+  "dependencies": ["@directus/sdk"],
+  "layers": ["schema", "access", "services", "types"],
+  "defaultBlocks": ["project-list", "project-detail"],
+  "templates": {
+    "list": { "default": "project-list", "options": ["project-list"] },
+    "detail": { "default": "project-detail", "options": ["project-detail"] }
+  },
+  "collections": ["portfolio", "projects"],
+  "defaultBasePath": "/projects"
+}
