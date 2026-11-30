@@ -10,8 +10,7 @@ const out = "/tmp/dkit-pb-sand";
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
 const files: Record<string, string> = {};
-for (const [file, content] of Object.entries(v)) {
-  const code = typeof content === "string" ? content : content.code;
+for (const [file, code] of Object.entries(v)) {
   files[file] = code;
   const rel = file.replace(/^\//, "");
   const abs = path.join(out, rel);

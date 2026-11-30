@@ -21,6 +21,11 @@ import {
   NUXT_UNAVAILABLE,
 } from "../lib/framework.js";
 import { detectLocaleAdapters } from "../lib/locale-detect.js";
+import {
+  canScaffoldNextIntl,
+  detectNextIntlSetup,
+  ensureLocaleRuntime,
+} from "../lib/locale-setup.js";
 import { scaffoldFrameworkApp } from "../lib/scaffold.js";
 import {
   ensurePackageDependency,
@@ -113,6 +118,9 @@ export function initCommand(): Command {
             p.cancel("Non-interactive init needs --url and --token (or env).");
             process.exit(1);
           }
+          const localeAdapter =
+            parseLocaleAdapterFlag(opts.localeAdapter) ?? "none";
+          const multilocale = Boolean(opts.multilocale);
           await finishInit({
             projectRoot,
             url,
@@ -120,10 +128,14 @@ export function initCommand(): Command {
             framework,
             uiAdapter: parseUiAdapterFlag(opts.ui) ?? "shadcn",
             collectionPrefix: "dkit_",
-            multilocale: Boolean(opts.multilocale),
+            multilocale,
             defaultLocale: "en-US",
-            localeAdapter:
-              parseLocaleAdapterFlag(opts.localeAdapter) ?? "none",
+            localeAdapter,
+            // Non-interactive: scaffold when possible; otherwise install-only.
+            scaffoldLocale:
+              multilocale &&
+              localeAdapter === "next-intl" &&
+              canScaffoldNextIntl(projectRoot),
           });
           return;
         }
@@ -256,6 +268,7 @@ export function initCommand(): Command {
         let defaultLocale = "en-US";
         let localeAdapter: LocaleAdapter =
           parseLocaleAdapterFlag(opts.localeAdapter) ?? "none";
+        let scaffoldLocale = false;
 
         if (multilocale) {
           const localeAnswer = await p.text({
@@ -304,6 +317,27 @@ export function initCommand(): Command {
             cancelIf(adapterPick);
             localeAdapter = adapterPick;
           }
+
+          if (localeAdapter === "next-intl" && framework === "next") {
+            if (detectNextIntlSetup(projectRoot)) {
+              p.log.step("next-intl already set up — will ensure package only");
+            } else if (canScaffoldNextIntl(projectRoot)) {
+              const setupPick = await p.confirm({
+                message:
+                  "Scaffold next-intl? (middleware, i18n/, app/[locale], next.config plugin)",
+                initialValue: true,
+              });
+              cancelIfAny(setupPick);
+              scaffoldLocale = Boolean(setupPick);
+              if (!scaffoldLocale) {
+                p.log.info("Will install next-intl only — wire routing yourself later");
+              }
+            } else {
+              p.log.warn(
+                "Cannot auto-scaffold next-intl here (middleware conflict or no App Router) — will install the package only",
+              );
+            }
+          }
         }
 
         await finishInit({
@@ -316,6 +350,7 @@ export function initCommand(): Command {
           multilocale,
           defaultLocale,
           localeAdapter,
+          scaffoldLocale,
         });
       },
     );
@@ -466,6 +501,8 @@ async function finishInit(args: {
   multilocale: boolean;
   defaultLocale: string;
   localeAdapter: LocaleAdapter;
+  /** When true, scaffold next-intl App Router wiring if safe. */
+  scaffoldLocale?: boolean;
 }): Promise<void> {
   try {
     assertPublicFramework(args.framework);
@@ -517,6 +554,32 @@ async function finishInit(args: {
   writePathHelpers(args.projectRoot, config);
   const localeFile = writeLocaleBridge(args.projectRoot, config);
 
+  const localeRuntimeNotes: string[] = [];
+  if (
+    args.multilocale &&
+    (args.localeAdapter === "next-intl" || args.localeAdapter === "i18next")
+  ) {
+    const spinLocale = p.spinner();
+    spinLocale.start(
+      args.localeAdapter === "next-intl"
+        ? args.scaffoldLocale
+          ? "Installing next-intl + scaffolding…"
+          : "Installing next-intl…"
+        : "Installing i18next…",
+    );
+    const runtime = ensureLocaleRuntime(args.projectRoot, {
+      adapter: args.localeAdapter,
+      defaultLocale: args.defaultLocale,
+      scaffold: Boolean(args.scaffoldLocale),
+    });
+    spinLocale.stop(
+      runtime.scaffolded
+        ? "next-intl installed + scaffolded"
+        : runtime.notes[0] ?? "Locale package ready",
+    );
+    localeRuntimeNotes.push(...runtime.notes);
+  }
+
   const uiHint =
     args.uiAdapter === "shadcn"
       ? args.framework === "nuxt"
@@ -528,6 +591,7 @@ async function finishInit(args: {
     ? [
         `Locales:   on (default ${args.defaultLocale}, adapter ${args.localeAdapter}, folder [locale])`,
         `Locale:    ${localeFile}`,
+        ...localeRuntimeNotes.map((n) => `          ${n}`),
       ]
     : [`Locales:   off`];
 
