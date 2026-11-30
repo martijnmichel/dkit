@@ -32,7 +32,7 @@ export function TestimonialsCarouselClient({
   }
 
   return (
-    <section className="relative left-1/2 w-screen max-w-[100vw] -translate-x-1/2 bg-muted/40 py-16 sm:py-24">
+    <section className="w-full overflow-x-clip bg-muted/40 py-16 sm:py-24">
       <div className="mx-auto mb-12 max-w-2xl px-6 text-center">
         <p className="mb-3 text-xs font-medium tracking-[0.2em] text-primary uppercase">
           Testimonials

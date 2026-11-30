@@ -36,11 +36,8 @@ export function TestimonialsCarouselClient({
     <section className="dkit-testimonials-carousel">
       <style>{`
         .dkit-testimonials-carousel {
-          position: relative;
-          left: 50%;
-          width: 100vw;
-          max-width: 100vw;
-          margin-left: -50vw;
+          width: 100%;
+          overflow-x: clip;
           padding: 3.5rem 0;
           background: #f5f5f5;
         }
