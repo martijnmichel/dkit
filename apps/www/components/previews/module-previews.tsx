@@ -26,11 +26,18 @@ export async function ModuleBlockPreviews({
   }
 
   const seedHint =
-    moduleId === "blog" || moduleId === "pages" || moduleId === "settings"
+    moduleId === "blog" ||
+    moduleId === "pages" ||
+    moduleId === "settings" ||
+    moduleId === "projects" ||
+    moduleId === "services" ||
+    moduleId === "testimonials" ||
+    moduleId === "team" ||
+    moduleId === "faq"
       ? "Preview data comes from the module seed — the same JSON as dkit add --seed."
       : moduleId === "page-builder"
         ? "Preview uses a small sample page so you can inspect the M2A renderer."
-        : moduleId === "contact-form"
+        : moduleId === "contact-form" || moduleId === "booking-form"
           ? "Submit in the sandbox is local — nothing is sent to Directus."
           : moduleId === "navigation"
             ? "Preview uses the navigation seed menus (primary / footer)."

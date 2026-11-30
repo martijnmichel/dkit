@@ -11,15 +11,21 @@ import type {
 } from "@/lib/sandpack/types";
 import {
   buildBlogMockSource,
+  buildBookingMockSource,
   buildClientMockSource,
   buildConfigMockSource,
   buildContactMockSource,
+  buildFaqMockSource,
+  buildNavigationMockSource,
   buildPageBuilderMockSource,
   buildPageBuilderPeersMockSource,
-  buildNavigationMockSource,
   buildPagesMockSource,
+  buildProjectsMockSource,
   buildSeedAssetMap,
+  buildServicesMockSource,
   buildSettingsMockSource,
+  buildTeamMockSource,
+  buildTestimonialsMockSource,
 } from "@/lib/sandpack/mocks";
 import { rewriteAsChildToRender } from "@/lib/sandpack/rewrite-aschild-to-render";
 import { rewriteAtImports } from "@/lib/sandpack/rewrite-at-imports";
@@ -72,7 +78,13 @@ const BLOCK_META: Record<
       | "contact-form"
       | "page-builder"
       | "settings"
-      | "navigation";
+      | "navigation"
+      | "projects"
+      | "services"
+      | "testimonials"
+      | "team"
+      | "booking-form"
+      | "faq";
     uiKits: PreviewUiKit[];
     nextFile?: string;
     nuxtFile?: string;
@@ -163,6 +175,56 @@ const BLOCK_META: Record<
     nextFile: "nav-footer.tsx",
     exportName: "NavFooter",
   },
+  "project-list": {
+    module: "projects",
+    uiKits: ["shadcn", "minimal"],
+    nextFile: "project-list.tsx",
+    exportName: "ProjectList",
+  },
+  "project-detail": {
+    module: "projects",
+    uiKits: ["shadcn", "minimal"],
+    nextFile: "project-detail.tsx",
+    exportName: "ProjectDetail",
+    props: { slug: '"sample-brand-identity-redesign"' },
+  },
+  "service-list": {
+    module: "services",
+    uiKits: ["shadcn", "minimal"],
+    nextFile: "service-list.tsx",
+    exportName: "ServiceList",
+  },
+  "service-detail": {
+    module: "services",
+    uiKits: ["shadcn", "minimal"],
+    nextFile: "service-detail.tsx",
+    exportName: "ServiceDetail",
+    props: { slug: '"sample-strategy-consulting"' },
+  },
+  "testimonials-list": {
+    module: "testimonials",
+    uiKits: ["shadcn", "minimal"],
+    nextFile: "testimonials-list.tsx",
+    exportName: "TestimonialsList",
+  },
+  "team-list": {
+    module: "team",
+    uiKits: ["shadcn", "minimal"],
+    nextFile: "team-list.tsx",
+    exportName: "TeamList",
+  },
+  "booking-form-ui": {
+    module: "booking-form",
+    uiKits: ["shadcn", "minimal"],
+    nextFile: "booking-form.tsx",
+    exportName: "BookingForm",
+  },
+  "faq-list": {
+    module: "faq",
+    uiKits: ["shadcn", "minimal"],
+    nextFile: "faq-list.tsx",
+    exportName: "FaqList",
+  },
 };
 
 function readUiFile(
@@ -233,6 +295,24 @@ function sharedLibFiles(
   if (moduleId === "navigation") {
     files[`${prefix}/dkit/navigation.ts`] = buildNavigationMockSource();
   }
+  if (moduleId === "projects") {
+    files[`${prefix}/dkit/projects.ts`] = buildProjectsMockSource();
+  }
+  if (moduleId === "services") {
+    files[`${prefix}/dkit/services.ts`] = buildServicesMockSource();
+  }
+  if (moduleId === "testimonials") {
+    files[`${prefix}/dkit/testimonials.ts`] = buildTestimonialsMockSource();
+  }
+  if (moduleId === "team") {
+    files[`${prefix}/dkit/team.ts`] = buildTeamMockSource();
+  }
+  if (moduleId === "booking-form") {
+    files[`${prefix}/dkit/booking-form.ts`] = buildBookingMockSource();
+  }
+  if (moduleId === "faq") {
+    files[`${prefix}/dkit/faq.ts`] = buildFaqMockSource();
+  }
   return files;
 }
 
@@ -278,7 +358,8 @@ function buildNextProject(
   const propEntries = meta.props ? Object.entries(meta.props) : [];
   const propsJsx = propEntries.map(([k, v]) => `${k}={${v}}`).join(" ");
   const propsObj = propEntries.map(([k, v]) => `${k}: ${v}`).join(", ");
-  const isClientOnly = blockId === "contact-form-ui";
+  const isClientOnly =
+    blockId === "contact-form-ui" || blockId === "booking-form-ui";
 
   const isMinimal = kit === "minimal";
   const padClass = isMinimal ? "dkit-preview-pad" : "px-6 py-12";

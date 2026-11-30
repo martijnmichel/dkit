@@ -355,6 +355,213 @@ export async function submitContactForm(
 `;
 }
 
+export function buildProjectsMockSource(): string {
+  const seed = loadModuleSeed("projects");
+  const json = JSON.stringify(seed ?? { items: {} });
+
+  return `import { directusAssetUrl, directusFileId } from "@/lib/dkit/client";
+
+const SEED = ${json} as const;
+
+function rows() {
+  return [...(SEED.items?.projects ?? [])] as any[];
+}
+
+export function projectImageUrl(project: any): string | null {
+  const id = directusFileId(project?.featured_image);
+  return id ? directusAssetUrl(id) : null;
+}
+
+export function getProjects(options: { status?: string | null; limit?: number } = {}) {
+  const status = options.status === null ? null : (options.status ?? "published");
+  let list = rows();
+  if (status !== null) list = list.filter((r) => r.status === status);
+  list.sort((a, b) => {
+    const sa = a.sort ?? 0;
+    const sb = b.sort ?? 0;
+    if (sa !== sb) return sa - sb;
+    return String(b.completed_on ?? "").localeCompare(String(a.completed_on ?? ""));
+  });
+  if (options.limit != null) list = list.slice(0, options.limit);
+  return list;
+}
+
+export function getProjectBySlug(slug: string, options: { status?: string | null } = {}) {
+  const status = options.status === null ? null : (options.status ?? "published");
+  return rows().find((r) => {
+    if (r.slug !== slug) return false;
+    if (status === null) return true;
+    return r.status === status;
+  }) ?? null;
+}
+
+export function getProjectById(id: string) {
+  return rows().find((r) => String(r.id) === id) ?? null;
+}
+`;
+}
+
+export function buildServicesMockSource(): string {
+  const seed = loadModuleSeed("services");
+  const json = JSON.stringify(seed ?? { items: {} });
+
+  return `import { directusAssetUrl, directusFileId } from "@/lib/dkit/client";
+
+const SEED = ${json} as const;
+
+function rows() {
+  return [...(SEED.items?.services ?? [])] as any[];
+}
+
+export function serviceImageUrl(service: any): string | null {
+  const id = directusFileId(service?.image);
+  return id ? directusAssetUrl(id) : null;
+}
+
+export function getServices(options: { status?: string | null; limit?: number } = {}) {
+  const status = options.status === null ? null : (options.status ?? "published");
+  let list = rows();
+  if (status !== null) list = list.filter((r) => r.status === status);
+  list.sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0) || String(a.title ?? "").localeCompare(String(b.title ?? "")));
+  if (options.limit != null) list = list.slice(0, options.limit);
+  return list;
+}
+
+export function getServiceBySlug(slug: string, options: { status?: string | null } = {}) {
+  const status = options.status === null ? null : (options.status ?? "published");
+  return rows().find((r) => {
+    if (r.slug !== slug) return false;
+    if (status === null) return true;
+    return r.status === status;
+  }) ?? null;
+}
+
+export function getServiceById(id: string) {
+  return rows().find((r) => String(r.id) === id) ?? null;
+}
+`;
+}
+
+export function buildTestimonialsMockSource(): string {
+  const seed = loadModuleSeed("testimonials");
+  const json = JSON.stringify(seed ?? { items: {} });
+
+  return `import { directusAssetUrl, directusFileId } from "@/lib/dkit/client";
+
+const SEED = ${json} as const;
+
+function rows() {
+  return [...(SEED.items?.testimonials ?? [])] as any[];
+}
+
+export function testimonialAvatarUrl(item: any): string | null {
+  const id = directusFileId(item?.avatar);
+  return id ? directusAssetUrl(id) : null;
+}
+
+export function getTestimonials(options: { status?: string | null; limit?: number } = {}) {
+  const status = options.status === null ? null : (options.status ?? "published");
+  let list = rows();
+  if (status !== null) list = list.filter((r) => r.status === status);
+  list.sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0) || String(a.author_name ?? "").localeCompare(String(b.author_name ?? "")));
+  if (options.limit != null) list = list.slice(0, options.limit);
+  return list;
+}
+
+export function getTestimonialById(id: string) {
+  return rows().find((r) => String(r.id) === id) ?? null;
+}
+`;
+}
+
+export function buildTeamMockSource(): string {
+  const seed = loadModuleSeed("team");
+  const json = JSON.stringify(seed ?? { items: {} });
+
+  return `import { directusAssetUrl, directusFileId } from "@/lib/dkit/client";
+
+const SEED = ${json} as const;
+
+function rows() {
+  return [...(SEED.items?.team_members ?? [])] as any[];
+}
+
+export function teamMemberPhotoUrl(member: any): string | null {
+  const id = directusFileId(member?.photo);
+  return id ? directusAssetUrl(id) : null;
+}
+
+export function getTeamMembers(options: { status?: string | null; limit?: number } = {}) {
+  const status = options.status === null ? null : (options.status ?? "published");
+  let list = rows();
+  if (status !== null) list = list.filter((r) => r.status === status);
+  list.sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0) || String(a.name ?? "").localeCompare(String(b.name ?? "")));
+  if (options.limit != null) list = list.slice(0, options.limit);
+  return list;
+}
+
+export function getTeamMemberBySlug(slug: string, options: { status?: string | null } = {}) {
+  const status = options.status === null ? null : (options.status ?? "published");
+  return rows().find((r) => {
+    if (r.slug !== slug) return false;
+    if (status === null) return true;
+    return r.status === status;
+  }) ?? null;
+}
+
+export function getTeamMemberById(id: string) {
+  return rows().find((r) => String(r.id) === id) ?? null;
+}
+`;
+}
+
+export function buildBookingMockSource(): string {
+  return `export type BookingFormState = { ok: boolean; error?: string };
+
+export async function createBookingSubmission(_input?: Record<string, unknown>) {
+  await new Promise((r) => setTimeout(r, 400));
+  return { ok: true as const, id: "preview" };
+}
+export async function submitBookingForm(
+  _prev: BookingFormState,
+  _formData: FormData,
+): Promise<BookingFormState> {
+  await new Promise((r) => setTimeout(r, 400));
+  return { ok: true };
+}
+`;
+}
+
+export function buildFaqMockSource(): string {
+  const seed = loadModuleSeed("faq");
+  const json = JSON.stringify(seed ?? { items: {} });
+
+  return `const SEED = ${json} as const;
+
+function rows() {
+  return [...(SEED.items?.faq_items ?? [])] as any[];
+}
+
+export function getFaqItems(options: {
+  status?: string | null;
+  limit?: number;
+  category?: string;
+} = {}) {
+  const status = options.status === null ? null : (options.status ?? "published");
+  let list = rows();
+  if (status !== null) list = list.filter((r) => r.status === status);
+  if (options.category) list = list.filter((r) => r.category === options.category);
+  list.sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0) || String(a.question ?? "").localeCompare(String(b.question ?? "")));
+  if (options.limit != null) list = list.slice(0, options.limit);
+  return list;
+}
+
+export function getFaqItemById(id: string) {
+  return rows().find((r) => String(r.id) === id) ?? null;
+}
+`;
+}
+
 export function buildPageBuilderMockSource(): string {
   return `export type PageBlock = {
   collection: string;
@@ -552,6 +759,12 @@ export function getNavItems(key: string, options: { status?: string | null; tree
 
 export function buildConfigMockSource(): string {
   return `export const collections = {
+  projects: "projects",
+  services: "services",
+  testimonials: "testimonials",
+  team_members: "team_members",
+  booking_requests: "booking_requests",
+  faq_items: "faq_items",
   block_hero: "block_hero",
   block_richtext: "block_richtext",
   block_cta: "block_cta",
@@ -565,6 +778,12 @@ export function buildConfigMockSource(): string {
 export function moduleBasePath(moduleId: string, fallback = "/") {
   if (moduleId === "blog") return "/blog";
   if (moduleId === "pages") return "/pages";
+  if (moduleId === "projects") return "/projects";
+  if (moduleId === "services") return "/services";
+  if (moduleId === "team") return "/team";
+  if (moduleId === "booking-form") return "/booking";
+  if (moduleId === "faq") return "/faq";
+  if (moduleId === "testimonials") return "/testimonials";
   return fallback;
 }
 
