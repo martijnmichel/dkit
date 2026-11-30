@@ -1,7 +1,7 @@
 import { getServices, serviceImageUrl } from "@/lib/dkit/services";
 import { joinModulePath, moduleBasePath } from "@/lib/dkit/config";
 
-/** Minimal kit — plain HTML card grid (no Tailwind / shadcn). */
+/** Minimal kit — uses shared .dkit-card / type primitives. */
 export async function ServiceListCards({
   basePath = moduleBasePath("services", "/services"),
 }: {
@@ -25,15 +25,6 @@ export async function ServiceListCards({
             grid-template-columns: 1fr 1fr;
           }
         }
-        .dkit-service-cards__card {
-          display: flex;
-          flex-direction: column;
-          border: 1px solid #ccc;
-          overflow: hidden;
-          color: inherit;
-          text-decoration: none;
-          height: 100%;
-        }
         .dkit-service-cards__media,
         .dkit-service-cards__placeholder {
           display: block;
@@ -49,12 +40,6 @@ export async function ServiceListCards({
           color: #bbb;
           font-size: 2rem;
         }
-        .dkit-service-cards__body {
-          display: flex;
-          flex-direction: column;
-          flex: 1;
-          padding: 0.75rem 1rem 1rem;
-        }
         .dkit-service-cards__title {
           margin: 0;
           font-size: 1.25rem;
@@ -63,24 +48,23 @@ export async function ServiceListCards({
           margin: 0.25rem 0 0;
           font-size: 0.875rem;
           font-weight: 600;
-          color: #0F766E;
+          color: var(--dkit-accent, #0F766E);
         }
         .dkit-service-cards__summary {
           margin: 0.75rem 0 0;
           flex: 1;
           font-size: 0.875rem;
-          color: #555;
+          color: var(--dkit-muted, #555);
         }
-        .dkit-service-cards__cta {
+        .dkit-card__body .dkit-link {
           margin-top: 1rem;
-          font-size: 0.875rem;
-          font-weight: 600;
         }
       `}</style>
 
       <header>
-        <h1>Services</h1>
-        <p>Browse offerings.</p>
+        <p className="dkit-label">What we offer</p>
+        <h1 className="dkit-headline">Services</h1>
+        <p className="dkit-subtitle">Browse offerings.</p>
       </header>
 
       {services.length === 0 ? (
@@ -92,7 +76,7 @@ export async function ServiceListCards({
             return (
               <li key={service.id}>
                 <a
-                  className="dkit-service-cards__card"
+                  className="dkit-card dkit-card--media"
                   href={joinModulePath(basePath, service.slug)}
                 >
                   {imageUrl ? (
@@ -110,7 +94,7 @@ export async function ServiceListCards({
                       ✦
                     </span>
                   )}
-                  <div className="dkit-service-cards__body">
+                  <div className="dkit-card__body">
                     <h2 className="dkit-service-cards__title">
                       {service.title}
                     </h2>
@@ -126,9 +110,7 @@ export async function ServiceListCards({
                     ) : (
                       <span className="dkit-service-cards__summary" />
                     )}
-                    <span className="dkit-service-cards__cta">
-                      Learn more →
-                    </span>
+                    <span className="dkit-link">Learn more →</span>
                   </div>
                 </a>
               </li>

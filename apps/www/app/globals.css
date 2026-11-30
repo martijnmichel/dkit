@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "../styles/dkit/prose.css";
+@import "../styles/dkit/minimal.css";
 
 /* From app/globals.css → repo packages/registry */
 @source "../../../packages/registry/blocks/**/*.{js,jsx,ts,tsx}";

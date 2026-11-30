@@ -1,7 +1,7 @@
 import { getProjects, projectImageUrl } from "@/lib/dkit/projects";
 import { joinModulePath, moduleBasePath } from "@/lib/dkit/config";
 
-/** Minimal kit — stacked list (no Tailwind). */
+/** Minimal kit — stacked list (shared type primitives). */
 export async function ProjectList({
   basePath = moduleBasePath("projects", "/projects"),
 }: {
@@ -21,7 +21,7 @@ export async function ProjectList({
           display: flex;
           gap: 1rem;
           padding: 1rem 0;
-          border-bottom: 1px solid #ddd;
+          border-bottom: 1px solid var(--dkit-border, #ddd);
         }
         .dkit-project-list > li:last-child {
           border-bottom: 0;
@@ -31,7 +31,6 @@ export async function ProjectList({
           width: 4rem;
           height: 4rem;
           object-fit: cover;
-          border-radius: 0.5rem;
         }
         .dkit-project-list__body {
           min-width: 0;
@@ -44,15 +43,17 @@ export async function ProjectList({
         .dkit-project-list__meta {
           margin: 0.5rem 0 0;
           font-size: 0.875rem;
-          color: #666;
+          color: var(--dkit-muted, #666);
         }
         .dkit-project-list__summary {
           margin: 0.5rem 0 0;
+          color: var(--dkit-muted, #555);
         }
       `}</style>
 
       <header>
-        <h1>Projects</h1>
+        <p className="dkit-label">Portfolio</p>
+        <h1 className="dkit-headline">Projects</h1>
       </header>
 
       {projects.length === 0 ? (

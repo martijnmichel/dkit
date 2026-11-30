@@ -72,10 +72,14 @@ export default function UiKitsPage() {
 
         <DocsSection id="minimal" title="minimal" icon={Code2}>
           <p>
-            Plain semantic HTML plus <code>.dkit-prose</code> for rich text. No
-            shadcn install and no Tailwind Preflight — forms and buttons keep
-            the browser defaults. Every current block includes a minimal
-            variant.
+            Plain semantic HTML plus shared styles:{" "}
+            <code>.dkit-prose</code> for rich text, and{" "}
+            <code>styles/dkit/minimal.css</code> primitives (
+            <code>.dkit-card</code>, <code>.dkit-label</code>,{" "}
+            <code>.dkit-headline</code>, <code>.dkit-subtitle</code>,{" "}
+            <code>.dkit-link</code>). No shadcn install and no Tailwind
+            Preflight — forms and buttons keep the browser defaults. Every
+            current block includes a minimal variant.
           </p>
         </DocsSection>
 

@@ -1,7 +1,7 @@
 import { getServices, serviceImageUrl } from "@/lib/dkit/services";
 import { joinModulePath, moduleBasePath } from "@/lib/dkit/config";
 
-/** Minimal kit — stacked list (no Tailwind). */
+/** Minimal kit — stacked list (shared type primitives). */
 export async function ServiceList({
   basePath = moduleBasePath("services", "/services"),
 }: {
@@ -21,7 +21,7 @@ export async function ServiceList({
           display: flex;
           gap: 1rem;
           padding: 1rem 0;
-          border-bottom: 1px solid #ddd;
+          border-bottom: 1px solid var(--dkit-border, #ddd);
         }
         .dkit-service-list > li:last-child {
           border-bottom: 0;
@@ -31,7 +31,6 @@ export async function ServiceList({
           width: 4rem;
           height: 4rem;
           object-fit: cover;
-          border-radius: 0.5rem;
         }
         .dkit-service-list__body {
           min-width: 0;
@@ -45,15 +44,17 @@ export async function ServiceList({
           margin: 0.5rem 0 0;
           font-size: 0.875rem;
           font-weight: 600;
-          color: #0F766E;
+          color: var(--dkit-accent, #0F766E);
         }
         .dkit-service-list__summary {
           margin: 0.5rem 0 0;
+          color: var(--dkit-muted, #555);
         }
       `}</style>
 
       <header>
-        <h1>Services</h1>
+        <p className="dkit-label">What we offer</p>
+        <h1 className="dkit-headline">Services</h1>
       </header>
 
       {services.length === 0 ? (

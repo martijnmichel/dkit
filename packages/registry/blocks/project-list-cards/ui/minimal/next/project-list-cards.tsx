@@ -1,7 +1,7 @@
 import { getProjects, projectImageUrl } from "@/lib/dkit/projects";
 import { joinModulePath, moduleBasePath } from "@/lib/dkit/config";
 
-/** Minimal kit — plain HTML card grid (no Tailwind / shadcn). */
+/** Minimal kit — uses shared .dkit-card / type primitives. */
 export async function ProjectListCards({
   basePath = moduleBasePath("projects", "/projects"),
 }: {
@@ -25,15 +25,6 @@ export async function ProjectListCards({
             grid-template-columns: 1fr 1fr;
           }
         }
-        .dkit-project-cards__card {
-          display: flex;
-          flex-direction: column;
-          border: 1px solid #ccc;
-          overflow: hidden;
-          color: inherit;
-          text-decoration: none;
-          height: 100%;
-        }
         .dkit-project-cards__media,
         .dkit-project-cards__placeholder {
           display: block;
@@ -49,16 +40,10 @@ export async function ProjectListCards({
           color: #bbb;
           font-size: 2rem;
         }
-        .dkit-project-cards__body {
-          display: flex;
-          flex-direction: column;
-          flex: 1;
-          padding: 0.75rem 1rem 1rem;
-        }
         .dkit-project-cards__meta {
           margin: 0 0 0.25rem;
           font-size: 0.875rem;
-          color: #666;
+          color: var(--dkit-muted, #666);
         }
         .dkit-project-cards__title {
           margin: 0;
@@ -68,18 +53,17 @@ export async function ProjectListCards({
           margin: 0.75rem 0 0;
           flex: 1;
           font-size: 0.875rem;
-          color: #555;
+          color: var(--dkit-muted, #555);
         }
-        .dkit-project-cards__cta {
+        .dkit-card__body .dkit-link {
           margin-top: 1rem;
-          font-size: 0.875rem;
-          font-weight: 600;
         }
       `}</style>
 
       <header>
-        <h1>Projects</h1>
-        <p>Browse work.</p>
+        <p className="dkit-label">Portfolio</p>
+        <h1 className="dkit-headline">Projects</h1>
+        <p className="dkit-subtitle">Browse work.</p>
       </header>
 
       {projects.length === 0 ? (
@@ -91,7 +75,7 @@ export async function ProjectListCards({
             return (
               <li key={project.id}>
                 <a
-                  className="dkit-project-cards__card"
+                  className="dkit-card dkit-card--media"
                   href={joinModulePath(basePath, project.slug)}
                 >
                   {imageUrl ? (
@@ -109,7 +93,7 @@ export async function ProjectListCards({
                       ◇
                     </span>
                   )}
-                  <div className="dkit-project-cards__body">
+                  <div className="dkit-card__body">
                     {project.client || project.location ? (
                       <p className="dkit-project-cards__meta">
                         {[project.client, project.location]
@@ -127,9 +111,7 @@ export async function ProjectListCards({
                     ) : (
                       <span className="dkit-project-cards__summary" />
                     )}
-                    <span className="dkit-project-cards__cta">
-                      View project →
-                    </span>
+                    <span className="dkit-link">View project →</span>
                   </div>
                 </a>
               </li>

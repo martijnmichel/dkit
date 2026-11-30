@@ -1,0 +1,83 @@
+/**
+ * Shared minimal-kit primitives for dkit UI blocks.
+ * Import once in your app CSS (alongside prose.css). Override tokens below
+ * to match your brand.
+ *
+ * Uses shadcn CSS variables when present (--foreground, --muted-foreground,
+ * --primary, --border) with sensible fallbacks for bare projects.
+ *
+ * Classes: .dkit-card, .dkit-card--media, .dkit-card__body,
+ * .dkit-label, .dkit-headline, .dkit-subtitle, .dkit-link
+ */
+
+:root {
+  --dkit-fg: var(--foreground, #1c1917);
+  --dkit-muted: var(--muted-foreground, #78716c);
+  --dkit-accent: var(--primary, #0f766e);
+  --dkit-border: var(--border, #ddd);
+  --dkit-border-hover: color-mix(in oklab, var(--dkit-fg) 35%, transparent);
+}
+
+.dkit-card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  margin: 0;
+  padding: 1.5rem;
+  border: 1px solid var(--dkit-border);
+  border-radius: 0;
+  color: inherit;
+  text-decoration: none;
+  background: transparent;
+}
+
+.dkit-card:hover {
+  border-color: var(--dkit-border-hover, #999);
+}
+
+.dkit-card--media {
+  padding: 0;
+  overflow: hidden;
+}
+
+.dkit-card__body {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 0.75rem 1rem 1rem;
+  min-width: 0;
+}
+
+.dkit-label {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--dkit-accent);
+}
+
+.dkit-headline {
+  margin: 0.5rem 0 0;
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: var(--dkit-fg);
+  line-height: 1.2;
+}
+
+.dkit-subtitle {
+  margin: 0.5rem 0 0;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--dkit-muted);
+}
+
+.dkit-link {
+  color: var(--dkit-accent);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}

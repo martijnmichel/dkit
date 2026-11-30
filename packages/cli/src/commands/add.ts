@@ -62,6 +62,10 @@ import {
 import { writeModuleUiEntry } from "../lib/write-ui-entry.js";
 import { DKIT_PROSE_REL, writeSharedProse } from "../lib/write-prose.js";
 import {
+  DKIT_MINIMAL_REL,
+  writeSharedMinimal,
+} from "../lib/write-minimal.js";
+import {
   applyPageBuilderCompanions,
   writePageBuilderPeers,
 } from "../lib/page-builder-companions.js";
@@ -581,8 +585,16 @@ export function addCommand(): Command {
                 `Import once: @import "../${DKIT_PROSE_REL.replace(/\\/g, "/")}"; (adjust path) — use class "dkit-prose" on rich text`,
               );
             }
+            const minimal = writeSharedMinimal(projectRoot, true);
+            if (minimal.written) {
+              p.log.step(`wrote ${minimal.written}`);
+              p.log.info(
+                `Import once: @import "../${DKIT_MINIMAL_REL.replace(/\\/g, "/")}"; (adjust path) — use .dkit-card / .dkit-label / …`,
+              );
+            }
           } else if (opts.dryRun && pendingBlocks.length) {
             p.log.info(`ui: would write ${DKIT_PROSE_REL}`);
+            p.log.info(`ui: would write ${DKIT_MINIMAL_REL}`);
           }
 
           for (const block of pendingBlocks) {

@@ -214,7 +214,7 @@ export function initCommand(): Command {
               {
                 value: "minimal" as const,
                 label: "Minimal",
-                hint: "semantic HTML + dkit-prose only",
+                hint: "semantic HTML + dkit-prose / dkit-card",
               },
             ],
             initialValue: "shadcn" as UiAdapter,
@@ -409,7 +409,7 @@ async function finishInit(args: {
       ? args.framework === "nuxt"
         ? "UI kit shadcn: dkit add will auto-install missing shadcn-vue components."
         : "UI kit shadcn: dkit add will auto-install missing shadcn/ui components."
-      : "Minimal kit: semantic HTML + dkit-prose (blocks fall back if they only ship shadcn).";
+      : "Minimal kit: semantic HTML + dkit-prose / dkit-card (blocks fall back if they only ship shadcn).";
 
   p.note(
     [

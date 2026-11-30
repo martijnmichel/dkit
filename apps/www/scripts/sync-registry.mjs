@@ -8,6 +8,8 @@ const dest = path.resolve(here, "../public/r");
 const previewDest = path.resolve(here, "../public/preview");
 const proseSrc = path.join(src, "shared", "prose.css");
 const proseDest = path.resolve(here, "../styles/dkit/prose.css");
+const minimalSrc = path.join(src, "shared", "minimal.css");
+const minimalDest = path.resolve(here, "../styles/dkit/minimal.css");
 
 function copyDir(from, to, { jsonOnly = false } = {}) {
   fs.mkdirSync(to, { recursive: true });
@@ -48,6 +50,10 @@ syncPreviewAssets();
 if (fs.existsSync(proseSrc)) {
   fs.mkdirSync(path.dirname(proseDest), { recursive: true });
   fs.copyFileSync(proseSrc, proseDest);
+}
+if (fs.existsSync(minimalSrc)) {
+  fs.mkdirSync(path.dirname(minimalDest), { recursive: true });
+  fs.copyFileSync(minimalSrc, minimalDest);
 }
 
 console.log(`Synced registry → ${dest}`);

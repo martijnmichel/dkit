@@ -1,7 +1,7 @@
 import { getTeamMembers, teamMemberPhotoUrl } from "@/lib/dkit/team";
 import { joinModulePath, moduleBasePath } from "@/lib/dkit/config";
 
-/** Minimal kit — plain HTML card grid (no Tailwind / shadcn). */
+/** Minimal kit — uses shared .dkit-card / type primitives. */
 export async function TeamListCards({
   basePath = moduleBasePath("team", "/team"),
 }: {
@@ -16,10 +16,6 @@ export async function TeamListCards({
           text-align: center;
           margin-bottom: 2rem;
         }
-        .dkit-team-cards-header h2 {
-          margin: 0;
-          font-size: 1.75rem;
-        }
         .dkit-team-cards {
           display: grid;
           grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
@@ -28,22 +24,12 @@ export async function TeamListCards({
           margin: 0;
           padding: 0;
         }
-        .dkit-team-cards__card {
-          display: flex;
-          flex-direction: column;
+        .dkit-team-cards .dkit-card {
           align-items: center;
           text-align: center;
-          border: 1px solid #ddd;
-          border-radius: 0.75rem;
-          padding: 1.5rem;
-          color: inherit;
-          text-decoration: none;
-          height: 100%;
         }
-        .dkit-team-cards__card:hover {
-          border-color: #999;
-        }
-        .dkit-team-cards__photo {
+        .dkit-team-cards__photo,
+        .dkit-team-cards__initial {
           width: 6rem;
           height: 6rem;
           border-radius: 9999px;
@@ -51,16 +37,12 @@ export async function TeamListCards({
           margin-bottom: 1rem;
         }
         .dkit-team-cards__initial {
-          width: 6rem;
-          height: 6rem;
-          border-radius: 9999px;
-          background: #eee;
           display: flex;
           align-items: center;
           justify-content: center;
+          background: #eee;
           font-weight: 700;
           font-size: 1.5rem;
-          margin-bottom: 1rem;
         }
         .dkit-team-cards__name {
           margin: 0;
@@ -69,18 +51,19 @@ export async function TeamListCards({
         .dkit-team-cards__role {
           margin: 0.25rem 0 0;
           font-size: 0.875rem;
-          color: #0F766E;
+          color: var(--dkit-accent, #0F766E);
         }
         .dkit-team-cards__bio {
           margin: 0.75rem 0 0;
           font-size: 0.875rem;
-          color: #666;
+          color: var(--dkit-muted, #666);
           line-height: 1.5;
         }
       `}</style>
 
       <div className="dkit-team-cards-header">
-        <h2>Meet the people behind the product</h2>
+        <p className="dkit-label">Our team</p>
+        <h2 className="dkit-headline">Meet the people behind the product</h2>
       </div>
 
       {members.length === 0 ? (
@@ -93,7 +76,7 @@ export async function TeamListCards({
               <li key={member.id}>
                 <a
                   href={joinModulePath(basePath, member.slug)}
-                  className="dkit-team-cards__card"
+                  className="dkit-card"
                 >
                   {photoUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element

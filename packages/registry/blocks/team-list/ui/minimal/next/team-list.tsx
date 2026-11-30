@@ -1,7 +1,7 @@
 import { getTeamMembers, teamMemberPhotoUrl } from "@/lib/dkit/team";
 import { joinModulePath, moduleBasePath } from "@/lib/dkit/config";
 
-/** Minimal kit — stacked list (no Tailwind). */
+/** Minimal kit — stacked list (shared type primitives). */
 export async function TeamList({
   basePath = moduleBasePath("team", "/team"),
 }: {
@@ -21,7 +21,7 @@ export async function TeamList({
           display: flex;
           gap: 1rem;
           padding: 1rem 0;
-          border-bottom: 1px solid #ddd;
+          border-bottom: 1px solid var(--dkit-border, #ddd);
         }
         .dkit-team-list > li:last-child {
           border-bottom: 0;
@@ -53,17 +53,18 @@ export async function TeamList({
         .dkit-team-list__role {
           margin: 0.25rem 0 0;
           font-size: 0.875rem;
-          color: #0F766E;
+          color: var(--dkit-accent, #0F766E);
         }
         .dkit-team-list__bio {
           margin: 0.5rem 0 0;
           font-size: 0.875rem;
-          color: #555;
+          color: var(--dkit-muted, #555);
         }
       `}</style>
 
       <header>
-        <h1>Team</h1>
+        <p className="dkit-label">Our team</p>
+        <h1 className="dkit-headline">Team</h1>
       </header>
 
       {members.length === 0 ? (
