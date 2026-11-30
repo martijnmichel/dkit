@@ -6,8 +6,14 @@ import {
   readItem,
   readItems,
 } from "@/lib/dkit/client";
-import { collections, defaultLocale } from "@/lib/dkit/config";
-import { getRequestLocale } from "@/lib/dkit/locale";
+import { collections } from "@/lib/dkit/config";
+import {
+  isUsableTranslation,
+  pickTranslation,
+  requireLocaleTranslation,
+  resolveLocale,
+  translationsDeepFilter,
+} from "@/lib/dkit/i18n";
 import type {
   BlogAuthor,
   BlogAuthorTranslation,
@@ -36,34 +42,6 @@ export type {
   PostsCategoriesRow,
 } from "./types";
 
-/* ── locale helpers ── */
-
-function pickTranslation<
-  T extends { languages_code?: string | { code?: string } },
->(rows: T[] | null | undefined, locale: string): T | undefined {
-  if (!Array.isArray(rows) || rows.length === 0) return undefined;
-  return (
-    rows.find((r) => {
-      const code =
-        typeof r.languages_code === "string"
-          ? r.languages_code
-          : r.languages_code?.code;
-      return code === locale;
-    }) ?? rows[0]
-  );
-}
-
-async function resolveLocale(explicit?: string | null): Promise<string> {
-  if (explicit) return explicit;
-  try {
-    const req = await getRequestLocale();
-    if (req) return req;
-  } catch {
-    /* locale helper unavailable */
-  }
-  return defaultLocale;
-}
-
 /* ── flatten helpers ── */
 
 type JunctionCategory = {
@@ -74,11 +52,13 @@ type JunctionCategory = {
 function flattenPost(
   row: Record<string, unknown>,
   locale: string,
-): BlogPost {
+): BlogPost | null {
   const trans = pickTranslation(
     row.translations as BlogPostTranslation[] | undefined,
     locale,
   );
+  if (!isUsableTranslation(trans)) return null;
+
   let author: BlogPost["author"] = row.author as BlogPost["author"];
   if (author && typeof author === "object") {
     author = flattenAuthor(author as unknown as Record<string, unknown>, locale);
@@ -86,29 +66,34 @@ function flattenPost(
   const rawCategories = row.categories;
   let categories: BlogPost["categories"] = null;
   if (Array.isArray(rawCategories)) {
-    categories = rawCategories.map((item) => {
-      if (!item || typeof item !== "object") return item as string;
+    const out: BlogCategory[] = [];
+    for (const item of rawCategories) {
+      if (!item || typeof item !== "object") continue;
       if ("title" in item && "id" in item && !("translations" in item)) {
-        return item as BlogCategory;
+        if ((item as BlogCategory).title && (item as BlogCategory).slug) {
+          out.push(item as BlogCategory);
+        }
+        continue;
       }
       const related =
         "categories_id" in item
           ? (item as JunctionCategory).categories_id
           : item;
       if (related && typeof related === "object") {
-        return flattenCategory(
+        const flat = flattenCategory(
           related as unknown as Record<string, unknown>,
           locale,
         );
+        if (flat) out.push(flat);
       }
-      return related as string;
-    }) as BlogPost["categories"];
+    }
+    categories = out;
   }
   return {
     id: row.id as string,
     status: row.status as BlogPost["status"],
-    title: trans?.title ?? "",
-    slug: trans?.slug ?? "",
+    title: trans!.title!,
+    slug: trans!.slug!,
     excerpt: trans?.excerpt ?? null,
     body: trans?.body ?? null,
     published_at: (row.published_at as string | null) ?? null,
@@ -121,15 +106,16 @@ function flattenPost(
 function flattenCategory(
   row: Record<string, unknown>,
   locale: string,
-): BlogCategory {
+): BlogCategory | null {
   const trans = pickTranslation(
     row.translations as BlogCategoryTranslation[] | undefined,
     locale,
   );
+  if (!isUsableTranslation(trans)) return null;
   return {
     id: row.id as string,
-    title: trans?.title ?? "",
-    slug: trans?.slug ?? "",
+    title: trans!.title!,
+    slug: trans!.slug!,
   };
 }
 
@@ -254,10 +240,6 @@ function queryLimit(limit: number | undefined): number | undefined {
   return typeof limit === "number" && Number.isFinite(limit) ? limit : undefined;
 }
 
-function translationsFilter(locale: string) {
-  return { languages_code: { _eq: locale } };
-}
-
 /** Posts, newest first. Defaults to status=published. */
 export async function getBlogPosts(
   options: GetBlogPostsOptions = {},
@@ -272,8 +254,8 @@ export async function getBlogPosts(
   }
   const locale = await resolveLocale(options.locale);
   const status = statusFilter(options.status);
-  const and: Record<string, unknown>[] = [];
-  if (status) and.push(status);
+  const and: Record<string, unknown>[] = [requireLocaleTranslation(locale)];
+  if (status) and.unshift(status);
   if (options.category) {
     and.push({
       categories: {
@@ -292,16 +274,16 @@ export async function getBlogPosts(
   try {
     const rows = await client.request(
       readItems(collections.posts, {
-        filter: and.length ? { _and: and } : undefined,
-        deep: { translations: { _filter: translationsFilter(locale) } } as Record<string, unknown>,
+        filter: { _and: and },
+        deep: translationsDeepFilter(locale),
         fields: [...POST_LIST_FIELDS],
         sort: options.sort ?? ["-published_at"],
         ...(limit !== undefined ? { limit } : {}),
       }),
     );
-    return (rows as Record<string, unknown>[]).map((r) =>
-      flattenPost(r, locale),
-    );
+    return (rows as Record<string, unknown>[])
+      .map((r) => flattenPost(r, locale))
+      .filter((p): p is BlogPost => p != null);
   } catch (err) {
     dkitQueryFailed(
       `getBlogPosts failed (collection=${collections.posts})`,
@@ -329,6 +311,7 @@ export async function getBlogPostBySlug(
         _and: [
           { languages_code: { _eq: locale } },
           { slug: { _eq: slug } },
+          { title: { _nempty: true } },
         ],
       },
     },
@@ -338,6 +321,7 @@ export async function getBlogPostBySlug(
     const rows = await client.request(
       readItems(collections.posts, {
         filter: { _and: and },
+        deep: translationsDeepFilter(locale),
         fields: [...POST_DETAIL_FIELDS],
         limit: 1,
       }),
@@ -362,12 +346,18 @@ export async function getBlogPostById(
   if (!collections.posts) return null;
   const locale = await resolveLocale(options.locale);
   try {
-    const row = await client.request(
-      readItem(collections.posts, id, {
+    const rows = await client.request(
+      readItems(collections.posts, {
+        filter: {
+          _and: [{ id: { _eq: id } }, requireLocaleTranslation(locale)],
+        },
+        deep: translationsDeepFilter(locale),
         fields: [...POST_DETAIL_FIELDS],
+        limit: 1,
       }),
     );
-    return row ? flattenPost(row as Record<string, unknown>, locale) : null;
+    const row = (rows as Record<string, unknown>[])[0];
+    return row ? flattenPost(row, locale) : null;
   } catch (err) {
     dkitQueryFailed(`getBlogPostById(${id}) failed`, err);
     return null;
@@ -388,7 +378,7 @@ export async function getBlogAuthors(
     const rows = await client.request(
       readItems(collections.authors, {
         filter: status,
-        deep: { translations: { _filter: translationsFilter(locale) } } as Record<string, unknown>,
+        deep: translationsDeepFilter(locale),
         fields: [...AUTHOR_FIELDS],
         sort: options.sort ?? ["name"],
         ...(limit !== undefined ? { limit } : {}),
@@ -454,7 +444,7 @@ export async function getBlogAuthorById(
   }
 }
 
-/** Categories, by title. */
+/** Categories that have a title+slug for the active locale. */
 export async function getBlogCategories(
   options: GetBlogCategoriesOptions = {},
 ): Promise<BlogCategory[]> {
@@ -466,14 +456,15 @@ export async function getBlogCategories(
   try {
     const rows = await client.request(
       readItems(collections.categories, {
-        deep: { translations: { _filter: translationsFilter(locale) } } as Record<string, unknown>,
+        filter: requireLocaleTranslation(locale),
+        deep: translationsDeepFilter(locale),
         fields: [...CATEGORY_FIELDS],
         ...(limit !== undefined ? { limit } : {}),
       }),
     );
-    return (rows as Record<string, unknown>[]).map((r) =>
-      flattenCategory(r, locale),
-    );
+    return (rows as Record<string, unknown>[])
+      .map((r) => flattenCategory(r, locale))
+      .filter((c): c is BlogCategory => c != null);
   } catch (err) {
     dkitQueryFailed(
       `getBlogCategories failed (collection=${collections.categories})`,
@@ -499,9 +490,11 @@ export async function getBlogCategoryBySlug(
             _and: [
               { languages_code: { _eq: locale } },
               { slug: { _eq: slug } },
+              { title: { _nempty: true } },
             ],
           },
         },
+        deep: translationsDeepFilter(locale),
         fields: [...CATEGORY_FIELDS],
         limit: 1,
       }),
@@ -523,12 +516,18 @@ export async function getBlogCategoryById(
   if (!collections.categories) return null;
   const locale = await resolveLocale(options.locale);
   try {
-    const row = await client.request(
-      readItem(collections.categories, id, {
+    const rows = await client.request(
+      readItems(collections.categories, {
+        filter: {
+          _and: [{ id: { _eq: id } }, requireLocaleTranslation(locale)],
+        },
+        deep: translationsDeepFilter(locale),
         fields: [...CATEGORY_FIELDS],
+        limit: 1,
       }),
     );
-    return row ? flattenCategory(row as Record<string, unknown>, locale) : null;
+    const row = (rows as Record<string, unknown>[])[0];
+    return row ? flattenCategory(row, locale) : null;
   } catch (err) {
     dkitQueryFailed(`getBlogCategoryById(${id}) failed`, err);
     return null;

@@ -4,47 +4,31 @@ import {
   readItem,
   readItems,
 } from "@/lib/dkit/client";
-import { collections, defaultLocale } from "@/lib/dkit/config";
-import { getRequestLocale } from "@/lib/dkit/locale";
+import { collections } from "@/lib/dkit/config";
+import {
+  isUsableTranslation,
+  pickTranslation,
+  requireLocaleTranslation,
+  resolveLocale,
+  translationsDeepFilter,
+} from "@/lib/dkit/i18n";
 import type { FaqItem, FaqItemTranslation, GetFaqItemsOptions } from "./types";
 
 export type { FaqItem, FaqItemTranslation, GetFaqItemsOptions } from "./types";
 
-function pickTranslation<
-  T extends { languages_code?: string | { code?: string } },
->(rows: T[] | null | undefined, locale: string): T | undefined {
-  if (!Array.isArray(rows) || rows.length === 0) return undefined;
-  return (
-    rows.find((r) => {
-      const code =
-        typeof r.languages_code === "string"
-          ? r.languages_code
-          : r.languages_code?.code;
-      return code === locale;
-    }) ?? rows[0]
-  );
-}
-
-async function resolveLocale(explicit?: string | null): Promise<string> {
-  if (explicit) return explicit;
-  try {
-    const req = await getRequestLocale();
-    if (req) return req;
-  } catch {}
-  return defaultLocale;
-}
-
-function flattenFaqItem(row: Record<string, unknown>, locale: string): FaqItem {
+function flattenFaqItem(row: Record<string, unknown>, locale: string): FaqItem | null {
   const trans = pickTranslation(
     row.translations as FaqItemTranslation[] | undefined,
     locale,
   );
+  if (!isUsableTranslation(trans, ["question", "answer"])) return null;
+
   return {
     id: row.id as string,
     status: row.status as FaqItem["status"],
     sort: (row.sort as number | null) ?? null,
-    question: trans?.question ?? "",
-    answer: trans?.answer ?? "",
+    question: trans!.question!,
+    answer: trans!.answer!,
     category: trans?.category ?? null,
   };
 }
@@ -65,10 +49,6 @@ function queryLimit(limit: number | undefined): number | undefined {
   return typeof limit === "number" && Number.isFinite(limit) ? limit : undefined;
 }
 
-function translationsFilter(locale: string) {
-  return { languages_code: { _eq: locale } };
-}
-
 /** FAQ items, ordered by sort then question. Defaults to status=published. */
 export async function getFaqItems(
   options: GetFaqItemsOptions = {},
@@ -83,8 +63,10 @@ export async function getFaqItems(
   }
   const locale = await resolveLocale(options.locale);
   const status = statusFilter(options.status);
-  const and: Record<string, unknown>[] = [];
-  if (status) and.push(status);
+  const and: Record<string, unknown>[] = [
+    requireLocaleTranslation(locale, ["question", "answer"]),
+  ];
+  if (status) and.unshift(status);
   if (options.category) {
     and.push({
       translations: {
@@ -99,14 +81,16 @@ export async function getFaqItems(
   try {
     const rows = await client.request(
       readItems(collections.faq_items, {
-        filter: and.length ? { _and: and } : undefined,
-        deep: { translations: { _filter: translationsFilter(locale) } } as Record<string, unknown>,
+        filter: { _and: and },
+        deep: translationsDeepFilter(locale),
         fields: [...FAQ_FIELDS],
         sort: options.sort ?? ["sort", "question"],
         ...(limit !== undefined ? { limit } : {}),
       }),
     );
-    return (rows as Record<string, unknown>[]).map((r) => flattenFaqItem(r, locale));
+    return (rows as Record<string, unknown>[])
+      .map((r) => flattenFaqItem(r, locale))
+      .filter((f): f is FaqItem => f != null);
   } catch (err) {
     dkitQueryFailed(`getFaqItems failed (collection=${collections.faq_items})`, err);
     return [];
@@ -122,12 +106,21 @@ export async function getFaqItemById(
   if (!collections.faq_items) return null;
   const locale = await resolveLocale(options.locale);
   try {
-    const row = await client.request(
-      readItem(collections.faq_items, id, {
+    const rows = await client.request(
+      readItems(collections.faq_items, {
+        filter: {
+          _and: [
+            { id: { _eq: id } },
+            requireLocaleTranslation(locale, ["question", "answer"]),
+          ],
+        },
+        deep: translationsDeepFilter(locale),
         fields: [...FAQ_FIELDS],
+        limit: 1,
       }),
     );
-    return row ? flattenFaqItem(row as Record<string, unknown>, locale) : null;
+    const row = (rows as Record<string, unknown>[])[0];
+    return row ? flattenFaqItem(row, locale) : null;
   } catch (err) {
     dkitQueryFailed(`getFaqItemById(${id}) failed`, err);
     return null;

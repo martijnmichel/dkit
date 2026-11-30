@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { DkitProjectConfig, LocaleAdapter } from "@dkit/shared";
 import { resolveAliasPath } from "./paths.js";
+import { writeI18nHelpers } from "./write-i18n.js";
 
 function adapterBody(adapter: LocaleAdapter): string {
   switch (adapter) {
@@ -22,7 +23,10 @@ function adapterBody(adapter: LocaleAdapter): string {
   }
 }
 
-/** Write editable lib/dkit/locale.ts from project localeAdapter. */
+/**
+ * Write locale adapter + shared content i18n helpers.
+ * Returns the locale.ts path (primary); also writes lib/dkit/i18n.ts.
+ */
 export function writeLocaleBridge(
   projectRoot: string,
   config: DkitProjectConfig,
@@ -44,5 +48,6 @@ ${adapterBody(adapter)}
 `;
 
   fs.writeFileSync(file, contents, "utf8");
+  writeI18nHelpers(projectRoot, config);
   return file;
 }

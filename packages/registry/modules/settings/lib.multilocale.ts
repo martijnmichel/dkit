@@ -6,7 +6,10 @@ import {
   readSingleton,
 } from "@/lib/dkit/client";
 import { collections, defaultLocale } from "@/lib/dkit/config";
-import { getRequestLocale } from "@/lib/dkit/locale";
+import {
+  pickTranslation,
+  resolveLocale,
+} from "@/lib/dkit/i18n";
 import type {
   BuildSiteMetadataOptions,
   GetSettingsOptions,
@@ -29,25 +32,17 @@ export type {
   SiteSocialPlatform,
 } from "./types";
 
-function pickTranslation<T extends { languages_code?: string | { code?: string } }>(
-  rows: T[] | null | undefined, locale: string,
-): T | undefined {
-  if (!Array.isArray(rows) || rows.length === 0) return undefined;
-  return rows.find((r) => { const c = typeof r.languages_code === "string" ? r.languages_code : r.languages_code?.code; return c === locale; }) ?? rows[0];
-}
-
-async function resolveLocale(explicit?: string | null): Promise<string> {
-  if (explicit) return explicit;
-  try { const r = await getRequestLocale(); if (r) return r; } catch {}
-  return defaultLocale;
-}
-
 function flattenSettings(row: Record<string, unknown>, locale: string): SiteSettings {
   const trans = pickTranslation(row.translations as SiteSettingsTranslation[] | undefined, locale);
+  // Settings singleton: fall back to defaultLocale for site brand chrome when requested locale missing
+  const defaultTrans = locale !== defaultLocale
+    ? pickTranslation(row.translations as SiteSettingsTranslation[] | undefined, defaultLocale)
+    : undefined;
+  
   return {
     id: row.id as string,
-    site_name: trans?.site_name ?? "",
-    tagline: trans?.tagline ?? null,
+    site_name: trans?.site_name ?? defaultTrans?.site_name ?? "",
+    tagline: trans?.tagline ?? defaultTrans?.tagline ?? null,
     logo: row.logo as SiteSettings["logo"],
     favicon: row.favicon as SiteSettings["favicon"],
     og_image: row.og_image as SiteSettings["og_image"],

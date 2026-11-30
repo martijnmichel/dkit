@@ -6,22 +6,15 @@ import {
   readItem,
   readItems,
 } from "@/lib/dkit/client";
-import { collections, defaultLocale } from "@/lib/dkit/config";
-import { getRequestLocale } from "@/lib/dkit/locale";
+import { collections } from "@/lib/dkit/config";
+import {
+  pickTranslation,
+  resolveLocale,
+  translationsDeepFilter,
+} from "@/lib/dkit/i18n";
 import type { GetTeamMemberBySlugOptions, GetTeamMembersOptions, TeamMember, TeamMemberTranslation } from "./types";
 
 export type { DirectusFileRef, GetTeamMemberBySlugOptions, GetTeamMembersOptions, TeamMember, TeamMemberTranslation } from "./types";
-
-function pickTranslation<T extends { languages_code?: string | { code?: string } }>(rows: T[] | null | undefined, locale: string): T | undefined {
-  if (!Array.isArray(rows) || rows.length === 0) return undefined;
-  return rows.find((r) => { const c = typeof r.languages_code === "string" ? r.languages_code : r.languages_code?.code; return c === locale; }) ?? rows[0];
-}
-
-async function resolveLocale(explicit?: string | null): Promise<string> {
-  if (explicit) return explicit;
-  try { const r = await getRequestLocale(); if (r) return r; } catch {}
-  return defaultLocale;
-}
 
 function flattenTeamMember(row: Record<string, unknown>, locale: string): TeamMember {
   const trans = pickTranslation(row.translations as TeamMemberTranslation[] | undefined, locale);
@@ -59,7 +52,7 @@ export async function getTeamMembers(options: GetTeamMembersOptions = {}): Promi
   try {
     const rows = await client.request(readItems(collections.team_members, {
       filter: status,
-      deep: { translations: { _filter: { languages_code: { _eq: locale } } } } as Record<string, unknown>,
+      deep: translationsDeepFilter(locale),
       fields: [...TEAM_MEMBER_FIELDS], sort: options.sort ?? ["sort", "name"],
       ...(limit !== undefined ? { limit } : {}),
     }));
@@ -75,7 +68,12 @@ export async function getTeamMemberBySlug(slug: string, options: GetTeamMemberBy
   const and: Record<string, unknown>[] = [{ slug: { _eq: slug } }];
   if (status) and.unshift(status);
   try {
-    const rows = await client.request(readItems(collections.team_members, { filter: { _and: and }, fields: [...TEAM_MEMBER_FIELDS], limit: 1 }));
+    const rows = await client.request(readItems(collections.team_members, {
+      filter: { _and: and },
+      deep: translationsDeepFilter(locale),
+      fields: [...TEAM_MEMBER_FIELDS],
+      limit: 1,
+    }));
     const row = (rows as Record<string, unknown>[])[0]; return row ? flattenTeamMember(row, locale) : null;
   } catch (err) { dkitQueryFailed(`getTeamMemberBySlug(${slug}) failed`, err); return null; }
 }
@@ -84,7 +82,9 @@ export async function getTeamMemberById(id: string, options: GetTeamMemberBySlug
   const client = getDirectus(); if (!client) return null; if (!collections.team_members) return null;
   const locale = await resolveLocale(options.locale);
   try {
-    const row = await client.request(readItem(collections.team_members, id, { fields: [...TEAM_MEMBER_FIELDS] }));
+    const row = await client.request(readItem(collections.team_members, id, {
+      fields: [...TEAM_MEMBER_FIELDS],
+    }));
     return row ? flattenTeamMember(row as Record<string, unknown>, locale) : null;
   } catch (err) { dkitQueryFailed(`getTeamMemberById(${id}) failed`, err); return null; }
 }

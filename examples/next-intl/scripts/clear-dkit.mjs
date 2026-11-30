@@ -131,6 +131,41 @@ export async function getRequestLocale(): Promise<string> {
 `,
 );
 
+writeStub(
+  "lib/dkit/i18n.ts",
+  `/** Stub — replaced when multilocales init/add runs. */
+export function translationCode(languages_code) {
+  if (typeof languages_code === "string") return languages_code;
+  return languages_code?.code;
+}
+export function pickTranslation(rows, locale) {
+  if (!Array.isArray(rows) || !rows.length) return undefined;
+  return rows.find((r) => translationCode(r.languages_code) === locale);
+}
+export async function resolveLocale(explicit) {
+  if (explicit) return explicit;
+  return "en-US";
+}
+export function requireLocaleTranslation(locale, fields = ["title", "slug"]) {
+  return {
+    translations: {
+      _and: [
+        { languages_code: { _eq: locale } },
+        ...fields.map((field) => ({ [field]: { _nempty: true } })),
+      ],
+    },
+  };
+}
+export function translationsDeepFilter(locale) {
+  return { translations: { _filter: { languages_code: { _eq: locale } } } };
+}
+export function isUsableTranslation(trans, fields = ["title", "slug"]) {
+  if (!trans) return false;
+  return fields.every((f) => Boolean(String(trans[f] ?? "").trim()));
+}
+`,
+);
+
 console.log("Cleared dkit-generated files. .env.local kept (if present).");
 console.log(
   "Re-install: pnpm dkit:reset   (or example:next-intl:reset from root)",

@@ -6,30 +6,27 @@ import {
   readItem,
   readItems,
 } from "@/lib/dkit/client";
-import { collections, defaultLocale } from "@/lib/dkit/config";
-import { getRequestLocale } from "@/lib/dkit/locale";
+import { collections } from "@/lib/dkit/config";
+import {
+  isUsableTranslation,
+  pickTranslation,
+  requireLocaleTranslation,
+  resolveLocale,
+  translationsDeepFilter,
+} from "@/lib/dkit/i18n";
 import type { DirectusFileRef, GetServiceBySlugOptions, GetServicesOptions, Service, ServiceTranslation } from "./types";
 
 export type { DirectusFileRef, GetServiceBySlugOptions, GetServicesOptions, Service, ServiceTranslation } from "./types";
 
-function pickTranslation<T extends { languages_code?: string | { code?: string } }>(rows: T[] | null | undefined, locale: string): T | undefined {
-  if (!Array.isArray(rows) || rows.length === 0) return undefined;
-  return rows.find((r) => { const c = typeof r.languages_code === "string" ? r.languages_code : r.languages_code?.code; return c === locale; }) ?? rows[0];
-}
-
-async function resolveLocale(explicit?: string | null): Promise<string> {
-  if (explicit) return explicit;
-  try { const r = await getRequestLocale(); if (r) return r; } catch {}
-  return defaultLocale;
-}
-
-function flattenService(row: Record<string, unknown>, locale: string): Service {
+function flattenService(row: Record<string, unknown>, locale: string): Service | null {
   const trans = pickTranslation(row.translations as ServiceTranslation[] | undefined, locale);
+  if (!isUsableTranslation(trans)) return null;
+
   return {
     id: row.id as string,
     status: row.status as Service["status"],
-    title: trans?.title ?? "",
-    slug: trans?.slug ?? "",
+    title: trans!.title!,
+    slug: trans!.slug!,
     summary: trans?.summary ?? null,
     body: trans?.body ?? null,
     image: row.image as Service["image"],
@@ -53,16 +50,20 @@ export async function getServices(options: GetServicesOptions = {}): Promise<Ser
   const client = getDirectus(); if (!client) return [];
   if (!collections.services) { dkitQueryFailed('collections.services missing — re-run `dkit add services`'); return []; }
   const locale = await resolveLocale(options.locale);
-  const status = statusFilter(options.status); const and: Record<string, unknown>[] = []; if (status) and.push(status);
+  const status = statusFilter(options.status);
+  const and: Record<string, unknown>[] = [requireLocaleTranslation(locale)];
+  if (status) and.unshift(status);
   const limit = queryLimit(options.limit);
   try {
     const rows = await client.request(readItems(collections.services, {
-      filter: and.length ? { _and: and } : undefined,
-      deep: { translations: { _filter: { languages_code: { _eq: locale } } } } as Record<string, unknown>,
+      filter: { _and: and },
+      deep: translationsDeepFilter(locale),
       fields: [...SERVICE_LIST_FIELDS], sort: options.sort ?? ["sort", "title"],
       ...(limit !== undefined ? { limit } : {}),
     }));
-    return (rows as Record<string, unknown>[]).map((r) => flattenService(r, locale));
+    return (rows as Record<string, unknown>[])
+      .map((r) => flattenService(r, locale))
+      .filter((s): s is Service => s != null);
   } catch (err) { dkitQueryFailed(`getServices failed`, err); return []; }
 }
 
@@ -71,10 +72,23 @@ export async function getServiceBySlug(slug: string, options: GetServiceBySlugOp
   if (!collections.services) { dkitQueryFailed("collections.services missing"); return null; }
   const locale = await resolveLocale(options.locale);
   const status = statusFilter(options.status);
-  const and: Record<string, unknown>[] = [{ translations: { _and: [{ languages_code: { _eq: locale } }, { slug: { _eq: slug } }] } }];
+  const and: Record<string, unknown>[] = [{
+    translations: {
+      _and: [
+        { languages_code: { _eq: locale } },
+        { slug: { _eq: slug } },
+        { title: { _nempty: true } },
+      ],
+    },
+  }];
   if (status) and.unshift(status);
   try {
-    const rows = await client.request(readItems(collections.services, { filter: { _and: and }, fields: [...SERVICE_DETAIL_FIELDS], limit: 1 }));
+    const rows = await client.request(readItems(collections.services, {
+      filter: { _and: and },
+      deep: translationsDeepFilter(locale),
+      fields: [...SERVICE_DETAIL_FIELDS],
+      limit: 1,
+    }));
     const row = (rows as Record<string, unknown>[])[0]; return row ? flattenService(row, locale) : null;
   } catch (err) { dkitQueryFailed(`getServiceBySlug(${slug}) failed`, err); return null; }
 }
@@ -83,7 +97,15 @@ export async function getServiceById(id: string, options: GetServiceBySlugOption
   const client = getDirectus(); if (!client) return null; if (!collections.services) return null;
   const locale = await resolveLocale(options.locale);
   try {
-    const row = await client.request(readItem(collections.services, id, { fields: [...SERVICE_DETAIL_FIELDS] }));
+    const rows = await client.request(readItems(collections.services, {
+      filter: {
+        _and: [{ id: { _eq: id } }, requireLocaleTranslation(locale)],
+      },
+      deep: translationsDeepFilter(locale),
+      fields: [...SERVICE_DETAIL_FIELDS],
+      limit: 1,
+    }));
+    const row = (rows as Record<string, unknown>[])[0];
     return row ? flattenService(row as Record<string, unknown>, locale) : null;
   } catch (err) { dkitQueryFailed(`getServiceById(${id}) failed`, err); return null; }
 }

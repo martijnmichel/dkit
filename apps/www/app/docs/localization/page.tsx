@@ -70,6 +70,13 @@ export default function LocalizationPage() {
             do not depend on next-intl or i18next.
           </p>
           <p>
+            <strong>Default:</strong> an item only appears in a locale when that
+            language has a real translation (for posts/pages: title and slug).
+            English-only posts stay off the Dutch list — no empty cards, no
+            English body under a Dutch URL. Add the Dutch translation when you
+            are ready for it to show.
+          </p>
+          <p>
             This is only about <em>published content</em>. It is not the same as
             translating Directus admin field labels in the dashboard.
           </p>
@@ -105,9 +112,12 @@ export default function LocalizationPage() {
 
         <DocsSection id="adapters" title="Locale adapters" icon={Link2}>
           <p>
-            Init writes <code>lib/dkit/locale.ts</code> with{" "}
-            <code>getRequestLocale()</code>. Pick an adapter so content queries
-            follow your app:
+            Init also writes <code>lib/dkit/locale.ts</code> (
+            <code>getRequestLocale()</code>) and{" "}
+            <code>lib/dkit/i18n.ts</code> (shared helpers such as{" "}
+            <code>resolveLocale</code>, <code>pickTranslation</code>, and{" "}
+            <code>requireLocaleTranslation</code>). Pick an adapter so content
+            queries follow your app:
           </p>
           <ul className="list-disc space-y-2 pl-5">
             <li>
@@ -145,8 +155,11 @@ export default function LocalizationPage() {
               required.
             </li>
             <li>
-              The helper resolves{" "}
-              <code>options.locale ?? getRequestLocale() ?? defaultLocale</code>.
+              Services call <code>resolveLocale()</code> from{" "}
+              <code>@/lib/dkit/i18n</code> — explicit{" "}
+              <code>options.locale</code>, then{" "}
+              <code>getRequestLocale()</code>, then{" "}
+              <code>defaultLocale</code>.
             </li>
             <li>
               Directus returns the translation for that language code; the
@@ -186,6 +199,14 @@ const post = await getBlogPostBySlug("over-ons", { locale: "nl-NL" });`}</pre>
             slugs live on each language row.
           </p>
           <p>
+            Publish the parent once; ship each language when the translation is
+            ready. Until a locale has title + slug (or the equivalent required
+            fields for that module), public helpers omit that item for that
+            locale. Site settings fall back to your{" "}
+            <code>defaultLocale</code> brand strings so the chrome does not go
+            blank.
+          </p>
+          <p>
             Slugs are per language, so <code>/en-US/about-us</code> and{" "}
             <code>/nl-NL/over-ons</code> can point at the same page. The{" "}
             <code>languages</code> collection is not prefixed even if your other
@@ -217,7 +238,8 @@ const post = await getBlogPostBySlug("over-ons", { locale: "nl-NL" });`}</pre>
           </p>
           <p>
             <code>dkit doctor</code> checks that multilocales is configured and
-            that <code>lib/dkit/locale.ts</code> is present.
+            that <code>lib/dkit/locale.ts</code> and{" "}
+            <code>lib/dkit/i18n.ts</code> are present.
           </p>
           <p>
             Related: <a href="/docs/getting-started/">Getting started</a>,{" "}

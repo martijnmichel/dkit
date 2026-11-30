@@ -54,12 +54,19 @@ export function doctorCommand(): Command {
           path.join(projectRoot, "src/lib/dkit/locale.ts"),
           path.join(projectRoot, localeRel),
         ];
+        const i18nCandidates = [
+          path.join(projectRoot, "lib/dkit/i18n.ts"),
+          path.join(projectRoot, "src/lib/dkit/i18n.ts"),
+          path.join(projectRoot, localeRel.replace(/locale\.ts$/, "i18n.ts")),
+        ];
         const hasLocale = localeCandidates.some((f) => fs.existsSync(f));
+        const hasI18n = i18nCandidates.some((f) => fs.existsSync(f));
         checks.push({
-          ok: hasLocale,
-          label: hasLocale
-            ? `multilocale on (default ${config.defaultLocale ?? "en-US"}, adapter ${config.localeAdapter ?? "none"})`
-            : "multilocale on but lib/dkit/locale.ts missing — re-run dkit add or init",
+          ok: hasLocale && hasI18n,
+          label:
+            hasLocale && hasI18n
+              ? `multilocale on (default ${config.defaultLocale ?? "en-US"}, adapter ${config.localeAdapter ?? "none"})`
+              : "multilocale on but lib/dkit/locale.ts or i18n.ts missing — re-run dkit add or init",
         });
         checks.push({
           ok: Boolean(config.collections?.languages),

@@ -4,8 +4,13 @@ import {
   readItem,
   readItems,
 } from "@/lib/dkit/client";
-import { collections, defaultLocale } from "@/lib/dkit/config";
-import { getRequestLocale } from "@/lib/dkit/locale";
+import { collections } from "@/lib/dkit/config";
+import {
+  pickTranslation,
+  requireLocaleTranslation,
+  resolveLocale,
+  translationsDeepFilter,
+} from "@/lib/dkit/i18n";
 import type {
   GetNavItemsOptions,
   GetNavMenuByKeyOptions,
@@ -28,19 +33,6 @@ export type {
   NavMenuTree,
 } from "./types";
 
-function pickTranslation<T extends { languages_code?: string | { code?: string } }>(
-  rows: T[] | null | undefined, locale: string,
-): T | undefined {
-  if (!Array.isArray(rows) || rows.length === 0) return undefined;
-  return rows.find((r) => { const c = typeof r.languages_code === "string" ? r.languages_code : r.languages_code?.code; return c === locale; }) ?? rows[0];
-}
-
-async function resolveLocale(explicit?: string | null): Promise<string> {
-  if (explicit) return explicit;
-  try { const r = await getRequestLocale(); if (r) return r; } catch {}
-  return defaultLocale;
-}
-
 function flattenMenu(row: Record<string, unknown>, locale: string): NavMenu {
   const trans = pickTranslation(row.translations as NavMenuTranslation[] | undefined, locale);
   return {
@@ -52,14 +44,16 @@ function flattenMenu(row: Record<string, unknown>, locale: string): NavMenu {
   };
 }
 
-function flattenItem(row: Record<string, unknown>, locale: string): NavItem {
+function flattenItem(row: Record<string, unknown>, locale: string): NavItem | null {
   const trans = pickTranslation(row.translations as NavItemTranslation[] | undefined, locale);
+  if (!trans?.label?.trim()) return null;
+
   return {
     id: row.id as string,
     status: row.status as NavItem["status"],
     menu: row.menu as NavItem["menu"],
     parent: row.parent as NavItem["parent"],
-    label: trans?.label ?? "",
+    label: trans.label,
     href: trans?.href ?? "#",
     open_in_new_tab: (row.open_in_new_tab as boolean | null) ?? null,
     sort: (row.sort as number | null) ?? null,
@@ -123,13 +117,18 @@ async function fetchNavDescendants(
   const all = [...roots];
   let frontier = roots.map((i) => i.id);
   while (frontier.length > 0) {
-    const childAnd: Record<string, unknown>[] = [{ parent: { _in: frontier } }];
+    const childAnd: Record<string, unknown>[] = [
+      { parent: { _in: frontier } },
+      requireLocaleTranslation(locale, ["label"]),
+    ];
     if (status) childAnd.unshift(status);
     const kids = await client.request(readItems(collections.nav_items, {
       filter: { _and: childAnd }, fields: [...ITEM_FIELDS], sort: ["sort"], limit: -1,
     }));
     if (!kids.length) break;
-    const flat = (kids as Record<string, unknown>[]).map((r) => flattenItem(r, locale));
+    const flat = (kids as Record<string, unknown>[])
+      .map((r) => flattenItem(r, locale))
+      .filter((i): i is NavItem => i != null);
     all.push(...flat);
     frontier = flat.map((i) => i.id);
   }
@@ -144,7 +143,7 @@ export async function getNavMenus(options: GetNavMenusOptions = {}): Promise<Nav
   try {
     const rows = await client.request(readItems(collections.nav_menus, {
       filter: statusFilter(options.status),
-      deep: { translations: { _filter: { languages_code: { _eq: locale } } } } as Record<string, unknown>,
+      deep: translationsDeepFilter(locale),
       fields: [...MENU_FIELDS], sort: options.sort ?? ["name"],
       ...(limit !== undefined ? { limit } : {}),
     }));
@@ -173,10 +172,16 @@ export async function getNavMenuByKey(key: string, options: GetNavMenuByKeyOptio
     const menu = (menus as Record<string, unknown>[])[0];
     if (!menu) return null;
     const fm = flattenMenu(menu, locale);
-    const rootAnd: Record<string, unknown>[] = [{ menu: { _eq: fm.id } }, { parent: { _null: true } }];
+    const rootAnd: Record<string, unknown>[] = [
+      { menu: { _eq: fm.id } },
+      { parent: { _null: true } },
+      requireLocaleTranslation(locale, ["label"]),
+    ];
     if (status) rootAnd.unshift(status);
     const roots = await client.request(readItems(collections.nav_items, { filter: { _and: rootAnd }, fields: [...ITEM_FIELDS], sort: ["sort"], limit: -1 }));
-    const flatRoots = (roots as Record<string, unknown>[]).map((r) => flattenItem(r, locale));
+    const flatRoots = (roots as Record<string, unknown>[])
+      .map((r) => flattenItem(r, locale))
+      .filter((i): i is NavItem => i != null);
     const items = await fetchNavDescendants(flatRoots, status, locale);
     return { id: fm.id, key: fm.key, name: fm.name, items: buildNavTree(items) };
   } catch (err) { dkitQueryFailed(`getNavMenuByKey(${key}) failed`, err); return null; }

@@ -563,19 +563,34 @@ async function upsertSeedSingleton(
   }
 
   // On create, keep seed id so FK/file refs stay stable; on update, don't rewrite pk
-  const body = existed
-    ? (() => {
-        const { id: _id, ...rest } = item;
-        return rest;
-      })()
-    : item;
+  if (!existed) {
+    await http(client, {
+      path: `/items/${collection}`,
+      method: "PATCH",
+      body: item,
+    });
+    return "created";
+  }
 
+  const { id: _id, ...rest } = item;
+  const { scalars, nested } = await splitNestedSeedArrays(
+    client,
+    collection,
+    rest,
+  );
   await http(client, {
     path: `/items/${collection}`,
     method: "PATCH",
-    body,
+    body: scalars,
   });
-  return existed ? "updated" : "created";
+  // Singleton has no stable path id — resolve via GET after scalars patch
+  const singletonId = await readSingletonId(client, collection);
+  if (singletonId != null) {
+    for (const [field, rows] of nested) {
+      await upsertNestedSeedRows(client, collection, singletonId, field, rows);
+    }
+  }
+  return "updated";
 }
 
 /** Create-or-update seed rows so `dkit add --seed` is safe to re-run. */
@@ -589,11 +604,21 @@ async function upsertSeedItem(
     const exists = await seedItemExists(client, collection, id);
     if (exists) {
       const { id: _id, ...rest } = item;
+      const { scalars, nested } = await splitNestedSeedArrays(
+        client,
+        collection,
+        rest,
+      );
+      // Nested O2M (translations) must be upserted by row — re-POSTing
+      // nested objects without ids duplicates rows and trips unique slugs.
       await http(client, {
         path: `/items/${collection}/${id}`,
         method: "PATCH",
-        body: rest,
+        body: scalars,
       });
+      for (const [field, rows] of nested) {
+        await upsertNestedSeedRows(client, collection, id, field, rows);
+      }
       return "updated";
     }
     await http(client, {
@@ -622,6 +647,297 @@ async function upsertSeedItem(
   }
 }
 
+/**
+ * Pull O2M object arrays (translations, …) out of the parent PATCH body.
+ * JSON list fields (e.g. settings.social_links) stay on the parent.
+ */
+async function splitNestedSeedArrays(
+  client: DkitDirectusClient,
+  collection: string,
+  item: Record<string, unknown>,
+): Promise<{
+  scalars: Record<string, unknown>;
+  nested: Array<[string, Record<string, unknown>[]]>;
+}> {
+  const scalars: Record<string, unknown> = {};
+  const nested: Array<[string, Record<string, unknown>[]]> = [];
+  for (const [key, value] of Object.entries(item)) {
+    if (isPlainObjectArray(value)) {
+      const relation = await resolveO2MRelation(client, collection, key);
+      if (relation) nested.push([key, value]);
+      else scalars[key] = value;
+    } else {
+      scalars[key] = value;
+    }
+  }
+  return { scalars, nested };
+}
+
+type O2MRelation = { manyCollection: string; manyField: string };
+
+const o2mRelationCache = new Map<string, O2MRelation | null>();
+
+function relationMeta(row: Record<string, unknown>): Record<string, unknown> {
+  const meta = row.meta;
+  if (meta && typeof meta === "object" && !Array.isArray(meta)) {
+    return meta as Record<string, unknown>;
+  }
+  return row;
+}
+
+async function resolveO2MRelation(
+  client: DkitDirectusClient,
+  oneCollection: string,
+  oneField: string,
+): Promise<O2MRelation | null> {
+  const cacheKey = `${oneCollection}:${oneField}`;
+  if (o2mRelationCache.has(cacheKey)) return o2mRelationCache.get(cacheKey)!;
+
+  try {
+    const res = await http<
+      | Array<Record<string, unknown>>
+      | { data?: Array<Record<string, unknown>> }
+    >(client, {
+      path: "/relations",
+      method: "GET",
+      params: { limit: -1 },
+    });
+    const list = Array.isArray(res) ? res : (res.data ?? []);
+    const match = list.find((row) => {
+      const meta = relationMeta(row);
+      return (
+        meta.one_collection === oneCollection && meta.one_field === oneField
+      );
+    });
+    const meta = match ? relationMeta(match) : null;
+    const resolved =
+      meta &&
+      typeof meta.many_collection === "string" &&
+      typeof meta.many_field === "string"
+        ? {
+            manyCollection: meta.many_collection,
+            manyField: meta.many_field,
+          }
+        : null;
+    o2mRelationCache.set(cacheKey, resolved);
+    return resolved;
+  } catch {
+    o2mRelationCache.set(cacheKey, null);
+    return null;
+  }
+}
+
+/**
+ * Upsert nested O2M seed rows (translations) one-by-one so re-runs update
+ * existing locale/slug rows instead of inserting duplicates.
+ */
+async function upsertNestedSeedRows(
+  client: DkitDirectusClient,
+  parentCollection: string,
+  parentId: string | number,
+  field: string,
+  rows: Record<string, unknown>[],
+): Promise<void> {
+  const relation = await resolveO2MRelation(client, parentCollection, field);
+  if (!relation) {
+    // Fall back to nested PATCH with ids when relation meta is unavailable
+    const existing = await readNestedRows(client, parentCollection, parentId, field);
+    await http(client, {
+      path: `/items/${parentCollection}/${parentId}`,
+      method: "PATCH",
+      body: {
+        [field]: rows.map((row) => attachMatchingNestedId(row, existing)),
+      },
+    });
+    return;
+  }
+
+  for (const row of rows) {
+    const existingId = await findNestedSeedRowId(
+      client,
+      relation,
+      parentId,
+      row,
+    );
+    if (existingId != null) {
+      const { id: _id, ...rest } = row;
+      await http(client, {
+        path: `/items/${relation.manyCollection}/${existingId}`,
+        method: "PATCH",
+        body: { ...rest, [relation.manyField]: parentId },
+      });
+    } else {
+      await http(client, {
+        path: `/items/${relation.manyCollection}`,
+        method: "POST",
+        body: { ...row, [relation.manyField]: parentId },
+      });
+    }
+  }
+}
+
+async function findNestedSeedRowId(
+  client: DkitDirectusClient,
+  relation: O2MRelation,
+  parentId: string | number,
+  row: Record<string, unknown>,
+): Promise<string | number | null> {
+  if (typeof row.id === "string" || typeof row.id === "number") return row.id;
+
+  const locale = nestedLocaleCode(row.languages_code);
+  if (locale) {
+    const byLocale = await queryNestedRowId(client, relation.manyCollection, {
+      _and: [
+        { [relation.manyField]: { _eq: parentId } },
+        { languages_code: { _eq: locale } },
+      ],
+    });
+    if (byLocale != null) return byLocale;
+
+    // Reclaim orphans left by prior nested PATCHes (deselect nullify)
+    const orphan = await queryNestedRowId(client, relation.manyCollection, {
+      _and: [
+        { [relation.manyField]: { _null: true } },
+        { languages_code: { _eq: locale } },
+      ],
+    });
+    if (orphan != null) return orphan;
+  }
+
+  const slug = typeof row.slug === "string" ? row.slug : null;
+  if (slug) {
+    // Unique slug may already exist (prior seed / orphan) — reuse that row
+    const bySlug = await queryNestedRowId(client, relation.manyCollection, {
+      slug: { _eq: slug },
+    });
+    if (bySlug != null) return bySlug;
+  }
+
+  return null;
+}
+
+async function queryNestedRowId(
+  client: DkitDirectusClient,
+  collection: string,
+  filter: Record<string, unknown>,
+): Promise<string | number | null> {
+  try {
+    const res = await http<
+      Array<{ id?: string | number }> | { data?: Array<{ id?: string | number }> }
+    >(client, {
+      path: `/items/${collection}`,
+      method: "GET",
+      params: {
+        limit: 1,
+        fields: "id",
+        filter,
+      },
+    });
+    const list = Array.isArray(res) ? res : (res.data ?? []);
+    const id = list[0]?.id;
+    return typeof id === "string" || typeof id === "number" ? id : null;
+  } catch {
+    return null;
+  }
+}
+
+async function readNestedRows(
+  client: DkitDirectusClient,
+  parentCollection: string,
+  parentId: string | number,
+  field: string,
+): Promise<Record<string, unknown>[]> {
+  try {
+    const res = await http<
+      Record<string, unknown> | { data?: Record<string, unknown> | null }
+    >(client, {
+      path: `/items/${parentCollection}/${parentId}`,
+      method: "GET",
+      params: { fields: `id,${field}.id,${field}.languages_code,${field}.slug` },
+    });
+    const current = unwrapItem(res);
+    const rows = current?.[field];
+    return isPlainObjectArray(rows) ? rows : [];
+  } catch {
+    return [];
+  }
+}
+
+async function readSingletonId(
+  client: DkitDirectusClient,
+  collection: string,
+): Promise<string | number | null> {
+  try {
+    const res = await http<
+      Record<string, unknown> | { data?: Record<string, unknown> | null }
+    >(client, {
+      path: `/items/${collection}`,
+      method: "GET",
+      params: { fields: "id" },
+    });
+    const row = unwrapItem(res);
+    const id = row?.id;
+    return typeof id === "string" || typeof id === "number" ? id : null;
+  } catch {
+    return null;
+  }
+}
+
+function unwrapItem(
+  res: Record<string, unknown> | { data?: Record<string, unknown> | null },
+): Record<string, unknown> | null {
+  if (res && typeof res === "object" && "data" in res) {
+    const data = (res as { data?: unknown }).data;
+    return data && typeof data === "object" && !Array.isArray(data)
+      ? (data as Record<string, unknown>)
+      : null;
+  }
+  if (res && typeof res === "object" && !Array.isArray(res)) {
+    return res as Record<string, unknown>;
+  }
+  return null;
+}
+
+function attachMatchingNestedId(
+  seedRow: Record<string, unknown>,
+  existingRows: Record<string, unknown>[],
+): Record<string, unknown> {
+  if (seedRow.id != null) return seedRow;
+
+  const seedLocale = nestedLocaleCode(seedRow.languages_code);
+  if (seedLocale) {
+    const byLocale = existingRows.find(
+      (row) => nestedLocaleCode(row.languages_code) === seedLocale,
+    );
+    if (byLocale?.id != null) return { ...seedRow, id: byLocale.id };
+  }
+
+  const seedSlug = typeof seedRow.slug === "string" ? seedRow.slug : null;
+  if (seedSlug) {
+    const bySlug = existingRows.find((row) => row.slug === seedSlug);
+    if (bySlug?.id != null) return { ...seedRow, id: bySlug.id };
+  }
+
+  return seedRow;
+}
+
+function nestedLocaleCode(value: unknown): string | undefined {
+  if (typeof value === "string") return value;
+  if (value && typeof value === "object" && "code" in value) {
+    const code = (value as { code?: unknown }).code;
+    return typeof code === "string" ? code : undefined;
+  }
+  return undefined;
+}
+
+function isPlainObjectArray(value: unknown): value is Record<string, unknown>[] {
+  return (
+    Array.isArray(value) &&
+    value.length > 0 &&
+    value.every((row) => row != null && typeof row === "object" && !Array.isArray(row))
+  );
+}
+
 /** True when a row already matches all scalar fields (e.g. M2M junction). */
 async function seedItemMatches(
   client: DkitDirectusClient,
@@ -645,7 +961,7 @@ async function seedItemMatches(
       params: {
         limit: 1,
         fields: "id",
-        filter: JSON.stringify(filter),
+        filter,
       },
     });
     const list = Array.isArray(res) ? res : (res.data ?? []);

@@ -2,8 +2,8 @@
 
 import { createItem, getDirectus } from "@/lib/dkit/client";
 import { z } from "zod";
-import { collections, defaultLocale } from "@/lib/dkit/config";
-import { getRequestLocale } from "@/lib/dkit/locale";
+import { collections } from "@/lib/dkit/config";
+import { resolveLocale } from "@/lib/dkit/i18n";
 import type {
   BookingFormState,
   BookingRequest,
@@ -26,12 +26,6 @@ const schema = z.object({
   message: z.string().max(5000).nullable().optional(),
   locale: z.string().max(15).nullable().optional(),
 });
-
-async function resolveLocale(explicit?: string | null): Promise<string> {
-  if (explicit) return explicit;
-  try { const r = await getRequestLocale(); if (r) return r; } catch {}
-  return defaultLocale;
-}
 
 /** Create a booking request (inbox) with optional locale. */
 export async function createBookingSubmission(
