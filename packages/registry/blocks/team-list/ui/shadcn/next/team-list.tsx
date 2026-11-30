@@ -1,4 +1,5 @@
 import { getTeamMembers, teamMemberPhotoUrl } from "@/lib/dkit/team";
+import { joinModulePath, moduleBasePath } from "@/lib/dkit/config";
 import {
   Card,
   CardContent,
@@ -8,7 +9,11 @@ import {
 } from "@/components/ui/card";
 
 /** Uses your project's shadcn/ui components. */
-export async function TeamList() {
+export async function TeamList({
+  basePath = moduleBasePath("team", "/team"),
+}: {
+  basePath?: string;
+}) {
   const members = await getTeamMembers();
 
   return (
@@ -31,38 +36,43 @@ export async function TeamList() {
           {members.map((member) => {
             const photoUrl = teamMemberPhotoUrl(member);
             return (
-              <Card
+              <a
                 key={member.id}
-                className="h-full items-center text-center shadow-sm"
+                href={joinModulePath(basePath, member.slug)}
+                className="group block no-underline transition hover:-translate-y-0.5"
               >
-                <CardHeader className="items-center">
-                  {photoUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={photoUrl}
-                      alt=""
-                      className="mb-2 h-24 w-24 rounded-full object-cover ring-2 ring-border"
-                    />
-                  ) : (
-                    <span className="mb-2 flex h-24 w-24 items-center justify-center rounded-full bg-muted text-2xl font-semibold text-muted-foreground">
-                      {member.name.charAt(0)}
-                    </span>
-                  )}
-                  <CardTitle className="text-lg">{member.name}</CardTitle>
-                  {member.role ? (
-                    <CardDescription className="text-primary">
-                      {member.role}
-                    </CardDescription>
+                <Card className="h-full text-center shadow-sm transition group-hover:border-primary/40 group-hover:shadow-md">
+                  <CardHeader className="justify-items-center text-center">
+                    {photoUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={photoUrl}
+                        alt=""
+                        className="mb-2 h-24 w-24 rounded-full object-cover ring-2 ring-border"
+                      />
+                    ) : (
+                      <span className="mb-2 flex h-24 w-24 items-center justify-center rounded-full bg-muted text-2xl font-semibold text-muted-foreground">
+                        {member.name.charAt(0)}
+                      </span>
+                    )}
+                    <CardTitle className="text-lg transition-colors group-hover:text-primary">
+                      {member.name}
+                    </CardTitle>
+                    {member.role ? (
+                      <CardDescription className="text-primary">
+                        {member.role}
+                      </CardDescription>
+                    ) : null}
+                  </CardHeader>
+                  {member.bio ? (
+                    <CardContent>
+                      <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">
+                        {member.bio}
+                      </p>
+                    </CardContent>
                   ) : null}
-                </CardHeader>
-                {member.bio ? (
-                  <CardContent>
-                    <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">
-                      {member.bio}
-                    </p>
-                  </CardContent>
-                ) : null}
-              </Card>
+                </Card>
+              </a>
             );
           })}
         </div>

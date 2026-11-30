@@ -1,0 +1,15 @@
+{
+  "type": "dkit:block",
+  "id": "testimonials-carousel",
+  "title": "Testimonials carousel",
+  "description": "Full-bleed testimonial slider — one quote per slide",
+  "version": "0.1.0",
+  "frameworks": ["next"],
+  "uiKits": ["shadcn", "minimal"],
+  "shadcnComponents": ["carousel", "button", "card"],
+  "slot": "list",
+  "route": { "kind": "static" },
+  "registryDependencies": ["testimonials"],
+  "dependencies": ["@directus/sdk", "embla-carousel-react"],
+  "layers": ["ui"]
+}

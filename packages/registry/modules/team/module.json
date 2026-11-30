@@ -7,11 +7,15 @@
   "directus": { "min": "11.0.0" },
   "dependencies": ["@directus/sdk"],
   "layers": ["schema", "access", "services", "types"],
-  "defaultBlocks": ["team-list"],
+  "defaultBlocks": ["team-list", "team-detail"],
   "templates": {
     "list": {
       "default": "team-list",
       "options": ["team-list"]
+    },
+    "detail": {
+      "default": "team-detail",
+      "options": ["team-detail"]
     }
   },
   "defaultBasePath": "/team",

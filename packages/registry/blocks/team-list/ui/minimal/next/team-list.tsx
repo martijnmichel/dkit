@@ -1,7 +1,12 @@
 import { getTeamMembers, teamMemberPhotoUrl } from "@/lib/dkit/team";
+import { joinModulePath, moduleBasePath } from "@/lib/dkit/config";
 
 /** Minimal kit — semantic HTML + small inlined layout CSS (no Tailwind). */
-export async function TeamList() {
+export async function TeamList({
+  basePath = moduleBasePath("team", "/team"),
+}: {
+  basePath?: string;
+}) {
   const members = await getTeamMembers();
 
   return (
@@ -31,6 +36,11 @@ export async function TeamList() {
           border: 1px solid #ddd;
           border-radius: 0.75rem;
           padding: 1.5rem;
+          color: inherit;
+          text-decoration: none;
+        }
+        .dkit-team-card:hover {
+          border-color: #999;
         }
         .dkit-team-photo {
           width: 6rem;
@@ -79,28 +89,33 @@ export async function TeamList() {
           {members.map((member) => {
             const photoUrl = teamMemberPhotoUrl(member);
             return (
-              <li key={member.id} className="dkit-team-card">
-                {photoUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    className="dkit-team-photo"
-                    src={photoUrl}
-                    alt=""
-                    width={96}
-                    height={96}
-                  />
-                ) : (
-                  <span className="dkit-team-initial">
-                    {member.name.charAt(0)}
-                  </span>
-                )}
-                <h3 className="dkit-team-name">{member.name}</h3>
-                {member.role ? (
-                  <p className="dkit-team-role">{member.role}</p>
-                ) : null}
-                {member.bio ? (
-                  <p className="dkit-team-bio">{member.bio}</p>
-                ) : null}
+              <li key={member.id}>
+                <a
+                  href={joinModulePath(basePath, member.slug)}
+                  className="dkit-team-card"
+                >
+                  {photoUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      className="dkit-team-photo"
+                      src={photoUrl}
+                      alt=""
+                      width={96}
+                      height={96}
+                    />
+                  ) : (
+                    <span className="dkit-team-initial">
+                      {member.name.charAt(0)}
+                    </span>
+                  )}
+                  <h3 className="dkit-team-name">{member.name}</h3>
+                  {member.role ? (
+                    <p className="dkit-team-role">{member.role}</p>
+                  ) : null}
+                  {member.bio ? (
+                    <p className="dkit-team-bio">{member.bio}</p>
+                  ) : null}
+                </a>
               </li>
             );
           })}

@@ -512,7 +512,16 @@
       "path": "modules/testimonials",
       "defaultBlocks": [
         "testimonials-list"
-      ]
+      ],
+      "templates": {
+        "list": {
+          "default": "testimonials-list",
+          "options": [
+            "testimonials-list",
+            "testimonials-carousel"
+          ]
+        }
+      }
     },
     {
       "id": "testimonials-list",
@@ -537,6 +546,28 @@
       ]
     },
     {
+      "id": "testimonials-carousel",
+      "type": "dkit:block",
+      "title": "Testimonials carousel",
+      "description": "Full-bleed testimonial slider — one quote per slide",
+      "version": "0.1.0",
+      "path": "blocks/testimonials-carousel",
+      "registryDependencies": [
+        "testimonials"
+      ],
+      "slot": "list",
+      "route": {
+        "kind": "static"
+      },
+      "frameworks": [
+        "next"
+      ],
+      "uiKits": [
+        "shadcn",
+        "minimal"
+      ]
+    },
+    {
       "id": "team",
       "type": "dkit:module",
       "title": "Team",
@@ -544,13 +575,20 @@
       "version": "0.1.0",
       "path": "modules/team",
       "defaultBlocks": [
-        "team-list"
+        "team-list",
+        "team-detail"
       ],
       "templates": {
         "list": {
           "default": "team-list",
           "options": [
             "team-list"
+          ]
+        },
+        "detail": {
+          "default": "team-detail",
+          "options": [
+            "team-detail"
           ]
         }
       }
@@ -568,6 +606,28 @@
       "slot": "list",
       "route": {
         "kind": "index"
+      },
+      "frameworks": [
+        "next"
+      ],
+      "uiKits": [
+        "shadcn",
+        "minimal"
+      ]
+    },
+    {
+      "id": "team-detail",
+      "type": "dkit:block",
+      "title": "Team detail",
+      "description": "Team member profile with photo, role, and bio",
+      "version": "0.1.0",
+      "path": "blocks/team-detail",
+      "registryDependencies": [
+        "team"
+      ],
+      "slot": "detail",
+      "route": {
+        "kind": "slug"
       },
       "frameworks": [
         "next"

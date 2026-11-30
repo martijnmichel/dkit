@@ -1,7 +1,8 @@
 import { getServiceBySlug, serviceImageUrl } from "@/lib/dkit/services";
 import { moduleBasePath } from "@/lib/dkit/config";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 /** Uses your project's shadcn/ui components. */
 export async function ServiceDetail({
@@ -18,9 +19,12 @@ export async function ServiceDetail({
         <p className="text-2xl font-semibold text-foreground">
           Service not found
         </p>
-        <Button asChild variant="link" className="mt-4">
-          <a href={basePath}>← Back to services</a>
-        </Button>
+        <a
+          href={basePath}
+          className={cn(buttonVariants({ variant: "link" }), "mt-4")}
+        >
+          ← Back to services
+        </a>
       </div>
     );
   }
@@ -29,9 +33,15 @@ export async function ServiceDetail({
 
   return (
     <article className="mx-auto max-w-2xl px-6 py-16 sm:py-20">
-      <Button asChild variant="ghost" className="mb-10 px-0">
-        <a href={basePath}>← All services</a>
-      </Button>
+      <a
+        href={basePath}
+        className={cn(
+          buttonVariants({ variant: "ghost" }),
+          "mb-10",
+        )}
+      >
+        ← All services
+      </a>
 
       {imageUrl ? (
         // eslint-disable-next-line @next/next/no-img-element

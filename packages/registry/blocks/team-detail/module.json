@@ -1,0 +1,15 @@
+{
+  "type": "dkit:block",
+  "id": "team-detail",
+  "title": "Team detail",
+  "description": "Team member profile with photo, role, and bio",
+  "version": "0.1.0",
+  "frameworks": ["next"],
+  "uiKits": ["shadcn", "minimal"],
+  "shadcnComponents": ["button"],
+  "slot": "detail",
+  "route": { "kind": "slug" },
+  "registryDependencies": ["team"],
+  "dependencies": ["@directus/sdk"],
+  "layers": ["ui"]
+}

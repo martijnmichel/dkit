@@ -7,6 +7,7 @@ import { rewriteAtImports } from "@/lib/sandpack/rewrite-at-imports";
 /** Transitive `@/components/ui/*` needs for base-nova sources. */
 const UI_TRANSITIVE: Record<string, string[]> = {
   sheet: ["button"],
+  carousel: ["button"],
 };
 
 /** shadcn-vue folders under ui-kits/shadcn/nuxt. */

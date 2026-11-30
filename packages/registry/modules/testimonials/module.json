@@ -8,6 +8,12 @@
   "dependencies": ["@directus/sdk"],
   "layers": ["schema", "access", "services", "types"],
   "defaultBlocks": ["testimonials-list"],
+  "templates": {
+    "list": {
+      "default": "testimonials-list",
+      "options": ["testimonials-list", "testimonials-carousel"]
+    }
+  },
   "defaultBasePath": "/testimonials",
   "collections": ["proof", "testimonials"]
 }

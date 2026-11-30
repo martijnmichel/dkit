@@ -34,6 +34,9 @@ export function sandpackDepsForFiles(
   if (/lucide-react/.test(joined)) {
     deps["lucide-react"] = "^0.511.0";
   }
+  if (/embla-carousel-react/.test(joined)) {
+    deps["embla-carousel-react"] = "^8.6.0";
+  }
   return deps;
 }
 

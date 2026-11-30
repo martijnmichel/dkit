@@ -207,11 +207,24 @@ const BLOCK_META: Record<
     nextFile: "testimonials-list.tsx",
     exportName: "TestimonialsList",
   },
+  "testimonials-carousel": {
+    module: "testimonials",
+    uiKits: ["shadcn", "minimal"],
+    nextFile: "testimonials-carousel.tsx",
+    exportName: "TestimonialsCarousel",
+  },
   "team-list": {
     module: "team",
     uiKits: ["shadcn", "minimal"],
     nextFile: "team-list.tsx",
     exportName: "TeamList",
+  },
+  "team-detail": {
+    module: "team",
+    uiKits: ["shadcn", "minimal"],
+    nextFile: "team-detail.tsx",
+    exportName: "TeamDetail",
+    props: { slug: '"taylor-kim"' },
   },
   "booking-form-ui": {
     module: "booking-form",

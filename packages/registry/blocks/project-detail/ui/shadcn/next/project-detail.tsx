@@ -1,6 +1,7 @@
 import { getProjectBySlug, projectImageUrl } from "@/lib/dkit/projects";
 import { moduleBasePath } from "@/lib/dkit/config";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 /** Uses your project's shadcn/ui components. */
 export async function ProjectDetail({
@@ -17,9 +18,12 @@ export async function ProjectDetail({
         <p className="text-2xl font-semibold text-foreground">
           Project not found
         </p>
-        <Button asChild variant="link" className="mt-4">
-          <a href={basePath}>← Back to projects</a>
-        </Button>
+        <a
+          href={basePath}
+          className={cn(buttonVariants({ variant: "link" }), "mt-4")}
+        >
+          ← Back to projects
+        </a>
       </div>
     );
   }
@@ -28,9 +32,15 @@ export async function ProjectDetail({
 
   return (
     <article className="mx-auto max-w-2xl px-6 py-16 sm:py-20">
-      <Button asChild variant="ghost" className="mb-10 px-0">
-        <a href={basePath}>← All projects</a>
-      </Button>
+      <a
+        href={basePath}
+        className={cn(
+          buttonVariants({ variant: "ghost" }),
+          "mb-10",
+        )}
+      >
+        ← All projects
+      </a>
 
       {imageUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
