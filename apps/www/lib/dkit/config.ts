@@ -1,6 +1,11 @@
 /** Directory config — logical collection names (no install prefix). */
 export const collectionPrefix = "" as const;
 
+/** www docs previews are not multilocalized. */
+export const multilocale = false as const;
+export const defaultLocale = "en-US" as const;
+export const localeAdapter = "none" as const;
+
 export const collections = {
   site: "site",
   pages: "pages",

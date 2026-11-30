@@ -2,7 +2,7 @@
   "items": {
     "faq_items": [
       {
-        "id": "aaaaaaaa-aaaa-4aaa-8aaa-faq000000001",
+        "id": "f1000000-0000-4000-8000-000000000001",
         "status": "published",
         "sort": 1,
         "translations": [
@@ -15,7 +15,7 @@
         ]
       },
       {
-        "id": "aaaaaaaa-aaaa-4aaa-8aaa-faq000000002",
+        "id": "f1000000-0000-4000-8000-000000000002",
         "status": "published",
         "sort": 2,
         "translations": [

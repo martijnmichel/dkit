@@ -2,7 +2,7 @@
   "items": {
     "faq_items": [
       {
-        "id": "fa000001-faq0-4faq-8faq-faqitem000001",
+        "id": "f1000000-0000-4000-8000-000000000001",
         "status": "published",
         "sort": 1,
         "question": "Sample: How do I request a quote?",
@@ -10,7 +10,7 @@
         "category": "Getting started"
       },
       {
-        "id": "fa000002-faq0-4faq-8faq-faqitem000002",
+        "id": "f1000000-0000-4000-8000-000000000002",
         "status": "published",
         "sort": 2,
         "question": "Sample: What areas do you serve?",
@@ -18,7 +18,7 @@
         "category": "Getting started"
       },
       {
-        "id": "fa000003-faq0-4faq-8faq-faqitem000003",
+        "id": "f1000000-0000-4000-8000-000000000003",
         "status": "published",
         "sort": 3,
         "question": "Sample: How long does a typical project take?",
@@ -26,7 +26,7 @@
         "category": "Projects"
       },
       {
-        "id": "fa000004-faq0-4faq-8faq-faqitem000004",
+        "id": "f1000000-0000-4000-8000-000000000004",
         "status": "published",
         "sort": 4,
         "question": "Sample: Do you offer site visits?",
