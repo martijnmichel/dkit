@@ -133,6 +133,11 @@ pnpm example:next:setup
 pnpm --filter @dkit/example-next dev
 pnpm example:next:clear    # wipe generated components/dkit + lib/dkit
 pnpm example:next:reset    # clear + re-add blog
+
+# Next.js + next-intl multilocales (:3003) — prefix ml_
+pnpm example:next-intl:setup
+pnpm example:next-intl:dev
+# → http://localhost:3003/en-US/blog  ·  /nl-NL/blog
 ```
 
 `directus:reset` wipes the Directus DB volumes for a clean schema re-apply.

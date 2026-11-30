@@ -1,0 +1,137 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+const targets = [
+  path.join(root, "components/dkit"),
+  path.join(root, "lib/dkit"),
+  path.join(root, "dkit.json"),
+  // Generated slug routes (hand-written pages live under app/[locale]/blog)
+  path.join(root, "app/blog"),
+  path.join(root, "app/[slug]"),
+  path.join(root, "app/pages"),
+  path.join(root, "app/composed"),
+  path.join(root, "app/contact"),
+  path.join(root, "app/contact-form"),
+];
+
+for (const target of targets) {
+  if (!fs.existsSync(target)) continue;
+  fs.rmSync(target, { recursive: true, force: true });
+  console.log(`removed ${path.relative(root, target)}`);
+}
+
+function writeStub(rel, contents) {
+  const dest = path.join(root, rel);
+  fs.mkdirSync(path.dirname(dest), { recursive: true });
+  fs.writeFileSync(dest, contents);
+  console.log(`restored ${rel} stub`);
+}
+
+writeStub(
+  "components/dkit/blog/index.tsx",
+  `/** Stub — run \`dkit add blog\` to generate real UI exports. */
+export const installed = false;
+export const moduleId = "blog" as const;
+export const blocks = [] as const;
+
+export function List(_props?: { basePath?: string }) {
+  return null;
+}
+
+export function Detail(_props: { slug: string; basePath?: string }) {
+  return null;
+}
+`,
+);
+
+writeStub(
+  "components/dkit/settings/index.tsx",
+  `/** Stub — run \`dkit add settings\` to generate real UI exports. */
+import type { ReactNode } from "react";
+
+export const installed = false;
+export const moduleId = "settings" as const;
+export const blocks = [] as const;
+
+export async function SocialLinks() {
+  return null;
+}
+export async function MaintenanceGate({ children }: { children: ReactNode }) {
+  return children;
+}
+export async function SiteLogo() {
+  return null;
+}
+export async function SiteBrand(_props?: {
+  showTagline?: boolean;
+  homeHref?: string;
+}) {
+  return null;
+}
+`,
+);
+
+writeStub(
+  "components/dkit/navigation/index.tsx",
+  `/** Stub — run \`dkit add navigation\` to generate real UI exports. */
+export const installed = false;
+export const moduleId = "navigation" as const;
+export const blocks = [] as const;
+
+export async function NavHeader() {
+  return null;
+}
+export async function NavFooter() {
+  return null;
+}
+`,
+);
+
+writeStub(
+  "lib/dkit/settings.ts",
+  `/** Stub — run \`dkit add settings\` to generate real helpers. */
+export async function getSiteMetadata(_opts?: { path?: string }) {
+  return {
+    title: "dkit example (Next.js + next-intl)",
+    description: "Playground for testing dkit multilocales",
+  };
+}
+`,
+);
+
+writeStub(
+  "lib/dkit/config.ts",
+  `/** Stub — replaced by dkit init / add. */
+export const multilocale = false as const;
+export const defaultLocale = "en-US" as const;
+export const localeAdapter = "none" as const;
+export const collections = {} as const;
+export const modules = {} as const;
+export function moduleBasePath(_id: string, fallback = "/") {
+  return fallback;
+}
+export function joinModulePath(basePath: string, ...parts: string[]) {
+  const base = !basePath || basePath === "/" ? "" : basePath.replace(/\\/$/, "");
+  const rest = parts.map((p) => p.replace(/^\\/+|\\/+$/g, "")).filter(Boolean).join("/");
+  const joined = (base + "/" + rest).replace(/\\/{2,}/g, "/");
+  return joined.startsWith("/") ? joined : "/" + joined;
+}
+`,
+);
+
+writeStub(
+  "lib/dkit/locale.ts",
+  `/** Stub — replaced when multilocales init/add runs. */
+export async function getRequestLocale(): Promise<string> {
+  return "en-US";
+}
+`,
+);
+
+console.log("Cleared dkit-generated files. .env.local kept (if present).");
+console.log(
+  "Re-install: pnpm dkit:reset   (or example:next-intl:reset from root)",
+);

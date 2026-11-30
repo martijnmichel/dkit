@@ -1,0 +1,12 @@
+{
+  "Home": {
+    "title": "Next.js + next-intl voorbeeld",
+    "description": "Speeltuin voor dkit multilocales met Directus-vertalingen.",
+    "openBlog": "Open blog →",
+    "setup": "Vanaf de repo-root (Directus aan, DIRECTUS_TOKEN gezet):"
+  },
+  "Shell": {
+    "blog": "Blog",
+    "tag": "/ next-intl"
+  }
+}

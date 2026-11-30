@@ -11,14 +11,13 @@ import {
   Inbox,
   Languages,
   Link2,
-  Lock,
   Plug,
   Workflow,
 } from "lucide-react";
 
 const TITLE = "Localization";
 const DESCRIPTION =
-  "Enable Directus content translations with dkit multilocales — same modules, locale-aware services, and a thin bridge to next-intl or i18next.";
+  "Serve Directus content in multiple languages. Enable multilocales once, install the same modules, and let services resolve the active locale for your Next.js app.";
 const PATH = "/docs/localization/";
 
 export const metadata = pageMetadata({
@@ -48,42 +47,42 @@ export default function LocalizationPage() {
           { id: "overview", label: "Overview" },
           { id: "enable", label: "Enable" },
           { id: "adapters", label: "Locale adapters" },
-          { id: "wiring", label: "How locale reaches UI" },
+          { id: "wiring", label: "How it works" },
           { id: "services", label: "Services" },
-          { id: "schema", label: "Schema & modules" },
-          { id: "inbox", label: "Forms / inbox" },
-          { id: "limits", label: "Limits" },
+          { id: "directus", label: "In Directus" },
+          { id: "forms", label: "Forms" },
+          { id: "routing", label: "Routing" },
         ]}
       >
         <DocsSection id="overview" title="Overview" icon={Globe2}>
           <p>
-            Multilocale is an <strong>install-time</strong> project setting. When
-            it is on, the same module ids install Directus built-in content
-            translations: a shared <code>languages</code> collection and{" "}
-            <code>*_translations</code> tables for linguistic fields.
+            Multilocale turns on Directus{" "}
+            <strong>content translations</strong> for modules you install: a
+            shared <code>languages</code> collection plus translation fields on
+            posts, pages, navigation labels, and similar copy.
           </p>
           <p>
-            Installed TypeScript services resolve a locale, query the matching
-            translation rows, and <strong>flatten</strong> to the shapes your UI
-            already uses (<code>post.title</code>, <code>page.body</code>, …).
-            Blocks do not import next-intl or i18next.
+            Your installed helpers (
+            <code>getBlogPosts</code>, <code>getPageBySlug</code>, …) pick the
+            active locale, load the matching translation, and return the same
+            flat shape your UI already expects —{" "}
+            <code>post.title</code>, <code>page.body</code>, and so on. Blocks
+            do not depend on next-intl or i18next.
           </p>
           <p>
-            This is separate from Directus <em>admin UI labels</em> (field names
-            in the dashboard). Those still expand from en-US catalogs at apply
-            time and are unrelated to public site content.
+            This is only about <em>published content</em>. It is not the same as
+            translating Directus admin field labels in the dashboard.
           </p>
         </DocsSection>
 
         <DocsSection id="enable" title="Enable multilocales" icon={Plug}>
           <p>
-            Turn it on during <code>dkit init</code> (interactive prompt) or with
-            flags:
+            Choose multilocales during <code>dkit init</code>, or pass flags:
           </p>
           <pre className="code">{`npx @kurbo/dkit init --multilocale --locale-adapter next-intl \\
   --yes --url https://cms.example.com --token <token>`}</pre>
           <p>
-            That writes to <code>dkit.json</code>:
+            Your <code>dkit.json</code> will include:
           </p>
           <pre className="code">{`{
   "multilocale": true,
@@ -91,170 +90,135 @@ export default function LocalizationPage() {
   "localeAdapter": "next-intl"
 }`}</pre>
           <p>
-            Then install modules as usual. The first{" "}
-            <code>dkit add</code> with multilocales ensures <code>languages</code>{" "}
-            (seeded with <code>en-US</code> and <code>nl-NL</code> by default)
-            before applying content schema overlays.
+            Then add modules as usual. The first install creates the{" "}
+            <code>languages</code> collection (with <code>en-US</code> and{" "}
+            <code>nl-NL</code> seeded) and translation-aware schema for each
+            module:
           </p>
           <pre className="code">{`npx @kurbo/dkit add blog --seed`}</pre>
           <p>
-            Treat <code>multilocale</code> as <strong>locked</strong> after the
-            first schema apply. Flipping it later without a migration leaves
-            schema and services out of sync.
+            Set <code>multilocale</code> before you apply schema. Changing it
+            later on an existing Directus project needs a manual migration — dkit
+            does not convert a single-locale install automatically.
           </p>
         </DocsSection>
 
         <DocsSection id="adapters" title="Locale adapters" icon={Link2}>
           <p>
-            The CLI generates editable{" "}
-            <code>lib/dkit/locale.ts</code> with{" "}
-            <code>getRequestLocale()</code>. Choose an adapter so content
-            queries follow your app&apos;s i18n setup:
+            Init writes <code>lib/dkit/locale.ts</code> with{" "}
+            <code>getRequestLocale()</code>. Pick an adapter so content queries
+            follow your app:
           </p>
           <ul className="list-disc space-y-2 pl-5">
             <li>
-              <code>none</code> — always return{" "}
-              <code>defaultLocale</code> from config
+              <code>none</code> — always use <code>defaultLocale</code>
             </li>
             <li>
               <code>next-intl</code> —{" "}
               <code>getLocale()</code> from{" "}
-              <code>next-intl/server</code> (detected if the package is
-              installed)
+              <code>next-intl/server</code>
             </li>
             <li>
-              <code>i18next</code> — stub with a TODO; wire cookie/header or your
-              server locale helper
+              <code>i18next</code> — start from the generated stub and return
+              your request locale (cookie, header, or framework helper)
             </li>
             <li>
-              <code>custom</code> — empty stub returning{" "}
-              <code>defaultLocale</code> until you implement it
+              <code>custom</code> — same stub pattern; implement{" "}
+              <code>getRequestLocale</code> however you like
             </li>
           </ul>
           <p>
-            Adapters only bridge <em>which content locale</em> Directus should
-            return. Message catalogs for hard-coded UI chrome in blocks remain
-            your app&apos;s responsibility (next-intl messages, etc.).
+            The adapter only answers “which Directus language code?”. App UI
+            strings (nav chrome, buttons outside CMS content) still live in your
+            own message files if you use next-intl or similar.
           </p>
         </DocsSection>
 
-        <DocsSection id="wiring" title="How locale reaches UI" icon={Workflow}>
+        <DocsSection id="wiring" title="How it works" icon={Workflow}>
           <ol className="list-decimal space-y-2 pl-5">
             <li>
-              Your layout / <code>[locale]</code> segment already runs under the
-              app i18n library.
+              Your Next.js layout (or <code>[locale]</code> segment) sets the
+              active locale via your i18n library.
             </li>
             <li>
-              A dkit block calls <code>getBlogPosts()</code> (no locale prop
-              required).
+              A dkit block calls <code>getBlogPosts()</code> — no locale prop
+              required.
             </li>
             <li>
-              The service calls{" "}
+              The helper resolves{" "}
               <code>options.locale ?? getRequestLocale() ?? defaultLocale</code>.
             </li>
             <li>
-              Directus returns the matching translation rows; the service
-              flattens to <code>&#123; title, slug, body, … &#125;</code>.
+              Directus returns the translation for that language code; the
+              helper flattens it to <code>title</code>, <code>slug</code>,{" "}
+              <code>body</code>, …
             </li>
             <li>
-              The block renders <code>post.title</code> unchanged.
+              The block renders <code>post.title</code> as usual.
             </li>
           </ol>
           <p>
-            Optional override: pass <code>locale</code> into the service (or a
-            block prop that forwards it) when you need an explicit code.
+            Pass <code>locale</code> explicitly when you need to override the
+            request locale for a single call.
           </p>
         </DocsSection>
 
-        <DocsSection id="services" title="Services API" icon={Boxes}>
+        <DocsSection id="services" title="Services" icon={Boxes}>
           <p>
-            Multilocale installs the same public helper names as single-locale
-            projects. Options gain an optional <code>locale</code>:
+            Helpers keep the same names as a single-locale project. List and
+            detail options accept an optional <code>locale</code>:
           </p>
           <pre className="code">{`import { getBlogPosts, getBlogPostBySlug } from "@/lib/dkit/blog";
 
-// Uses getRequestLocale() / defaultLocale
 const posts = await getBlogPosts({ limit: 10 });
 
-// Explicit
 const post = await getBlogPostBySlug("over-ons", { locale: "nl-NL" });`}</pre>
           <p>
-            See <a href="/docs/services/">Services</a> for the full helper list
-            per module. Previews on module pages stay on normalized flat seed
-            data — they demonstrate UI, not the translations schema.
+            Full helper lists: <a href="/docs/services/">Services</a>.
           </p>
         </DocsSection>
 
-        <DocsSection id="schema" title="Schema & modules" icon={Languages}>
+        <DocsSection id="directus" title="In Directus" icon={Languages}>
           <p>
-            Every module declares support in <code>module.json</code>:
-          </p>
-          <pre className="code">{`{
-  "multilocale": {
-    "supported": true,
-    "mode": "translations"
-  }
-}`}</pre>
-          <p>
-            With project multilocales on, the CLI prefers overlay files (
-            <code>snapshot.multilocale.json</code>,{" "}
-            <code>lib.multilocale.ts</code>, …) when present.
+            After install you edit content per language in the Directus
+            Translations interface. Shared fields stay on the item (status,
+            publish date, images, relations). Titles, bodies, labels, CTAs, and
+            slugs live on each language row.
           </p>
           <p>
-            <strong>translations</strong> mode (blog, pages, page-builder,
-            navigation, settings, faq, testimonials, projects, services, team):
+            Slugs are per language, so <code>/en-US/about-us</code> and{" "}
+            <code>/nl-NL/over-ons</code> can point at the same page. The{" "}
+            <code>languages</code> collection is not prefixed even if your other
+            collections use a prefix (for example <code>dkit_posts</code>).
           </p>
-          <ul className="list-disc space-y-2 pl-5">
-            <li>
-              Parent keeps status, dates, media, relations, sort, proper nouns
-              (person/company names where appropriate)
-            </li>
-            <li>
-              Translations hold titles, bodies, labels, CTAs, soft copy, and{" "}
-              <strong>slugs</strong> (SEO-local paths, unique per language)
-            </li>
-            <li>
-              Page-builder keeps block <em>composition</em> on the parent page;
-              each block type translates its own text fields
-            </li>
-          </ul>
           <p>
-            <code>languages</code> is unprefixed even when you use a collection
-            prefix (e.g. <code>dkit_posts</code> + <code>languages</code>).
+            Content modules that support translations include blog, pages,
+            page-builder, navigation, settings, faq, testimonials, projects,
+            services, and team.
           </p>
         </DocsSection>
 
-        <DocsSection id="inbox" title="Forms / inbox" icon={Inbox}>
+        <DocsSection id="forms" title="Forms" icon={Inbox}>
           <p>
-            Contact and booking modules use{" "}
-            <code>mode: &quot;submission-locale&quot;</code>. They do not get
-            translation tables. Instead the submission row stores an optional{" "}
-            <code>locale</code> string so editors know which language the visitor
-            used. Form field labels in the UI stay in your Next app (or your
-            i18n message files).
+            Contact and booking submissions are visitor input, not CMS copy.
+            With multilocales enabled, each submission can store a{" "}
+            <code>locale</code> so you know which language the form was filled
+            in. Labels and validation messages for the form UI stay in your Next
+            app.
           </p>
         </DocsSection>
 
-        <DocsSection id="limits" title="Limits (v1)" icon={Lock}>
-          <ul className="list-disc space-y-2 pl-5">
-            <li>
-              No automatic migration from an already-installed single-locale
-              schema — enable multilocales on a fresh (or staging) Directus when
-              possible
-            </li>
-            <li>
-              dkit does not scaffold <code>/[locale]/…</code> route trees yet;
-              use your i18n library&apos;s routing and the locale adapter
-            </li>
-            <li>
-              Hard-coded chrome in blocks (section eyebrows, empty states) is
-              not wired to message catalogs in v1
-            </li>
-            <li>
-              <code>dkit doctor</code> warns if multilocales is on but{" "}
-              <code>lib/dkit/locale.ts</code> or the languages map is missing
-            </li>
-          </ul>
+        <DocsSection id="routing" title="Routing" icon={Link2}>
+          <p>
+            Use your i18n library for locale-prefixed routes (
+            <code>/en-US/…</code>, <code>/nl-NL/…</code>, and so on). Point the
+            locale adapter at that library so dkit services see the same code
+            Directus uses in <code>languages.code</code>.
+          </p>
+          <p>
+            <code>dkit doctor</code> checks that multilocales is configured and
+            that <code>lib/dkit/locale.ts</code> is present.
+          </p>
           <p>
             Related: <a href="/docs/getting-started/">Getting started</a>,{" "}
             <a href="/docs/cli/">CLI</a>,{" "}

@@ -68,11 +68,11 @@ export default async function ServicesPage() {
           installed helpers also accept <code>locale</code> (and fall back to{" "}
           <code>getRequestLocale()</code> from{" "}
           <code>lib/dkit/locale.ts</code>, then{" "}
-          <code>defaultLocale</code>). They query Directus translations and
-          flatten to the same shape UI already uses (
+          <code>defaultLocale</code>). They load Directus translations and
+          return the same flat fields your UI already uses (
           <code>post.title</code>, <code>post.slug</code>, …). See{" "}
-          <a href="/docs/localization/">Localization</a> for adapters, schema
-          overlays, and inbox <code>locale</code> on submissions.
+          <a href="/docs/localization/">Localization</a> for setup, adapters,
+          and form submissions.
         </p>
         <p>
           Directus flows and sample seed data are separate — they ship under{" "}
