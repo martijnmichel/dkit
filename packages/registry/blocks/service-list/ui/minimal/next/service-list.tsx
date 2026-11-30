@@ -1,13 +1,14 @@
 import { getServices, serviceImageUrl } from "@/lib/dkit/services";
-import { joinModulePath, moduleBasePath } from "@/lib/dkit/config";
+import { moduleHref } from "@/lib/dkit/paths";
 
 /** Minimal kit — stacked list (shared type primitives). */
-export async function ServiceList({
-  basePath = moduleBasePath("services", "/services"),
-}: {
-  basePath?: string;
-}) {
+export async function ServiceList() {
   const services = await getServices();
+  const hrefById = Object.fromEntries(
+    await Promise.all(
+      services.map(async (service) => [service.id, await moduleHref("services", service.slug)] as const),
+    ),
+  );
 
   return (
     <section>
@@ -77,7 +78,7 @@ export async function ServiceList({
                 ) : null}
                 <div className="dkit-service-list__body">
                   <h2 className="dkit-service-list__title">
-                    <a href={joinModulePath(basePath, service.slug)}>
+                    <a href={hrefById[service.id]!}>
                       {service.title}
                     </a>
                   </h2>

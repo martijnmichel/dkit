@@ -1,5 +1,5 @@
 import { getTeamMembers, teamMemberPhotoUrl } from "@/lib/dkit/team";
-import { joinModulePath, moduleBasePath } from "@/lib/dkit/config";
+import { moduleHref } from "@/lib/dkit/paths";
 import {
   Card,
   CardContent,
@@ -9,12 +9,13 @@ import {
 } from "@/components/ui/card";
 
 /** Uses your project's shadcn/ui components. */
-export async function TeamListCards({
-  basePath = moduleBasePath("team", "/team"),
-}: {
-  basePath?: string;
-}) {
+export async function TeamListCards() {
   const members = await getTeamMembers();
+  const hrefById = Object.fromEntries(
+    await Promise.all(
+      members.map(async (member) => [member.id, await moduleHref("team", member.slug)] as const),
+    ),
+  );
 
   return (
     <div className="mx-auto max-w-5xl px-6 py-16 sm:py-20">
@@ -38,7 +39,7 @@ export async function TeamListCards({
             return (
               <a
                 key={member.id}
-                href={joinModulePath(basePath, member.slug)}
+                href={hrefById[member.id]!}
                 className="group block no-underline transition hover:-translate-y-0.5"
               >
                 <Card className="h-full text-center shadow-sm transition group-hover:border-primary/40 group-hover:shadow-md">

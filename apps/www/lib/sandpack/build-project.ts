@@ -20,6 +20,7 @@ import {
   buildPageBuilderMockSource,
   buildPageBuilderPeersMockSource,
   buildPagesMockSource,
+  buildPathsMockSource,
   buildProjectsMockSource,
   buildSeedAssetMap,
   buildServicesMockSource,
@@ -317,6 +318,7 @@ function sharedLibFiles(
       buildSeedAssetMap(moduleId),
     ),
     [`${prefix}/dkit/config.ts`]: buildConfigMockSource(),
+    [`${prefix}/dkit/paths.ts`]: buildPathsMockSource(),
   };
   if (moduleId === "blog") {
     files[`${prefix}/dkit/blog.ts`] = buildBlogMockSource();

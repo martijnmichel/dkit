@@ -1,14 +1,15 @@
 import { getServices, serviceImageUrl } from "@/lib/dkit/services";
-import { joinModulePath, moduleBasePath } from "@/lib/dkit/config";
+import { moduleHref } from "@/lib/dkit/paths";
 import { Badge } from "@/components/ui/badge";
 
 /** Uses your project's shadcn/ui components. */
-export async function ServiceList({
-  basePath = moduleBasePath("services", "/services"),
-}: {
-  basePath?: string;
-}) {
+export async function ServiceList() {
   const services = await getServices();
+  const hrefById = Object.fromEntries(
+    await Promise.all(
+      services.map(async (service) => [service.id, await moduleHref("services", service.slug)] as const),
+    ),
+  );
 
   return (
     <div className="relative mx-auto max-w-2xl px-6 py-16 sm:py-20">
@@ -35,7 +36,7 @@ export async function ServiceList({
             return (
               <li key={service.id}>
                 <a
-                  href={joinModulePath(basePath, service.slug)}
+                  href={hrefById[service.id]!}
                   className="group flex gap-5 rounded-xl px-4 py-5 transition-colors hover:bg-muted/60"
                 >
                   {imageUrl ? (

@@ -1,13 +1,14 @@
 import { getTeamMembers, teamMemberPhotoUrl } from "@/lib/dkit/team";
-import { joinModulePath, moduleBasePath } from "@/lib/dkit/config";
+import { moduleHref } from "@/lib/dkit/paths";
 
 /** Minimal kit — uses shared .dkit-card / type primitives. */
-export async function TeamListCards({
-  basePath = moduleBasePath("team", "/team"),
-}: {
-  basePath?: string;
-}) {
+export async function TeamListCards() {
   const members = await getTeamMembers();
+  const hrefById = Object.fromEntries(
+    await Promise.all(
+      members.map(async (member) => [member.id, await moduleHref("team", member.slug)] as const),
+    ),
+  );
 
   return (
     <section>
@@ -75,7 +76,7 @@ export async function TeamListCards({
             return (
               <li key={member.id}>
                 <a
-                  href={joinModulePath(basePath, member.slug)}
+                  href={hrefById[member.id]!}
                   className="dkit-card"
                 >
                   {photoUrl ? (

@@ -1,8 +1,5 @@
-import { List, installed } from "@/components/dkit/blog";
+import { List } from "@/components/dkit/blog";
 
-export default function DkitBlogPage() {
-  if (!installed) {
-    return <p>List is not installed yet.</p>;
-  }
+export default function Page() {
   return <List />;
 }

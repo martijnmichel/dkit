@@ -1,13 +1,14 @@
 import { getTeamMembers, teamMemberPhotoUrl } from "@/lib/dkit/team";
-import { joinModulePath, moduleBasePath } from "@/lib/dkit/config";
+import { moduleHref } from "@/lib/dkit/paths";
 
 /** Styled with shadcn theme tokens — stacked list like blog-list. */
-export async function TeamList({
-  basePath = moduleBasePath("team", "/team"),
-}: {
-  basePath?: string;
-}) {
+export async function TeamList() {
   const members = await getTeamMembers();
+  const hrefById = Object.fromEntries(
+    await Promise.all(
+      members.map(async (member) => [member.id, await moduleHref("team", member.slug)] as const),
+    ),
+  );
 
   return (
     <div className="relative mx-auto max-w-2xl px-6 py-16 sm:py-20">
@@ -34,7 +35,7 @@ export async function TeamList({
             return (
               <li key={member.id}>
                 <a
-                  href={joinModulePath(basePath, member.slug)}
+                  href={hrefById[member.id]!}
                   className="group flex gap-5 rounded-xl px-4 py-5 transition-colors hover:bg-muted/60"
                 >
                   {photoUrl ? (

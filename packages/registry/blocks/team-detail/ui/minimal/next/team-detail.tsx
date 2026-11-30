@@ -1,14 +1,13 @@
 import { getTeamMemberBySlug, teamMemberPhotoUrl } from "@/lib/dkit/team";
-import { moduleBasePath } from "@/lib/dkit/config";
+import { moduleHref } from "@/lib/dkit/paths";
 
 /** Minimal kit — semantic HTML profile page. */
 export async function TeamDetail({
   slug,
-  basePath = moduleBasePath("team", "/team"),
 }: {
   slug: string;
-  basePath?: string;
 }) {
+  const basePath = await moduleHref("team");
   const member = await getTeamMemberBySlug(slug);
   if (!member) {
     return (

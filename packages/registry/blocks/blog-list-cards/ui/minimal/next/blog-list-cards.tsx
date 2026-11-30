@@ -4,15 +4,16 @@ import {
   featuredImageUrl,
   getBlogPosts,
 } from "@/lib/dkit/blog";
-import { joinModulePath, moduleBasePath } from "@/lib/dkit/config";
+import { moduleHref } from "@/lib/dkit/paths";
 
 /** Minimal kit — plain HTML card grid (no Tailwind / shadcn). */
-export async function BlogListCards({
-  basePath = moduleBasePath("blog", "/blog"),
-}: {
-  basePath?: string;
-}) {
+export async function BlogListCards() {
   const posts = await getBlogPosts();
+  const hrefById = Object.fromEntries(
+    await Promise.all(
+      posts.map(async (post) => [post.id, await moduleHref("blog", post.slug)] as const),
+    ),
+  );
 
   return (
     <section>
@@ -80,7 +81,7 @@ export async function BlogListCards({
             const avatar = authorAvatarUrl(post);
             return (
               <article key={post.id}>
-                <a href={joinModulePath(basePath, post.slug)}>
+                <a href={hrefById[post.id]!}>
                   {imageUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img

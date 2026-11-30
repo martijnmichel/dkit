@@ -123,7 +123,6 @@ function writeStaticBasePathPage(opts: {
   exportName: string;
   /** Optional page heading for form-style pages */
   heading?: string;
-  missingNote: string;
 }): RouteWriteResult {
   const { config, moduleId, basePath, overwrite, exportName, heading } = opts;
   const framework = config.framework;
@@ -160,18 +159,13 @@ function writeStaticBasePathPage(opts: {
           moduleId,
           exportName,
           exportId,
-          basePath,
           localeParam,
           heading,
-          missingNote: opts.missingNote,
           localeAdapter: config.localeAdapter,
         })
-      : `import { ${exportName}, installed } from "${componentsAlias}/${moduleId}";
+      : `import { ${exportName} } from "${componentsAlias}/${moduleId}";
 
-export default function Dkit${exportId}Page() {
-  if (!installed) {
-    return <p>${opts.missingNote}</p>;
-  }
+export default function Page() {
 ${
   heading != null
     ? `  return (
@@ -201,20 +195,17 @@ ${
     fs.mkdirSync(path.dirname(file), { recursive: true });
     const templateBody =
       heading != null
-        ? `    <template v-else>
-      <h1 class="mb-8 text-2xl font-semibold tracking-tight">${heading}</h1>
-      <${exportName} />
-    </template>`
-        : `    <${exportName} v-else />`;
+        ? `  <main class="container py-16">
+    <h1 class="mb-8 text-2xl font-semibold tracking-tight">${heading}</h1>
+    <${exportName} />
+  </main>`
+        : `  <${exportName} />`;
     const contents = `<script setup lang="ts">
-import { ${exportName}, installed } from "${componentsAlias}/${moduleId}"
+import { ${exportName} } from "${componentsAlias}/${moduleId}"
 </script>
 
 <template>
-  <main class="container py-16">
-    <p v-if="!installed">${opts.missingNote}</p>
 ${templateBody}
-  </main>
 </template>
 `;
     fs.writeFileSync(file, contents, "utf8");
@@ -237,12 +228,9 @@ ${templateBody}
     </main>
   );`
       : `  return <${exportName} />;`;
-  const contents = `import { ${exportName}, installed } from "${componentsAlias}/${moduleId}";
+  const contents = `import { ${exportName} } from "${componentsAlias}/${moduleId}";
 
-export default function Dkit${exportId}Page() {
-  if (!installed) {
-    return <p>${opts.missingNote}</p>;
-  }
+export default function Page() {
 ${pagesBody}
 }
 `;
@@ -270,7 +258,6 @@ export function writeModuleIndexRoute(
     basePath,
     overwrite,
     exportName,
-    missingNote: `${exportName} is not installed yet.`,
   });
 }
 
@@ -294,7 +281,6 @@ export function writeModuleFormRoute(
     overwrite,
     exportName,
     heading: formPageHeading(moduleId),
-    missingNote: `${exportName} is not installed yet.`,
   });
 }
 
@@ -349,21 +335,17 @@ export function writeModuleSlugRoute(
           componentsAlias,
           moduleId,
           exportName,
-          basePath,
           localeParam,
           localeAdapter: config.localeAdapter,
         })
-      : `import { ${exportName}, installed } from "${componentsAlias}/${moduleId}";
+      : `import { ${exportName} } from "${componentsAlias}/${moduleId}";
 
-export default async function Dkit${exportSafe(moduleId)}Page({
+export default async function Page({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  if (!installed) {
-    return <p>Run <code>dkit add ${moduleId}</code> to install UI.</p>;
-  }
   return <${exportName} slug={slug} />;
 }
 `;
@@ -395,24 +377,23 @@ export default async function Dkit${exportSafe(moduleId)}Page({
   if (framework === "nuxt") {
     const componentsAlias = config.aliases.components.replace(/\/$/, "");
     const contents = `<script setup lang="ts">
-import { ${exportName}, installed } from "${componentsAlias}/${moduleId}"
+import { ${exportName} } from "${componentsAlias}/${moduleId}"
 const route = useRoute()
 const slug = computed(() => String(route.params.slug ?? ''))
 </script>
 
 <template>
-  <p v-if="!installed">Run <code>dkit add ${moduleId}</code> to install UI.</p>
-  <${exportName} v-else :slug="slug" />
+  <${exportName} :slug="slug" />
 </template>
 `;
     fs.writeFileSync(file, contents, "utf8");
   } else {
     const componentsAlias = config.aliases.components.replace(/\/$/, "");
-    const contents = `import { ${exportName}, installed } from "${componentsAlias}/${moduleId}";
+    const contents = `import { ${exportName} } from "${componentsAlias}/${moduleId}";
 
-export default function Dkit${exportSafe(moduleId)}Page() {
+export default function Page() {
   // pages router — prefer app/ router for async Server Components
-  return installed ? null : <p>Run dkit add ${moduleId}</p>;
+  return null;
 }
 `;
     fs.writeFileSync(file, contents, "utf8");
@@ -441,61 +422,44 @@ function localeParamName(segment: string): string {
   return m?.[1] ?? "locale";
 }
 
-function localeAwareBasePathExpr(basePath: string, localeParam: string): string {
-  const normalized = normalizeUrl(basePath);
-  if (normalized === "/") return `\`/\${${localeParam}}\``;
-  return `\`/\${${localeParam}}${normalized}\``;
-}
-
 function nextLocaleIndexPage(opts: {
   projectRoot: string;
   componentsAlias: string;
   moduleId: string;
   exportName: string;
   exportId: string;
-  basePath: string;
   localeParam: string;
   heading?: string;
-  missingNote: string;
   localeAdapter?: string;
 }): string {
   const {
     projectRoot,
     componentsAlias,
-    moduleId,
     exportName,
-    exportId,
-    basePath,
     localeParam,
     heading,
-    missingNote,
     localeAdapter,
   } = opts;
   const withSetLocale = useSetRequestLocale(projectRoot, localeAdapter);
-  const baseExpr = localeAwareBasePathExpr(basePath, localeParam);
   const render =
     heading != null
       ? `  return (
     <main className="container py-16">
       <h1 className="mb-8 text-2xl font-semibold tracking-tight">${heading}</h1>
-      <${exportName} basePath={basePath} />
+      <${exportName} />
     </main>
   );`
-      : `  return <${exportName} basePath={basePath} />;`;
+      : `  return <${exportName} />;`;
 
-  return `${withSetLocale ? `import { setRequestLocale } from "next-intl/server";\n` : ""}import { ${exportName}, installed } from "${componentsAlias}/${moduleId}";
+  return `${withSetLocale ? `import { setRequestLocale } from "next-intl/server";\n` : ""}import { ${exportName} } from "${componentsAlias}/${opts.moduleId}";
 
-export default async function Dkit${exportId}Page({
+export default async function Page({
   params,
 }: {
   params: Promise<{ ${localeParam}: string }>;
 }) {
   const { ${localeParam} } = await params;
-${withSetLocale ? `  setRequestLocale(${localeParam});\n` : ""}  if (!installed) {
-    return <p>${missingNote}</p>;
-  }
-  const basePath = ${baseExpr};
-${render}
+${withSetLocale ? `  setRequestLocale(${localeParam});\n` : ""}${render}
 }
 `;
 }
@@ -505,7 +469,6 @@ function nextLocaleSlugPage(opts: {
   componentsAlias: string;
   moduleId: string;
   exportName: string;
-  basePath: string;
   localeParam: string;
   localeAdapter?: string;
 }): string {
@@ -514,26 +477,20 @@ function nextLocaleSlugPage(opts: {
     componentsAlias,
     moduleId,
     exportName,
-    basePath,
     localeParam,
     localeAdapter,
   } = opts;
   const withSetLocale = useSetRequestLocale(projectRoot, localeAdapter);
-  const baseExpr = localeAwareBasePathExpr(basePath, localeParam);
 
-  return `${withSetLocale ? `import { setRequestLocale } from "next-intl/server";\n` : ""}import { ${exportName}, installed } from "${componentsAlias}/${moduleId}";
+  return `${withSetLocale ? `import { setRequestLocale } from "next-intl/server";\n` : ""}import { ${exportName} } from "${componentsAlias}/${moduleId}";
 
-export default async function Dkit${exportSafe(moduleId)}Page({
+export default async function Page({
   params,
 }: {
   params: Promise<{ ${localeParam}: string; slug: string }>;
 }) {
   const { ${localeParam}, slug } = await params;
-${withSetLocale ? `  setRequestLocale(${localeParam});\n` : ""}  if (!installed) {
-    return <p>Run <code>dkit add ${moduleId}</code> to install UI.</p>;
-  }
-  const basePath = ${baseExpr};
-  return <${exportName} slug={slug} basePath={basePath} />;
+${withSetLocale ? `  setRequestLocale(${localeParam});\n` : ""}  return <${exportName} slug={slug} />;
 }
 `;
 }

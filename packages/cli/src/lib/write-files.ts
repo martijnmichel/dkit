@@ -14,6 +14,7 @@ import {
 
 export { writeClientHelper, writeDkitClient } from "./write-client.js";
 export { writeQueryHelpers } from "./write-helpers.js";
+export { writePathHelpers } from "./write-paths.js";
 
 /** Install module types + lib as lib/dkit/{id}.types.ts and lib/dkit/{id}.ts. */
 export function writeModuleLib(

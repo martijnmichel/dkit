@@ -922,3 +922,24 @@ export function joinModulePath(basePath: string, ...parts: string[]) {
 }
 `;
 }
+
+export function buildPathsMockSource(): string {
+  return `import { joinModulePath, moduleBasePath } from "@/lib/dkit/config";
+
+export function modulePath(moduleId: string, ...parts: string[]) {
+  return joinModulePath(moduleBasePath(moduleId), ...parts);
+}
+
+export async function withLocalePrefix(pathname: string) {
+  return !pathname || pathname === "/"
+    ? "/"
+    : pathname.startsWith("/")
+      ? pathname
+      : \`/\${pathname}\`;
+}
+
+export async function moduleHref(moduleId: string, ...parts: string[]) {
+  return withLocalePrefix(modulePath(moduleId, ...parts));
+}
+`;
+}

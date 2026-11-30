@@ -4,15 +4,16 @@ import {
   featuredImageUrl,
   getBlogPosts,
 } from "@/lib/dkit/blog";
-import { joinModulePath, moduleBasePath } from "@/lib/dkit/config";
+import { moduleHref } from "@/lib/dkit/paths";
 
 /** Minimal kit — semantic HTML + small inlined layout CSS (no Tailwind). */
-export async function BlogList({
-  basePath = moduleBasePath("blog", "/blog"),
-}: {
-  basePath?: string;
-}) {
+export async function BlogList() {
   const posts = await getBlogPosts();
+  const hrefById = Object.fromEntries(
+    await Promise.all(
+      posts.map(async (post) => [post.id, await moduleHref("blog", post.slug)] as const),
+    ),
+  );
 
   return (
     <section>
@@ -91,7 +92,7 @@ export async function BlogList({
                 ) : null}
                 <div className="dkit-blog-list__body">
                   <h2 className="dkit-blog-list__title">
-                    <a href={joinModulePath(basePath, post.slug)}>
+                    <a href={hrefById[post.id]!}>
                       {post.title}
                     </a>
                   </h2>

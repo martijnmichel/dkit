@@ -1,14 +1,13 @@
 import { getProjectBySlug, projectImageUrl } from "@/lib/dkit/projects";
-import { moduleBasePath } from "@/lib/dkit/config";
+import { moduleHref } from "@/lib/dkit/paths";
 
 /** Minimal kit — semantic HTML + dkit-prose only. */
 export async function ProjectDetail({
   slug,
-  basePath = moduleBasePath("projects", "/projects"),
 }: {
   slug: string;
-  basePath?: string;
 }) {
+  const basePath = await moduleHref("projects");
   const project = await getProjectBySlug(slug);
   if (!project) {
     return (

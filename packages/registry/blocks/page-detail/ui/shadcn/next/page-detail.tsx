@@ -1,23 +1,22 @@
 import { getPageBySlug } from "@/lib/dkit/pages";
-import { moduleBasePath } from "@/lib/dkit/config";
+import { moduleHref } from "@/lib/dkit/paths";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 /** Uses your project's shadcn/ui components. */
 export async function PageDetail({
   slug,
-  basePath = moduleBasePath("pages", "/pages"),
 }: {
   slug: string;
-  basePath?: string;
 }) {
+  const basePath = await moduleHref("pages");
   const page = await getPageBySlug(slug);
   if (!page) {
     return (
       <div className="mx-auto max-w-2xl px-6 py-20 text-center text-muted-foreground">
         <p className="text-2xl font-semibold text-foreground">Page not found</p>
         <a
-          href={basePath === "/" ? "/" : basePath}
+          href={basePath}
           className={cn(buttonVariants({ variant: "link" }), "mt-4")}
         >
           ← Back

@@ -25,6 +25,7 @@ import { scaffoldFrameworkApp } from "../lib/scaffold.js";
 import {
   ensurePackageDependency,
   writeClientHelper,
+  writePathHelpers,
   writeQueryHelpers,
   writeProjectConfig,
 } from "../lib/write-files.js";
@@ -513,6 +514,7 @@ async function finishInit(args: {
   writeProjectConfig(args.projectRoot, config);
   const clientFile = writeClientHelper(args.projectRoot, config);
   writeQueryHelpers(args.projectRoot, config);
+  writePathHelpers(args.projectRoot, config);
   const localeFile = writeLocaleBridge(args.projectRoot, config);
 
   const uiHint =

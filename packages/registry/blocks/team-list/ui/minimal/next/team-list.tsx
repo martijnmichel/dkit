@@ -1,13 +1,14 @@
 import { getTeamMembers, teamMemberPhotoUrl } from "@/lib/dkit/team";
-import { joinModulePath, moduleBasePath } from "@/lib/dkit/config";
+import { moduleHref } from "@/lib/dkit/paths";
 
 /** Minimal kit — stacked list (shared type primitives). */
-export async function TeamList({
-  basePath = moduleBasePath("team", "/team"),
-}: {
-  basePath?: string;
-}) {
+export async function TeamList() {
   const members = await getTeamMembers();
+  const hrefById = Object.fromEntries(
+    await Promise.all(
+      members.map(async (member) => [member.id, await moduleHref("team", member.slug)] as const),
+    ),
+  );
 
   return (
     <section>
@@ -91,7 +92,7 @@ export async function TeamList({
                 )}
                 <div className="dkit-team-list__body">
                   <h2 className="dkit-team-list__name">
-                    <a href={joinModulePath(basePath, member.slug)}>
+                    <a href={hrefById[member.id]!}>
                       {member.name}
                     </a>
                   </h2>

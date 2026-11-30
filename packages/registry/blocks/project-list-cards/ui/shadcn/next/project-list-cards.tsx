@@ -1,5 +1,5 @@
 import { getProjects, projectImageUrl } from "@/lib/dkit/projects";
-import { joinModulePath, moduleBasePath } from "@/lib/dkit/config";
+import { moduleHref } from "@/lib/dkit/paths";
 import {
   Card,
   CardContent,
@@ -10,12 +10,13 @@ import {
 } from "@/components/ui/card";
 
 /** Uses your project's shadcn/ui components. */
-export async function ProjectListCards({
-  basePath = moduleBasePath("projects", "/projects"),
-}: {
-  basePath?: string;
-}) {
+export async function ProjectListCards() {
   const projects = await getProjects();
+  const hrefById = Object.fromEntries(
+    await Promise.all(
+      projects.map(async (project) => [project.id, await moduleHref("projects", project.slug)] as const),
+    ),
+  );
 
   return (
     <div className="mx-auto max-w-5xl px-6 py-16 sm:py-20">
@@ -42,7 +43,7 @@ export async function ProjectListCards({
             return (
               <a
                 key={project.id}
-                href={joinModulePath(basePath, project.slug)}
+                href={hrefById[project.id]!}
                 className="group block h-full no-underline transition hover:-translate-y-0.5"
               >
                 <Card className="h-full overflow-hidden pt-0 shadow-sm transition group-hover:border-primary/40 group-hover:shadow-md">

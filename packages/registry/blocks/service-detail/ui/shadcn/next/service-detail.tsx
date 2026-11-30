@@ -1,5 +1,5 @@
 import { getServiceBySlug, serviceImageUrl } from "@/lib/dkit/services";
-import { moduleBasePath } from "@/lib/dkit/config";
+import { moduleHref } from "@/lib/dkit/paths";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -7,11 +7,10 @@ import { cn } from "@/lib/utils";
 /** Uses your project's shadcn/ui components. */
 export async function ServiceDetail({
   slug,
-  basePath = moduleBasePath("services", "/services"),
 }: {
   slug: string;
-  basePath?: string;
 }) {
+  const basePath = await moduleHref("services");
   const service = await getServiceBySlug(slug);
   if (!service) {
     return (

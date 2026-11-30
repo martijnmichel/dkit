@@ -4,15 +4,16 @@ import {
   featuredImageUrl,
   getBlogPosts,
 } from "@/lib/dkit/blog";
-import { joinModulePath, moduleBasePath } from "@/lib/dkit/config";
+import { moduleHref } from "@/lib/dkit/paths";
 
 /** Styled with shadcn theme tokens — inherits your app theme (Next shadcn/ui). */
-export async function BlogList({
-  basePath = moduleBasePath("blog", "/blog"),
-}: {
-  basePath?: string;
-}) {
+export async function BlogList() {
   const posts = await getBlogPosts();
+  const hrefById = Object.fromEntries(
+    await Promise.all(
+      posts.map(async (post) => [post.id, await moduleHref("blog", post.slug)] as const),
+    ),
+  );
 
   return (
     <div className="relative mx-auto max-w-2xl px-6 py-16 sm:py-20">
@@ -41,7 +42,7 @@ export async function BlogList({
             return (
               <li key={post.id}>
                 <a
-                  href={joinModulePath(basePath, post.slug)}
+                  href={hrefById[post.id]!}
                   className="group flex gap-5 rounded-xl px-4 py-5 transition-colors hover:bg-muted/60"
                 >
                   {imageUrl ? (

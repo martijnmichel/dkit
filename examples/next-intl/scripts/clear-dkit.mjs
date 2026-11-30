@@ -53,11 +53,11 @@ export const installed = false;
 export const moduleId = "blog" as const;
 export const blocks = [] as const;
 
-export function List(_props?: { basePath?: string }) {
+export function List() {
   return null;
 }
 
-export function Detail(_props: { slug: string; basePath?: string }) {
+export function Detail(_props: { slug: string }) {
   return null;
 }
 `,
@@ -147,6 +147,40 @@ export function statusFilter(status) {
 }
 export function queryLimit(limit) {
   return typeof limit === "number" && Number.isFinite(limit) ? limit : undefined;
+}
+`,
+);
+
+writeStub(
+  "lib/dkit/paths.ts",
+  `/** Stub — replaced by dkit init / add. */
+import { joinModulePath, moduleBasePath, multilocale } from "@/lib/dkit/config";
+
+export function modulePath(moduleId, ...parts) {
+  return joinModulePath(moduleBasePath(moduleId), ...parts);
+}
+
+export async function withLocalePrefix(pathname) {
+  const path =
+    !pathname || pathname === "/"
+      ? "/"
+      : pathname.startsWith("/")
+        ? pathname
+        : \`/\${pathname}\`;
+  if (!multilocale) return path;
+  try {
+    const { getRequestLocale } = await import("@/lib/dkit/locale");
+    const locale = await getRequestLocale();
+    if (!locale) return path;
+    if (path === "/") return \`/\${locale}\`;
+    return \`/\${locale}\${path}\`;
+  } catch {
+    return path;
+  }
+}
+
+export async function moduleHref(moduleId, ...parts) {
+  return withLocalePrefix(modulePath(moduleId, ...parts));
 }
 `,
 );

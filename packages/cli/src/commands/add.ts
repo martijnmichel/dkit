@@ -51,6 +51,7 @@ import {
   writeBlockUi,
   writeDkitClient,
   writeModuleLib,
+  writePathHelpers,
   writeProjectConfig,
   writeQueryHelpers,
 } from "../lib/write-files.js";
@@ -834,12 +835,13 @@ export function addCommand(): Command {
             collectionMap,
           );
           const helpersFile = writeQueryHelpers(projectRoot, config);
+          const pathsFile = writePathHelpers(projectRoot, config);
+          // Always write locale.ts — paths.moduleHref may import it when multilocales is on.
+          const localeFile = writeLocaleBridge(projectRoot, config);
           const peers = writePageBuilderPeers(projectRoot, config);
-          if (config.multilocale) {
-            const localeFile = writeLocaleBridge(projectRoot, config);
-            p.log.step(`wrote ${localeFile}`);
-          }
           p.log.step(`wrote ${helpersFile}`);
+          p.log.step(`wrote ${pathsFile}`);
+          p.log.step(`wrote ${localeFile}`);
           writeProjectConfig(projectRoot, config);
           p.log.step(`wrote ${configFile}`);
           p.log.step(`wrote ${client}`);

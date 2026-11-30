@@ -1,13 +1,14 @@
 import { getProjects, projectImageUrl } from "@/lib/dkit/projects";
-import { joinModulePath, moduleBasePath } from "@/lib/dkit/config";
+import { moduleHref } from "@/lib/dkit/paths";
 
 /** Styled with shadcn theme tokens — stacked list like blog-list. */
-export async function ProjectList({
-  basePath = moduleBasePath("projects", "/projects"),
-}: {
-  basePath?: string;
-}) {
+export async function ProjectList() {
   const projects = await getProjects();
+  const hrefById = Object.fromEntries(
+    await Promise.all(
+      projects.map(async (project) => [project.id, await moduleHref("projects", project.slug)] as const),
+    ),
+  );
 
   return (
     <div className="relative mx-auto max-w-2xl px-6 py-16 sm:py-20">
@@ -34,7 +35,7 @@ export async function ProjectList({
             return (
               <li key={project.id}>
                 <a
-                  href={joinModulePath(basePath, project.slug)}
+                  href={hrefById[project.id]!}
                   className="group flex gap-5 rounded-xl px-4 py-5 transition-colors hover:bg-muted/60"
                 >
                   {imageUrl ? (

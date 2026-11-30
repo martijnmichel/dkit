@@ -4,7 +4,7 @@ import {
   featuredImageUrl,
   getBlogPosts,
 } from "@/lib/dkit/blog";
-import { joinModulePath, moduleBasePath } from "@/lib/dkit/config";
+import { moduleHref } from "@/lib/dkit/paths";
 import {
   Card,
   CardContent,
@@ -15,12 +15,13 @@ import {
 } from "@/components/ui/card";
 
 /** Uses your project's shadcn/ui components. */
-export async function BlogListCards({
-  basePath = moduleBasePath("blog", "/blog"),
-}: {
-  basePath?: string;
-}) {
+export async function BlogListCards() {
   const posts = await getBlogPosts();
+  const hrefById = Object.fromEntries(
+    await Promise.all(
+      posts.map(async (post) => [post.id, await moduleHref("blog", post.slug)] as const),
+    ),
+  );
 
   return (
     <div className="mx-auto max-w-5xl px-6 py-16 sm:py-20">
@@ -47,7 +48,7 @@ export async function BlogListCards({
             return (
               <a
                 key={post.id}
-                href={joinModulePath(basePath, post.slug)}
+                href={hrefById[post.id]!}
                 className="group block no-underline transition hover:-translate-y-0.5"
               >
                 <Card className="h-full overflow-hidden pt-0 pb-6 shadow-sm transition group-hover:border-primary/40 group-hover:shadow-md">

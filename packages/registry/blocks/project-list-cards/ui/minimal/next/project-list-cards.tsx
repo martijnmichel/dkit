@@ -1,13 +1,14 @@
 import { getProjects, projectImageUrl } from "@/lib/dkit/projects";
-import { joinModulePath, moduleBasePath } from "@/lib/dkit/config";
+import { moduleHref } from "@/lib/dkit/paths";
 
 /** Minimal kit — uses shared .dkit-card / type primitives. */
-export async function ProjectListCards({
-  basePath = moduleBasePath("projects", "/projects"),
-}: {
-  basePath?: string;
-}) {
+export async function ProjectListCards() {
   const projects = await getProjects();
+  const hrefById = Object.fromEntries(
+    await Promise.all(
+      projects.map(async (project) => [project.id, await moduleHref("projects", project.slug)] as const),
+    ),
+  );
 
   return (
     <section>
@@ -76,7 +77,7 @@ export async function ProjectListCards({
               <li key={project.id}>
                 <a
                   className="dkit-card dkit-card--media"
-                  href={joinModulePath(basePath, project.slug)}
+                  href={hrefById[project.id]!}
                 >
                   {imageUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element

@@ -1,19 +1,12 @@
 import { setRequestLocale } from "next-intl/server";
-import { List, installed } from "@/components/dkit/blog";
-import { SetupHint } from "../../_components/setup-hint";
+import { List } from "@/components/dkit/blog";
 
-export default async function BlogListPage({
+export default async function Page({
   params,
 }: {
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-
-  if (!installed) {
-    return <SetupHint />;
-  }
-
-  // List → getBlogPosts() → getRequestLocale() → next-intl locale
-  return <List basePath={`/${locale}/blog`} />;
+  return <List />;
 }

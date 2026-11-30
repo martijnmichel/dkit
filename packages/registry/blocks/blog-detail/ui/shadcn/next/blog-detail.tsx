@@ -5,7 +5,7 @@ import {
   getBlogPostBySlug,
   normalizeCategories,
 } from "@/lib/dkit/blog";
-import { moduleBasePath } from "@/lib/dkit/config";
+import { moduleHref } from "@/lib/dkit/paths";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -13,11 +13,10 @@ import { cn } from "@/lib/utils";
 /** Uses your project's shadcn/ui components. */
 export async function BlogDetail({
   slug,
-  basePath = moduleBasePath("blog", "/blog"),
 }: {
   slug: string;
-  basePath?: string;
 }) {
+  const basePath = await moduleHref("blog");
   const post = await getBlogPostBySlug(slug);
   if (!post) {
     return (

@@ -1,13 +1,14 @@
 import { getServices, serviceImageUrl } from "@/lib/dkit/services";
-import { joinModulePath, moduleBasePath } from "@/lib/dkit/config";
+import { moduleHref } from "@/lib/dkit/paths";
 
 /** Minimal kit — uses shared .dkit-card / type primitives. */
-export async function ServiceListCards({
-  basePath = moduleBasePath("services", "/services"),
-}: {
-  basePath?: string;
-}) {
+export async function ServiceListCards() {
   const services = await getServices();
+  const hrefById = Object.fromEntries(
+    await Promise.all(
+      services.map(async (service) => [service.id, await moduleHref("services", service.slug)] as const),
+    ),
+  );
 
   return (
     <section>
@@ -77,7 +78,7 @@ export async function ServiceListCards({
               <li key={service.id}>
                 <a
                   className="dkit-card dkit-card--media"
-                  href={joinModulePath(basePath, service.slug)}
+                  href={hrefById[service.id]!}
                 >
                   {imageUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element

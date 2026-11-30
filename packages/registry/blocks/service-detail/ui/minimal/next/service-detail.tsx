@@ -1,14 +1,13 @@
 import { getServiceBySlug, serviceImageUrl } from "@/lib/dkit/services";
-import { moduleBasePath } from "@/lib/dkit/config";
+import { moduleHref } from "@/lib/dkit/paths";
 
 /** Minimal kit — semantic HTML + dkit-prose only. */
 export async function ServiceDetail({
   slug,
-  basePath = moduleBasePath("services", "/services"),
 }: {
   slug: string;
-  basePath?: string;
 }) {
+  const basePath = await moduleHref("services");
   const service = await getServiceBySlug(slug);
   if (!service) {
     return (

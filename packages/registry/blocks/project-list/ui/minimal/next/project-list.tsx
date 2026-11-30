@@ -1,13 +1,14 @@
 import { getProjects, projectImageUrl } from "@/lib/dkit/projects";
-import { joinModulePath, moduleBasePath } from "@/lib/dkit/config";
+import { moduleHref } from "@/lib/dkit/paths";
 
 /** Minimal kit — stacked list (shared type primitives). */
-export async function ProjectList({
-  basePath = moduleBasePath("projects", "/projects"),
-}: {
-  basePath?: string;
-}) {
+export async function ProjectList() {
   const projects = await getProjects();
+  const hrefById = Object.fromEntries(
+    await Promise.all(
+      projects.map(async (project) => [project.id, await moduleHref("projects", project.slug)] as const),
+    ),
+  );
 
   return (
     <section>
@@ -76,7 +77,7 @@ export async function ProjectList({
                 ) : null}
                 <div className="dkit-project-list__body">
                   <h2 className="dkit-project-list__title">
-                    <a href={joinModulePath(basePath, project.slug)}>
+                    <a href={hrefById[project.id]!}>
                       {project.title}
                     </a>
                   </h2>
