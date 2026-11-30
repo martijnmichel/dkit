@@ -98,6 +98,17 @@ export function SiteFooter() {
               Install Directus modules you own — schema, access, flows, and UI
               for Next.js.
             </p>
+            <p className="mt-4 max-w-xs text-sm text-muted-foreground">
+              Need a Next.js + Directus build?{" "}
+              <a
+                href={SITE.kurboQuote}
+                className="text-foreground underline-offset-4 hover:underline"
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                Get a quote
+              </a>
+            </p>
           </div>
 
           <div>
@@ -160,7 +171,7 @@ export function SiteFooter() {
                 </FooterLink>
               </li>
               <li>
-                <FooterLink href="https://kurbo.dev" external>
+                <FooterLink href={SITE.kurbo} external>
                   Kurbo
                 </FooterLink>
               </li>
@@ -182,9 +193,8 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-6 text-sm text-muted-foreground">
+        <div className="mt-10 border-t border-border pt-6 text-sm text-muted-foreground">
           <p>© {new Date().getFullYear()} Kurbo · dkit</p>
-          <p>Directus 11+ · Prefer a staging project before production</p>
         </div>
       </div>
     </footer>

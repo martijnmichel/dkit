@@ -10,6 +10,8 @@ export const SITE = {
     "Composable schema, access, services, and UI for Next.js. Install Directus modules into your repo as code you own.",
   locale: "en_US",
   github: GITHUB,
+  kurbo: "https://kurbo.dev",
+  kurboQuote: "https://kurbo.dev/en/get-a-quote",
   /** Issue template chooser */
   githubIssuesNew: `${GITHUB}/issues/new/choose`,
   githubFeatureRequest: `${GITHUB}/issues/new?template=02-feature.yml`,
