@@ -41,12 +41,12 @@ export function TestimonialsCarouselClient({
           width: 100vw;
           max-width: 100vw;
           margin-left: -50vw;
-          padding: 3rem 0;
+          padding: 3.5rem 0;
           background: #f5f5f5;
         }
         .dkit-testimonials-carousel__intro {
           max-width: 40rem;
-          margin: 0 auto 2rem;
+          margin: 0 auto 2.5rem;
           padding: 0 1.5rem;
           text-align: center;
         }
@@ -68,7 +68,6 @@ export function TestimonialsCarouselClient({
         }
         .dkit-testimonials-carousel__track {
           display: flex;
-          gap: 0;
           overflow-x: auto;
           scroll-snap-type: x mandatory;
           scroll-behavior: smooth;
@@ -84,57 +83,51 @@ export function TestimonialsCarouselClient({
           scroll-snap-align: center;
           scroll-snap-stop: always;
           box-sizing: border-box;
-          padding: 0 0.5rem;
+          padding: 0 1.5rem;
         }
-        .dkit-testimonials-carousel__card {
+        .dkit-testimonials-carousel__figure {
           margin: 0 auto;
-          max-width: 40rem;
-          padding: 2rem 1.5rem;
-          background: #fff;
-          border: 1px solid #e5e5e5;
-        }
-        .dkit-testimonials-carousel__quote {
-          margin: 0;
-          font-size: 1.25rem;
-          line-height: 1.5;
-          text-align: center;
-        }
-        .dkit-testimonials-carousel__author {
+          max-width: 36rem;
           display: flex;
+          flex-direction: column;
           align-items: center;
-          justify-content: center;
-          gap: 0.75rem;
-          margin-top: 1.5rem;
-          padding-top: 1rem;
-          border-top: 1px solid #e5e5e5;
+          text-align: center;
         }
         .dkit-testimonials-carousel__avatar,
         .dkit-testimonials-carousel__avatar-fallback {
-          width: 2.5rem;
-          height: 2.5rem;
+          width: 6rem;
+          height: 6rem;
           border-radius: 9999px;
           object-fit: cover;
+          margin-bottom: 2rem;
           flex-shrink: 0;
         }
         .dkit-testimonials-carousel__avatar-fallback {
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          background: #eee;
-          font-size: 0.875rem;
+          background: #fff;
+          border: 1px solid #ddd;
+          font-size: 1.5rem;
+          font-weight: 600;
         }
-        .dkit-testimonials-carousel__meta {
-          text-align: left;
-          min-width: 0;
+        .dkit-testimonials-carousel__quote {
+          margin: 0;
+          font-size: 1.35rem;
+          line-height: 1.5;
+        }
+        .dkit-testimonials-carousel__caption {
+          margin-top: 2rem;
         }
         .dkit-testimonials-carousel__name {
           display: block;
           font-weight: 600;
-          font-size: 0.875rem;
+          font-size: 1rem;
         }
         .dkit-testimonials-carousel__role {
           display: block;
-          font-size: 0.75rem;
+          margin-top: 0.25rem;
+          font-size: 0.875rem;
           color: #666;
         }
         .dkit-testimonials-carousel__nav {
@@ -178,43 +171,41 @@ export function TestimonialsCarouselClient({
           aria-label="Testimonials"
         >
           {slides.map((t) => (
-            <article
+            <div
               key={t.id}
               className="dkit-testimonials-carousel__slide"
               aria-roledescription="slide"
             >
-              <div className="dkit-testimonials-carousel__card">
+              <figure className="dkit-testimonials-carousel__figure">
+                {t.avatarUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    className="dkit-testimonials-carousel__avatar"
+                    src={t.avatarUrl}
+                    alt=""
+                    width={96}
+                    height={96}
+                  />
+                ) : (
+                  <span className="dkit-testimonials-carousel__avatar-fallback">
+                    {t.author_name.charAt(0)}
+                  </span>
+                )}
                 <blockquote className="dkit-testimonials-carousel__quote">
                   &ldquo;{t.quote}&rdquo;
                 </blockquote>
-                <div className="dkit-testimonials-carousel__author">
-                  {t.avatarUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      className="dkit-testimonials-carousel__avatar"
-                      src={t.avatarUrl}
-                      alt=""
-                      width={40}
-                      height={40}
-                    />
-                  ) : (
-                    <span className="dkit-testimonials-carousel__avatar-fallback">
-                      {t.author_name.charAt(0)}
-                    </span>
-                  )}
-                  <span className="dkit-testimonials-carousel__meta">
-                    <span className="dkit-testimonials-carousel__name">
-                      {t.author_name}
-                    </span>
-                    {t.author_role || t.company ? (
-                      <span className="dkit-testimonials-carousel__role">
-                        {[t.author_role, t.company].filter(Boolean).join(" · ")}
-                      </span>
-                    ) : null}
+                <figcaption className="dkit-testimonials-carousel__caption">
+                  <span className="dkit-testimonials-carousel__name">
+                    {t.author_name}
                   </span>
-                </div>
-              </div>
-            </article>
+                  {t.author_role || t.company ? (
+                    <span className="dkit-testimonials-carousel__role">
+                      {[t.author_role, t.company].filter(Boolean).join(" · ")}
+                    </span>
+                  ) : null}
+                </figcaption>
+              </figure>
+            </div>
           ))}
         </div>
 

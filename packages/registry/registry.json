@@ -378,7 +378,9 @@
         "list": {
           "default": "project-list",
           "options": [
-            "project-list"
+            "project-list",
+            "project-list-cards",
+            "projects-carousel"
           ]
         },
         "detail": {
@@ -393,7 +395,7 @@
       "id": "project-list",
       "type": "dkit:block",
       "title": "Project list",
-      "description": "Portfolio grid with optional images, client, and location",
+      "description": "Stacked project list with optional thumbnails",
       "version": "0.1.0",
       "path": "blocks/project-list",
       "registryDependencies": [
@@ -402,6 +404,50 @@
       "slot": "list",
       "route": {
         "kind": "index"
+      },
+      "frameworks": [
+        "next"
+      ],
+      "uiKits": [
+        "shadcn",
+        "minimal"
+      ]
+    },
+    {
+      "id": "project-list-cards",
+      "type": "dkit:block",
+      "title": "Project list (cards)",
+      "description": "Card grid of projects with image, meta, and summary",
+      "version": "0.1.0",
+      "path": "blocks/project-list-cards",
+      "registryDependencies": [
+        "projects"
+      ],
+      "slot": "list",
+      "route": {
+        "kind": "index"
+      },
+      "frameworks": [
+        "next"
+      ],
+      "uiKits": [
+        "shadcn",
+        "minimal"
+      ]
+    },
+    {
+      "id": "projects-carousel",
+      "type": "dkit:block",
+      "title": "Projects carousel",
+      "description": "Full-bleed portfolio slider — one project per slide",
+      "version": "0.1.0",
+      "path": "blocks/projects-carousel",
+      "registryDependencies": [
+        "projects"
+      ],
+      "slot": "list",
+      "route": {
+        "kind": "static"
       },
       "frameworks": [
         "next"
@@ -448,7 +494,8 @@
         "list": {
           "default": "service-list",
           "options": [
-            "service-list"
+            "service-list",
+            "service-list-cards"
           ]
         },
         "detail": {
@@ -463,9 +510,31 @@
       "id": "service-list",
       "type": "dkit:block",
       "title": "Service list",
-      "description": "Services grid with summary and optional price label",
+      "description": "Stacked service list with optional thumbnails and pricing",
       "version": "0.1.0",
       "path": "blocks/service-list",
+      "registryDependencies": [
+        "services"
+      ],
+      "slot": "list",
+      "route": {
+        "kind": "index"
+      },
+      "frameworks": [
+        "next"
+      ],
+      "uiKits": [
+        "shadcn",
+        "minimal"
+      ]
+    },
+    {
+      "id": "service-list-cards",
+      "type": "dkit:block",
+      "title": "Service list (cards)",
+      "description": "Card grid of services with image, pricing, and summary",
+      "version": "0.1.0",
+      "path": "blocks/service-list-cards",
       "registryDependencies": [
         "services"
       ],
@@ -582,7 +651,8 @@
         "list": {
           "default": "team-list",
           "options": [
-            "team-list"
+            "team-list",
+            "team-list-cards"
           ]
         },
         "detail": {
@@ -597,9 +667,31 @@
       "id": "team-list",
       "type": "dkit:block",
       "title": "Team list",
-      "description": "Staff grid with photo, role, and bio",
+      "description": "Stacked team list with photo, name, role, and bio",
       "version": "0.1.0",
       "path": "blocks/team-list",
+      "registryDependencies": [
+        "team"
+      ],
+      "slot": "list",
+      "route": {
+        "kind": "index"
+      },
+      "frameworks": [
+        "next"
+      ],
+      "uiKits": [
+        "shadcn",
+        "minimal"
+      ]
+    },
+    {
+      "id": "team-list-cards",
+      "type": "dkit:block",
+      "title": "Team list (cards)",
+      "description": "Card grid with photo, name, role, and bio snippet",
+      "version": "0.1.0",
+      "path": "blocks/team-list-cards",
       "registryDependencies": [
         "team"
       ],

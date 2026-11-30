@@ -1,15 +1,7 @@
 import { getProjects, projectImageUrl } from "@/lib/dkit/projects";
 import { joinModulePath, moduleBasePath } from "@/lib/dkit/config";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 
-/** Uses your project's shadcn/ui components. */
+/** Styled with shadcn theme tokens — stacked list like blog-list. */
 export async function ProjectList({
   basePath = moduleBasePath("projects", "/projects"),
 }: {
@@ -18,73 +10,70 @@ export async function ProjectList({
   const projects = await getProjects();
 
   return (
-    <div className="mx-auto max-w-5xl px-6 py-16 sm:py-20">
-      <header className="mb-12 max-w-xl">
+    <div className="relative mx-auto max-w-2xl px-6 py-16 sm:py-20">
+      <header className="mb-12 border-b border-border pb-10">
         <p className="mb-3 text-xs font-medium tracking-[0.2em] text-primary uppercase">
           Portfolio
         </p>
-        <h1 className="text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
+        <h1 className="text-4xl font-semibold leading-tight tracking-tight text-foreground sm:text-5xl">
           Projects
         </h1>
-        <p className="mt-4 text-muted-foreground">
+        <p className="mt-4 max-w-md text-base leading-relaxed text-muted-foreground">
           Selected work and case studies.
         </p>
       </header>
 
       {projects.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-border px-6 py-12 text-center text-muted-foreground">
+        <p className="rounded-xl border border-dashed border-border bg-muted/40 px-6 py-10 text-center text-muted-foreground">
           No published projects yet.
         </p>
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2">
-          {projects.map((project) => {
+        <ul className="space-y-1">
+          {projects.map((project, i) => {
             const imageUrl = projectImageUrl(project);
             return (
-              <a
-                key={project.id}
-                href={joinModulePath(basePath, project.slug)}
-                className="group block no-underline transition hover:-translate-y-0.5"
-              >
-                <Card className="h-full overflow-hidden pt-0 pb-6 shadow-sm transition group-hover:border-primary/40 group-hover:shadow-md">
+              <li key={project.id}>
+                <a
+                  href={joinModulePath(basePath, project.slug)}
+                  className="group flex gap-5 rounded-xl px-4 py-5 transition-colors hover:bg-muted/60"
+                >
                   {imageUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={imageUrl}
                       alt=""
-                      className="aspect-[16/10] w-full object-cover"
+                      className="mt-0.5 h-16 w-16 shrink-0 rounded-lg object-cover ring-1 ring-border"
                     />
                   ) : (
-                    <div className="aspect-[16/10] w-full bg-muted" />
-                  )}
-                  <CardHeader>
-                    {project.client || project.location ? (
-                      <CardDescription>
-                        {[project.client, project.location]
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </CardDescription>
-                    ) : null}
-                    <CardTitle className="text-xl transition-colors group-hover:text-primary">
-                      {project.title}
-                    </CardTitle>
-                  </CardHeader>
-                  {project.summary ? (
-                    <CardContent>
-                      <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">
-                        {project.summary}
-                      </p>
-                    </CardContent>
-                  ) : null}
-                  <CardFooter>
-                    <span className="text-sm font-medium text-primary">
-                      View project →
+                    <span className="mt-1 w-8 shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
+                      {String(i + 1).padStart(2, "0")}
                     </span>
-                  </CardFooter>
-                </Card>
-              </a>
+                  )}
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-xl font-medium tracking-tight text-foreground transition-colors group-hover:text-primary">
+                      {project.title}
+                    </span>
+                    {project.summary ? (
+                      <span className="mt-2 block text-sm leading-relaxed text-muted-foreground">
+                        {project.summary}
+                      </span>
+                    ) : null}
+                    <span className="mt-3 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
+                      {project.client ? <span>{project.client}</span> : null}
+                      {project.client && project.location ? (
+                        <span aria-hidden>·</span>
+                      ) : null}
+                      {project.location ? <span>{project.location}</span> : null}
+                      <span className="ml-auto text-primary opacity-0 transition group-hover:opacity-100">
+                        View →
+                      </span>
+                    </span>
+                  </span>
+                </a>
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
     </div>
   );

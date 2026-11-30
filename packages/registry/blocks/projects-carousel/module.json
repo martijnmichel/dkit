@@ -1,0 +1,15 @@
+{
+  "type": "dkit:block",
+  "id": "projects-carousel",
+  "title": "Projects carousel",
+  "description": "Full-bleed portfolio slider — one project per slide",
+  "version": "0.1.0",
+  "frameworks": ["next"],
+  "uiKits": ["shadcn", "minimal"],
+  "shadcnComponents": ["carousel", "button"],
+  "slot": "list",
+  "route": { "kind": "static" },
+  "registryDependencies": ["projects"],
+  "dependencies": ["@directus/sdk", "embla-carousel-react"],
+  "layers": ["ui"]
+}

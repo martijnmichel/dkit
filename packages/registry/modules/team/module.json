@@ -11,7 +11,7 @@
   "templates": {
     "list": {
       "default": "team-list",
-      "options": ["team-list"]
+      "options": ["team-list", "team-list-cards"]
     },
     "detail": {
       "default": "team-detail",

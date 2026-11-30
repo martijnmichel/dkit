@@ -1,7 +1,7 @@
 import { getTeamMembers, teamMemberPhotoUrl } from "@/lib/dkit/team";
 import { joinModulePath, moduleBasePath } from "@/lib/dkit/config";
 
-/** Minimal kit — semantic HTML + small inlined layout CSS (no Tailwind). */
+/** Minimal kit — stacked list (no Tailwind). */
 export async function TeamList({
   basePath = moduleBasePath("team", "/team"),
 }: {
@@ -12,110 +12,95 @@ export async function TeamList({
   return (
     <section>
       <style>{`
-        .dkit-team-header {
-          text-align: center;
-          margin-bottom: 2rem;
-        }
-        .dkit-team-header h2 {
-          margin: 0;
-          font-size: 1.75rem;
-        }
-        .dkit-team-grid {
-          display: grid;
-          grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-          gap: 2rem;
+        .dkit-team-list {
           list-style: none;
           margin: 0;
           padding: 0;
         }
-        .dkit-team-card {
+        .dkit-team-list > li {
           display: flex;
-          flex-direction: column;
-          align-items: center;
-          text-align: center;
-          border: 1px solid #ddd;
-          border-radius: 0.75rem;
-          padding: 1.5rem;
-          color: inherit;
-          text-decoration: none;
+          gap: 1rem;
+          padding: 1rem 0;
+          border-bottom: 1px solid #ddd;
         }
-        .dkit-team-card:hover {
-          border-color: #999;
+        .dkit-team-list > li:last-child {
+          border-bottom: 0;
         }
-        .dkit-team-photo {
-          width: 6rem;
-          height: 6rem;
+        .dkit-team-list__photo,
+        .dkit-team-list__initial {
+          flex: 0 0 auto;
+          width: 4rem;
+          height: 4rem;
           border-radius: 9999px;
           object-fit: cover;
-          margin-bottom: 1rem;
         }
-        .dkit-team-initial {
-          width: 6rem;
-          height: 6rem;
-          border-radius: 9999px;
-          background: #eee;
+        .dkit-team-list__initial {
           display: flex;
           align-items: center;
           justify-content: center;
+          background: #eee;
           font-weight: 700;
-          font-size: 1.5rem;
-          margin-bottom: 1rem;
+          font-size: 1.25rem;
         }
-        .dkit-team-name {
-          margin: 0;
-          font-size: 1.125rem;
+        .dkit-team-list__body {
+          min-width: 0;
+          flex: 1;
         }
-        .dkit-team-role {
+        .dkit-team-list__name {
+          margin: 0 0 0.25rem;
+          font-size: 1.25rem;
+        }
+        .dkit-team-list__role {
           margin: 0.25rem 0 0;
           font-size: 0.875rem;
           color: #0F766E;
         }
-        .dkit-team-bio {
-          margin: 0.75rem 0 0;
+        .dkit-team-list__bio {
+          margin: 0.5rem 0 0;
           font-size: 0.875rem;
-          color: #666;
-          line-height: 1.5;
+          color: #555;
         }
       `}</style>
 
-      <div className="dkit-team-header">
-        <h2>Meet the people behind the product</h2>
-      </div>
+      <header>
+        <h1>Team</h1>
+      </header>
 
       {members.length === 0 ? (
         <p>No team members yet.</p>
       ) : (
-        <ul className="dkit-team-grid">
+        <ul className="dkit-team-list">
           {members.map((member) => {
             const photoUrl = teamMemberPhotoUrl(member);
             return (
               <li key={member.id}>
-                <a
-                  href={joinModulePath(basePath, member.slug)}
-                  className="dkit-team-card"
-                >
-                  {photoUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      className="dkit-team-photo"
-                      src={photoUrl}
-                      alt=""
-                      width={96}
-                      height={96}
-                    />
-                  ) : (
-                    <span className="dkit-team-initial">
-                      {member.name.charAt(0)}
-                    </span>
-                  )}
-                  <h3 className="dkit-team-name">{member.name}</h3>
+                {photoUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    className="dkit-team-list__photo"
+                    src={photoUrl}
+                    alt=""
+                    width={64}
+                    height={64}
+                  />
+                ) : (
+                  <span className="dkit-team-list__initial">
+                    {member.name.charAt(0)}
+                  </span>
+                )}
+                <div className="dkit-team-list__body">
+                  <h2 className="dkit-team-list__name">
+                    <a href={joinModulePath(basePath, member.slug)}>
+                      {member.name}
+                    </a>
+                  </h2>
                   {member.role ? (
-                    <p className="dkit-team-role">{member.role}</p>
+                    <p className="dkit-team-list__role">{member.role}</p>
                   ) : null}
                   {member.bio ? (
-                    <p className="dkit-team-bio">{member.bio}</p>
+                    <p className="dkit-team-list__bio">{member.bio}</p>
                   ) : null}
-                </a>
+                </div>
               </li>
             );
           })}

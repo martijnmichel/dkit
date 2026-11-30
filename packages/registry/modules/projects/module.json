@@ -9,7 +9,10 @@
   "layers": ["schema", "access", "services", "types"],
   "defaultBlocks": ["project-list", "project-detail"],
   "templates": {
-    "list": { "default": "project-list", "options": ["project-list"] },
+    "list": {
+      "default": "project-list",
+      "options": ["project-list", "project-list-cards", "projects-carousel"]
+    },
     "detail": { "default": "project-detail", "options": ["project-detail"] }
   },
   "collections": ["portfolio", "projects"],

@@ -9,7 +9,10 @@
   "layers": ["schema", "access", "services", "types"],
   "defaultBlocks": ["service-list", "service-detail"],
   "templates": {
-    "list": { "default": "service-list", "options": ["service-list"] },
+    "list": {
+      "default": "service-list",
+      "options": ["service-list", "service-list-cards"]
+    },
     "detail": { "default": "service-detail", "options": ["service-detail"] }
   },
   "collections": ["offerings", "services"],

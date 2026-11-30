@@ -181,6 +181,18 @@ const BLOCK_META: Record<
     nextFile: "project-list.tsx",
     exportName: "ProjectList",
   },
+  "project-list-cards": {
+    module: "projects",
+    uiKits: ["shadcn", "minimal"],
+    nextFile: "project-list-cards.tsx",
+    exportName: "ProjectListCards",
+  },
+  "projects-carousel": {
+    module: "projects",
+    uiKits: ["shadcn", "minimal"],
+    nextFile: "projects-carousel.tsx",
+    exportName: "ProjectsCarousel",
+  },
   "project-detail": {
     module: "projects",
     uiKits: ["shadcn", "minimal"],
@@ -193,6 +205,12 @@ const BLOCK_META: Record<
     uiKits: ["shadcn", "minimal"],
     nextFile: "service-list.tsx",
     exportName: "ServiceList",
+  },
+  "service-list-cards": {
+    module: "services",
+    uiKits: ["shadcn", "minimal"],
+    nextFile: "service-list-cards.tsx",
+    exportName: "ServiceListCards",
   },
   "service-detail": {
     module: "services",
@@ -218,6 +236,12 @@ const BLOCK_META: Record<
     uiKits: ["shadcn", "minimal"],
     nextFile: "team-list.tsx",
     exportName: "TeamList",
+  },
+  "team-list-cards": {
+    module: "team",
+    uiKits: ["shadcn", "minimal"],
+    nextFile: "team-list-cards.tsx",
+    exportName: "TeamListCards",
   },
   "team-detail": {
     module: "team",
