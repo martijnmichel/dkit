@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import {
   Bot,
   Compass,
+  Languages,
   Library,
   Palette,
   Rocket,
@@ -17,6 +18,7 @@ const LUCIDE: Record<Exclude<DocsNavIcon, "module">, LucideIcon> = {
   terminal: Terminal,
   library: Library,
   palette: Palette,
+  languages: Languages,
   bot: Bot,
 };
 

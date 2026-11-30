@@ -5,6 +5,7 @@ import {
   ModuleManifestSchema,
   RegistryIndexSchema,
   type BlockManifest,
+  type DkitProjectConfig,
   type Framework,
   type ModuleManifest,
   type RegistryIndex,
@@ -31,6 +32,11 @@ export type LoadedModule = {
   typesFile?: string;
   /** Legacy types/ folder (only used when lib.ts is absent) */
   typesFiles: string[];
+  /**
+   * Logical collections to register after overlay resolution.
+   * Defaults to manifest.collections; expands for translation tables.
+   */
+  resolvedCollections?: string[];
 };
 
 export type LoadedBlock = {
@@ -124,6 +130,65 @@ function loadModuleDir(dir: string): LoadedModule {
     libFile,
     typesFile,
     typesFiles,
+    resolvedCollections: [...manifest.collections],
+  };
+}
+
+/**
+ * When project `multilocale` is on and the module supports it, prefer
+ * `*.multilocale.*` overlays for schema / access / seed / lib / types.
+ */
+export function resolveModuleArtifacts(
+  mod: LoadedModule,
+  config: DkitProjectConfig,
+): LoadedModule {
+  const capability = mod.manifest.multilocale;
+  if (!config.multilocale || capability?.supported === false) {
+    return mod;
+  }
+
+  const dir = mod.dir;
+  const snapshotPath = path.join(dir, "schema", "snapshot.multilocale.json");
+  const accessPath = path.join(dir, "access", "policies.multilocale.json");
+  const seedPath = path.join(dir, "services", "seed.multilocale.json");
+  const libPath = path.join(dir, "lib.multilocale.ts");
+  const typesPath = path.join(dir, "types.multilocale.ts");
+
+  const snapshot = fs.existsSync(snapshotPath)
+    ? readJsonIfExists(snapshotPath)
+    : mod.snapshot;
+  const access = fs.existsSync(accessPath)
+    ? readJsonIfExists(accessPath)
+    : mod.access;
+  const seed = fs.existsSync(seedPath)
+    ? loadSeedBundle(path.join(dir, "services"), seedPath)
+    : mod.seed;
+  const libFile = fs.existsSync(libPath) ? libPath : mod.libFile;
+  const typesFile = fs.existsSync(typesPath) ? typesPath : mod.typesFile;
+
+  let resolvedCollections = [...mod.manifest.collections];
+  if (
+    snapshot &&
+    typeof snapshot === "object" &&
+    Array.isArray((snapshot as { collections?: unknown }).collections)
+  ) {
+    const fromSchema = (
+      snapshot as { collections: Array<{ collection?: string; schema?: unknown }> }
+    ).collections
+      .filter((c) => c.schema != null && typeof c.collection === "string")
+      .map((c) => c.collection as string);
+    const set = new Set([...resolvedCollections, ...fromSchema]);
+    resolvedCollections = [...set];
+  }
+
+  return {
+    ...mod,
+    snapshot,
+    access,
+    seed,
+    libFile,
+    typesFile,
+    resolvedCollections,
   };
 }
 

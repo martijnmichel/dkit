@@ -1,0 +1,32 @@
+{
+  "items": {
+    "faq_items": [
+      {
+        "id": "aaaaaaaa-aaaa-4aaa-8aaa-faq000000001",
+        "status": "published",
+        "sort": 1,
+        "translations": [
+          {
+            "languages_code": "en-US",
+            "question": "Sample: What is this FAQ module?",
+            "answer": "This is sample seed data from the FAQ module. Use it to verify the accordion component and API, then replace with your own Q&A content.",
+            "category": "General"
+          }
+        ]
+      },
+      {
+        "id": "aaaaaaaa-aaaa-4aaa-8aaa-faq000000002",
+        "status": "published",
+        "sort": 2,
+        "translations": [
+          {
+            "languages_code": "en-US",
+            "question": "Sample: How do I add more items?",
+            "answer": "Open Help → FAQ items in Directus, create a new item, and choose Published. The sort field controls display order.",
+            "category": "General"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -4,20 +4,44 @@
   "title": "Team",
   "description": "People / staff profiles",
   "version": "0.1.0",
-  "directus": { "min": "11.0.0" },
-  "dependencies": ["@directus/sdk"],
-  "layers": ["schema", "access", "services", "types"],
-  "defaultBlocks": ["team-list", "team-detail"],
+  "directus": {
+    "min": "11.0.0"
+  },
+  "dependencies": [
+    "@directus/sdk"
+  ],
+  "layers": [
+    "schema",
+    "access",
+    "services",
+    "types"
+  ],
+  "defaultBlocks": [
+    "team-list",
+    "team-detail"
+  ],
   "templates": {
     "list": {
       "default": "team-list",
-      "options": ["team-list", "team-list-cards"]
+      "options": [
+        "team-list",
+        "team-list-cards"
+      ]
     },
     "detail": {
       "default": "team-detail",
-      "options": ["team-detail"]
+      "options": [
+        "team-detail"
+      ]
     }
   },
   "defaultBasePath": "/team",
-  "collections": ["people", "team_members"]
+  "collections": [
+    "people",
+    "team_members"
+  ],
+  "multilocale": {
+    "supported": true,
+    "mode": "translations"
+  }
 }

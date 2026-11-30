@@ -1,0 +1,21 @@
+{
+  "items": {
+    "services": [
+      {
+        "id": "aaaaaaaa-aaaa-4aaa-8aaa-serv00000001",
+        "status": "published",
+        "sort": 1,
+        "translations": [
+          {
+            "languages_code": "en-US",
+            "title": "Sample service",
+            "slug": "sample-service",
+            "price_label": "From €500",
+            "summary": "Demo service — replace with real offerings.",
+            "body": "<p>Sample service body. Replace before launch.</p>"
+          }
+        ]
+      }
+    ]
+  }
+}

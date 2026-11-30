@@ -1,0 +1,510 @@
+{
+  "format": "dkit.rest",
+  "collections": [
+    {
+      "collection": "offerings",
+      "schema": null,
+      "meta": {
+        "icon": "storefront",
+        "color": "#0F766E",
+        "collapse": "open",
+        "translations": [
+          {
+            "language": "en-US",
+            "translation": "Offerings",
+            "singular": "Offerings",
+            "plural": "Offerings"
+          }
+        ]
+      }
+    },
+    {
+      "collection": "services",
+      "schema": {},
+      "meta": {
+        "icon": "home_repair_service",
+        "color": "#0F766E",
+        "group": "offerings",
+        "display_template": "{{translations.title}}",
+        "archive_field": "status",
+        "archive_value": "archived",
+        "unarchive_value": "draft",
+        "archive_app_filter": true,
+        "sort_field": "sort",
+        "sort": 1,
+        "translations": [
+          {
+            "language": "en-US",
+            "translation": "Services",
+            "singular": "Service",
+            "plural": "Services"
+          }
+        ],
+        "note": "Service offerings published to the site"
+      },
+      "fields": [
+        {
+          "field": "id",
+          "type": "uuid",
+          "meta": {
+            "hidden": true,
+            "readonly": true,
+            "interface": "input",
+            "special": [
+              "uuid"
+            ],
+            "sort": 1,
+            "width": "full",
+            "translations": [
+              {
+                "language": "en-US",
+                "translation": "ID"
+              }
+            ]
+          },
+          "schema": {
+            "is_primary_key": true,
+            "length": 36,
+            "has_auto_increment": false
+          }
+        },
+        {
+          "field": "status",
+          "type": "string",
+          "meta": {
+            "interface": "select-dropdown",
+            "display": "labels",
+            "width": "half",
+            "sort": 2,
+            "options": {
+              "choices": [
+                {
+                  "text": "Published",
+                  "value": "published"
+                },
+                {
+                  "text": "Draft",
+                  "value": "draft"
+                },
+                {
+                  "text": "Archived",
+                  "value": "archived"
+                }
+              ]
+            },
+            "display_options": {
+              "choices": [
+                {
+                  "text": "Published",
+                  "value": "published",
+                  "foreground": "#FFFFFF",
+                  "background": "#0F766E"
+                },
+                {
+                  "text": "Draft",
+                  "value": "draft",
+                  "foreground": "#44403C",
+                  "background": "#E7E5E4"
+                },
+                {
+                  "text": "Archived",
+                  "value": "archived",
+                  "foreground": "#FFFFFF",
+                  "background": "#A8A29E"
+                }
+              ]
+            },
+            "translations": [
+              {
+                "language": "en-US",
+                "translation": "Status"
+              }
+            ],
+            "note": "Only published items appear on the public site",
+            "validation": {
+              "_and": [
+                {
+                  "status": {
+                    "_in": [
+                      "published",
+                      "draft",
+                      "archived"
+                    ]
+                  }
+                }
+              ]
+            },
+            "validation_message": "Choose Published, Draft, Archived."
+          },
+          "schema": {
+            "default_value": "draft",
+            "is_nullable": false
+          }
+        },
+        {
+          "field": "sort",
+          "type": "integer",
+          "meta": {
+            "interface": "input",
+            "hidden": true,
+            "width": "full",
+            "sort": 3,
+            "translations": [
+              {
+                "language": "en-US",
+                "translation": "Sort"
+              }
+            ]
+          },
+          "schema": {}
+        },
+        {
+          "field": "image",
+          "type": "uuid",
+          "meta": {
+            "interface": "file-image",
+            "special": [
+              "file"
+            ],
+            "display": "image",
+            "width": "half",
+            "sort": 4,
+            "translations": [
+              {
+                "language": "en-US",
+                "translation": "Image"
+              }
+            ],
+            "note": "Cover image shown on list and detail pages"
+          },
+          "schema": {}
+        },
+        {
+          "field": "translations",
+          "type": "alias",
+          "meta": {
+            "interface": "translations",
+            "special": [
+              "translations"
+            ],
+            "width": "full",
+            "sort": 5,
+            "translations": [
+              {
+                "language": "en-US",
+                "translation": "Translations"
+              }
+            ]
+          },
+          "schema": null
+        }
+      ]
+    },
+    {
+      "collection": "services_translations",
+      "schema": {},
+      "meta": {
+        "hidden": true,
+        "icon": "translate",
+        "color": "#0F766E",
+        "group": "offerings",
+        "translations": [
+          {
+            "language": "en-US",
+            "translation": "Service translations",
+            "singular": "Service translation",
+            "plural": "Service translations"
+          }
+        ]
+      },
+      "fields": [
+        {
+          "field": "id",
+          "type": "integer",
+          "meta": {
+            "hidden": true,
+            "interface": "input",
+            "sort": 1,
+            "width": "full",
+            "translations": [
+              {
+                "language": "en-US",
+                "translation": "ID"
+              }
+            ]
+          },
+          "schema": {
+            "is_primary_key": true,
+            "has_auto_increment": true
+          }
+        },
+        {
+          "field": "services_id",
+          "type": "uuid",
+          "meta": {
+            "hidden": true,
+            "sort": 2,
+            "width": "half",
+            "translations": [
+              {
+                "language": "en-US",
+                "translation": "Service"
+              }
+            ]
+          },
+          "schema": {}
+        },
+        {
+          "field": "languages_code",
+          "type": "string",
+          "meta": {
+            "hidden": true,
+            "sort": 3,
+            "width": "half",
+            "translations": [
+              {
+                "language": "en-US",
+                "translation": "Language"
+              }
+            ]
+          },
+          "schema": {}
+        },
+        {
+          "field": "title",
+          "type": "string",
+          "meta": {
+            "interface": "input",
+            "width": "full",
+            "sort": 4,
+            "required": true,
+            "options": {
+              "trim": true
+            },
+            "translations": [
+              {
+                "language": "en-US",
+                "translation": "Title"
+              }
+            ],
+            "validation": {
+              "_and": [
+                {
+                  "title": {
+                    "_regex": "^.{1,200}$"
+                  }
+                }
+              ]
+            },
+            "validation_message": "Title is required (max 200 characters)."
+          },
+          "schema": {
+            "is_nullable": false,
+            "max_length": 200
+          }
+        },
+        {
+          "field": "slug",
+          "type": "string",
+          "meta": {
+            "interface": "input",
+            "width": "half",
+            "sort": 5,
+            "required": true,
+            "options": {
+              "trim": true,
+              "slug": true
+            },
+            "translations": [
+              {
+                "language": "en-US",
+                "translation": "Slug"
+              }
+            ],
+            "note": "URL-friendly identifier (unique per locale)",
+            "validation": {
+              "_and": [
+                {
+                  "slug": {
+                    "_regex": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                  }
+                }
+              ]
+            },
+            "validation_message": "Use lowercase letters, numbers, and hyphens only."
+          },
+          "schema": {
+            "is_nullable": false,
+            "max_length": 200,
+            "is_unique": true
+          }
+        },
+        {
+          "field": "price_label",
+          "type": "string",
+          "meta": {
+            "interface": "input",
+            "width": "half",
+            "sort": 6,
+            "options": {
+              "trim": true
+            },
+            "translations": [
+              {
+                "language": "en-US",
+                "translation": "Price label"
+              }
+            ],
+            "note": "Short pricing text shown publicly (e.g. \"From €500\")",
+            "validation": {
+              "_and": [
+                {
+                  "_or": [
+                    {
+                      "price_label": {
+                        "_null": true
+                      }
+                    },
+                    {
+                      "price_label": {
+                        "_empty": true
+                      }
+                    },
+                    {
+                      "price_label": {
+                        "_regex": "^.{1,80}$"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "validation_message": "Price label must be at most 80 characters."
+          },
+          "schema": {
+            "max_length": 80
+          }
+        },
+        {
+          "field": "summary",
+          "type": "text",
+          "meta": {
+            "interface": "input-multiline",
+            "width": "full",
+            "sort": 7,
+            "translations": [
+              {
+                "language": "en-US",
+                "translation": "Summary"
+              }
+            ],
+            "note": "Short description shown on listing pages",
+            "validation": {
+              "_and": [
+                {
+                  "_or": [
+                    {
+                      "summary": {
+                        "_null": true
+                      }
+                    },
+                    {
+                      "summary": {
+                        "_empty": true
+                      }
+                    },
+                    {
+                      "summary": {
+                        "_regex": "^[\\s\\S]{1,500}$"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "validation_message": "Summary must be at most 500 characters."
+          },
+          "schema": {}
+        },
+        {
+          "field": "body",
+          "type": "text",
+          "meta": {
+            "interface": "input-rich-text-html",
+            "width": "fill",
+            "sort": 8,
+            "options": {
+              "toolbar": [
+                "bold",
+                "italic",
+                "underline",
+                "h2",
+                "h3",
+                "numlist",
+                "bullist",
+                "blockquote",
+                "link",
+                "code",
+                "empty"
+              ]
+            },
+            "translations": [
+              {
+                "language": "en-US",
+                "translation": "Body"
+              }
+            ],
+            "note": "Full service description"
+          },
+          "schema": {}
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "collection": "services",
+      "field": "image",
+      "related_collection": "directus_files",
+      "meta": {
+        "many_collection": "services",
+        "many_field": "image",
+        "one_collection": "directus_files",
+        "one_field": null
+      },
+      "schema": {
+        "on_delete": "SET NULL"
+      }
+    },
+    {
+      "collection": "services_translations",
+      "field": "services_id",
+      "related_collection": "services",
+      "meta": {
+        "many_collection": "services_translations",
+        "many_field": "services_id",
+        "one_collection": "services",
+        "one_field": "translations",
+        "junction_field": "languages_code"
+      },
+      "schema": {
+        "on_delete": "CASCADE"
+      }
+    },
+    {
+      "collection": "services_translations",
+      "field": "languages_code",
+      "related_collection": "languages",
+      "meta": {
+        "many_collection": "services_translations",
+        "many_field": "languages_code",
+        "one_collection": "languages",
+        "one_field": null,
+        "junction_field": "services_id"
+      },
+      "schema": {
+        "on_delete": "CASCADE"
+      }
+    }
+  ]
+}

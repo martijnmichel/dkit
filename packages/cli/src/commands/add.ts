@@ -23,12 +23,15 @@ import {
   assertPublicFramework,
   detectFramework,
 } from "../lib/framework.js";
+import { ensureLanguagesCollection } from "../lib/ensure-languages.js";
 import {
   loadItem,
   loadRegistryIndex,
   resolveInstallPlan,
+  resolveModuleArtifacts,
   type LoadedBlock,
 } from "../lib/registry.js";
+import { writeLocaleBridge } from "../lib/write-locale.js";
 import {
   groupBlockIdsBySlot,
   listModuleUiOptions,
@@ -465,6 +468,7 @@ export function addCommand(): Command {
           url && token ? createTokenClient(url, token) : null;
 
         const allLogicalCollections = new Set<string>();
+        let languagesEnsured = false;
 
         for (const moduleId of plan.modules) {
           const loaded = await loadItem(moduleId, config.registry, framework);
@@ -473,7 +477,7 @@ export function addCommand(): Command {
             ...Object.keys(existingConfig?.modules ?? {}),
             ...plan.modules,
           ]);
-          const { module: mod, unlocked } = applyPageBuilderCompanions(
+          const { module: companionMod, unlocked } = applyPageBuilderCompanions(
             loaded.item,
             installedForCompanions,
           );
@@ -482,7 +486,18 @@ export function addCommand(): Command {
               `page-builder companions unlocked: ${unlocked.join(", ")} (re-run after installing peers anytime)`,
             );
           }
-          for (const c of mod.manifest.collections) allLogicalCollections.add(c);
+          const mod = resolveModuleArtifacts(companionMod, config);
+          if (
+            config.multilocale &&
+            mod.manifest.multilocale?.supported !== false
+          ) {
+            p.log.step(
+              `multilocale overlays (${mod.manifest.multilocale?.mode ?? "translations"}) for ${moduleId}`,
+            );
+          }
+          for (const c of mod.resolvedCollections ?? mod.manifest.collections) {
+            allLogicalCollections.add(c);
+          }
 
           const alreadyInstalled = Boolean(
             existingConfig?.modules?.[moduleId],
@@ -499,6 +514,23 @@ export function addCommand(): Command {
           }
 
           if (!skipSchema && client && url) {
+            if (config.multilocale && !languagesEnsured) {
+              try {
+                await ensureLanguagesCollection(client, url, {
+                  dryRun: opts.dryRun,
+                  seed: opts.seed,
+                  yes: opts.yes,
+                  onLog: (m) => p.log.step(m),
+                });
+                languagesEnsured = true;
+                allLogicalCollections.add("languages");
+              } catch (e) {
+                const msg = e instanceof Error ? e.message : String(e);
+                p.cancel(`Languages ensure failed: ${msg}`);
+                process.exit(1);
+              }
+            }
+
             let snapshot = mod.snapshot as ModulePayload["snapshot"];
             let access = mod.access as ModulePayload["access"];
             let flows = mod.flows as ModulePayload["flows"];
@@ -520,12 +552,14 @@ export function addCommand(): Command {
               seed = applyCollectionPrefixToSeed(seed, collectionPrefix);
             }
 
+            const logicalCollections =
+              mod.resolvedCollections ?? mod.manifest.collections;
             const payload: ModulePayload = {
               snapshot,
               access,
               flows,
               seed,
-              collections: mod.manifest.collections.map(
+              collections: logicalCollections.map(
                 (c) => buildCollectionMap([c], collectionPrefix)[c]!,
               ),
             };
@@ -566,7 +600,9 @@ export function addCommand(): Command {
             if (depEntry?.type === "dkit:module") {
               const loaded = await loadItem(dep, config.registry, framework);
               if (loaded.kind === "module") {
-                for (const c of loaded.item.manifest.collections) {
+                const depMod = resolveModuleArtifacts(loaded.item, config);
+                for (const c of depMod.resolvedCollections ??
+                  depMod.manifest.collections) {
                   allLogicalCollections.add(c);
                 }
               }
@@ -769,6 +805,9 @@ export function addCommand(): Command {
         }
 
         if (!opts.dryRun) {
+          if (config.multilocale) {
+            allLogicalCollections.add("languages");
+          }
           const collectionMap = {
             ...(config.collections ?? {}),
             ...buildCollectionMap(
@@ -788,6 +827,10 @@ export function addCommand(): Command {
             collectionMap,
           );
           const peers = writePageBuilderPeers(projectRoot, config);
+          if (config.multilocale) {
+            const localeFile = writeLocaleBridge(projectRoot, config);
+            p.log.step(`wrote ${localeFile}`);
+          }
           writeProjectConfig(projectRoot, config);
           p.log.step(`wrote ${configFile}`);
           p.log.step(`wrote ${client}`);

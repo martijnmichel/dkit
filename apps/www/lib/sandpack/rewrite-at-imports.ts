@@ -13,13 +13,22 @@ export function rewriteAtImports(
     filePath.startsWith("/") ? filePath : `/${filePath}`,
   );
 
-  return source.replace(
-    /(from\s+["'])@\/([^"']+)(["'])/g,
-    (_full, lead: string, importPath: string, quote: string) => {
-      const target = `/${importPath.replace(/\\/g, "/")}`;
-      let rel = path.posix.relative(fromDir, target);
-      if (!rel.startsWith(".")) rel = `./${rel}`;
-      return `${lead}${rel}${quote}`;
-    },
-  );
+  const toRelative = (importPath: string) => {
+    const target = `/${importPath.replace(/\\/g, "/")}`;
+    let rel = path.posix.relative(fromDir, target);
+    if (!rel.startsWith(".")) rel = `./${rel}`;
+    return rel;
+  };
+
+  return source
+    .replace(
+      /(from\s+["'])@\/([^"']+)(["'])/g,
+      (_full, lead: string, importPath: string, quote: string) =>
+        `${lead}${toRelative(importPath)}${quote}`,
+    )
+    .replace(
+      /(import\s*\(\s*["'])@\/([^"']+)(["']\s*\))/g,
+      (_full, lead: string, importPath: string, trail: string) =>
+        `${lead}${toRelative(importPath)}${trail}`,
+    );
 }

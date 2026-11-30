@@ -1,0 +1,43 @@
+{
+  "policies": [
+    {
+      "name": "dkit Services Public Read",
+      "icon": "public",
+      "description": "Public read for services incl. translations.",
+      "admin_access": false,
+      "app_access": false
+    }
+  ],
+  "permissions": [
+    {
+      "policy": "dkit Services Public Read",
+      "collection": "services",
+      "action": "read",
+      "fields": [
+        "*"
+      ]
+    },
+    {
+      "policy": "dkit Services Public Read",
+      "collection": "services_translations",
+      "action": "read",
+      "fields": [
+        "*"
+      ]
+    },
+    {
+      "policy": "dkit Services Public Read",
+      "collection": "directus_files",
+      "action": "read",
+      "fields": [
+        "*"
+      ]
+    }
+  ],
+  "access": [
+    {
+      "role": "$public",
+      "policy": "dkit Services Public Read"
+    }
+  ]
+}

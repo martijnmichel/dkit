@@ -4,10 +4,28 @@
   "title": "FAQ",
   "description": "Frequently asked questions for public sites",
   "version": "0.1.0",
-  "directus": { "min": "11.0.0" },
-  "dependencies": ["@directus/sdk"],
-  "layers": ["schema", "access", "services", "types"],
-  "defaultBlocks": ["faq-list"],
-  "collections": ["help", "faq_items"],
-  "defaultBasePath": "/faq"
+  "directus": {
+    "min": "11.0.0"
+  },
+  "dependencies": [
+    "@directus/sdk"
+  ],
+  "layers": [
+    "schema",
+    "access",
+    "services",
+    "types"
+  ],
+  "defaultBlocks": [
+    "faq-list"
+  ],
+  "collections": [
+    "help",
+    "faq_items"
+  ],
+  "defaultBasePath": "/faq",
+  "multilocale": {
+    "supported": true,
+    "mode": "translations"
+  }
 }

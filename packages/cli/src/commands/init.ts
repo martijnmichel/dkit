@@ -8,6 +8,7 @@ import {
   DkitProjectConfigSchema,
   normalizeCollectionPrefix,
   type Framework,
+  type LocaleAdapter,
   type UiAdapter,
 } from "@dkit/shared";
 import { createAuthClient, createTokenClient } from "@dkit/schema";
@@ -19,12 +20,14 @@ import {
   isScaffoldableDir,
   NUXT_UNAVAILABLE,
 } from "../lib/framework.js";
+import { detectLocaleAdapters } from "../lib/locale-detect.js";
 import { scaffoldFrameworkApp } from "../lib/scaffold.js";
 import {
   ensurePackageDependency,
   writeClientHelper,
   writeProjectConfig,
 } from "../lib/write-files.js";
+import { writeLocaleBridge } from "../lib/write-locale.js";
 
 function cancelIf(value: unknown): asserts value is string {
   if (p.isCancel(value)) {
@@ -55,6 +58,14 @@ export function initCommand(): Command {
       "--ui <adapter>",
       "UI kit: shadcn (shadcn/ui) | minimal",
     )
+    .option(
+      "--multilocale",
+      "Enable Directus content translations (install-time overlays)",
+    )
+    .option(
+      "--locale-adapter <name>",
+      "Locale bridge: none | next-intl | i18next | custom",
+    )
     .option("--yes", "Non-interactive: require --url and --token (CI)")
     .action(
       async (opts: {
@@ -62,6 +73,8 @@ export function initCommand(): Command {
         token?: string;
         framework?: string;
         ui?: string;
+        multilocale?: boolean;
+        localeAdapter?: string;
         yes?: boolean;
       }) => {
         p.intro(pc.bgCyan(pc.black(" dkit init ")));
@@ -105,6 +118,10 @@ export function initCommand(): Command {
             framework,
             uiAdapter: parseUiAdapterFlag(opts.ui) ?? "shadcn",
             collectionPrefix: "dkit_",
+            multilocale: Boolean(opts.multilocale),
+            defaultLocale: "en-US",
+            localeAdapter:
+              parseLocaleAdapterFlag(opts.localeAdapter) ?? "none",
           });
           return;
         }
@@ -223,6 +240,70 @@ export function initCommand(): Command {
           uiAdapter = uiPick;
         }
 
+        const multilocalePick =
+          opts.multilocale === true
+            ? true
+            : await p.confirm({
+                message:
+                  "Enable multilocales? (Directus content translations on install)",
+                initialValue: false,
+              });
+        cancelIfAny(multilocalePick);
+        const multilocale = Boolean(multilocalePick);
+
+        let defaultLocale = "en-US";
+        let localeAdapter: LocaleAdapter =
+          parseLocaleAdapterFlag(opts.localeAdapter) ?? "none";
+
+        if (multilocale) {
+          const localeAnswer = await p.text({
+            message: "Default content locale (languages.code)",
+            initialValue: "en-US",
+            validate: (v) =>
+              !v?.trim() ? "Locale code is required" : undefined,
+          });
+          cancelIf(localeAnswer);
+          defaultLocale = localeAnswer.trim();
+
+          if (!opts.localeAdapter) {
+            const detected = detectLocaleAdapters(projectRoot);
+            const initial: LocaleAdapter =
+              detected.length === 1 ? detected[0]! : "none";
+            const adapterPick = await p.select({
+              message: "Locale bridge (how services resolve the request locale)",
+              options: [
+                {
+                  value: "none" as const,
+                  label: "None",
+                  hint: "always use defaultLocale",
+                },
+                {
+                  value: "next-intl" as const,
+                  label: "next-intl",
+                  hint: detected.includes("next-intl")
+                    ? "detected"
+                    : "getLocale() from next-intl/server",
+                },
+                {
+                  value: "i18next" as const,
+                  label: "i18next",
+                  hint: detected.includes("i18next")
+                    ? "detected"
+                    : "stub — wire cookie/header yourself",
+                },
+                {
+                  value: "custom" as const,
+                  label: "Custom",
+                  hint: "editable stub in lib/dkit/locale.ts",
+                },
+              ],
+              initialValue: initial,
+            });
+            cancelIf(adapterPick);
+            localeAdapter = adapterPick;
+          }
+        }
+
         await finishInit({
           projectRoot,
           url: url.trim(),
@@ -230,6 +311,9 @@ export function initCommand(): Command {
           framework,
           uiAdapter,
           collectionPrefix: normalizeCollectionPrefix(prefixAnswer),
+          multilocale,
+          defaultLocale,
+          localeAdapter,
         });
       },
     );
@@ -240,6 +324,23 @@ function parseUiAdapterFlag(raw?: string): UiAdapter | undefined {
   const v = raw.trim().toLowerCase();
   if (v === "shadcn" || v === "minimal") return v;
   p.cancel(`Unknown --ui "${raw}". Use shadcn or minimal.`);
+  process.exit(1);
+}
+
+function parseLocaleAdapterFlag(raw?: string): LocaleAdapter | undefined {
+  if (!raw) return undefined;
+  const v = raw.trim().toLowerCase();
+  if (
+    v === "none" ||
+    v === "next-intl" ||
+    v === "i18next" ||
+    v === "custom"
+  ) {
+    return v;
+  }
+  p.cancel(
+    `Unknown --locale-adapter "${raw}". Use none, next-intl, i18next, or custom.`,
+  );
   process.exit(1);
 }
 
@@ -360,6 +461,9 @@ async function finishInit(args: {
   framework: Framework;
   uiAdapter: UiAdapter;
   collectionPrefix: string;
+  multilocale: boolean;
+  defaultLocale: string;
+  localeAdapter: LocaleAdapter;
 }): Promise<void> {
   try {
     assertPublicFramework(args.framework);
@@ -396,6 +500,9 @@ async function finishInit(args: {
     framework: args.framework,
     uiAdapter: args.uiAdapter,
     collectionPrefix: args.collectionPrefix,
+    multilocale: args.multilocale,
+    defaultLocale: args.defaultLocale,
+    localeAdapter: args.localeAdapter,
     aliases:
       args.framework === "nuxt"
         ? { components: "@/components/dkit", lib: "@/lib/dkit" }
@@ -403,6 +510,7 @@ async function finishInit(args: {
   });
   writeProjectConfig(args.projectRoot, config);
   const clientFile = writeClientHelper(args.projectRoot, config);
+  const localeFile = writeLocaleBridge(args.projectRoot, config);
 
   const uiHint =
     args.uiAdapter === "shadcn"
@@ -411,11 +519,19 @@ async function finishInit(args: {
         : "UI kit shadcn: dkit add will auto-install missing shadcn/ui components."
       : "Minimal kit: semantic HTML + dkit-prose / dkit-card (blocks fall back if they only ship shadcn).";
 
+  const localeLines = args.multilocale
+    ? [
+        `Locales:   on (default ${args.defaultLocale}, adapter ${args.localeAdapter})`,
+        `Locale:    ${localeFile}`,
+      ]
+    : [`Locales:   off`];
+
   p.note(
     [
       `Framework: ${args.framework}`,
       `UI kit:    ${args.uiAdapter}`,
       `Prefix:    ${args.collectionPrefix || "(none)"}`,
+      ...localeLines,
       `Config:    ${path.join(args.projectRoot, "dkit.json")}`,
       `Env:       ${path.join(args.projectRoot, ".env.local")}`,
       `Client:    ${clientFile}`,

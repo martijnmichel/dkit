@@ -1,0 +1,43 @@
+{
+  "policies": [
+    {
+      "name": "dkit Projects Public Read",
+      "icon": "public",
+      "description": "Public read for projects incl. translations.",
+      "admin_access": false,
+      "app_access": false
+    }
+  ],
+  "permissions": [
+    {
+      "policy": "dkit Projects Public Read",
+      "collection": "projects",
+      "action": "read",
+      "fields": [
+        "*"
+      ]
+    },
+    {
+      "policy": "dkit Projects Public Read",
+      "collection": "projects_translations",
+      "action": "read",
+      "fields": [
+        "*"
+      ]
+    },
+    {
+      "policy": "dkit Projects Public Read",
+      "collection": "directus_files",
+      "action": "read",
+      "fields": [
+        "*"
+      ]
+    }
+  ],
+  "access": [
+    {
+      "role": "$public",
+      "policy": "dkit Projects Public Read"
+    }
+  ]
+}

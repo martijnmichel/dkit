@@ -44,6 +44,17 @@ export const BlockRouteSchema = z.object({
 });
 export type BlockRoute = z.infer<typeof BlockRouteSchema>;
 
+/**
+ * How a module participates when project `multilocale` is true.
+ * - translations: Directus built-in translations overlays
+ * - submission-locale: inbox modules — add a `locale` field on submissions
+ */
+export const ModuleMultilocaleSchema = z.object({
+  supported: z.boolean().default(true),
+  mode: z.enum(["translations", "submission-locale"]).default("translations"),
+});
+export type ModuleMultilocale = z.infer<typeof ModuleMultilocaleSchema>;
+
 export const ModuleManifestSchema = z.object({
   $schema: z.string().optional(),
   type: z.literal("dkit:module"),
@@ -65,6 +76,8 @@ export const ModuleManifestSchema = z.object({
   collections: z.array(z.string()).default([]),
   /** Default frontend route base (user can override when routes collide) */
   defaultBasePath: z.string().optional(),
+  /** Content / submission locale support when project `multilocale` is on */
+  multilocale: ModuleMultilocaleSchema.optional(),
 });
 
 export type ModuleManifest = z.infer<typeof ModuleManifestSchema>;

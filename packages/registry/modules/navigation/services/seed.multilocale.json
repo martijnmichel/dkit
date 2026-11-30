@@ -1,0 +1,88 @@
+{
+  "items": {
+    "nav_menus": [
+      {
+        "id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbb0001",
+        "status": "published",
+        "key": "primary",
+        "translations": [
+          {
+            "languages_code": "en-US",
+            "name": "Primary",
+            "description": "Main header navigation"
+          }
+        ]
+      },
+      {
+        "id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbb0002",
+        "status": "published",
+        "key": "footer",
+        "translations": [
+          {
+            "languages_code": "en-US",
+            "name": "Footer",
+            "description": "Footer link row"
+          }
+        ]
+      }
+    ],
+    "nav_items": [
+      {
+        "id": "cccccccc-cccc-4ccc-8ccc-cccccccc0001",
+        "status": "published",
+        "menu": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbb0001",
+        "open_in_new_tab": false,
+        "sort": 1,
+        "translations": [
+          {
+            "languages_code": "en-US",
+            "label": "Blog",
+            "href": "/blog"
+          }
+        ]
+      },
+      {
+        "id": "cccccccc-cccc-4ccc-8ccc-cccccccc0002",
+        "status": "published",
+        "menu": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbb0001",
+        "open_in_new_tab": false,
+        "sort": 2,
+        "translations": [
+          {
+            "languages_code": "en-US",
+            "label": "Contact",
+            "href": "/contact"
+          }
+        ]
+      },
+      {
+        "id": "cccccccc-cccc-4ccc-8ccc-cccccccc0006",
+        "status": "published",
+        "menu": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbb0002",
+        "open_in_new_tab": false,
+        "sort": 1,
+        "translations": [
+          {
+            "languages_code": "en-US",
+            "label": "Blog",
+            "href": "/blog"
+          }
+        ]
+      },
+      {
+        "id": "cccccccc-cccc-4ccc-8ccc-cccccccc0007",
+        "status": "published",
+        "menu": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbb0002",
+        "open_in_new_tab": false,
+        "sort": 2,
+        "translations": [
+          {
+            "languages_code": "en-US",
+            "label": "Contact",
+            "href": "/contact"
+          }
+        ]
+      }
+    ]
+  }
+}

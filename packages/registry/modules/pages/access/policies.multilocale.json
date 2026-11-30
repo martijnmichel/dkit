@@ -1,0 +1,18 @@
+{
+  "policies": [
+    {
+      "name": "dkit Pages Public Read",
+      "icon": "public",
+      "description": "Public read for pages incl. translation table (flat rules — Core-compatible). UI filters published status.",
+      "admin_access": false,
+      "app_access": false
+    }
+  ],
+  "permissions": [
+    { "policy": "dkit Pages Public Read", "collection": "pages", "action": "read", "fields": ["*"] },
+    { "policy": "dkit Pages Public Read", "collection": "pages_translations", "action": "read", "fields": ["*"] }
+  ],
+  "access": [
+    { "role": "$public", "policy": "dkit Pages Public Read" }
+  ]
+}

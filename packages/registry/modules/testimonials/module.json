@@ -4,16 +4,38 @@
   "title": "Testimonials",
   "description": "Client quotes for social proof",
   "version": "0.1.0",
-  "directus": { "min": "11.0.0" },
-  "dependencies": ["@directus/sdk"],
-  "layers": ["schema", "access", "services", "types"],
-  "defaultBlocks": ["testimonials-list"],
+  "directus": {
+    "min": "11.0.0"
+  },
+  "dependencies": [
+    "@directus/sdk"
+  ],
+  "layers": [
+    "schema",
+    "access",
+    "services",
+    "types"
+  ],
+  "defaultBlocks": [
+    "testimonials-list"
+  ],
   "templates": {
     "list": {
       "default": "testimonials-list",
-      "options": ["testimonials-list", "testimonials-list-cards", "testimonials-carousel"]
+      "options": [
+        "testimonials-list",
+        "testimonials-list-cards",
+        "testimonials-carousel"
+      ]
     }
   },
   "defaultBasePath": "/testimonials",
-  "collections": ["proof", "testimonials"]
+  "collections": [
+    "proof",
+    "testimonials"
+  ],
+  "multilocale": {
+    "supported": true,
+    "mode": "translations"
+  }
 }

@@ -1,0 +1,27 @@
+{
+  "policies": [
+    {
+      "name": "dkit Booking Request Public Create",
+      "icon": "edit",
+      "description": "Public can create booking requests (flat fields — Core-compatible)",
+      "admin_access": false,
+      "app_access": false
+    }
+  ],
+  "permissions": [
+    {
+      "policy": "dkit Booking Request Public Create",
+      "collection": "booking_requests",
+      "action": "create",
+      "fields": [
+        "*"
+      ]
+    }
+  ],
+  "access": [
+    {
+      "role": "$public",
+      "policy": "dkit Booking Request Public Create"
+    }
+  ]
+}

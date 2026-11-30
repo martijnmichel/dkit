@@ -1,0 +1,20 @@
+{
+  "items": {
+    "testimonials": [
+      {
+        "id": "aaaaaaaa-aaaa-4aaa-8aaa-test00000001",
+        "status": "published",
+        "author_name": "Jane Doe",
+        "company": "Acme Inc.",
+        "sort": 1,
+        "translations": [
+          {
+            "languages_code": "en-US",
+            "quote": "Sample testimonial — replace with real customer feedback.",
+            "author_role": "CTO"
+          }
+        ]
+      }
+    ]
+  }
+}

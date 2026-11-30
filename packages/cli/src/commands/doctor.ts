@@ -46,6 +46,29 @@ export function doctorCommand(): Command {
         });
       }
 
+      if (config?.multilocale) {
+        const libAlias = config.aliases?.lib ?? "@/lib/dkit";
+        const localeRel = libAlias.replace(/^@\//, "src/") + "/locale.ts";
+        const localeCandidates = [
+          path.join(projectRoot, "lib/dkit/locale.ts"),
+          path.join(projectRoot, "src/lib/dkit/locale.ts"),
+          path.join(projectRoot, localeRel),
+        ];
+        const hasLocale = localeCandidates.some((f) => fs.existsSync(f));
+        checks.push({
+          ok: hasLocale,
+          label: hasLocale
+            ? `multilocale on (default ${config.defaultLocale ?? "en-US"}, adapter ${config.localeAdapter ?? "none"})`
+            : "multilocale on but lib/dkit/locale.ts missing — re-run dkit add or init",
+        });
+        checks.push({
+          ok: Boolean(config.collections?.languages),
+          label: config.collections?.languages
+            ? "languages collection mapped in dkit.json"
+            : "languages not in collections map yet (add a multilocaled module)",
+        });
+      }
+
       const { url, token } = getDirectusCreds(projectRoot);
       checks.push({ ok: Boolean(url), label: "DIRECTUS_URL" });
       checks.push({ ok: Boolean(token), label: "DIRECTUS_TOKEN" });

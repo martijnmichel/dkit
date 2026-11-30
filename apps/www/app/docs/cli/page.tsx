@@ -49,7 +49,19 @@ export default function CliPage() {
         </p>
         <pre className="code">{`dkit init
 dkit init --url http://localhost:8010 --token <token>
-dkit init --yes --url … --token … --ui shadcn`}</pre>
+dkit init --yes --url … --token … --ui shadcn
+dkit init --multilocale --locale-adapter next-intl --yes --url … --token …`}</pre>
+        <p>
+          Interactive init can enable <code className="font-mono">multilocale</code>,
+          set <code className="font-mono">defaultLocale</code>, and choose a
+          locale adapter (<code className="font-mono">none</code> |{" "}
+          <code className="font-mono">next-intl</code> |{" "}
+          <code className="font-mono">i18next</code> |{" "}
+          <code className="font-mono">custom</code>). That writes{" "}
+          <code className="font-mono">lib/dkit/locale.ts</code> for content
+          queries. Details:{" "}
+          <a href="/docs/localization/">Localization</a>.
+        </p>
       </DocsSection>
 
       <DocsSection id="add" title="dkit add" icon={Plus}>

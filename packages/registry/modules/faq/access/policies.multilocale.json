@@ -1,0 +1,18 @@
+{
+  "policies": [
+    {
+      "name": "dkit FAQ Public Read",
+      "icon": "public",
+      "description": "Public read for FAQ incl. translation table (flat rules — Core-compatible).",
+      "admin_access": false,
+      "app_access": false
+    }
+  ],
+  "permissions": [
+    { "policy": "dkit FAQ Public Read", "collection": "faq_items", "action": "read", "fields": ["*"] },
+    { "policy": "dkit FAQ Public Read", "collection": "faq_items_translations", "action": "read", "fields": ["*"] }
+  ],
+  "access": [
+    { "role": "$public", "policy": "dkit FAQ Public Read" }
+  ]
+}

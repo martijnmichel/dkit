@@ -1,0 +1,21 @@
+{
+  "items": {
+    "projects": [
+      {
+        "id": "aaaaaaaa-aaaa-4aaa-8aaa-proj00000001",
+        "status": "published",
+        "sort": 1,
+        "client": "Example Corp",
+        "translations": [
+          {
+            "languages_code": "en-US",
+            "title": "Sample project",
+            "slug": "sample-project",
+            "summary": "Demo project — replace with real case studies.",
+            "body": "<p>Sample project body. Replace before launch.</p>"
+          }
+        ]
+      }
+    ]
+  }
+}

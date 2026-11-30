@@ -334,7 +334,7 @@ function sharedLibFiles(
       ...buildSeedAssetMap("blog"),
     });
     files[`${prefix}/dkit/page-builder.ts`] = buildPageBuilderMockSource();
-    files[`${prefix}/dkit/page-builder-peers.tsx`] =
+    files[`${prefix}/dkit/page-builder-peers.ts`] =
       buildPageBuilderPeersMockSource();
   }
   if (moduleId === "settings") {
@@ -415,7 +415,9 @@ function buildNextProject(
   const invokeProps =
     blockId === "maintenance-gate"
       ? `{ ${propsObj ? `${propsObj}, ` : ""}children: <p style={{ opacity: 0.5 }}>App content stays hidden while maintenance is on.</p> }`
-      : `{ ${propsObj} }`;
+      : propsObj
+        ? `{ ${propsObj} }`
+        : `{}`;
 
   /** Sticky topbar shell so absolute mobile panel anchors like a real layout. */
   const navHeaderShell = blockId === "nav-header";
@@ -427,15 +429,26 @@ import "./styles.css";
 
 export default function App() {
   const [ui, setUi] = useState<ReactNode>(null);
+  const [error, setError] = useState<string | null>(null);
   useEffect(() => {
-    void Promise.resolve(${meta.exportName}(${invokeProps} as any)).then(setUi);
+    void Promise.resolve(${meta.exportName}(${invokeProps} as any))
+      .then(setUi)
+      .catch((err) => {
+        setError(err instanceof Error ? err.message : String(err));
+      });
   }, []);
   return (
     <div className="min-h-[28rem]">
       <header className="sticky top-0 z-10 border-b border-border bg-background/80 backdrop-blur-md">
         <div className="flex items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <span className="shrink-0 text-sm font-semibold tracking-tight">Brand</span>
-          <div className="min-w-0 flex-1">{ui}</div>
+          <div className="min-w-0 flex-1">
+            {error ? (
+              <pre style={{ color: "#b91c1c", whiteSpace: "pre-wrap" }}>{error}</pre>
+            ) : (
+              ui
+            )}
+          </div>
         </div>
       </header>
       <main className="px-4 py-8 text-sm text-muted-foreground sm:px-6">
@@ -451,10 +464,26 @@ import "./styles.css";
 
 export default function App() {
   const [ui, setUi] = useState<ReactNode>(null);
+  const [error, setError] = useState<string | null>(null);
   useEffect(() => {
-    void Promise.resolve(${meta.exportName}(${invokeProps} as any)).then(setUi);
+    void Promise.resolve(${meta.exportName}(${invokeProps} as any))
+      .then(setUi)
+      .catch((err) => {
+        setError(err instanceof Error ? err.message : String(err));
+      });
   }, []);
-  return <div className="${padClass}">{ui}</div>;
+  if (error) {
+    return (
+      <pre style={{ padding: 16, color: "#b91c1c", whiteSpace: "pre-wrap" }}>
+        {error}
+      </pre>
+    );
+  }
+  return (
+    <div className="${padClass}">
+      {ui ?? <p style={{ color: "#111", opacity: 0.55 }}>Loading…</p>}
+    </div>
+  );
 }
 `;
 

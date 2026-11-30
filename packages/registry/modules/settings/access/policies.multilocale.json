@@ -1,0 +1,43 @@
+{
+  "policies": [
+    {
+      "name": "dkit Settings Public Read",
+      "icon": "public",
+      "description": "Public read for site settings incl. translations.",
+      "admin_access": false,
+      "app_access": false
+    }
+  ],
+  "permissions": [
+    {
+      "policy": "dkit Settings Public Read",
+      "collection": "site_settings",
+      "action": "read",
+      "fields": [
+        "*"
+      ]
+    },
+    {
+      "policy": "dkit Settings Public Read",
+      "collection": "site_settings_translations",
+      "action": "read",
+      "fields": [
+        "*"
+      ]
+    },
+    {
+      "policy": "dkit Settings Public Read",
+      "collection": "directus_files",
+      "action": "read",
+      "fields": [
+        "*"
+      ]
+    }
+  ],
+  "access": [
+    {
+      "role": "$public",
+      "policy": "dkit Settings Public Read"
+    }
+  ]
+}

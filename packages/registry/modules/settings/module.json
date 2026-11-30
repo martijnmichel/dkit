@@ -4,9 +4,30 @@
   "title": "Settings",
   "description": "Site brand and config singleton — name, logo, contact, socials, feature flags",
   "version": "0.1.0",
-  "directus": { "min": "11.0.0" },
-  "dependencies": ["@directus/sdk"],
-  "layers": ["schema", "access", "services", "types"],
-  "defaultBlocks": ["site-logo", "site-brand", "social-links", "maintenance-gate"],
-  "collections": ["site", "site_settings"]
+  "directus": {
+    "min": "11.0.0"
+  },
+  "dependencies": [
+    "@directus/sdk"
+  ],
+  "layers": [
+    "schema",
+    "access",
+    "services",
+    "types"
+  ],
+  "defaultBlocks": [
+    "site-logo",
+    "site-brand",
+    "social-links",
+    "maintenance-gate"
+  ],
+  "collections": [
+    "site",
+    "site_settings"
+  ],
+  "multilocale": {
+    "supported": true,
+    "mode": "translations"
+  }
 }

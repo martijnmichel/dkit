@@ -15,10 +15,11 @@ const MIME: Record<string, string> = {
 
 /**
  * Map seed file ids → URLs for Sandpack.
- * Inline only tiny assets (SVGs/icons). Large PNGs bloat the RSC/HTML payload
- * (~2MB×N previews) and hang Nodebox locally; prod uses absolute /preview URLs.
+ * Inline only tiny SVGs/icons. Even mid-size PNGs (~6–12KB × N) bloat the
+ * RSC → Sandpack file payload and blank Nodebox previews (page-renderer).
+ * Prefer absolute /preview URLs for raster assets.
  */
-const INLINE_ASSET_MAX_BYTES = 12_000;
+const INLINE_ASSET_MAX_BYTES = 4_000;
 
 export function buildSeedAssetMap(moduleId: string): Record<string, string> {
   const seed = loadModuleSeed(moduleId);
@@ -38,12 +39,13 @@ export function buildSeedAssetMap(moduleId: string): Record<string, string> {
     const abs = file.path
       ? path.resolve(servicesDir, file.path)
       : path.join(servicesDir, "assets", file.filename_download);
-    if (
+    const ext = path.extname(abs).toLowerCase();
+    const canInline =
       abs.startsWith(path.resolve(servicesDir)) &&
       fs.existsSync(abs) &&
-      fs.statSync(abs).size < INLINE_ASSET_MAX_BYTES
-    ) {
-      const ext = path.extname(abs).toLowerCase();
+      fs.statSync(abs).size < INLINE_ASSET_MAX_BYTES &&
+      (ext === ".svg" || ext === ".gif");
+    if (canInline) {
       const mime = MIME[ext] ?? "application/octet-stream";
       const b64 = fs.readFileSync(abs).toString("base64");
       map[file.id] = `data:${mime};base64,${b64}`;
@@ -647,9 +649,22 @@ export function buildPageBuilderPreviewPage(): Record<string, unknown> {
       );
       item = {
         ...item,
+        // Preview only needs card fields — omit body to keep Sandpack payloads small.
         posts: junctions
           .map((row) => postsById.get(String(row.posts_id)))
-          .filter(Boolean),
+          .filter(Boolean)
+          .map((post) => {
+            const p = post as Record<string, unknown>;
+            return {
+              id: p.id,
+              title: p.title,
+              slug: p.slug,
+              excerpt: p.excerpt,
+              featured_image: p.featured_image ?? null,
+              status: p.status,
+              published_at: p.published_at,
+            };
+          }),
       };
     }
 
@@ -732,7 +747,10 @@ export function buildPageBuilderPeersMockSource(): string {
   }));
   const postsJson = JSON.stringify(blogPosts);
 
-  return `const POSTS = ${postsJson};
+  // Plain .ts + createElement — avoids Sandpack flaking on /lib/*.tsx JSX modules.
+  return `import { createElement } from "react";
+
+const POSTS = ${postsJson};
 
 export async function fetchLatestBlogPosts(options = {}) {
   const limit = options.limit ?? 3;
@@ -740,27 +758,33 @@ export async function fetchLatestBlogPosts(options = {}) {
 }
 
 export function PageBuilderContactForm() {
-  return (
-    <form
-      onSubmit={(e) => {
+  return createElement(
+    "form",
+    {
+      onSubmit: (e) => {
         e.preventDefault();
-      }}
-      style={{ display: "grid", gap: "0.75rem", maxWidth: "24rem" }}
-    >
-      <label style={{ display: "grid", gap: "0.25rem" }}>
-        <span>Name</span>
-        <input name="name" required />
-      </label>
-      <label style={{ display: "grid", gap: "0.25rem" }}>
-        <span>Email</span>
-        <input name="email" type="email" required />
-      </label>
-      <label style={{ display: "grid", gap: "0.25rem" }}>
-        <span>Message</span>
-        <textarea name="message" rows={4} required />
-      </label>
-      <button type="submit">Send</button>
-    </form>
+      },
+      style: { display: "grid", gap: "0.75rem", maxWidth: "24rem" },
+    },
+    createElement(
+      "label",
+      { style: { display: "grid", gap: "0.25rem" } },
+      createElement("span", null, "Name"),
+      createElement("input", { name: "name", required: true }),
+    ),
+    createElement(
+      "label",
+      { style: { display: "grid", gap: "0.25rem" } },
+      createElement("span", null, "Email"),
+      createElement("input", { name: "email", type: "email", required: true }),
+    ),
+    createElement(
+      "label",
+      { style: { display: "grid", gap: "0.25rem" } },
+      createElement("span", null, "Message"),
+      createElement("textarea", { name: "message", rows: 4, required: true }),
+    ),
+    createElement("button", { type: "submit" }, "Send"),
   );
 }
 export const contactFormInstalled = true;

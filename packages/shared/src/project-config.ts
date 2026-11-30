@@ -20,6 +20,15 @@ export const ModuleInstallConfigSchema = z.object({
 export const UiAdapterSchema = z.enum(["shadcn", "minimal"]);
 export type UiAdapter = z.infer<typeof UiAdapterSchema>;
 
+/** How `lib/dkit/locale.ts` resolves the request locale for Directus content. */
+export const LocaleAdapterSchema = z.enum([
+  "none",
+  "next-intl",
+  "i18next",
+  "custom",
+]);
+export type LocaleAdapter = z.infer<typeof LocaleAdapterSchema>;
+
 export const DkitProjectConfigSchema = z.object({
   $schema: z.string().optional(),
   framework: z.enum(["next", "nuxt"]).default("next"),
@@ -39,6 +48,16 @@ export const DkitProjectConfigSchema = z.object({
    * Override in dkit.json or pass `--prefix` / interactive prompt.
    */
   collectionPrefix: z.string().default("dkit_"),
+  /**
+   * When true, modules with `multilocale.supported` install Directus
+   * translations overlays (or submission-locale for inbox modules).
+   * Locked at first schema apply — do not flip without a migration.
+   */
+  multilocale: z.boolean().default(false),
+  /** Default content locale code (matches `languages.code`). */
+  defaultLocale: z.string().default("en-US"),
+  /** Bridge for `getRequestLocale()` in generated `lib/dkit/locale.ts`. */
+  localeAdapter: LocaleAdapterSchema.default("none"),
   /** Logical → physical collection names (merged across installs) */
   collections: z.record(z.string()).default({}),
   /** Per-module install choices (basePath, etc.) */
@@ -57,6 +76,9 @@ export const DEFAULT_PROJECT_CONFIG: DkitProjectConfig = {
   },
   tailwind: true,
   collectionPrefix: "dkit_",
+  multilocale: false,
+  defaultLocale: "en-US",
+  localeAdapter: "none",
   collections: {},
   modules: {},
 };
@@ -71,6 +93,9 @@ export function normalizeCollectionPrefix(raw: string | undefined): string {
   return trimmed;
 }
 
+/** Collections that must keep their logical name even when a prefix is set. */
+const UNPREFIXED_COLLECTIONS = new Set(["languages"]);
+
 export function prefixedCollection(
   logicalName: string,
   prefix: string,
@@ -79,6 +104,8 @@ export function prefixedCollection(
   if (!p) return logicalName;
   // Never prefix Directus system collections (e.g. directus_files)
   if (logicalName.startsWith("directus_")) return logicalName;
+  // Shared multilocales table — keep unprefixed to match Directus conventions
+  if (UNPREFIXED_COLLECTIONS.has(logicalName)) return logicalName;
   if (logicalName.startsWith(p)) return logicalName;
   return `${p}${logicalName}`;
 }

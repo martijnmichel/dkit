@@ -1,0 +1,20 @@
+{
+  "items": {
+    "team_members": [
+      {
+        "id": "aaaaaaaa-aaaa-4aaa-8aaa-team00000001",
+        "status": "published",
+        "name": "Alex Sample",
+        "slug": "alex-sample",
+        "sort": 1,
+        "translations": [
+          {
+            "languages_code": "en-US",
+            "role": "Founder",
+            "bio": "Sample team member — replace with real staff."
+          }
+        ]
+      }
+    ]
+  }
+}

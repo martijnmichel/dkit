@@ -4,17 +4,44 @@
   "title": "Services",
   "description": "Service offerings with optional pricing labels",
   "version": "0.1.0",
-  "directus": { "min": "11.0.0" },
-  "dependencies": ["@directus/sdk"],
-  "layers": ["schema", "access", "services", "types"],
-  "defaultBlocks": ["service-list", "service-detail"],
+  "directus": {
+    "min": "11.0.0"
+  },
+  "dependencies": [
+    "@directus/sdk"
+  ],
+  "layers": [
+    "schema",
+    "access",
+    "services",
+    "types"
+  ],
+  "defaultBlocks": [
+    "service-list",
+    "service-detail"
+  ],
   "templates": {
     "list": {
       "default": "service-list",
-      "options": ["service-list", "service-list-cards"]
+      "options": [
+        "service-list",
+        "service-list-cards"
+      ]
     },
-    "detail": { "default": "service-detail", "options": ["service-detail"] }
+    "detail": {
+      "default": "service-detail",
+      "options": [
+        "service-detail"
+      ]
+    }
   },
-  "collections": ["offerings", "services"],
-  "defaultBasePath": "/services"
+  "collections": [
+    "offerings",
+    "services"
+  ],
+  "defaultBasePath": "/services",
+  "multilocale": {
+    "supported": true,
+    "mode": "translations"
+  }
 }

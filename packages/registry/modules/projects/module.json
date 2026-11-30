@@ -4,17 +4,45 @@
   "title": "Projects",
   "description": "Portfolio / case studies for makers, builders, and studios",
   "version": "0.1.0",
-  "directus": { "min": "11.0.0" },
-  "dependencies": ["@directus/sdk"],
-  "layers": ["schema", "access", "services", "types"],
-  "defaultBlocks": ["project-list", "project-detail"],
+  "directus": {
+    "min": "11.0.0"
+  },
+  "dependencies": [
+    "@directus/sdk"
+  ],
+  "layers": [
+    "schema",
+    "access",
+    "services",
+    "types"
+  ],
+  "defaultBlocks": [
+    "project-list",
+    "project-detail"
+  ],
   "templates": {
     "list": {
       "default": "project-list",
-      "options": ["project-list", "project-list-cards", "projects-carousel"]
+      "options": [
+        "project-list",
+        "project-list-cards",
+        "projects-carousel"
+      ]
     },
-    "detail": { "default": "project-detail", "options": ["project-detail"] }
+    "detail": {
+      "default": "project-detail",
+      "options": [
+        "project-detail"
+      ]
+    }
   },
-  "collections": ["portfolio", "projects"],
-  "defaultBasePath": "/projects"
+  "collections": [
+    "portfolio",
+    "projects"
+  ],
+  "defaultBasePath": "/projects",
+  "multilocale": {
+    "supported": true,
+    "mode": "translations"
+  }
 }

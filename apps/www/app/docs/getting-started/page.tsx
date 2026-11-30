@@ -39,6 +39,7 @@ export default function GettingStartedPage() {
       toc={[
         { id: "prereqs", label: "Prerequisites" },
         { id: "init", label: "Init" },
+        { id: "multilocale", label: "Multilocale" },
         { id: "add", label: "Add a module" },
         { id: "next", label: "What you get" },
       ]}
@@ -64,6 +65,42 @@ export default function GettingStartedPage() {
           framework, and preferred UI kit.
         </p>
         <pre className="code">{`npx @kurbo/dkit init --url http://localhost:8010 --token <token>`}</pre>
+      </DocsSection>
+
+      <DocsSection id="multilocale" title="Multilocale (optional)" icon={Sparkles}>
+        <p>
+          During init you can enable <strong>multilocale</strong>. When on,{" "}
+          <code className="font-mono">dkit add</code> installs Directus
+          built-in content translations (a shared <code className="font-mono">languages</code>{" "}
+          collection plus <code className="font-mono">*_translations</code>{" "}
+          tables). Treat the flag as locked after the first schema apply.
+        </p>
+        <p>
+          Pick a <strong>locale adapter</strong> so services resolve the
+          request locale without coupling UI blocks to an i18n library:
+        </p>
+        <ul className="list-disc space-y-2 pl-5">
+          <li>
+            <code className="font-mono">none</code> — always{" "}
+            <code className="font-mono">defaultLocale</code>
+          </li>
+          <li>
+            <code className="font-mono">next-intl</code> —{" "}
+            <code className="font-mono">getLocale()</code> from{" "}
+            <code className="font-mono">next-intl/server</code>
+          </li>
+          <li>
+            <code className="font-mono">i18next</code> /{" "}
+            <code className="font-mono">custom</code> — editable stub in{" "}
+            <code className="font-mono">lib/dkit/locale.ts</code>
+          </li>
+        </ul>
+        <pre className="code">{`npx @kurbo/dkit init --multilocale --locale-adapter next-intl --yes --url … --token …`}</pre>
+        <p>
+          Full guide:{" "}
+          <a href="/docs/localization/">Localization</a> (adapters, schema,
+          services, inbox).
+        </p>
       </DocsSection>
 
       <DocsSection id="add" title="Add a module" icon={PackagePlus}>

@@ -64,6 +64,17 @@ export default async function ServicesPage() {
           <code>collections</code> only; you own and edit the files.
         </p>
         <p>
+          With <code>multilocale: true</code> in <code>dkit.json</code>, the
+          installed helpers also accept <code>locale</code> (and fall back to{" "}
+          <code>getRequestLocale()</code> from{" "}
+          <code>lib/dkit/locale.ts</code>, then{" "}
+          <code>defaultLocale</code>). They query Directus translations and
+          flatten to the same shape UI already uses (
+          <code>post.title</code>, <code>post.slug</code>, …). See{" "}
+          <a href="/docs/localization/">Localization</a> for adapters, schema
+          overlays, and inbox <code>locale</code> on submissions.
+        </p>
+        <p>
           Directus flows and sample seed data are separate — they ship under{" "}
           <code>services/</code> in the registry and show on each module page as{" "}
           <strong>Flows &amp; seed</strong>.
@@ -75,7 +86,10 @@ export default async function ServicesPage() {
 # → lib/dkit/blog.ts
 # → lib/dkit/blog.types.ts
 
-import { getBlogPosts } from "@/lib/dkit/blog";`}</pre>
+import { getBlogPosts } from "@/lib/dkit/blog";
+
+// Multilocale projects — optional explicit locale:
+await getBlogPosts({ locale: "nl-NL", limit: 10 });`}</pre>
       </DocsSection>
 
       {modules.map((m) => {

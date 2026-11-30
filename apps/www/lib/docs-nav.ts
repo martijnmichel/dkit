@@ -4,6 +4,7 @@ export type DocsNavIcon =
   | "terminal"
   | "library"
   | "palette"
+  | "languages"
   | "bot"
   | "module";
 
@@ -45,6 +46,12 @@ export const DOCS_GUIDES: DocsNavLink[] = [
     title: "Services",
     description: "Fetch helpers in lib/dkit",
     icon: "library",
+  },
+  {
+    href: "/docs/localization/",
+    title: "Localization",
+    description: "Multilocale + Directus translations",
+    icon: "languages",
   },
   {
     href: "/docs/ui-kits/",

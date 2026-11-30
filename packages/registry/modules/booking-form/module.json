@@ -4,10 +4,29 @@
   "title": "Booking request",
   "description": "Public booking request → Directus inbox. Optional email notify if Directus mail is configured.",
   "version": "0.1.0",
-  "directus": { "min": "11.0.0" },
-  "dependencies": ["@directus/sdk", "zod"],
-  "layers": ["schema", "access", "services", "types"],
-  "defaultBlocks": ["booking-form-ui"],
-  "collections": ["site", "booking_requests"],
-  "defaultBasePath": "/booking"
+  "directus": {
+    "min": "11.0.0"
+  },
+  "dependencies": [
+    "@directus/sdk",
+    "zod"
+  ],
+  "layers": [
+    "schema",
+    "access",
+    "services",
+    "types"
+  ],
+  "defaultBlocks": [
+    "booking-form-ui"
+  ],
+  "collections": [
+    "site",
+    "booking_requests"
+  ],
+  "defaultBasePath": "/booking",
+  "multilocale": {
+    "supported": true,
+    "mode": "submission-locale"
+  }
 }

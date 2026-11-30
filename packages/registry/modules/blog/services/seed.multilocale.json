@@ -1,0 +1,90 @@
+{
+  "files": [
+    {
+      "id": "44444444-4444-4444-8444-444444444444",
+      "filename_download": "ada-lovelace-avatar.png",
+      "title": "Ada Lovelace avatar",
+      "type": "image/png",
+      "path": "assets/ada-lovelace-avatar.png"
+    },
+    {
+      "id": "55555555-5555-4555-8555-555555555555",
+      "filename_download": "hello-from-dkit-cover.png",
+      "title": "Hello from dkit cover",
+      "type": "image/png",
+      "path": "assets/hello-from-dkit-cover.png"
+    }
+  ],
+  "items": {
+    "authors": [
+      {
+        "id": "11111111-1111-4111-8111-111111111111",
+        "status": "published",
+        "name": "Ada Lovelace",
+        "slug": "ada-lovelace",
+        "avatar": "44444444-4444-4444-8444-444444444444",
+        "translations": [
+          {
+            "languages_code": "en-US",
+            "bio": "Sample author — replace with your own writers."
+          }
+        ]
+      }
+    ],
+    "categories": [
+      {
+        "id": "22222222-2222-4222-8222-222222222222",
+        "translations": [
+          {
+            "languages_code": "en-US",
+            "title": "Engineering",
+            "slug": "engineering"
+          }
+        ]
+      }
+    ],
+    "posts": [
+      {
+        "id": "33333333-3333-4333-8333-333333333333",
+        "status": "published",
+        "published_at": "2026-01-15T10:00:00.000Z",
+        "author": "11111111-1111-4111-8111-111111111111",
+        "featured_image": "55555555-5555-4555-8555-555555555555",
+        "translations": [
+          {
+            "languages_code": "en-US",
+            "title": "Sample post: getting started",
+            "slug": "sample-getting-started",
+            "excerpt": "Demo content so you can verify list/detail UI, relations, and .dkit-prose.",
+            "body": "<p>This is <strong>sample seed data</strong> from the blog module. Delete or rewrite it in Directus once your own content is ready.</p><h2>What to verify</h2><p>Use this post to confirm the public API, featured image, author relation, and rich-text rendering in your app.</p><blockquote><p>Sample HTML includes headings, quotes, and lists so you can judge layout and <code>.dkit-prose</code> immediately after install.</p></blockquote><h3>Checklist</h3><ul><li>List view shows title, excerpt, and image</li><li>Detail view renders this body</li><li>Author name and avatar resolve</li><li>Category \"Engineering\" is attached</li></ul><h3>Next steps</h3><ol><li>Edit this item in Directus</li><li>Add a second author or category</li><li>Point your routes at <code>getPosts</code> / <code>getPostBySlug</code></li></ol><p>Replace every sample field before going to production.</p>"
+          }
+        ]
+      },
+      {
+        "id": "66666666-6666-4666-8666-666666666666",
+        "status": "published",
+        "published_at": "2026-01-22T14:30:00.000Z",
+        "author": "11111111-1111-4111-8111-111111111111",
+        "translations": [
+          {
+            "languages_code": "en-US",
+            "title": "Sample post: modeling notes",
+            "slug": "sample-modeling-notes",
+            "excerpt": "Second demo post — status, publish date, and prose without a featured image.",
+            "body": "<p>A second sample item helps you test sorting, cards vs list templates, and empty featured-image fallbacks.</p><h2>Fields to check</h2><p><code>status</code> gates public reads. <code>published_at</code> is the date shown on the site (auto-filled on create, editable for backdating).</p><h3>Prose elements</h3><ul><li>Paragraphs and <em>emphasis</em></li><li>Inline <code>code</code></li><li>Ordered and unordered lists</li></ul><blockquote><p>After install, open this post in your app and confirm list + detail layouts look right before you replace the sample content.</p></blockquote><p>Safe to delete once you have verified the install.</p>"
+          }
+        ]
+      }
+    ],
+    "posts_categories": [
+      {
+        "posts_id": "33333333-3333-4333-8333-333333333333",
+        "categories_id": "22222222-2222-4222-8222-222222222222"
+      },
+      {
+        "posts_id": "66666666-6666-4666-8666-666666666666",
+        "categories_id": "22222222-2222-4222-8222-222222222222"
+      }
+    ]
+  }
+}

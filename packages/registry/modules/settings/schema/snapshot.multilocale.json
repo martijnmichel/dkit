@@ -1,0 +1,586 @@
+{
+  "format": "dkit.rest",
+  "collections": [
+    {
+      "collection": "site",
+      "schema": null,
+      "meta": {
+        "icon": "web",
+        "color": "#0F766E",
+        "collapse": "open",
+        "translations": [
+          {
+            "language": "en-US",
+            "translation": "Site",
+            "singular": "Site",
+            "plural": "Site"
+          }
+        ],
+        "note": "Site content and chrome — pages, settings, navigation, contact, page builder"
+      }
+    },
+    {
+      "collection": "site_settings",
+      "schema": {},
+      "meta": {
+        "icon": "storefront",
+        "color": "#0F766E",
+        "group": "site",
+        "singleton": true,
+        "display_template": "{{translations.site_name}}",
+        "sort": 1,
+        "translations": [
+          {
+            "language": "en-US",
+            "translation": "Site settings",
+            "singular": "Site settings",
+            "plural": "Site settings"
+          }
+        ],
+        "note": "Brand name, logo, contact, socials, and feature flags"
+      },
+      "fields": [
+        {
+          "field": "id",
+          "type": "uuid",
+          "meta": {
+            "hidden": true,
+            "readonly": true,
+            "interface": "input",
+            "special": [
+              "uuid"
+            ],
+            "sort": 1,
+            "width": "full",
+            "translations": [
+              {
+                "language": "en-US",
+                "translation": "ID"
+              }
+            ]
+          },
+          "schema": {
+            "is_primary_key": true,
+            "length": 36,
+            "has_auto_increment": false
+          }
+        },
+        {
+          "field": "logo",
+          "type": "uuid",
+          "meta": {
+            "interface": "file-image",
+            "special": [
+              "file"
+            ],
+            "display": "image",
+            "width": "half",
+            "sort": 2,
+            "translations": [
+              {
+                "language": "en-US",
+                "translation": "Logo"
+              }
+            ],
+            "note": "Primary logo used in headers"
+          },
+          "schema": {}
+        },
+        {
+          "field": "favicon",
+          "type": "uuid",
+          "meta": {
+            "interface": "file-image",
+            "special": [
+              "file"
+            ],
+            "display": "image",
+            "width": "half",
+            "sort": 3,
+            "translations": [
+              {
+                "language": "en-US",
+                "translation": "Favicon"
+              }
+            ],
+            "note": "Optional browser favicon (falls back to logo)"
+          },
+          "schema": {}
+        },
+        {
+          "field": "og_image",
+          "type": "uuid",
+          "meta": {
+            "interface": "file-image",
+            "special": [
+              "file"
+            ],
+            "display": "image",
+            "width": "half",
+            "sort": 4,
+            "translations": [
+              {
+                "language": "en-US",
+                "translation": "OG image"
+              }
+            ],
+            "note": "Default Open Graph / social share image (falls back to logo)"
+          },
+          "schema": {}
+        },
+        {
+          "field": "contact_email",
+          "type": "string",
+          "meta": {
+            "interface": "input",
+            "width": "half",
+            "sort": 5,
+            "options": {
+              "trim": true
+            },
+            "translations": [
+              {
+                "language": "en-US",
+                "translation": "Contact email"
+              }
+            ],
+            "note": "Public contact address for footers and forms",
+            "validation": {
+              "_and": [
+                {
+                  "_or": [
+                    {
+                      "contact_email": {
+                        "_null": true
+                      }
+                    },
+                    {
+                      "contact_email": {
+                        "_empty": true
+                      }
+                    },
+                    {
+                      "contact_email": {
+                        "_regex": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "validation_message": "Enter a valid email address."
+          },
+          "schema": {
+            "max_length": 254
+          }
+        },
+        {
+          "field": "social_links",
+          "type": "json",
+          "meta": {
+            "interface": "list",
+            "special": [
+              "cast-json"
+            ],
+            "width": "full",
+            "sort": 6,
+            "options": {
+              "fields": [
+                {
+                  "field": "platform",
+                  "name": "Platform",
+                  "type": "string",
+                  "meta": {
+                    "interface": "select-dropdown",
+                    "width": "half",
+                    "required": true,
+                    "options": {
+                      "choices": [
+                        {
+                          "text": "X",
+                          "value": "x"
+                        },
+                        {
+                          "text": "GitHub",
+                          "value": "github"
+                        },
+                        {
+                          "text": "LinkedIn",
+                          "value": "linkedin"
+                        },
+                        {
+                          "text": "Instagram",
+                          "value": "instagram"
+                        },
+                        {
+                          "text": "Facebook",
+                          "value": "facebook"
+                        },
+                        {
+                          "text": "YouTube",
+                          "value": "youtube"
+                        },
+                        {
+                          "text": "Bluesky",
+                          "value": "bluesky"
+                        },
+                        {
+                          "text": "Mastodon",
+                          "value": "mastodon"
+                        },
+                        {
+                          "text": "Discord",
+                          "value": "discord"
+                        },
+                        {
+                          "text": "TikTok",
+                          "value": "tiktok"
+                        },
+                        {
+                          "text": "Threads",
+                          "value": "threads"
+                        },
+                        {
+                          "text": "Email",
+                          "value": "email"
+                        },
+                        {
+                          "text": "Website",
+                          "value": "website"
+                        },
+                        {
+                          "text": "Other",
+                          "value": "other"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "field": "href",
+                  "name": "URL",
+                  "type": "string",
+                  "meta": {
+                    "interface": "input",
+                    "width": "half",
+                    "required": true
+                  }
+                },
+                {
+                  "field": "label",
+                  "name": "Label override",
+                  "type": "string",
+                  "meta": {
+                    "interface": "input",
+                    "width": "full",
+                    "options": {
+                      "trim": true
+                    },
+                    "note": "Optional — defaults to the platform name"
+                  }
+                }
+              ]
+            },
+            "translations": [
+              {
+                "language": "en-US",
+                "translation": "Social links"
+              }
+            ],
+            "note": "Platform + URL list for social link components"
+          },
+          "schema": {}
+        },
+        {
+          "field": "maintenance_mode",
+          "type": "boolean",
+          "meta": {
+            "interface": "boolean",
+            "display": "boolean",
+            "width": "half",
+            "sort": 7,
+            "translations": [
+              {
+                "language": "en-US",
+                "translation": "Maintenance mode"
+              }
+            ],
+            "note": "When true, frontends may show a maintenance gate"
+          },
+          "schema": {
+            "default_value": false,
+            "is_nullable": false
+          }
+        },
+        {
+          "field": "feature_flags",
+          "type": "json",
+          "meta": {
+            "interface": "input-code",
+            "special": [
+              "cast-json"
+            ],
+            "width": "full",
+            "sort": 8,
+            "options": {
+              "language": "json",
+              "lineNumber": true
+            },
+            "translations": [
+              {
+                "language": "en-US",
+                "translation": "Feature flags"
+              }
+            ],
+            "note": "Flat boolean map, e.g. { \"blog\": true }"
+          },
+          "schema": {}
+        },
+        {
+          "field": "translations",
+          "type": "alias",
+          "meta": {
+            "interface": "translations",
+            "special": [
+              "translations"
+            ],
+            "width": "full",
+            "sort": 9,
+            "translations": [
+              {
+                "language": "en-US",
+                "translation": "Translations"
+              }
+            ]
+          },
+          "schema": null
+        }
+      ]
+    },
+    {
+      "collection": "site_settings_translations",
+      "schema": {},
+      "meta": {
+        "hidden": true,
+        "icon": "translate",
+        "color": "#0F766E",
+        "group": "site",
+        "translations": [
+          {
+            "language": "en-US",
+            "translation": "Settings translations",
+            "singular": "Settings translation",
+            "plural": "Settings translations"
+          }
+        ]
+      },
+      "fields": [
+        {
+          "field": "id",
+          "type": "integer",
+          "meta": {
+            "hidden": true,
+            "interface": "input",
+            "sort": 1,
+            "width": "full",
+            "translations": [
+              {
+                "language": "en-US",
+                "translation": "ID"
+              }
+            ]
+          },
+          "schema": {
+            "is_primary_key": true,
+            "has_auto_increment": true
+          }
+        },
+        {
+          "field": "site_settings_id",
+          "type": "uuid",
+          "meta": {
+            "hidden": true,
+            "sort": 2,
+            "width": "half",
+            "translations": [
+              {
+                "language": "en-US",
+                "translation": "Settings"
+              }
+            ]
+          },
+          "schema": {}
+        },
+        {
+          "field": "languages_code",
+          "type": "string",
+          "meta": {
+            "hidden": true,
+            "sort": 3,
+            "width": "half",
+            "translations": [
+              {
+                "language": "en-US",
+                "translation": "Language"
+              }
+            ]
+          },
+          "schema": {}
+        },
+        {
+          "field": "site_name",
+          "type": "string",
+          "meta": {
+            "interface": "input",
+            "width": "full",
+            "sort": 4,
+            "required": true,
+            "options": {
+              "trim": true
+            },
+            "translations": [
+              {
+                "language": "en-US",
+                "translation": "Site name"
+              }
+            ],
+            "validation": {
+              "_and": [
+                {
+                  "site_name": {
+                    "_regex": "^.{1,120}$"
+                  }
+                }
+              ]
+            },
+            "validation_message": "Site name is required (max 120 characters)."
+          },
+          "schema": {
+            "is_nullable": false,
+            "max_length": 120
+          }
+        },
+        {
+          "field": "tagline",
+          "type": "string",
+          "meta": {
+            "interface": "input",
+            "width": "full",
+            "sort": 5,
+            "options": {
+              "trim": true
+            },
+            "translations": [
+              {
+                "language": "en-US",
+                "translation": "Tagline"
+              }
+            ],
+            "note": "Optional short line under the brand name",
+            "validation": {
+              "_and": [
+                {
+                  "_or": [
+                    {
+                      "tagline": {
+                        "_null": true
+                      }
+                    },
+                    {
+                      "tagline": {
+                        "_empty": true
+                      }
+                    },
+                    {
+                      "tagline": {
+                        "_regex": "^.{1,200}$"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "validation_message": "Tagline must be at most 200 characters."
+          },
+          "schema": {
+            "max_length": 200
+          }
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "collection": "site_settings",
+      "field": "logo",
+      "related_collection": "directus_files",
+      "meta": {
+        "many_collection": "site_settings",
+        "many_field": "logo",
+        "one_collection": "directus_files",
+        "one_field": null
+      },
+      "schema": {
+        "on_delete": "SET NULL"
+      }
+    },
+    {
+      "collection": "site_settings",
+      "field": "favicon",
+      "related_collection": "directus_files",
+      "meta": {
+        "many_collection": "site_settings",
+        "many_field": "favicon",
+        "one_collection": "directus_files",
+        "one_field": null
+      },
+      "schema": {
+        "on_delete": "SET NULL"
+      }
+    },
+    {
+      "collection": "site_settings",
+      "field": "og_image",
+      "related_collection": "directus_files",
+      "meta": {
+        "many_collection": "site_settings",
+        "many_field": "og_image",
+        "one_collection": "directus_files",
+        "one_field": null
+      },
+      "schema": {
+        "on_delete": "SET NULL"
+      }
+    },
+    {
+      "collection": "site_settings_translations",
+      "field": "site_settings_id",
+      "related_collection": "site_settings",
+      "meta": {
+        "many_collection": "site_settings_translations",
+        "many_field": "site_settings_id",
+        "one_collection": "site_settings",
+        "one_field": "translations",
+        "junction_field": "languages_code"
+      },
+      "schema": {
+        "on_delete": "CASCADE"
+      }
+    },
+    {
+      "collection": "site_settings_translations",
+      "field": "languages_code",
+      "related_collection": "languages",
+      "meta": {
+        "many_collection": "site_settings_translations",
+        "many_field": "languages_code",
+        "one_collection": "languages",
+        "one_field": null,
+        "junction_field": "site_settings_id"
+      },
+      "schema": {
+        "on_delete": "CASCADE"
+      }
+    }
+  ]
+}

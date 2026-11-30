@@ -1,0 +1,94 @@
+{
+  "format": "dkit.rest",
+  "collections": [
+    {
+      "collection": "languages",
+      "schema": {},
+      "meta": {
+        "icon": "translate",
+        "color": "#0F766E",
+        "display_template": "{{name}} ({{code}})",
+        "singleton": false,
+        "sort": 1,
+        "translations": [
+          {
+            "language": "en-US",
+            "translation": "Languages",
+            "singular": "Language",
+            "plural": "Languages"
+          }
+        ],
+        "note": "Content locales for Directus translations (dkit multilocales)"
+      },
+      "fields": [
+        {
+          "field": "code",
+          "type": "string",
+          "meta": {
+            "interface": "input",
+            "required": true,
+            "width": "half",
+            "sort": 1,
+            "options": { "trim": true },
+            "translations": [
+              { "language": "en-US", "translation": "Code" }
+            ],
+            "note": "BCP 47 / Directus language code (e.g. en-US, nl-NL)",
+            "validation": {
+              "_and": [{ "code": { "_regex": "^[A-Za-z]{2,3}(-[A-Za-z0-9]+)*$" } }]
+            },
+            "validation_message": "Use a locale code like en-US or nl-NL."
+          },
+          "schema": {
+            "is_primary_key": true,
+            "is_nullable": false,
+            "max_length": 15
+          }
+        },
+        {
+          "field": "name",
+          "type": "string",
+          "meta": {
+            "interface": "input",
+            "required": true,
+            "width": "half",
+            "sort": 2,
+            "options": { "trim": true },
+            "translations": [
+              { "language": "en-US", "translation": "Name" }
+            ],
+            "validation": {
+              "_and": [{ "name": { "_regex": "^.{1,80}$" } }]
+            },
+            "validation_message": "Name is required (max 80 characters)."
+          },
+          "schema": { "is_nullable": false, "max_length": 80 }
+        },
+        {
+          "field": "direction",
+          "type": "string",
+          "meta": {
+            "interface": "select-dropdown",
+            "width": "half",
+            "sort": 3,
+            "options": {
+              "choices": [
+                { "text": "LTR", "value": "ltr" },
+                { "text": "RTL", "value": "rtl" }
+              ]
+            },
+            "translations": [
+              { "language": "en-US", "translation": "Direction" }
+            ],
+            "validation": {
+              "_and": [{ "direction": { "_in": ["ltr", "rtl"] } }]
+            },
+            "validation_message": "Choose LTR or RTL."
+          },
+          "schema": { "default_value": "ltr", "is_nullable": false, "max_length": 3 }
+        }
+      ]
+    }
+  ],
+  "relations": []
+}

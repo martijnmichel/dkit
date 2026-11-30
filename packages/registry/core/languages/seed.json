@@ -1,0 +1,16 @@
+{
+  "items": {
+    "languages": [
+      {
+        "code": "en-US",
+        "name": "English (US)",
+        "direction": "ltr"
+      },
+      {
+        "code": "nl-NL",
+        "name": "Nederlands",
+        "direction": "ltr"
+      }
+    ]
+  }
+}

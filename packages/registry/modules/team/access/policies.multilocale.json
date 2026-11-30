@@ -1,0 +1,43 @@
+{
+  "policies": [
+    {
+      "name": "dkit Team Public Read",
+      "icon": "public",
+      "description": "Public read for team_members incl. translations.",
+      "admin_access": false,
+      "app_access": false
+    }
+  ],
+  "permissions": [
+    {
+      "policy": "dkit Team Public Read",
+      "collection": "team_members",
+      "action": "read",
+      "fields": [
+        "*"
+      ]
+    },
+    {
+      "policy": "dkit Team Public Read",
+      "collection": "team_members_translations",
+      "action": "read",
+      "fields": [
+        "*"
+      ]
+    },
+    {
+      "policy": "dkit Team Public Read",
+      "collection": "directus_files",
+      "action": "read",
+      "fields": [
+        "*"
+      ]
+    }
+  ],
+  "access": [
+    {
+      "role": "$public",
+      "policy": "dkit Team Public Read"
+    }
+  ]
+}
