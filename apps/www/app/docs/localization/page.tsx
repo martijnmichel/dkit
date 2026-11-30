@@ -1,3 +1,4 @@
+import { CodeBlock } from "@/components/code-block";
 import { DocsPage, DocsSection } from "@/components/docs-page";
 import { JsonLd } from "@/components/json-ld";
 import {
@@ -86,17 +87,17 @@ export default function LocalizationPage() {
           <p>
             Choose multilocales during <code>dkit init</code>, or pass flags:
           </p>
-          <pre className="code">{`npx @kurbo/dkit init --multilocale --locale-adapter next-intl \\
-  --yes --url https://cms.example.com --token <token>`}</pre>
+          <CodeBlock>{`npx @kurbo/dkit init --multilocale --locale-adapter next-intl \\
+  --yes --url https://cms.example.com --token <token>`}</CodeBlock>
           <p>
             Your <code>dkit.json</code> will include:
           </p>
-          <pre className="code">{`{
+          <CodeBlock>{`{
   "multilocale": true,
   "defaultLocale": "en-US",
   "localeAdapter": "next-intl",
   "localeFolder": "[locale]"
-}`}</pre>
+}`}</CodeBlock>
           <p>
             <code>localeFolder</code> tells the CLI to scaffold pages under{" "}
             <code>app/[locale]/…</code> (override or set to{" "}
@@ -110,7 +111,7 @@ export default function LocalizationPage() {
             <code>nl-NL</code> seeded) and translation-aware schema for each
             module:
           </p>
-          <pre className="code">{`npx @kurbo/dkit add blog --seed`}</pre>
+          <CodeBlock>{`npx @kurbo/dkit add blog --seed`}</CodeBlock>
           <p>
             Set <code>multilocale</code> before you apply schema. Changing it
             later on an existing Directus project needs a manual migration — dkit
@@ -194,11 +195,11 @@ export default function LocalizationPage() {
             Helpers keep the same names as a single-locale project. List and
             detail options accept an optional <code>locale</code>:
           </p>
-          <pre className="code">{`import { getBlogPosts, getBlogPostBySlug } from "@/lib/dkit/blog";
+          <CodeBlock>{`import { getBlogPosts, getBlogPostBySlug } from "@/lib/dkit/blog";
 
 const posts = await getBlogPosts({ limit: 10 });
 
-const post = await getBlogPostBySlug("over-ons", { locale: "nl-NL" });`}</pre>
+const post = await getBlogPostBySlug("over-ons", { locale: "nl-NL" });`}</CodeBlock>
           <p>
             Full helper lists: <a href="/docs/services/">Services</a>.
           </p>

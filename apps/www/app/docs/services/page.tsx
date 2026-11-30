@@ -1,3 +1,4 @@
+import { CodeBlock } from "@/components/code-block";
 import { DocsPage, DocsSection } from "@/components/docs-page";
 import { JsonLd } from "@/components/json-ld";
 import { ServiceExportsList } from "@/components/service-exports-list";
@@ -82,14 +83,14 @@ export default async function ServicesPage() {
       </DocsSection>
 
       <DocsSection id="install" title="Install" icon={Download}>
-        <pre className="code">{`npx @kurbo/dkit add blog
+        <CodeBlock>{`npx @kurbo/dkit add blog
 # → lib/dkit/blog.ts
 # → lib/dkit/blog.types.ts
 
 import { getBlogPosts } from "@/lib/dkit/blog";
 
 // Multilocale projects — optional explicit locale:
-await getBlogPosts({ locale: "nl-NL", limit: 10 });`}</pre>
+await getBlogPosts({ locale: "nl-NL", limit: 10 });`}</CodeBlock>
       </DocsSection>
 
       {modules.map((m) => {

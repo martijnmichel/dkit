@@ -1,5 +1,6 @@
 "use client";
 
+import { CodeBlock } from "@/components/code-block";
 import { BlockFrame } from "@/components/previews/block-frame";
 import {
   PreviewPrefsProvider,
@@ -25,7 +26,7 @@ function ModuleBlockCard({ project }: { project: BlockSandpackProject }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <pre className="code m-0 text-[0.8125rem]">{`npx @kurbo/dkit add ${project.blockId}`}</pre>
+      <CodeBlock className="m-0">{`npx @kurbo/dkit add ${project.blockId}`}</CodeBlock>
       <BlockFrame
         title={project.blockId}
         description={project.description}

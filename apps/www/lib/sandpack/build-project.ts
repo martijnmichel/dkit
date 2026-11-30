@@ -312,10 +312,12 @@ function mapLibFiles(files: SandpackFiles): SandpackFiles {
 function sharedLibFiles(
   moduleId: string,
   prefix: "/lib" | "/src/lib",
+  opts: { assetOrigin?: string } = {},
 ): SandpackFiles {
+  const assetOpts = { origin: opts.assetOrigin };
   const files: SandpackFiles = {
     [`${prefix}/dkit/client.ts`]: buildClientMockSource(
-      buildSeedAssetMap(moduleId),
+      buildSeedAssetMap(moduleId, assetOpts),
     ),
     [`${prefix}/dkit/config.ts`]: buildConfigMockSource(),
     [`${prefix}/dkit/paths.ts`]: buildPathsMockSource(),
@@ -332,8 +334,8 @@ function sharedLibFiles(
   if (moduleId === "page-builder") {
     // Include blog seed assets so featured-blog post images resolve in preview.
     files[`${prefix}/dkit/client.ts`] = buildClientMockSource({
-      ...buildSeedAssetMap("page-builder"),
-      ...buildSeedAssetMap("blog"),
+      ...buildSeedAssetMap("page-builder", assetOpts),
+      ...buildSeedAssetMap("blog", assetOpts),
     });
     files[`${prefix}/dkit/page-builder.ts`] = buildPageBuilderMockSource();
     files[`${prefix}/dkit/page-builder-peers.ts`] =
@@ -398,6 +400,7 @@ function buildNextProject(
   blockId: string,
   kit: PreviewUiKit,
   meta: (typeof BLOCK_META)[string],
+  opts: { assetOrigin?: string } = {},
 ): SandpackFiles | null {
   if (!meta.nextFile || !meta.exportName) return null;
   const raw = readUiFile(blockId, kit, "next", meta.nextFile);
@@ -558,7 +561,7 @@ export default function App() {
     kit === "shadcn" ? resolveBlockShadcnComponents(blockId, siblingSources) : [];
 
   return {
-    ...mapLibFiles(sharedLibFiles(meta.module, "/lib")),
+    ...mapLibFiles(sharedLibFiles(meta.module, "/lib", opts)),
     ...sandpackUiKitFiles(kit, "next", shadcnComponents),
     ...siblingFiles,
     "/components/Block.tsx": component,
@@ -585,6 +588,7 @@ function buildNuxtProject(
   blockId: string,
   kit: PreviewUiKit,
   meta: (typeof BLOCK_META)[string],
+  opts: { assetOrigin?: string } = {},
 ): SandpackFiles | null {
   if (!meta.nuxtFile) return null;
   const raw = readUiFile(blockId, kit, "nuxt", meta.nuxtFile);
@@ -634,7 +638,7 @@ function buildNuxtProject(
     kit === "shadcn" ? resolveBlockShadcnComponents(blockId, [raw]) : [];
 
   return {
-    ...mapLibFiles(sharedLibFiles(meta.module, "/src/lib")),
+    ...mapLibFiles(sharedLibFiles(meta.module, "/src/lib", opts)),
     ...sandpackUiKitFiles(kit, "nuxt", shadcnComponents),
     "/src/components/Block.vue": component,
     "/src/nuxt-shims.ts": `import { ref, type Ref } from "vue";
@@ -699,17 +703,18 @@ export default defineConfig({
 
 export function buildBlockSandpackProject(
   blockId: string,
-  info?: { title?: string; description?: string },
+  info?: { title?: string; description?: string; assetOrigin?: string },
 ): BlockSandpackProject | null {
   const meta = BLOCK_META[blockId];
   if (!meta) return null;
 
   const variants: BlockSandpackProject["variants"] = {};
   const frameworks = new Set<PreviewFramework>();
+  const opts = { assetOrigin: info?.assetOrigin };
 
   for (const kit of meta.uiKits) {
-    const next = buildNextProject(blockId, kit, meta);
-    const nuxt = buildNuxtProject(blockId, kit, meta);
+    const next = buildNextProject(blockId, kit, meta, opts);
+    const nuxt = buildNuxtProject(blockId, kit, meta, opts);
     if (!next && !nuxt) continue;
     variants[kit] = { next, nuxt };
     if (next) frameworks.add("next");
@@ -730,12 +735,14 @@ export function buildBlockSandpackProject(
 
 export function buildModuleSandpackProjects(
   blocks: Array<{ id: string; title?: string; description?: string }>,
+  opts: { assetOrigin?: string } = {},
 ): BlockSandpackProject[] {
   return blocks
     .map((b) =>
       buildBlockSandpackProject(b.id, {
         title: b.title,
         description: b.description,
+        assetOrigin: opts.assetOrigin,
       }),
     )
     .filter((p): p is BlockSandpackProject => p !== null);

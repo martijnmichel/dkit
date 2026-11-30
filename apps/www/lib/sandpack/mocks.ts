@@ -15,13 +15,24 @@ const MIME: Record<string, string> = {
 
 /**
  * Map seed file ids → URLs for Sandpack.
- * Inline only tiny SVGs/icons. Even mid-size PNGs (~6–12KB × N) bloat the
- * RSC → Sandpack file payload and blank Nodebox previews (page-renderer).
- * Prefer absolute /preview URLs for raster assets.
+ * Inline only tiny SVGs/icons. Raster seed photos are loaded from the public
+ * site (`SITE.url` / dkit.run) — Sandpack runs on `*.codesandbox.io` and
+ * cannot fetch localhost (Private Network Access), and inlining JPEGs blanks
+ * the Nodebox worker (payload too large).
  */
 const INLINE_ASSET_MAX_BYTES = 4_000;
 
-export function buildSeedAssetMap(moduleId: string): Record<string, string> {
+/** Public origin for Sandpack seed assets (always the published site). */
+export function previewAssetOrigin(_override?: string): string {
+  const fromEnv = process.env.NEXT_PUBLIC_PREVIEW_ORIGIN?.replace(/\/$/, "");
+  if (fromEnv && !/localhost|127\.0\.0\.1/i.test(fromEnv)) return fromEnv;
+  return SITE.url.replace(/\/$/, "");
+}
+
+export function buildSeedAssetMap(
+  moduleId: string,
+  opts: { origin?: string } = {},
+): Record<string, string> {
   const seed = loadModuleSeed(moduleId);
   const map: Record<string, string> = {};
   if (!seed?.files?.length) return map;
@@ -32,7 +43,7 @@ export function buildSeedAssetMap(moduleId: string): Record<string, string> {
     moduleId,
     "services",
   );
-  const site = SITE.url.replace(/\/$/, "");
+  const site = previewAssetOrigin(opts.origin);
 
   for (const file of seed.files) {
     if (!file.id || !file.filename_download) continue;

@@ -1,3 +1,4 @@
+import { CodeBlock } from "@/components/code-block";
 import { DocsPage, DocsSection } from "@/components/docs-page";
 import { JsonLd } from "@/components/json-ld";
 import {
@@ -49,14 +50,14 @@ export default function McpPage() {
           <code>dkit add</code> with a static admin token locally or in CI.
         </p>
         <p>Cursor <code>.cursor/mcp.json</code>:</p>
-        <pre className="code">{`{
+        <CodeBlock>{`{
   "mcpServers": {
     "dkit": {
       "command": "npx",
       "args": ["-y", "@dkit/mcp"]
     }
   }
-}`}</pre>
+}`}</CodeBlock>
       </DocsSection>
 
       <DocsSection id="tools" title="Tools" icon={Wrench}>

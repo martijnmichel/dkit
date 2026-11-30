@@ -1,3 +1,4 @@
+import { CodeBlock } from "@/components/code-block";
 import { DocsPage, DocsSection } from "@/components/docs-page";
 import { JsonLd } from "@/components/json-ld";
 import {
@@ -47,10 +48,10 @@ export default function CliPage() {
           Detects Next.js (or scaffolds), stores Directus connection and UI
           kit preference in <code className="font-mono">dkit.json</code>.
         </p>
-        <pre className="code">{`dkit init
+        <CodeBlock>{`dkit init
 dkit init --url http://localhost:8010 --token <token>
 dkit init --yes --url … --token … --ui shadcn
-dkit init --multilocale --locale-adapter next-intl --yes --url … --token …`}</pre>
+dkit init --multilocale --locale-adapter next-intl --yes --url … --token …`}</CodeBlock>
         <p>
           Interactive init can enable <code className="font-mono">multilocale</code>,
           set <code className="font-mono">defaultLocale</code>, and choose a
@@ -73,7 +74,7 @@ dkit init --multilocale --locale-adapter next-intl --yes --url … --token …`}
           sample seed only with <code className="font-mono">--seed</code>. UI
           kit comes from <code className="font-mono">uiAdapter</code>.
         </p>
-        <pre className="code">{`# Module — interactive multi-select (defaults pre-selected)
+        <CodeBlock>{`# Module — interactive multi-select (defaults pre-selected)
 dkit add blog
 dkit add blog --seed
 
@@ -87,7 +88,7 @@ dkit add blog --template list=blog-list-cards
 dkit add blog --yes --path /blog --prefix dkit_
 
 dkit add blog --schema-only
-dkit add blog --dry-run`}</pre>
+dkit add blog --dry-run`}</CodeBlock>
         <p>
           Interactive module installs ask which components to copy (defaults
           checked), then collection prefix. Base path and page scaffolding run
@@ -102,7 +103,7 @@ dkit add blog --dry-run`}</pre>
 
       <DocsSection id="list" title="dkit list" icon={List}>
         <p>Prints registry modules, slots, and components.</p>
-        <pre className="code">{`dkit list`}</pre>
+        <CodeBlock>{`dkit list`}</CodeBlock>
       </DocsSection>
 
       <DocsSection id="doctor" title="dkit doctor" icon={Stethoscope}>
@@ -110,7 +111,7 @@ dkit add blog --dry-run`}</pre>
           Checks project config and Directus connectivity before you apply
           modules.
         </p>
-        <pre className="code">{`dkit doctor`}</pre>
+        <CodeBlock>{`dkit doctor`}</CodeBlock>
       </DocsSection>
     </DocsPage>
     </>

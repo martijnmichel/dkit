@@ -1,3 +1,4 @@
+import { CodeBlock } from "@/components/code-block";
 import { DkitLogo } from "@/components/dkit-logo";
 import { WhyHomeSections } from "@/components/why-home-sections";
 import { Button } from "@/components/ui/button";
@@ -101,8 +102,8 @@ export default function HomePage() {
             <a href="/docs/modules/">Browse modules</a>
           </Button>
         </div>
-        <pre className="code mt-10">{`npx @kurbo/dkit init
-npx @kurbo/dkit add blog --seed`}</pre>
+        <CodeBlock className="mt-10">{`npx @kurbo/dkit init
+npx @kurbo/dkit add blog --seed`}</CodeBlock>
 
         <WhyHomeSections />
 

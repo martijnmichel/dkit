@@ -1,3 +1,4 @@
+import { CodeBlock } from "@/components/code-block";
 import { DocsNavIconView } from "@/components/docs-nav-icon";
 import { DocsPage, DocsSection } from "@/components/docs-page";
 import { JsonLd } from "@/components/json-ld";
@@ -54,8 +55,8 @@ export default function DocsIndexPage() {
           <a href="/docs/modules/">modules</a> and install one with{" "}
           <code className="font-mono">dkit add</code>.
         </p>
-        <pre className="code">{`npx @kurbo/dkit init
-npx @kurbo/dkit add blog --seed`}</pre>
+        <CodeBlock>{`npx @kurbo/dkit init
+npx @kurbo/dkit add blog --seed`}</CodeBlock>
         <div className="flex flex-wrap gap-3 pt-2">
           <Button asChild>
             <a href="/docs/getting-started/">Getting started</a>

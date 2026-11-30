@@ -1,3 +1,4 @@
+import { CodeBlock } from "@/components/code-block";
 import { DocsPage, DocsSection } from "@/components/docs-page";
 import { JsonLd } from "@/components/json-ld";
 import { Button } from "@/components/ui/button";
@@ -64,7 +65,7 @@ export default function GettingStartedPage() {
           <code className="font-mono">dkit.json</code> with your Directus URL,
           framework, and preferred UI kit.
         </p>
-        <pre className="code">{`npx @kurbo/dkit init --url http://localhost:8010 --token <token>`}</pre>
+        <CodeBlock>{`npx @kurbo/dkit init --url http://localhost:8010 --token <token>`}</CodeBlock>
       </DocsSection>
 
       <DocsSection id="multilocale" title="Multilocale (optional)" icon={Sparkles}>
@@ -95,7 +96,7 @@ export default function GettingStartedPage() {
             <code className="font-mono">lib/dkit/locale.ts</code>
           </li>
         </ul>
-        <pre className="code">{`npx @kurbo/dkit init --multilocale --locale-adapter next-intl --yes --url … --token …`}</pre>
+        <CodeBlock>{`npx @kurbo/dkit init --multilocale --locale-adapter next-intl --yes --url … --token …`}</CodeBlock>
         <p>
           Full guide:{" "}
           <a href="/docs/localization/">Localization</a> (adapters, schema,
@@ -109,7 +110,7 @@ export default function GettingStartedPage() {
           <a href="/docs/modules/">module directory</a>, then install schema,
           access, and UI in one command:
         </p>
-        <pre className="code">{`npx @kurbo/dkit add blog --seed`}</pre>
+        <CodeBlock>{`npx @kurbo/dkit add blog --seed`}</CodeBlock>
         <p>
           Interactive mode asks for a collection prefix and route base path.
           Use <code className="font-mono">--yes</code> for CI.

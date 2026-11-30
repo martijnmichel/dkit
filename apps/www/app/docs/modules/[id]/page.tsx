@@ -1,3 +1,4 @@
+import { CodeBlock } from "@/components/code-block";
 import {
   OnThisPageMobile,
   OnThisPageRail,
@@ -119,7 +120,7 @@ export default async function ModulePage({
           <p className="lede mt-3 max-w-2xl">{meta.item.description}</p>
 
           <section id="install" className="scroll-mt-24">
-            <pre className="code mt-8">{`npx @kurbo/dkit add ${id}`}</pre>
+            <CodeBlock className="mt-8">{`npx @kurbo/dkit add ${id}`}</CodeBlock>
             <p className="mt-3 text-[0.9375rem] text-muted-foreground">
               Interactive install multi-selects UI components (defaults
               pre-selected). Schema only:{" "}

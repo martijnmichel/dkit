@@ -1,3 +1,4 @@
+import { CodeBlock } from "@/components/code-block";
 import { DocsPage, DocsSection } from "@/components/docs-page";
 import { JsonLd } from "@/components/json-ld";
 import {
@@ -91,9 +92,9 @@ export default function PrivacyPage() {
 
         <DocsSection id="opt-out" title="Opt out">
           <p>Disable CLI telemetry with any of:</p>
-          <pre className="code">{`DKIT_TELEMETRY=0
+          <CodeBlock>{`DKIT_TELEMETRY=0
 DO_NOT_TRACK=1
-dkit --no-telemetry …`}</pre>
+dkit --no-telemetry …`}</CodeBlock>
           <p>
             For the website, use your browser’s usual tracking / content blockers,
             or browse with scripts disabled. We do not set a separate marketing
