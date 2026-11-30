@@ -46,15 +46,28 @@ export function detectShadcnPrimitiveBase(
 }
 
 /**
- * Registry blocks are authored with Radix `asChild`.
- * For Base UI shadcn styles, rewrite to `render` + `nativeButton={false}`.
+ * Registry blocks are authored with Radix `asChild` / Accordion `type`.
+ * For Base UI shadcn styles, rewrite composition APIs.
  */
 export function adaptShadcnBlockSource(
   source: string,
   primitive: ShadcnPrimitiveBase,
 ): string {
   if (primitive !== "base") return source;
-  return rewriteAsChildToRender(source);
+  return rewriteAccordionType(rewriteAsChildToRender(source));
+}
+
+/** Radix Accordion `type="multiple"|"single"` → Base UI `multiple` boolean. */
+function rewriteAccordionType(source: string): string {
+  return source
+    .replace(
+      /<Accordion\b([^>]*?)\s+type=(?:"multiple"|\{"multiple"\})/g,
+      "<Accordion$1 multiple",
+    )
+    .replace(
+      /<Accordion\b([^>]*?)\s+type=(?:"single"|\{"single"\})/g,
+      "<Accordion$1",
+    );
 }
 
 function rewriteAsChildToRender(source: string): string {

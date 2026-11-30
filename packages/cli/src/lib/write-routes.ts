@@ -7,11 +7,22 @@ import type {
   RegistryIndex,
 } from "@dkit/shared";
 import { slotExportAlias } from "./block-paths.js";
+import { isNextAtLeast } from "./dep-version.js";
 import {
   appRouteFsSegments,
   basePathToFsSegments,
   resolveLocaleFolder,
 } from "./routes.js";
+
+/** Emit setRequestLocale when next-intl + Next < 16.3 (root-params era). */
+function useSetRequestLocale(
+  projectRoot: string,
+  localeAdapter?: string,
+): boolean {
+  return (
+    localeAdapter === "next-intl" && !isNextAtLeast(projectRoot, 16, 3)
+  );
+}
 
 /** Selected block ids that declare a `route` (need a module basePath). */
 export function blockIdsWithRoutes(
@@ -144,6 +155,7 @@ function writeStaticBasePathPage(opts: {
     fs.mkdirSync(dir, { recursive: true });
     const contents = localeParam
       ? nextLocaleIndexPage({
+          projectRoot: opts.projectRoot,
           componentsAlias,
           moduleId,
           exportName,
@@ -333,6 +345,7 @@ export function writeModuleSlugRoute(
     const componentsAlias = config.aliases.components.replace(/\/$/, "");
     const contents = localeParam
       ? nextLocaleSlugPage({
+          projectRoot,
           componentsAlias,
           moduleId,
           exportName,
@@ -435,6 +448,7 @@ function localeAwareBasePathExpr(basePath: string, localeParam: string): string 
 }
 
 function nextLocaleIndexPage(opts: {
+  projectRoot: string;
   componentsAlias: string;
   moduleId: string;
   exportName: string;
@@ -446,6 +460,7 @@ function nextLocaleIndexPage(opts: {
   localeAdapter?: string;
 }): string {
   const {
+    projectRoot,
     componentsAlias,
     moduleId,
     exportName,
@@ -456,7 +471,7 @@ function nextLocaleIndexPage(opts: {
     missingNote,
     localeAdapter,
   } = opts;
-  const useNextIntl = localeAdapter === "next-intl";
+  const withSetLocale = useSetRequestLocale(projectRoot, localeAdapter);
   const baseExpr = localeAwareBasePathExpr(basePath, localeParam);
   const render =
     heading != null
@@ -468,7 +483,7 @@ function nextLocaleIndexPage(opts: {
   );`
       : `  return <${exportName} basePath={basePath} />;`;
 
-  return `${useNextIntl ? `import { setRequestLocale } from "next-intl/server";\n` : ""}import { ${exportName}, installed } from "${componentsAlias}/${moduleId}";
+  return `${withSetLocale ? `import { setRequestLocale } from "next-intl/server";\n` : ""}import { ${exportName}, installed } from "${componentsAlias}/${moduleId}";
 
 export default async function Dkit${exportId}Page({
   params,
@@ -476,7 +491,7 @@ export default async function Dkit${exportId}Page({
   params: Promise<{ ${localeParam}: string }>;
 }) {
   const { ${localeParam} } = await params;
-${useNextIntl ? `  setRequestLocale(${localeParam});\n` : ""}  if (!installed) {
+${withSetLocale ? `  setRequestLocale(${localeParam});\n` : ""}  if (!installed) {
     return <p>${missingNote}</p>;
   }
   const basePath = ${baseExpr};
@@ -486,6 +501,7 @@ ${render}
 }
 
 function nextLocaleSlugPage(opts: {
+  projectRoot: string;
   componentsAlias: string;
   moduleId: string;
   exportName: string;
@@ -494,6 +510,7 @@ function nextLocaleSlugPage(opts: {
   localeAdapter?: string;
 }): string {
   const {
+    projectRoot,
     componentsAlias,
     moduleId,
     exportName,
@@ -501,10 +518,10 @@ function nextLocaleSlugPage(opts: {
     localeParam,
     localeAdapter,
   } = opts;
-  const useNextIntl = localeAdapter === "next-intl";
+  const withSetLocale = useSetRequestLocale(projectRoot, localeAdapter);
   const baseExpr = localeAwareBasePathExpr(basePath, localeParam);
 
-  return `${useNextIntl ? `import { setRequestLocale } from "next-intl/server";\n` : ""}import { ${exportName}, installed } from "${componentsAlias}/${moduleId}";
+  return `${withSetLocale ? `import { setRequestLocale } from "next-intl/server";\n` : ""}import { ${exportName}, installed } from "${componentsAlias}/${moduleId}";
 
 export default async function Dkit${exportSafe(moduleId)}Page({
   params,
@@ -512,7 +529,7 @@ export default async function Dkit${exportSafe(moduleId)}Page({
   params: Promise<{ ${localeParam}: string; slug: string }>;
 }) {
   const { ${localeParam}, slug } = await params;
-${useNextIntl ? `  setRequestLocale(${localeParam});\n` : ""}  if (!installed) {
+${withSetLocale ? `  setRequestLocale(${localeParam});\n` : ""}  if (!installed) {
     return <p>Run <code>dkit add ${moduleId}</code> to install UI.</p>;
   }
   const basePath = ${baseExpr};

@@ -60,8 +60,22 @@ function parseChildElement(
   };
 }
 
+/** Radix Accordion `type` → Base UI `multiple` boolean. */
+function rewriteAccordionType(source: string): string {
+  return source
+    .replace(
+      /<Accordion\b([^>]*?)\s+type=(?:"multiple"|\{"multiple"\})/g,
+      "<Accordion$1 multiple",
+    )
+    .replace(
+      /<Accordion\b([^>]*?)\s+type=(?:"single"|\{"single"\})/g,
+      "<Accordion$1",
+    );
+}
+
 /** Rewrite `<Button asChild><a …>…</a></Button>` → Base UI `render` + `nativeButton`. */
 export function rewriteAsChildToRender(source: string): string {
+  source = rewriteAccordionType(source);
   const openRe = /<([A-Z][A-Za-z0-9]*)\b/g;
   let out = "";
   let cursor = 0;

@@ -110,15 +110,60 @@ export function applyCollectionPrefixToSeed(
   const p = normalizeCollectionPrefix(prefix);
   if (!p) return seed;
   const rename = (name: string) => prefixedCollection(name, p);
+  // Logical keys before rename — used to rewrite M2A junction `collection` values
+  // (schema one_allowed_collections are prefixed; seed must match).
+  const logicalNames = new Set(Object.keys(seed.items ?? {}));
   const items: Record<string, Record<string, unknown>[]> = {};
   for (const [collection, rows] of Object.entries(seed.items ?? {})) {
-    items[rename(collection)] = rows;
+    items[rename(collection)] = rows.map((row) =>
+      remapSeedCollectionField(row, rename, logicalNames),
+    );
   }
   return {
     // files are Directus system assets — never prefix; keep as-is
     files: seed.files,
     items,
   };
+}
+
+/**
+ * Prefix M2A junction `collection` string values (e.g. block_hero → dkit_block_hero).
+ * Nested translation/O2M objects are walked; other fields are left alone.
+ */
+function remapSeedCollectionField(
+  row: Record<string, unknown>,
+  rename: (name: string) => string,
+  logicalNames: Set<string>,
+): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(row)) {
+    if (
+      key === "collection" &&
+      typeof value === "string" &&
+      logicalNames.has(value)
+    ) {
+      out[key] = rename(value);
+    } else if (Array.isArray(value)) {
+      out[key] = value.map((entry) =>
+        entry && typeof entry === "object" && !Array.isArray(entry)
+          ? remapSeedCollectionField(
+              entry as Record<string, unknown>,
+              rename,
+              logicalNames,
+            )
+          : entry,
+      );
+    } else if (value && typeof value === "object") {
+      out[key] = remapSeedCollectionField(
+        value as Record<string, unknown>,
+        rename,
+        logicalNames,
+      );
+    } else {
+      out[key] = value;
+    }
+  }
+  return out;
 }
 
 export function buildCollectionMap(

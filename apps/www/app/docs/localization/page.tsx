@@ -134,7 +134,12 @@ export default function LocalizationPage() {
             <li>
               <code>next-intl</code> —{" "}
               <code>getLocale()</code> from{" "}
-              <code>next-intl/server</code>
+              <code>next-intl/server</code>. On Next.js below 16.3,{" "}
+              <code>dkit add</code> also emits{" "}
+              <code>setRequestLocale</code> in scaffolded pages; on Next.js
+              16.3+, that call is omitted — configure locale via{" "}
+              <code>next/root-params</code> in your{" "}
+              <code>i18n/request.ts</code> (see next-intl docs).
             </li>
             <li>
               <code>i18next</code> — start from the generated stub and return
