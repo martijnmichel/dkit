@@ -225,6 +225,12 @@ const BLOCK_META: Record<
     nextFile: "testimonials-list.tsx",
     exportName: "TestimonialsList",
   },
+  "testimonials-list-cards": {
+    module: "testimonials",
+    uiKits: ["shadcn", "minimal"],
+    nextFile: "testimonials-list-cards.tsx",
+    exportName: "TestimonialsListCards",
+  },
   "testimonials-carousel": {
     module: "testimonials",
     uiKits: ["shadcn", "minimal"],
@@ -322,6 +328,11 @@ function sharedLibFiles(
     files[`${prefix}/dkit/contact-form.ts`] = buildContactMockSource();
   }
   if (moduleId === "page-builder") {
+    // Include blog seed assets so featured-blog post images resolve in preview.
+    files[`${prefix}/dkit/client.ts`] = buildClientMockSource({
+      ...buildSeedAssetMap("page-builder"),
+      ...buildSeedAssetMap("blog"),
+    });
     files[`${prefix}/dkit/page-builder.ts`] = buildPageBuilderMockSource();
     files[`${prefix}/dkit/page-builder-peers.tsx`] =
       buildPageBuilderPeersMockSource();

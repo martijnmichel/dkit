@@ -587,6 +587,7 @@
           "default": "testimonials-list",
           "options": [
             "testimonials-list",
+            "testimonials-list-cards",
             "testimonials-carousel"
           ]
         }
@@ -596,9 +597,31 @@
       "id": "testimonials-list",
       "type": "dkit:block",
       "title": "Testimonials list",
-      "description": "Quote cards with author, role, and company",
+      "description": "Stacked testimonials with avatar, quote, and attribution",
       "version": "0.1.0",
       "path": "blocks/testimonials-list",
+      "registryDependencies": [
+        "testimonials"
+      ],
+      "slot": "list",
+      "route": {
+        "kind": "static"
+      },
+      "frameworks": [
+        "next"
+      ],
+      "uiKits": [
+        "shadcn",
+        "minimal"
+      ]
+    },
+    {
+      "id": "testimonials-list-cards",
+      "type": "dkit:block",
+      "title": "Testimonials list (cards)",
+      "description": "Card grid of quotes with author, role, company, and avatar",
+      "version": "0.1.0",
+      "path": "blocks/testimonials-list-cards",
       "registryDependencies": [
         "testimonials"
       ],

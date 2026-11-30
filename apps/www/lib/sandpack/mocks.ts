@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { loadModuleSeed } from "@/lib/preview/seeds";
+import { loadModuleSeed, type SeedBundle } from "@/lib/preview/seeds";
 import { registryRoot } from "@/lib/registry";
 import { SITE } from "@/lib/seo";
 
@@ -562,8 +562,116 @@ export function getFaqItemById(id: string) {
 `;
 }
 
+function loadPageBuilderCompanionSeed(peer: string): SeedBundle | null {
+  const file = path.join(
+    registryRoot(),
+    "modules",
+    "page-builder",
+    "services",
+    "companions",
+    `${peer}.seed.json`,
+  );
+  if (!fs.existsSync(file)) return null;
+  return JSON.parse(fs.readFileSync(file, "utf8")) as SeedBundle;
+}
+
+function mergeSeedItems(
+  base: Record<string, Record<string, unknown>[]> | null | undefined,
+  extra: SeedBundle | null,
+): Record<string, Record<string, unknown>[]> {
+  const items: Record<string, Record<string, unknown>[]> = { ...(base ?? {}) };
+  for (const [collection, rows] of Object.entries(extra?.items ?? {})) {
+    items[collection] = [...(items[collection] ?? []), ...rows];
+  }
+  return items;
+}
+
+/** Assemble composed preview page from seed + companion seeds (all block types). */
+export function buildPageBuilderPreviewPage(): Record<string, unknown> {
+  const core = loadModuleSeed("page-builder");
+  const items = mergeSeedItems(
+    mergeSeedItems(core?.items, loadPageBuilderCompanionSeed("blog")),
+    loadPageBuilderCompanionSeed("contact-form"),
+  );
+  const blogPosts = loadModuleSeed("blog")?.items?.posts ?? [];
+  const postsById = new Map(
+    blogPosts.map((p) => [String(p.id), p] as const),
+  );
+
+  const page = (items.builder_pages ?? [])[0] ?? {
+    id: "preview-builder",
+    slug: "sample",
+    title: "Sample: Composed page",
+    status: "published",
+  };
+
+  const links = [...(items.builder_pages_blocks ?? [])].sort(
+    (a, b) => Number(a.sort ?? 0) - Number(b.sort ?? 0),
+  );
+
+  const byId = (collection: string, id: string) =>
+    (items[collection] ?? []).find((row) => String(row.id) === id) ?? null;
+
+  const blocks = links.map((link) => {
+    const collection = String(link.collection);
+    const itemId = String(link.item);
+    let item = { ...(byId(collection, itemId) ?? { id: itemId }) };
+
+    if (collection === "block_faq") {
+      item = {
+        ...item,
+        items: (items.block_faq_items ?? [])
+          .filter((row) => String(row.faq) === itemId)
+          .sort((a, b) => Number(a.sort ?? 0) - Number(b.sort ?? 0)),
+      };
+    }
+    if (collection === "block_card_grid") {
+      item = {
+        ...item,
+        cards: (items.block_card_grid_cards ?? [])
+          .filter((row) => String(row.card_grid) === itemId)
+          .sort((a, b) => Number(a.sort ?? 0) - Number(b.sort ?? 0)),
+      };
+    }
+    if (collection === "block_carousel") {
+      item = {
+        ...item,
+        slides: (items.block_carousel_slides ?? [])
+          .filter((row) => String(row.carousel) === itemId)
+          .sort((a, b) => Number(a.sort ?? 0) - Number(b.sort ?? 0)),
+      };
+    }
+    if (collection === "block_featured_blog") {
+      const junctions = (items.block_featured_blog_posts ?? []).filter(
+        (row) => String(row.block_featured_blog_id) === itemId,
+      );
+      item = {
+        ...item,
+        posts: junctions
+          .map((row) => postsById.get(String(row.posts_id)))
+          .filter(Boolean),
+      };
+    }
+
+    return { collection, item };
+  });
+
+  return {
+    id: page.id,
+    slug: page.slug,
+    title: page.title,
+    status: page.status ?? "published",
+    blocks,
+  };
+}
+
 export function buildPageBuilderMockSource(): string {
-  return `export type PageBlock = {
+  const sample = buildPageBuilderPreviewPage();
+  const json = JSON.stringify(sample);
+
+  return `import { directusAssetUrl, directusFileId } from "@/lib/dkit/client";
+
+export type PageBlock = {
   collection: string;
   item: Record<string, unknown>;
 };
@@ -573,7 +681,10 @@ function sortBySort(rows) {
   return [...rows].sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0));
 }
 
-export function blockImageUrl() { return null; }
+export function blockImageUrl(value) {
+  const id = directusFileId(value);
+  return id ? directusAssetUrl(id) : null;
+}
 export function faqItems(block) { return sortBySort(block?.items); }
 export function cardGridCards(block) { return sortBySort(block?.cards); }
 export function carouselSlides(block) { return sortBySort(block?.slides); }
@@ -581,75 +692,27 @@ export function featuredBlogPosts(raw) {
   return Array.isArray(raw) ? raw.filter((p) => p && p.title && p.slug) : [];
 }
 export async function resolveFeaturedBlogPosts(item) {
+  if (item?.mode === "latest") {
+    try {
+      const peers = await import("@/lib/dkit/page-builder-peers");
+      if (typeof peers.fetchLatestBlogPosts === "function") {
+        return peers.fetchLatestBlogPosts({
+          limit: item.limit ?? 3,
+          category: item.category,
+        });
+      }
+    } catch {}
+  }
   return featuredBlogPosts(item?.posts);
 }
 
-const SAMPLE = {
-  id: "preview-builder",
-  slug: "sample",
-  title: "Sample composed page",
-  status: "published",
-  blocks: [
-    {
-      collection: "block_hero",
-      item: {
-        heading: "Sample: compose pages from blocks",
-        subheading: "Demo page-builder content — hero, rich text, FAQ, cards, carousel, and CTA.",
-        primary_label: "Browse modules",
-        primary_href: "/docs/modules/",
-        secondary_label: "Getting started",
-        secondary_href: "/docs/getting-started/",
-        trustline: "Sample trust line — replace before production",
-      },
-    },
-    {
-      collection: "block_richtext",
-      item: {
-        title: "What to verify",
-        content: "<p>Install this module to create pages from M2A blocks in Directus. Confirm block order after <code>dkit add page-builder --seed</code>.</p>",
-      },
-    },
-    {
-      collection: "block_card_grid",
-      item: {
-        title: "Sample: what ships with the module",
-        description: "Three demo cards for grid layout.",
-        cards: [
-          { id: "c1", title: "Schema", description: "Builder pages plus typed M2A collections.", sort: 1 },
-          { id: "c2", title: "Blocks", description: "Hero, rich text, CTA, FAQ, card grid, carousel.", sort: 2 },
-          { id: "c3", title: "Access", description: "Public read for published composed pages.", sort: 3 },
-        ],
-      },
-    },
-    {
-      collection: "block_faq",
-      item: {
-        title: "Sample FAQ",
-        items: [
-          { id: "f1", question: "How do I open this composed page?", answer: "Visit /composed/sample after install.", sort: 1 },
-          { id: "f2", question: "Can I add featured blog or contact blocks?", answer: "Install blog and/or contact-form, then re-run dkit add page-builder.", sort: 2 },
-        ],
-      },
-    },
-    {
-      collection: "block_cta",
-      item: {
-        title: "Ready to build your own page?",
-        description: "Edit this sample in Directus or create a new composed page.",
-        primary_label: "Read the CLI docs",
-        primary_href: "/docs/cli/",
-        secondary_label: "All modules",
-        secondary_href: "/docs/modules/",
-      },
-    },
-  ],
-};
+const SAMPLE = ${json};
 
 export function getPageBuilderPages() {
   return [SAMPLE];
 }
 export function getPageBuilderPageBySlug(slug: string) {
-  return slug === "sample" ? SAMPLE : null;
+  return slug === SAMPLE.slug ? SAMPLE : null;
 }
 export function getPageBuilderPageById(id: string) {
   return id === SAMPLE.id ? SAMPLE : null;
@@ -658,10 +721,50 @@ export function getPageBuilderPageById(id: string) {
 }
 
 export function buildPageBuilderPeersMockSource(): string {
-  return `export async function fetchLatestBlogPosts() { return []; }
-export function PageBuilderContactForm() { return null; }
-export const contactFormInstalled = false;
-export const peers = { blog: false, contactForm: false };
+  const blogPosts = (loadModuleSeed("blog")?.items?.posts ?? []).map((p) => ({
+    id: p.id,
+    title: p.title,
+    slug: p.slug,
+    excerpt: p.excerpt,
+    published_at: p.published_at,
+    featured_image: p.featured_image ?? null,
+    status: p.status,
+  }));
+  const postsJson = JSON.stringify(blogPosts);
+
+  return `const POSTS = ${postsJson};
+
+export async function fetchLatestBlogPosts(options = {}) {
+  const limit = options.limit ?? 3;
+  return POSTS.filter((p) => p.status === "published").slice(0, limit);
+}
+
+export function PageBuilderContactForm() {
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+      }}
+      style={{ display: "grid", gap: "0.75rem", maxWidth: "24rem" }}
+    >
+      <label style={{ display: "grid", gap: "0.25rem" }}>
+        <span>Name</span>
+        <input name="name" required />
+      </label>
+      <label style={{ display: "grid", gap: "0.25rem" }}>
+        <span>Email</span>
+        <input name="email" type="email" required />
+      </label>
+      <label style={{ display: "grid", gap: "0.25rem" }}>
+        <span>Message</span>
+        <textarea name="message" rows={4} required />
+      </label>
+      <button type="submit">Send</button>
+    </form>
+  );
+}
+export const contactFormInstalled = true;
+export const peers = { blog: true, contactForm: true };
 `;
 }
 

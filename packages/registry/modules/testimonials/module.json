@@ -11,7 +11,7 @@
   "templates": {
     "list": {
       "default": "testimonials-list",
-      "options": ["testimonials-list", "testimonials-carousel"]
+      "options": ["testimonials-list", "testimonials-list-cards", "testimonials-carousel"]
     }
   },
   "defaultBasePath": "/testimonials",

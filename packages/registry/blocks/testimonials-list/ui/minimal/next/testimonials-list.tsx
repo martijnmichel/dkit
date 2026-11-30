@@ -3,104 +3,101 @@ import {
   testimonialAvatarUrl,
 } from "@/lib/dkit/testimonials";
 
-/** Minimal kit — uses shared .dkit-card / type primitives. */
+/** Minimal kit — stacked list (shared type primitives). */
 export async function TestimonialsList() {
   const testimonials = await getTestimonials();
 
   return (
     <section>
       <style>{`
-        .dkit-testimonials-header {
-          text-align: center;
-          margin-bottom: 2rem;
-        }
-        .dkit-testimonials-grid {
-          display: grid;
-          grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-          gap: 1.5rem;
+        .dkit-testimonials-list {
           list-style: none;
           margin: 0;
           padding: 0;
         }
-        .dkit-testimonial-card blockquote {
-          margin: 0;
-          flex: 1;
-          font-size: 0.9375rem;
-          line-height: 1.6;
-        }
-        .dkit-testimonial-footer {
+        .dkit-testimonials-list > li {
           display: flex;
-          align-items: center;
-          gap: 0.75rem;
-          margin-top: 1rem;
-          padding-top: 1rem;
-          border-top: 1px solid #eee;
+          gap: 1rem;
+          padding: 1rem 0;
+          border-bottom: 1px solid var(--dkit-border, #ddd);
         }
-        .dkit-testimonial-avatar,
-        .dkit-testimonial-initial {
-          width: 2.5rem;
-          height: 2.5rem;
+        .dkit-testimonials-list > li:last-child {
+          border-bottom: 0;
+        }
+        .dkit-testimonials-list__avatar,
+        .dkit-testimonials-list__initial {
+          flex: 0 0 auto;
+          width: 3rem;
+          height: 3rem;
           border-radius: 9999px;
           object-fit: cover;
-          flex-shrink: 0;
         }
-        .dkit-testimonial-initial {
+        .dkit-testimonials-list__initial {
           display: flex;
           align-items: center;
           justify-content: center;
           background: #eee;
-          font-weight: 600;
-          font-size: 0.875rem;
+          font-weight: 700;
+          font-size: 1rem;
         }
-        .dkit-testimonial-name {
-          font-weight: 600;
-          font-size: 0.875rem;
+        .dkit-testimonials-list__body {
+          min-width: 0;
+          flex: 1;
+        }
+        .dkit-testimonials-list__quote {
           margin: 0;
+          line-height: 1.5;
         }
-        .dkit-testimonial-meta {
-          font-size: 0.8125rem;
+        .dkit-testimonials-list__meta {
+          margin: 0.75rem 0 0;
+          font-size: 0.875rem;
           color: var(--dkit-muted, #666);
-          margin: 0;
+        }
+        .dkit-testimonials-list__name {
+          font-weight: 600;
+          color: var(--dkit-fg, #111);
         }
       `}</style>
 
-      <div className="dkit-testimonials-header">
+      <header>
         <p className="dkit-label">Testimonials</p>
-        <h2 className="dkit-headline">What our clients say</h2>
-      </div>
+        <h1 className="dkit-headline">What our clients say</h1>
+      </header>
 
       {testimonials.length === 0 ? (
         <p>No testimonials yet.</p>
       ) : (
-        <ul className="dkit-testimonials-grid">
+        <ul className="dkit-testimonials-list">
           {testimonials.map((t) => {
             const avatarUrl = testimonialAvatarUrl(t);
             return (
-              <li key={t.id} className="dkit-card dkit-testimonial-card">
-                <blockquote>&ldquo;{t.quote}&rdquo;</blockquote>
-                <div className="dkit-testimonial-footer">
-                  {avatarUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      className="dkit-testimonial-avatar"
-                      src={avatarUrl}
-                      alt=""
-                      width={40}
-                      height={40}
-                    />
-                  ) : (
-                    <span className="dkit-testimonial-initial">
-                      {t.author_name.charAt(0)}
-                    </span>
-                  )}
-                  <span>
-                    <p className="dkit-testimonial-name">{t.author_name}</p>
-                    {t.author_role || t.company ? (
-                      <p className="dkit-testimonial-meta">
-                        {[t.author_role, t.company].filter(Boolean).join(" · ")}
-                      </p>
-                    ) : null}
+              <li key={t.id}>
+                {avatarUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    className="dkit-testimonials-list__avatar"
+                    src={avatarUrl}
+                    alt=""
+                    width={48}
+                    height={48}
+                  />
+                ) : (
+                  <span className="dkit-testimonials-list__initial">
+                    {t.author_name.charAt(0)}
                   </span>
+                )}
+                <div className="dkit-testimonials-list__body">
+                  <blockquote className="dkit-testimonials-list__quote">
+                    &ldquo;{t.quote}&rdquo;
+                  </blockquote>
+                  <p className="dkit-testimonials-list__meta">
+                    <span className="dkit-testimonials-list__name">
+                      {t.author_name}
+                    </span>
+                    {t.author_role || t.company
+                      ? ` · ${[t.author_role, t.company].filter(Boolean).join(" · ")}`
+                      : null}
+                  </p>
                 </div>
               </li>
             );

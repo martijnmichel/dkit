@@ -2,70 +2,70 @@ import {
   getTestimonials,
   testimonialAvatarUrl,
 } from "@/lib/dkit/testimonials";
-import {
-  Card,
-  CardContent,
-  CardFooter,
-} from "@/components/ui/card";
 
-/** Uses your project's shadcn/ui components. */
+/** Styled with shadcn theme tokens — stacked list like blog-list. */
 export async function TestimonialsList() {
   const testimonials = await getTestimonials();
 
   return (
-    <div className="mx-auto max-w-5xl px-6 py-16 sm:py-20">
-      <header className="mb-12 text-center">
+    <div className="relative mx-auto max-w-2xl px-6 py-16 sm:py-20">
+      <header className="mb-12 border-b border-border pb-10">
         <p className="mb-3 text-xs font-medium tracking-[0.2em] text-primary uppercase">
           Testimonials
         </p>
-        <h2 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+        <h1 className="text-4xl font-semibold leading-tight tracking-tight text-foreground sm:text-5xl">
           What our clients say
-        </h2>
+        </h1>
       </header>
 
       {testimonials.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-border px-6 py-12 text-center text-muted-foreground">
+        <p className="rounded-xl border border-dashed border-border bg-muted/40 px-6 py-10 text-center text-muted-foreground">
           No testimonials yet.
         </p>
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="space-y-1">
           {testimonials.map((t) => {
             const avatarUrl = testimonialAvatarUrl(t);
             return (
-              <Card key={t.id} className="h-full shadow-sm">
-                <CardContent className="flex-1">
-                  <blockquote className="text-sm leading-relaxed text-card-foreground">
-                    &ldquo;{t.quote}&rdquo;
-                  </blockquote>
-                </CardContent>
-                <CardFooter className="gap-3 border-t">
+              <li key={t.id}>
+                <div className="flex gap-5 rounded-xl px-4 py-5">
                   {avatarUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={avatarUrl}
                       alt=""
-                      className="h-10 w-10 shrink-0 rounded-full object-cover ring-1 ring-border"
+                      className="mt-0.5 h-12 w-12 shrink-0 rounded-full object-cover ring-1 ring-border"
                     />
                   ) : (
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-medium text-muted-foreground">
+                    <span className="mt-0.5 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-muted text-base font-semibold text-muted-foreground ring-1 ring-border">
                       {t.author_name.charAt(0)}
                     </span>
                   )}
-                  <span className="min-w-0">
-                    <span className="block text-sm font-medium text-foreground">
-                      {t.author_name}
-                    </span>
-                    {t.author_role || t.company ? (
-                      <span className="block text-xs text-muted-foreground">
-                        {[t.author_role, t.company].filter(Boolean).join(" · ")}
+                  <div className="min-w-0 flex-1">
+                    <blockquote className="text-base leading-relaxed text-foreground">
+                      &ldquo;{t.quote}&rdquo;
+                    </blockquote>
+                    <p className="mt-3 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
+                      <span className="font-medium text-foreground">
+                        {t.author_name}
                       </span>
-                    ) : null}
-                  </span>
-                </CardFooter>
-              </Card>
+                      {t.author_role || t.company ? (
+                        <>
+                          <span aria-hidden>·</span>
+                          <span>
+                            {[t.author_role, t.company]
+                              .filter(Boolean)
+                              .join(" · ")}
+                          </span>
+                        </>
+                      ) : null}
+                    </p>
+                  </div>
+                </div>
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
     </div>
   );

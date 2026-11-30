@@ -1,0 +1,15 @@
+{
+  "type": "dkit:block",
+  "id": "testimonials-list-cards",
+  "title": "Testimonials list (cards)",
+  "description": "Card grid of quotes with author, role, company, and avatar",
+  "version": "0.1.0",
+  "frameworks": ["next"],
+  "uiKits": ["shadcn", "minimal"],
+  "shadcnComponents": ["card"],
+  "slot": "list",
+  "route": { "kind": "static" },
+  "registryDependencies": ["testimonials"],
+  "dependencies": ["@directus/sdk"],
+  "layers": ["ui"]
+}
