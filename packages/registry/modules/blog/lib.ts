@@ -7,6 +7,7 @@ import {
   readItems,
 } from "@/lib/dkit/client";
 import { collections } from "@/lib/dkit/config";
+import { queryLimit, statusFilter } from "@/lib/dkit/helpers";
 import type {
   BlogAuthor,
   BlogCategory,
@@ -95,16 +96,6 @@ export function normalizeCategories(
     }
   }
   return out;
-}
-
-function statusFilter(status: string | null | undefined) {
-  if (status === null) return undefined;
-  return { status: { _eq: status ?? "published" } };
-}
-
-/** Directus rejects `limit=undefined` — only send a finite number. */
-function queryLimit(limit: number | undefined): number | undefined {
-  return typeof limit === "number" && Number.isFinite(limit) ? limit : undefined;
 }
 
 /** Posts, newest first. Defaults to status=published (pass status: null to skip). */

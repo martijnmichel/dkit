@@ -7,6 +7,7 @@ import {
   readItems,
 } from "@/lib/dkit/client";
 import { collections } from "@/lib/dkit/config";
+import { queryLimit, statusFilter } from "@/lib/dkit/helpers";
 import type {
   GetTeamMemberBySlugOptions,
   GetTeamMembersOptions,
@@ -35,15 +36,6 @@ const TEAM_MEMBER_FIELDS = [
 export function teamMemberPhotoUrl(member: TeamMember): string | null {
   const id = directusFileId(member.photo);
   return id ? directusAssetUrl(id) : null;
-}
-
-function statusFilter(status: string | null | undefined) {
-  if (status === null) return undefined;
-  return { status: { _eq: status ?? "published" } };
-}
-
-function queryLimit(limit: number | undefined): number | undefined {
-  return typeof limit === "number" && Number.isFinite(limit) ? limit : undefined;
 }
 
 /** Team members, sorted by manual sort then name. Defaults to status=published. */

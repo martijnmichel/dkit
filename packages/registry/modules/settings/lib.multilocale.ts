@@ -18,7 +18,7 @@ import type {
   SiteSettingsTranslation,
   SiteSocialLink,
   SiteSocialPlatform,
-} from "./types";
+} from "./types.multilocale";
 
 export type {
   BuildSiteMetadataOptions,
@@ -30,7 +30,7 @@ export type {
   SiteSettingsTranslation,
   SiteSocialLink,
   SiteSocialPlatform,
-} from "./types";
+} from "./types.multilocale";
 
 function flattenSettings(row: Record<string, unknown>, locale: string): SiteSettings {
   const trans = pickTranslation(row.translations as SiteSettingsTranslation[] | undefined, locale);

@@ -52,6 +52,7 @@ import {
   writeDkitClient,
   writeModuleLib,
   writeProjectConfig,
+  writeQueryHelpers,
 } from "../lib/write-files.js";
 import { ensureShadcnComponents } from "../lib/shadcn.js";
 import {
@@ -826,11 +827,13 @@ export function addCommand(): Command {
             config,
             collectionMap,
           );
+          const helpersFile = writeQueryHelpers(projectRoot, config);
           const peers = writePageBuilderPeers(projectRoot, config);
           if (config.multilocale) {
             const localeFile = writeLocaleBridge(projectRoot, config);
             p.log.step(`wrote ${localeFile}`);
           }
+          p.log.step(`wrote ${helpersFile}`);
           writeProjectConfig(projectRoot, config);
           p.log.step(`wrote ${configFile}`);
           p.log.step(`wrote ${client}`);

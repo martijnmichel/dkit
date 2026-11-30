@@ -7,6 +7,7 @@ import {
   readItems,
 } from "@/lib/dkit/client";
 import { collections } from "@/lib/dkit/config";
+import { queryLimit, statusFilter } from "@/lib/dkit/helpers";
 import {
   isUsableTranslation,
   pickTranslation,
@@ -14,9 +15,9 @@ import {
   resolveLocale,
   translationsDeepFilter,
 } from "@/lib/dkit/i18n";
-import type { DirectusFileRef, GetServiceBySlugOptions, GetServicesOptions, Service, ServiceTranslation } from "./types";
+import type { DirectusFileRef, GetServiceBySlugOptions, GetServicesOptions, Service, ServiceTranslation } from "./types.multilocale";
 
-export type { DirectusFileRef, GetServiceBySlugOptions, GetServicesOptions, Service, ServiceTranslation } from "./types";
+export type { DirectusFileRef, GetServiceBySlugOptions, GetServicesOptions, Service, ServiceTranslation } from "./types.multilocale";
 
 function flattenService(row: Record<string, unknown>, locale: string): Service | null {
   const trans = pickTranslation(row.translations as ServiceTranslation[] | undefined, locale);
@@ -42,9 +43,6 @@ export function serviceImageUrl(service: Service): string | null {
   const id = directusFileId(service.image as string | DirectusFileRef | null | undefined);
   return id ? directusAssetUrl(id) : null;
 }
-
-function statusFilter(s: string | null | undefined) { if (s === null) return undefined; return { status: { _eq: s ?? "published" } }; }
-function queryLimit(l: number | undefined) { return typeof l === "number" && Number.isFinite(l) ? l : undefined; }
 
 export async function getServices(options: GetServicesOptions = {}): Promise<Service[]> {
   const client = getDirectus(); if (!client) return [];

@@ -5,6 +5,7 @@ import {
   readItems,
 } from "@/lib/dkit/client";
 import { collections } from "@/lib/dkit/config";
+import { queryLimit, statusFilter } from "@/lib/dkit/helpers";
 import {
   pickTranslation,
   requireLocaleTranslation,
@@ -20,7 +21,7 @@ import type {
   NavMenu,
   NavMenuTranslation,
   NavMenuTree,
-} from "./types";
+} from "./types.multilocale";
 
 export type {
   GetNavItemsOptions,
@@ -31,7 +32,7 @@ export type {
   NavMenu,
   NavMenuTranslation,
   NavMenuTree,
-} from "./types";
+} from "./types.multilocale";
 
 function flattenMenu(row: Record<string, unknown>, locale: string): NavMenu {
   const trans = pickTranslation(row.translations as NavMenuTranslation[] | undefined, locale);
@@ -71,9 +72,6 @@ const ITEM_FIELDS = [
   { menu: ["id", "key", "status"] },
   { translations: ["id", "languages_code", "label", "href"] },
 ] as const;
-
-function statusFilter(s: string | null | undefined) { if (s === null) return undefined; return { status: { _eq: s ?? "published" } }; }
-function queryLimit(l: number | undefined) { return typeof l === "number" && Number.isFinite(l) ? l : undefined; }
 
 function parentId(item: NavItem): string | null {
   if (!item.parent) return null;

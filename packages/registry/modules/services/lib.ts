@@ -7,6 +7,7 @@ import {
   readItems,
 } from "@/lib/dkit/client";
 import { collections } from "@/lib/dkit/config";
+import { queryLimit, statusFilter } from "@/lib/dkit/helpers";
 import type {
   DirectusFileRef,
   GetServiceBySlugOptions,
@@ -49,15 +50,6 @@ export function serviceImageUrl(service: Service): string | null {
     service.image as string | DirectusFileRef | null | undefined,
   );
   return id ? directusAssetUrl(id) : null;
-}
-
-function statusFilter(status: string | null | undefined) {
-  if (status === null) return undefined;
-  return { status: { _eq: status ?? "published" } };
-}
-
-function queryLimit(limit: number | undefined): number | undefined {
-  return typeof limit === "number" && Number.isFinite(limit) ? limit : undefined;
 }
 
 /** Services sorted by manual order, then title. */

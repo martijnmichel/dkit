@@ -7,6 +7,7 @@ import {
   readItems,
 } from "@/lib/dkit/client";
 import { collections } from "@/lib/dkit/config";
+import { queryLimit, statusFilter } from "@/lib/dkit/helpers";
 import type { GetTestimonialsOptions, Testimonial } from "./types";
 
 export type {
@@ -31,15 +32,6 @@ export function testimonialAvatarUrl(
 ): string | null {
   const id = directusFileId(testimonial.avatar);
   return id ? directusAssetUrl(id) : null;
-}
-
-function statusFilter(status: string | null | undefined) {
-  if (status === null) return undefined;
-  return { status: { _eq: status ?? "published" } };
-}
-
-function queryLimit(limit: number | undefined): number | undefined {
-  return typeof limit === "number" && Number.isFinite(limit) ? limit : undefined;
 }
 
 /** Testimonials, sorted by manual sort then author name. Defaults to status=published. */

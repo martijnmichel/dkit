@@ -5,6 +5,7 @@ import {
   readItems,
 } from "@/lib/dkit/client";
 import { collections } from "@/lib/dkit/config";
+import { queryLimit, statusFilter } from "@/lib/dkit/helpers";
 import type { FaqItem, GetFaqItemsOptions } from "./types";
 
 export type { FaqItem, GetFaqItemsOptions } from "./types";
@@ -17,15 +18,6 @@ const FAQ_FIELDS = [
   "answer",
   "category",
 ] as const;
-
-function statusFilter(status: string | null | undefined) {
-  if (status === null) return undefined;
-  return { status: { _eq: status ?? "published" } };
-}
-
-function queryLimit(limit: number | undefined): number | undefined {
-  return typeof limit === "number" && Number.isFinite(limit) ? limit : undefined;
-}
 
 /** FAQ items, ordered by sort then question. Defaults to status=published. */
 export async function getFaqItems(

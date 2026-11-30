@@ -8,13 +8,13 @@ import type {
   BookingFormState,
   BookingRequest,
   BookingRequestInput,
-} from "./types";
+} from "./types.multilocale";
 
 export type {
   BookingFormState,
   BookingRequest,
   BookingRequestInput,
-} from "./types";
+} from "./types.multilocale";
 
 const schema = z.object({
   name: z.string().min(1, "Name is required").max(120),

@@ -7,6 +7,7 @@ import {
   readItems,
 } from "@/lib/dkit/client";
 import { collections } from "@/lib/dkit/config";
+import { queryLimit, statusFilter } from "@/lib/dkit/helpers";
 import {
   isUsableTranslation,
   pickTranslation,
@@ -25,7 +26,7 @@ import type {
   GetBlogBySlugOptions,
   GetBlogCategoriesOptions,
   GetBlogPostsOptions,
-} from "./types";
+} from "./types.multilocale";
 
 export type {
   BlogAuthor,
@@ -40,7 +41,7 @@ export type {
   GetBlogCategoriesOptions,
   GetBlogPostsOptions,
   PostsCategoriesRow,
-} from "./types";
+} from "./types.multilocale";
 
 /* ── flatten helpers ── */
 
@@ -227,17 +228,6 @@ export function normalizeCategories(
     }
   }
   return out;
-}
-
-/* ── query helpers ── */
-
-function statusFilter(status: string | null | undefined) {
-  if (status === null) return undefined;
-  return { status: { _eq: status ?? "published" } };
-}
-
-function queryLimit(limit: number | undefined): number | undefined {
-  return typeof limit === "number" && Number.isFinite(limit) ? limit : undefined;
 }
 
 /** Posts, newest first. Defaults to status=published. */

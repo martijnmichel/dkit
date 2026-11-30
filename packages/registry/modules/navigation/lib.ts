@@ -5,6 +5,7 @@ import {
   readItems,
 } from "@/lib/dkit/client";
 import { collections } from "@/lib/dkit/config";
+import { queryLimit, statusFilter } from "@/lib/dkit/helpers";
 import type {
   GetNavItemsOptions,
   GetNavMenuByKeyOptions,
@@ -42,16 +43,6 @@ const ITEM_FIELDS = [
   { menu: ["id", "key", "name", "status"] },
 ] as const;
 
-function statusFilter(status: string | null | undefined) {
-  if (status === null) return undefined;
-  return { status: { _eq: status ?? "published" } };
-}
-
-/** Directus rejects `limit=undefined` — only send a finite number. */
-function queryLimit(limit: number | undefined): number | undefined {
-  return typeof limit === "number" && Number.isFinite(limit) ? limit : undefined;
-}
-
 function parentId(item: NavItem): string | null {
   if (!item.parent) return null;
   if (typeof item.parent === "string") return item.parent;
@@ -79,14 +70,14 @@ async function fetchNavDescendants(
     ];
     if (status) childAnd.unshift(status);
 
-    const kids = await client.request(
+    const kids = (await client.request(
       readItems(collections.nav_items, {
         filter: { _and: childAnd },
         fields: [...ITEM_FIELDS],
         sort: ["sort"],
         limit: -1,
       }),
-    );
+    )) as NavItem[];
     if (!kids.length) break;
     all.push(...kids);
     frontier = kids.map((item) => item.id);

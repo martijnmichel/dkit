@@ -7,6 +7,7 @@ import {
   readItems,
 } from "@/lib/dkit/client";
 import { collections } from "@/lib/dkit/config";
+import { queryLimit, statusFilter } from "@/lib/dkit/helpers";
 import {
   isUsableTranslation,
   pickTranslation,
@@ -14,9 +15,9 @@ import {
   resolveLocale,
   translationsDeepFilter,
 } from "@/lib/dkit/i18n";
-import type { DirectusFileRef, GetProjectBySlugOptions, GetProjectsOptions, Project, ProjectTranslation } from "./types";
+import type { DirectusFileRef, GetProjectBySlugOptions, GetProjectsOptions, Project, ProjectTranslation } from "./types.multilocale";
 
-export type { DirectusFileRef, GetProjectBySlugOptions, GetProjectsOptions, Project, ProjectTranslation } from "./types";
+export type { DirectusFileRef, GetProjectBySlugOptions, GetProjectsOptions, Project, ProjectTranslation } from "./types.multilocale";
 
 function flattenProject(row: Record<string, unknown>, locale: string): Project | null {
   const trans = pickTranslation(row.translations as ProjectTranslation[] | undefined, locale);
@@ -44,9 +45,6 @@ export function projectImageUrl(project: Project): string | null {
   const id = directusFileId(project.featured_image as string | DirectusFileRef | null | undefined);
   return id ? directusAssetUrl(id) : null;
 }
-
-function statusFilter(s: string | null | undefined) { if (s === null) return undefined; return { status: { _eq: s ?? "published" } }; }
-function queryLimit(l: number | undefined) { return typeof l === "number" && Number.isFinite(l) ? l : undefined; }
 
 export async function getProjects(options: GetProjectsOptions = {}): Promise<Project[]> {
   const client = getDirectus(); if (!client) return [];

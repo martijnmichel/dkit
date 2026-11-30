@@ -5,6 +5,7 @@ import {
   readItems,
 } from "@/lib/dkit/client";
 import { collections } from "@/lib/dkit/config";
+import { queryLimit, statusFilter } from "@/lib/dkit/helpers";
 import type {
   GetPageBySlugOptions,
   GetPagesOptions,
@@ -35,16 +36,6 @@ const PAGE_DETAIL_FIELDS = [
   "published_at",
   "excerpt",
 ] as const;
-
-function statusFilter(status: string | null | undefined) {
-  if (status === null) return undefined;
-  return { status: { _eq: status ?? "published" } };
-}
-
-/** Directus rejects `limit=undefined` — only send a finite number. */
-function queryLimit(limit: number | undefined): number | undefined {
-  return typeof limit === "number" && Number.isFinite(limit) ? limit : undefined;
-}
 
 /**
  * Pages module list helper.

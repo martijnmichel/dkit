@@ -5,6 +5,7 @@ import {
   readItems,
 } from "@/lib/dkit/client";
 import { collections } from "@/lib/dkit/config";
+import { queryLimit, statusFilter } from "@/lib/dkit/helpers";
 import {
   isUsableTranslation,
   pickTranslation,
@@ -12,9 +13,9 @@ import {
   resolveLocale,
   translationsDeepFilter,
 } from "@/lib/dkit/i18n";
-import type { FaqItem, FaqItemTranslation, GetFaqItemsOptions } from "./types";
+import type { FaqItem, FaqItemTranslation, GetFaqItemsOptions } from "./types.multilocale";
 
-export type { FaqItem, FaqItemTranslation, GetFaqItemsOptions } from "./types";
+export type { FaqItem, FaqItemTranslation, GetFaqItemsOptions } from "./types.multilocale";
 
 function flattenFaqItem(row: Record<string, unknown>, locale: string): FaqItem | null {
   const trans = pickTranslation(
@@ -39,15 +40,6 @@ const FAQ_FIELDS = [
   "sort",
   { translations: ["id", "languages_code", "question", "answer", "category"] },
 ] as const;
-
-function statusFilter(status: string | null | undefined) {
-  if (status === null) return undefined;
-  return { status: { _eq: status ?? "published" } };
-}
-
-function queryLimit(limit: number | undefined): number | undefined {
-  return typeof limit === "number" && Number.isFinite(limit) ? limit : undefined;
-}
 
 /** FAQ items, ordered by sort then question. Defaults to status=published. */
 export async function getFaqItems(

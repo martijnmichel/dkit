@@ -16,6 +16,10 @@
     "paths": {
       "@/lib/dkit/client": ["./ts-shims/client.ts"],
       "@/lib/dkit/config": ["./ts-shims/config.ts"],
+      "@/lib/dkit/helpers": ["./shared/helpers.ts"],
+      "@/lib/dkit/i18n": ["./shared/i18n.ts"],
+      "@/lib/dkit/locale": ["./ts-shims/locale.ts"],
+      "@/lib/dkit/page-builder-peers": ["./ts-shims/page-builder-peers.ts"],
       "@/lib/dkit/blog": ["./modules/blog/lib.ts"],
       "@/lib/dkit/pages": ["./modules/pages/lib.ts"],
       "@/lib/dkit/page-builder": ["./modules/page-builder/lib.ts"],
@@ -30,6 +34,7 @@
     "blocks/**/*.ts",
     "blocks/**/*.tsx",
     "modules/**/*.ts",
+    "shared/**/*.ts",
     "ui-kits/**/*.ts",
     "ui-kits/**/*.tsx",
     "ts-shims/**/*.ts"

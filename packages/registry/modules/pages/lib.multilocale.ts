@@ -5,6 +5,7 @@ import {
   readItems,
 } from "@/lib/dkit/client";
 import { collections } from "@/lib/dkit/config";
+import { queryLimit, statusFilter } from "@/lib/dkit/helpers";
 import {
   isUsableTranslation,
   pickTranslation,
@@ -17,14 +18,14 @@ import type {
   GetPagesOptions,
   SitePage,
   SitePageTranslation,
-} from "./types";
+} from "./types.multilocale";
 
 export type {
   GetPageBySlugOptions,
   GetPagesOptions,
   SitePage,
   SitePageTranslation,
-} from "./types";
+} from "./types.multilocale";
 
 function flattenPage(row: Record<string, unknown>, locale: string): SitePage | null {
   const trans = pickTranslation(
@@ -57,15 +58,6 @@ const PAGE_DETAIL_FIELDS = [
   "published_at",
   { translations: ["id", "languages_code", "title", "slug", "excerpt", "body"] },
 ] as const;
-
-function statusFilter(status: string | null | undefined) {
-  if (status === null) return undefined;
-  return { status: { _eq: status ?? "published" } };
-}
-
-function queryLimit(limit: number | undefined): number | undefined {
-  return typeof limit === "number" && Number.isFinite(limit) ? limit : undefined;
-}
 
 export async function getPages(
   options: GetPagesOptions = {},

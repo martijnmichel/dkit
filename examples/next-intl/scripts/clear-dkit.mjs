@@ -123,6 +123,19 @@ export function joinModulePath(basePath: string, ...parts: string[]) {
 );
 
 writeStub(
+  "lib/dkit/helpers.ts",
+  `/** Stub — replaced by dkit init / add. */
+export function statusFilter(status) {
+  if (status === null) return undefined;
+  return { status: { _eq: status ?? "published" } };
+}
+export function queryLimit(limit) {
+  return typeof limit === "number" && Number.isFinite(limit) ? limit : undefined;
+}
+`,
+);
+
+writeStub(
   "lib/dkit/locale.ts",
   `/** Stub — replaced when multilocales init/add runs. */
 export async function getRequestLocale(): Promise<string> {

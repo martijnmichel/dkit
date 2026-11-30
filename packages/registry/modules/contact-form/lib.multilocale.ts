@@ -8,13 +8,13 @@ import type {
   ContactFormState,
   FormSubmission,
   FormSubmissionInput,
-} from "./types";
+} from "./types.multilocale";
 
 export type {
   ContactFormState,
   FormSubmission,
   FormSubmissionInput,
-} from "./types";
+} from "./types.multilocale";
 
 const schema = z.object({
   name: z.string().min(1).max(120),

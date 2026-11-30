@@ -34,7 +34,7 @@ When adding or changing a module:
 1. **Naming** — `get{Module}{Resource}` / `BySlug` / `ById` (e.g. `getBlogPosts`, `getBlogAuthorBySlug`, `getPageBuilderPages`). If the module id *is* the resource (`pages`), use `getPages` / `getPageBySlug` (no doubling). Writes: `{verb}{Module}{Resource}` (`createContactSubmission`).
 2. **Options object** — list/detail helpers take options (`{ limit, status, category, sort }`), not new positional args. Default `status` to `"published"`; allow `status: null` to skip.
 3. **Thin shared client only** — use `@/lib/dkit/client` + `@/lib/dkit/config.collections`. Do not put queries in a published runtime package; ship editable `lib.ts`.
-4. **Never reinvent client helpers** — modules must **not** define `getDirectus`, `getClient`, `directusFileId`, `directusAssetUrl`, or any other Directus client/asset helper. Import them from `@/lib/dkit/client` only (CLI generates that file once for the project).
+4. **Never reinvent shared helpers** — modules must **not** define `getDirectus`, `getClient`, `directusFileId`, `directusAssetUrl`, `statusFilter`, `queryLimit`, or other project-level helpers. Import client/asset helpers from `@/lib/dkit/client`, query helpers from `@/lib/dkit/helpers`, and locale helpers from `@/lib/dkit/i18n` when multilocales is on.
 5. **Completeness** — export list + bySlug + byId for each owned collection even if unused by UI yet.
 
 Also see `.cursor/rules/module-services.mdc`.

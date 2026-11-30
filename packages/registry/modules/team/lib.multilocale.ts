@@ -7,14 +7,15 @@ import {
   readItems,
 } from "@/lib/dkit/client";
 import { collections } from "@/lib/dkit/config";
+import { queryLimit, statusFilter } from "@/lib/dkit/helpers";
 import {
   pickTranslation,
   resolveLocale,
   translationsDeepFilter,
 } from "@/lib/dkit/i18n";
-import type { GetTeamMemberBySlugOptions, GetTeamMembersOptions, TeamMember, TeamMemberTranslation } from "./types";
+import type { GetTeamMemberBySlugOptions, GetTeamMembersOptions, TeamMember, TeamMemberTranslation } from "./types.multilocale";
 
-export type { DirectusFileRef, GetTeamMemberBySlugOptions, GetTeamMembersOptions, TeamMember, TeamMemberTranslation } from "./types";
+export type { DirectusFileRef, GetTeamMemberBySlugOptions, GetTeamMembersOptions, TeamMember, TeamMemberTranslation } from "./types.multilocale";
 
 function flattenTeamMember(row: Record<string, unknown>, locale: string): TeamMember {
   const trans = pickTranslation(row.translations as TeamMemberTranslation[] | undefined, locale);
@@ -40,9 +41,6 @@ export function teamMemberPhotoUrl(member: TeamMember): string | null {
   const id = directusFileId(member.photo);
   return id ? directusAssetUrl(id) : null;
 }
-
-function statusFilter(s: string | null | undefined) { if (s === null) return undefined; return { status: { _eq: s ?? "published" } }; }
-function queryLimit(l: number | undefined) { return typeof l === "number" && Number.isFinite(l) ? l : undefined; }
 
 export async function getTeamMembers(options: GetTeamMembersOptions = {}): Promise<TeamMember[]> {
   const client = getDirectus(); if (!client) return [];

@@ -13,6 +13,7 @@ import {
 } from "./shadcn.js";
 
 export { writeClientHelper, writeDkitClient } from "./write-client.js";
+export { writeQueryHelpers } from "./write-helpers.js";
 
 /** Install module types + lib as lib/dkit/{id}.types.ts and lib/dkit/{id}.ts. */
 export function writeModuleLib(
@@ -34,8 +35,10 @@ export function writeModuleLib(
   if (mod.libFile) {
     const dest = path.join(libDir, `${id}.ts`);
     let source = fs.readFileSync(mod.libFile, "utf8");
-    // Registry uses ./types; installed apps resolve ./<id>.types
+    // Registry uses ./types or ./types.multilocale; installed apps resolve ./<id>.types
     source = source
+      .replaceAll(`from "./types.multilocale"`, `from "./${id}.types"`)
+      .replaceAll(`from './types.multilocale'`, `from './${id}.types'`)
       .replaceAll(`from "./types"`, `from "./${id}.types"`)
       .replaceAll(`from './types'`, `from './${id}.types'`);
     fs.writeFileSync(dest, source, "utf8");

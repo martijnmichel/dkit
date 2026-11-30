@@ -7,6 +7,7 @@ import {
   readItems,
 } from "@/lib/dkit/client";
 import { collections } from "@/lib/dkit/config";
+import { queryLimit, statusFilter } from "@/lib/dkit/helpers";
 import {
   isUsableTranslation,
   pickTranslation,
@@ -14,9 +15,9 @@ import {
   resolveLocale,
   translationsDeepFilter,
 } from "@/lib/dkit/i18n";
-import type { GetTestimonialsOptions, Testimonial, TestimonialTranslation } from "./types";
+import type { GetTestimonialsOptions, Testimonial, TestimonialTranslation } from "./types.multilocale";
 
-export type { DirectusFileRef, GetTestimonialsOptions, Testimonial, TestimonialTranslation } from "./types";
+export type { DirectusFileRef, GetTestimonialsOptions, Testimonial, TestimonialTranslation } from "./types.multilocale";
 
 function flattenTestimonial(row: Record<string, unknown>, locale: string): Testimonial | null {
   const trans = pickTranslation(row.translations as TestimonialTranslation[] | undefined, locale);
@@ -38,15 +39,6 @@ const TESTIMONIAL_FIELDS = [
   "id", "status", "author_name", "company", "avatar", "sort",
   { translations: ["id", "languages_code", "quote", "author_role"] },
 ] as const;
-
-function statusFilter(status: string | null | undefined) {
-  if (status === null) return undefined;
-  return { status: { _eq: status ?? "published" } };
-}
-
-function queryLimit(limit: number | undefined): number | undefined {
-  return typeof limit === "number" && Number.isFinite(limit) ? limit : undefined;
-}
 
 export function testimonialAvatarUrl(testimonial: Testimonial): string | null {
   const id = directusFileId(testimonial.avatar);
