@@ -1,7 +1,8 @@
 import { getServices, serviceImageUrl } from "@/lib/dkit/services";
 import { joinModulePath, moduleBasePath } from "@/lib/dkit/config";
+import { Badge } from "@/components/ui/badge";
 
-/** Styled with shadcn theme tokens — stacked list like blog-list. */
+/** Uses your project's shadcn/ui components. */
 export async function ServiceList({
   basePath = moduleBasePath("services", "/services"),
 }: {
@@ -60,7 +61,7 @@ export async function ServiceList({
                     ) : null}
                     <span className="mt-3 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
                       {service.price_label ? (
-                        <span>{service.price_label}</span>
+                        <Badge variant="secondary">{service.price_label}</Badge>
                       ) : null}
                       <span className="ml-auto text-primary opacity-0 transition group-hover:opacity-100">
                         Learn more →

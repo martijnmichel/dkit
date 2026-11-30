@@ -6,6 +6,7 @@ import {
   type BookingFormState,
 } from "@/lib/dkit/booking-form";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -18,10 +19,12 @@ export function BookingForm() {
 
   if (state.ok) {
     return (
-      <div className="rounded-lg border border-border bg-muted/40 p-6 text-foreground">
-        Thanks — your booking request has been received. We&apos;ll be in touch
-        soon.
-      </div>
+      <Card className="max-w-lg bg-muted/40">
+        <CardContent className="pt-6 text-foreground">
+          Thanks — your booking request has been received. We&apos;ll be in
+          touch soon.
+        </CardContent>
+      </Card>
     );
   }
 

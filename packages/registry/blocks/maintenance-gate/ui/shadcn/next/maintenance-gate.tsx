@@ -27,7 +27,7 @@ export async function MaintenanceGate({
 }) {
   const settings = await getSettings();
   const on = active ?? Boolean(settings?.maintenance_mode);
-  if (bypass || !on) {
+  if (bypass || !on || !settings) {
     return <>{children}</>;
   }
 

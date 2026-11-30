@@ -42,10 +42,7 @@ export async function BlogDetail({
     <article className="mx-auto max-w-2xl px-6 py-16 sm:py-20">
       <a
         href={basePath}
-        className={cn(
-          buttonVariants({ variant: "ghost" }),
-          "mb-10",
-        )}
+        className={cn(buttonVariants({ variant: "ghost" }), "mb-10")}
       >
         ← All posts
       </a>

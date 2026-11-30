@@ -1,7 +1,9 @@
 import { getPageBySlug } from "@/lib/dkit/pages";
 import { moduleBasePath } from "@/lib/dkit/config";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
-/** Styled with shadcn theme tokens — inherits your app theme (Next shadcn/ui). */
+/** Uses your project's shadcn/ui components. */
 export async function PageDetail({
   slug,
   basePath = moduleBasePath("pages", "/pages"),
@@ -16,7 +18,7 @@ export async function PageDetail({
         <p className="text-2xl font-semibold text-foreground">Page not found</p>
         <a
           href={basePath === "/" ? "/" : basePath}
-          className="mt-4 inline-block text-sm text-primary underline-offset-4 hover:underline"
+          className={cn(buttonVariants({ variant: "link" }), "mt-4")}
         >
           ← Back
         </a>

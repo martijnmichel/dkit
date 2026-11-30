@@ -6,6 +6,7 @@ import {
   type ContactFormState,
 } from "@/lib/dkit/contact-form";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -18,9 +19,11 @@ export function ContactForm() {
 
   if (state.ok) {
     return (
-      <div className="rounded-lg border border-border bg-muted/40 p-6 text-foreground">
-        Thanks — we received your message.
-      </div>
+      <Card className="max-w-md bg-muted/40">
+        <CardContent className="pt-6 text-foreground">
+          Thanks — we received your message.
+        </CardContent>
+      </Card>
     );
   }
 
