@@ -58,6 +58,12 @@ export const DkitProjectConfigSchema = z.object({
   defaultLocale: z.string().default("en-US"),
   /** Bridge for `getRequestLocale()` in generated `lib/dkit/locale.ts`. */
   localeAdapter: LocaleAdapterSchema.default("none"),
+  /**
+   * Next.js App Router folder for locale-prefixed routes (e.g. `[locale]`).
+   * When set, `dkit add` scaffolds under `app/[locale]/…`.
+   * Empty string disables locale folder prefixing.
+   */
+  localeFolder: z.string().optional(),
   /** Logical → physical collection names (merged across installs) */
   collections: z.record(z.string()).default({}),
   /** Per-module install choices (basePath, etc.) */
@@ -82,6 +88,18 @@ export const DEFAULT_PROJECT_CONFIG: DkitProjectConfig = {
   collections: {},
   modules: {},
 };
+
+/** Normalize to a dynamic segment name: `locale` → `[locale]`. */
+export function normalizeLocaleFolder(
+  raw: string | null | undefined,
+): string | null {
+  if (raw == null) return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  if (/^\[[^\]]+\]$/.test(trimmed)) return trimmed;
+  if (/^[a-zA-Z_][\w]*$/.test(trimmed)) return `[${trimmed}]`;
+  return trimmed;
+}
 
 /** Normalize prefix: empty string allowed; ensure trailing underscore when non-empty and alphanumeric end */
 export function normalizeCollectionPrefix(raw: string | undefined): string {

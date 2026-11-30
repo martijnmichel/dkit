@@ -94,8 +94,16 @@ export default function LocalizationPage() {
           <pre className="code">{`{
   "multilocale": true,
   "defaultLocale": "en-US",
-  "localeAdapter": "next-intl"
+  "localeAdapter": "next-intl",
+  "localeFolder": "[locale]"
 }`}</pre>
+          <p>
+            <code>localeFolder</code> tells the CLI to scaffold pages under{" "}
+            <code>app/[locale]/…</code> (override or set to{" "}
+            <code>&quot;&quot;</code> to disable). Without a matching root{" "}
+            <code>&lt;html&gt;</code> layout, routes outside that segment will
+            fail in Next.js.
+          </p>
           <p>
             Then add modules as usual. The first install creates the{" "}
             <code>languages</code> collection (with <code>en-US</code> and{" "}

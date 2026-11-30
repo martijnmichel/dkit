@@ -1,6 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { Framework } from "@dkit/shared";
+import {
+  normalizeLocaleFolder,
+  type DkitProjectConfig,
+  type Framework,
+} from "@dkit/shared";
 
 /** Turn `/blog` into filesystem segments under app/ or pages/ */
 export function basePathToFsSegments(basePath: string): string[] {
@@ -10,19 +14,103 @@ export function basePathToFsSegments(basePath: string): string[] {
     .filter(Boolean);
 }
 
+const PREFERRED_LOCALE_SEGMENTS = ["[locale]", "[lang]", "[localeCode]"];
+
+/**
+ * Detect a Next.js App Router locale dynamic segment (e.g. `app/[locale]`).
+ * Prefers common names; falls back to any `[param]` folder that has a layout.
+ */
+export function detectAppLocaleSegment(appRoot: string): string | null {
+  if (!fs.existsSync(appRoot)) return null;
+  let entries: fs.Dirent[];
+  try {
+    entries = fs.readdirSync(appRoot, { withFileTypes: true });
+  } catch {
+    return null;
+  }
+  const dirs = entries.filter((e) => e.isDirectory()).map((e) => e.name);
+  for (const name of PREFERRED_LOCALE_SEGMENTS) {
+    if (dirs.includes(name)) return name;
+  }
+  for (const name of dirs) {
+    if (!/^\[[^\]]+\]$/.test(name)) continue;
+    if (fs.existsSync(path.join(appRoot, name, "layout.tsx"))) return name;
+    if (fs.existsSync(path.join(appRoot, name, "layout.jsx"))) return name;
+  }
+  return null;
+}
+
+/** Resolve Next app/ (or src/app) directory if present. */
+export function resolveNextAppRoot(projectRoot: string): string | null {
+  for (const rel of ["app", "src/app"]) {
+    const abs = path.join(projectRoot, rel);
+    if (fs.existsSync(abs)) return abs;
+  }
+  return null;
+}
+
+/**
+ * Locale App Router segment for scaffolding.
+ * Order: `dkit.json` `localeFolder` → detect existing folder → multilocales default.
+ */
+export function resolveLocaleFolder(
+  config: Pick<DkitProjectConfig, "localeFolder" | "multilocale">,
+  appRoot: string | null,
+): string | null {
+  if (config.localeFolder === "") return null;
+  const fromConfig = normalizeLocaleFolder(config.localeFolder);
+  if (fromConfig) return fromConfig;
+  if (appRoot) {
+    const detected = detectAppLocaleSegment(appRoot);
+    if (detected) return detected;
+  }
+  if (config.multilocale) return "[locale]";
+  return null;
+}
+
+/**
+ * Filesystem segments for a module basePath, optionally under `[locale]`.
+ * URL path stays `/blog`; FS path becomes `app/[locale]/blog` when configured.
+ */
+export function appRouteFsSegments(
+  projectRoot: string,
+  framework: Framework,
+  basePath: string,
+  config?: Pick<DkitProjectConfig, "localeFolder" | "multilocale">,
+): string[] {
+  const segments = basePathToFsSegments(basePath);
+  if (framework !== "next") return segments;
+  const appRoot = resolveNextAppRoot(projectRoot);
+  const localeSeg = resolveLocaleFolder(
+    config ?? { multilocale: false },
+    appRoot,
+  );
+  if (!localeSeg) return segments;
+  // Don't double-prefix if basePath already starts with the locale segment
+  if (segments[0] === localeSeg) return segments;
+  return [localeSeg, ...segments];
+}
+
 export function routeConflictPaths(
   projectRoot: string,
   framework: Framework,
   basePath: string,
+  config?: Pick<DkitProjectConfig, "localeFolder" | "multilocale">,
 ): string[] {
   const segments = basePathToFsSegments(basePath);
   if (segments.length === 0) return [];
 
   const candidates: string[] = [];
   if (framework === "next") {
+    const withLocale = appRouteFsSegments(
+      projectRoot,
+      framework,
+      basePath,
+      config,
+    );
     candidates.push(
-      path.join(projectRoot, "app", ...segments),
-      path.join(projectRoot, "src", "app", ...segments),
+      path.join(projectRoot, "app", ...withLocale),
+      path.join(projectRoot, "src", "app", ...withLocale),
       path.join(projectRoot, "pages", ...segments),
       path.join(projectRoot, "src", "pages", ...segments),
     );
@@ -48,9 +136,10 @@ export function suggestAlternateBasePath(
   projectRoot: string,
   framework: Framework,
   preferred: string,
+  config?: Pick<DkitProjectConfig, "localeFolder" | "multilocale">,
 ): string {
   const base = normalizeBasePath(preferred);
-  if (routeConflictPaths(projectRoot, framework, base).length === 0) {
+  if (routeConflictPaths(projectRoot, framework, base, config).length === 0) {
     return base;
   }
   const alts = [
@@ -60,7 +149,9 @@ export function suggestAlternateBasePath(
   ];
   for (const alt of alts) {
     const n = normalizeBasePath(alt);
-    if (routeConflictPaths(projectRoot, framework, n).length === 0) return n;
+    if (routeConflictPaths(projectRoot, framework, n, config).length === 0) {
+      return n;
+    }
   }
   return normalizeBasePath(`${base}-${Date.now().toString(36).slice(-4)}`);
 }

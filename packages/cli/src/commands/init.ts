@@ -504,6 +504,7 @@ async function finishInit(args: {
     multilocale: args.multilocale,
     defaultLocale: args.defaultLocale,
     localeAdapter: args.localeAdapter,
+    ...(args.multilocale ? { localeFolder: "[locale]" } : {}),
     aliases:
       args.framework === "nuxt"
         ? { components: "@/components/dkit", lib: "@/lib/dkit" }
@@ -523,7 +524,7 @@ async function finishInit(args: {
 
   const localeLines = args.multilocale
     ? [
-        `Locales:   on (default ${args.defaultLocale}, adapter ${args.localeAdapter})`,
+        `Locales:   on (default ${args.defaultLocale}, adapter ${args.localeAdapter}, folder [locale])`,
         `Locale:    ${localeFile}`,
       ]
     : [`Locales:   off`];

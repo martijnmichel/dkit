@@ -296,11 +296,13 @@ export function addCommand(): Command {
               projectRoot,
               framework,
               preferred,
+              config,
             );
             const suggested = suggestAlternateBasePath(
               projectRoot,
               framework,
               preferred,
+              config,
             );
 
             let basePath = preferred;
@@ -334,6 +336,7 @@ export function addCommand(): Command {
                 projectRoot,
                 framework,
                 basePath,
+                config,
               );
               if (again.length) {
                 const proceed = await p.confirm({
@@ -808,6 +811,9 @@ export function addCommand(): Command {
         if (!opts.dryRun) {
           if (config.multilocale) {
             allLogicalCollections.add("languages");
+            if (config.localeFolder === undefined) {
+              config = { ...config, localeFolder: "[locale]" };
+            }
           }
           const collectionMap = {
             ...(config.collections ?? {}),
