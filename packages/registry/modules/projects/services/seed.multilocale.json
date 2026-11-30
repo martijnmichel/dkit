@@ -1,4 +1,13 @@
 {
+  "files": [
+    {
+      "id": "p1000000-0000-4000-8000-000000000001",
+      "filename_download": "brand-identity-cover.jpg",
+      "title": "Sample cover — brand identity (Unsplash)",
+      "type": "image/jpeg",
+      "path": "assets/brand-identity-cover.jpg"
+    }
+  ],
   "items": {
     "projects": [
       {
@@ -6,6 +15,7 @@
         "status": "published",
         "sort": 1,
         "client": "Example Corp",
+        "featured_image": "p1000000-0000-4000-8000-000000000001",
         "translations": [
           {
             "languages_code": "en-US",

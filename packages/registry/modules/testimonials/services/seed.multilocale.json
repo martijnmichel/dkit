@@ -1,4 +1,13 @@
 {
+  "files": [
+    {
+      "id": "m1000000-0000-4000-8000-000000000001",
+      "filename_download": "sample-author-avatar.jpg",
+      "title": "Sample avatar — Sample Author (Unsplash)",
+      "type": "image/jpeg",
+      "path": "assets/sample-author-avatar.jpg"
+    }
+  ],
   "items": {
     "testimonials": [
       {
@@ -6,6 +15,7 @@
         "status": "published",
         "author_name": "Jane Doe",
         "company": "Acme Inc.",
+        "avatar": "m1000000-0000-4000-8000-000000000001",
         "sort": 1,
         "translations": [
           {
