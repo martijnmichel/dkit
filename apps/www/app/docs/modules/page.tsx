@@ -11,6 +11,7 @@ import { getModuleIcon, getRegistry } from "@/lib/registry";
 import {
   breadcrumbJsonLd,
   pageMetadata,
+  SITE,
   webPageJsonLd,
 } from "@/lib/seo";
 
@@ -50,6 +51,16 @@ export default function ModulesPage() {
         Each module applies schema and access to your Directus instance. Install
         a module (interactive component select) or a single component id with{" "}
         <code className="font-mono text-sm">npx @kurbo/dkit add &lt;id&gt;</code>.
+        {" "}
+        Something missing?{" "}
+        <a
+          href={SITE.githubModuleRequest}
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          Request a module
+        </a>
+        .
       </p>
 
       <div className="mt-8 space-y-2 md:hidden">

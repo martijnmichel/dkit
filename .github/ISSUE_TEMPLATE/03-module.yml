@@ -1,0 +1,42 @@
+name: Module request
+description: Request a new installable Directus module (schema, access, UI).
+title: "[Module]: "
+labels: ["module", "enhancement", "triage"]
+type: feature
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Suggest a module worth shipping in the registry. Browse existing ones at [dkit.run/docs/modules](https://dkit.run/docs/modules/).
+  - type: input
+    id: name
+    attributes:
+      label: Proposed module id
+      description: Short kebab-case id (e.g. `events`, `jobs`, `pricing`).
+      placeholder: e.g. events
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: What should it do?
+      description: Collections, public vs admin access, and the main UI surfaces (list, detail, form, …).
+    validations:
+      required: true
+  - type: textarea
+    id: use-case
+    attributes:
+      label: Use case
+      description: Who installs this, and what site feature does it unlock?
+    validations:
+      required: true
+  - type: checkboxes
+    id: layers
+    attributes:
+      label: Layers you need
+      options:
+        - label: Schema + access
+        - label: Seed / sample content
+        - label: Services (`lib/dkit`)
+        - label: UI blocks (Next · shadcn / minimal)
+        - label: Flows

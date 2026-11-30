@@ -7,9 +7,10 @@ import { DOCS_GUIDES } from "@/lib/docs-nav";
 import {
   breadcrumbJsonLd,
   pageMetadata,
+  SITE,
   webPageJsonLd,
 } from "@/lib/seo";
-import { BookOpen, Compass, List } from "lucide-react";
+import { BookOpen, Compass, List, MessageSquarePlus } from "lucide-react";
 
 const TITLE = "Documentation";
 const DESCRIPTION =
@@ -45,6 +46,7 @@ export default function DocsIndexPage() {
         toc={[
           { id: "start", label: "Start here" },
           { id: "guides", label: "Guides" },
+          { id: "feedback", label: "Feedback" },
         ]}
       >
       <DocsSection id="start" title="Start here" icon={Compass}>
@@ -92,6 +94,42 @@ npx @kurbo/dkit add blog --seed`}</CodeBlock>
             </li>
           ))}
         </ul>
+      </DocsSection>
+
+      <DocsSection id="feedback" title="Feedback" icon={MessageSquarePlus}>
+        <p>
+          Missing a module, CLI flag, or docs page? Open an issue on GitHub —
+          templates keep requests easy to triage.
+        </p>
+        <div className="flex flex-wrap gap-3 pt-2">
+          <Button asChild>
+            <a
+              href={SITE.githubFeatureRequest}
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              Request a feature
+            </a>
+          </Button>
+          <Button asChild variant="outline">
+            <a
+              href={SITE.githubModuleRequest}
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              Request a module
+            </a>
+          </Button>
+          <Button asChild variant="outline">
+            <a
+              href={SITE.githubBugReport}
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              Report a bug
+            </a>
+          </Button>
+        </div>
       </DocsSection>
     </DocsPage>
     </>

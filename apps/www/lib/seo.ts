@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 
+const GITHUB = "https://github.com/martijnmichel/dkit";
+
 export const SITE = {
   name: "dkit",
   url: "https://dkit.run",
@@ -7,7 +9,12 @@ export const SITE = {
   description:
     "Composable schema, access, services, and UI for Next.js. Install Directus modules into your repo as code you own.",
   locale: "en_US",
-  github: "https://github.com/martijnmichel/dkit",
+  github: GITHUB,
+  /** Issue template chooser */
+  githubIssuesNew: `${GITHUB}/issues/new/choose`,
+  githubFeatureRequest: `${GITHUB}/issues/new?template=02-feature.yml`,
+  githubBugReport: `${GITHUB}/issues/new?template=01-bug.yml`,
+  githubModuleRequest: `${GITHUB}/issues/new?template=03-module.yml`,
 } as const;
 
 export function absoluteUrl(path = "/"): string {

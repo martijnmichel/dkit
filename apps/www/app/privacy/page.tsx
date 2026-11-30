@@ -4,6 +4,7 @@ import { JsonLd } from "@/components/json-ld";
 import {
   breadcrumbJsonLd,
   pageMetadata,
+  SITE,
   webPageJsonLd,
 } from "@/lib/seo";
 
@@ -124,10 +125,7 @@ dkit --no-telemetry …`}</CodeBlock>
               kurbo.dev
             </a>{" "}
             or open an issue on{" "}
-            <a
-              href="https://github.com/martijnmichel/dkit"
-              rel="noopener noreferrer"
-            >
+            <a href={SITE.githubIssuesNew} rel="noopener noreferrer">
               GitHub
             </a>
             . We may update this page as the product changes; the date below

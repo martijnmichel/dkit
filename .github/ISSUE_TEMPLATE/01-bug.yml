@@ -1,0 +1,67 @@
+name: Bug report
+description: Something in the CLI, registry, or installed modules is broken.
+title: "[Bug]: "
+labels: ["bug", "triage"]
+type: bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. Clear repro steps help us fix it faster.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Where does this show up?
+      options:
+        - CLI (`@kurbo/dkit`)
+        - Module schema / Directus apply
+        - Installed UI / block
+        - Services (`lib/dkit`)
+        - Docs / www (dkit.run)
+        - MCP server
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: dkit version
+      description: Output of `npx @kurbo/dkit --version` (or the version you installed).
+      placeholder: e.g. 0.x.x
+    validations:
+      required: false
+  - type: input
+    id: stack
+    attributes:
+      label: Stack
+      description: Framework and Directus version if relevant.
+      placeholder: e.g. Next.js 15 · Directus 11.x · shadcn
+    validations:
+      required: false
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: What went wrong? What did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: Minimal steps from a clean install if possible.
+      placeholder: |
+        1. npx @kurbo/dkit init
+        2. npx @kurbo/dkit add …
+        3. …
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / error output
+      description: Paste relevant CLI or runtime output (no secrets or tokens).
+      render: shell
+    validations:
+      required: false

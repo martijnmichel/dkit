@@ -205,17 +205,23 @@ const MINIMAL_UI_CSS = `
 `.trim();
 
 const CHROME_CSS = `
-*, *::before, *::after {
-  border-color: var(--border);
+/* @layer base so Tailwind utilities (e.g. Button text-*) win over these resets. */
+@layer base {
+  *, *::before, *::after {
+    border-color: var(--border);
+  }
+  html, body, #root, #app {
+    margin: 0;
+    min-height: 100%;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: ui-sans-serif, system-ui, sans-serif;
+  }
+  a {
+    color: inherit;
+    text-decoration: inherit;
+  }
 }
-html, body, #root, #app {
-  margin: 0;
-  min-height: 100%;
-  background: var(--background);
-  color: var(--foreground);
-  font-family: ui-sans-serif, system-ui, sans-serif;
-}
-a { color: inherit; }
 .dkit-prose {
   --dkit-prose-body: var(--foreground);
   --dkit-prose-heading: var(--foreground);

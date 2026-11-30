@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://dkit.run/docs/
+    about: Install guides, CLI reference, and module docs.
+  - name: Browse modules
+    url: https://dkit.run/docs/modules/
+    about: See what is already available before requesting a new module.

@@ -758,46 +758,15 @@ export function buildPageBuilderPeersMockSource(): string {
   }));
   const postsJson = JSON.stringify(blogPosts);
 
-  // Plain .ts + createElement — avoids Sandpack flaking on /lib/*.tsx JSX modules.
-  return `import { createElement } from "react";
-
-const POSTS = ${postsJson};
+  // Mirror installed peers: re-export the real contact-form UI block.
+  return `const POSTS = ${postsJson};
 
 export async function fetchLatestBlogPosts(options = {}) {
   const limit = options.limit ?? 3;
   return POSTS.filter((p) => p.status === "published").slice(0, limit);
 }
 
-export function PageBuilderContactForm() {
-  return createElement(
-    "form",
-    {
-      onSubmit: (e) => {
-        e.preventDefault();
-      },
-      style: { display: "grid", gap: "0.75rem", maxWidth: "24rem" },
-    },
-    createElement(
-      "label",
-      { style: { display: "grid", gap: "0.25rem" } },
-      createElement("span", null, "Name"),
-      createElement("input", { name: "name", required: true }),
-    ),
-    createElement(
-      "label",
-      { style: { display: "grid", gap: "0.25rem" } },
-      createElement("span", null, "Email"),
-      createElement("input", { name: "email", type: "email", required: true }),
-    ),
-    createElement(
-      "label",
-      { style: { display: "grid", gap: "0.25rem" } },
-      createElement("span", null, "Message"),
-      createElement("textarea", { name: "message", rows: 4, required: true }),
-    ),
-    createElement("button", { type: "submit" }, "Send"),
-  );
-}
+export { ContactForm as PageBuilderContactForm } from "@/components/dkit/contact-form";
 export const contactFormInstalled = true;
 export const peers = { blog: true, contactForm: true };
 `;

@@ -1,6 +1,7 @@
 import { DkitWordmark } from "@/components/dkit-logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
+import { SITE } from "@/lib/seo";
 import { BookOpen, Boxes, Compass } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -47,7 +48,7 @@ export function SiteHeader() {
             </a>
           </Button>
           <Button asChild variant="ghost" size="sm" className="gap-1.5">
-            <a href="https://github.com/martijnmichel/dkit">
+            <a href={SITE.github}>
               <GitHubIcon className="size-3.5" />
               GitHub
             </a>
@@ -126,11 +127,23 @@ export function SiteFooter() {
             <p className="text-sm font-medium text-foreground">Resources</p>
             <ul className="mt-3 space-y-2 text-sm">
               <li>
-                <FooterLink
-                  href="https://github.com/martijnmichel/dkit"
-                  external
-                >
+                <FooterLink href={SITE.github} external>
                   GitHub
+                </FooterLink>
+              </li>
+              <li>
+                <FooterLink href={SITE.githubFeatureRequest} external>
+                  Request a feature
+                </FooterLink>
+              </li>
+              <li>
+                <FooterLink href={SITE.githubModuleRequest} external>
+                  Request a module
+                </FooterLink>
+              </li>
+              <li>
+                <FooterLink href={SITE.githubBugReport} external>
+                  Report a bug
                 </FooterLink>
               </li>
               <li>
@@ -156,10 +169,7 @@ export function SiteFooter() {
                 <FooterLink href="/privacy/">Privacy</FooterLink>
               </li>
               <li>
-                <FooterLink
-                  href="https://github.com/martijnmichel/dkit/blob/main/LICENSE"
-                  external
-                >
+                <FooterLink href={`${SITE.github}/blob/main/LICENSE`} external>
                   MIT License
                 </FooterLink>
               </li>

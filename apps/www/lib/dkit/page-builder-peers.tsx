@@ -1,5 +1,11 @@
 "use client";
 
+/**
+ * Directory stub — mirrors installed `lib/dkit/page-builder-peers.tsx`
+ * when blog + contact-form peers are present.
+ */
+import { ContactForm } from "../../../../packages/registry/blocks/contact-form-ui/ui/shadcn/next/contact-form";
+
 const POSTS = [
   {
     id: "33333333-3333-4333-8333-333333333333",
@@ -23,7 +29,6 @@ const POSTS = [
   },
 ];
 
-/** Directory stub — preview always unlocks peer demos. */
 export async function fetchLatestBlogPosts(options?: {
   limit?: number;
   category?: string;
@@ -32,46 +37,7 @@ export async function fetchLatestBlogPosts(options?: {
   return POSTS.filter((p) => p.status === "published").slice(0, limit);
 }
 
-export function PageBuilderContactForm() {
-  return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault();
-      }}
-      className="grid max-w-md gap-3"
-    >
-      <label className="grid gap-1 text-sm">
-        <span>Name</span>
-        <input className="rounded-md border border-border px-3 py-2" name="name" required />
-      </label>
-      <label className="grid gap-1 text-sm">
-        <span>Email</span>
-        <input
-          className="rounded-md border border-border px-3 py-2"
-          name="email"
-          type="email"
-          required
-        />
-      </label>
-      <label className="grid gap-1 text-sm">
-        <span>Message</span>
-        <textarea
-          className="rounded-md border border-border px-3 py-2"
-          name="message"
-          rows={4}
-          required
-        />
-      </label>
-      <button
-        type="submit"
-        className="rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground"
-      >
-        Send
-      </button>
-    </form>
-  );
-}
-
+export { ContactForm as PageBuilderContactForm };
 export const contactFormInstalled = true;
 
 export const peers = {

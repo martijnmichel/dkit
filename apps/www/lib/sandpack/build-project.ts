@@ -340,6 +340,8 @@ function sharedLibFiles(
     files[`${prefix}/dkit/page-builder.ts`] = buildPageBuilderMockSource();
     files[`${prefix}/dkit/page-builder-peers.ts`] =
       buildPageBuilderPeersMockSource();
+    // Soft peer: contact block re-exports the real contact-form UI.
+    files[`${prefix}/dkit/contact-form.ts`] = buildContactMockSource();
   }
   if (moduleId === "settings") {
     files[`${prefix}/dkit/settings.ts`] = buildSettingsMockSource();
@@ -557,8 +559,20 @@ export default function App() {
     }
   }
 
+  /** page-builder soft peer — same ContactForm block as `dkit add contact-form`. */
+  if (meta.module === "page-builder") {
+    const contactRaw = readUiFile("contact-form-ui", kit, "next", "contact-form.tsx");
+    if (contactRaw) {
+      const dest = "/components/dkit/contact-form.tsx";
+      siblingSources.push(contactRaw);
+      siblingFiles[dest] = rewriteImports(contactRaw, dest, { baseUi });
+    }
+  }
+
   const shadcnComponents =
-    kit === "shadcn" ? resolveBlockShadcnComponents(blockId, siblingSources) : [];
+    kit === "shadcn"
+      ? resolveBlockShadcnComponents(blockId, siblingSources)
+      : [];
 
   return {
     ...mapLibFiles(sharedLibFiles(meta.module, "/lib", opts)),
