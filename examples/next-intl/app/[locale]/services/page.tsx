@@ -1,5 +1,5 @@
 import { setRequestLocale } from "next-intl/server";
-import { ServiceListCards } from "@/components/dkit/services/service-list-cards";
+import { ServiceList } from "@/components/dkit/services/service-list";
 
 export default async function Page({
   params,
@@ -8,5 +8,5 @@ export default async function Page({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return <ServiceListCards />;
+  return <ServiceList />;
 }

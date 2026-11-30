@@ -1,7 +1,7 @@
 {
   "Home": {
     "title": "Next.js + next-intl example",
-    "description": "Playground for dkit multilocales with Directus translations.",
+    "description": "Installed dkit modules render below. Locale switcher changes content translations.",
     "openBlog": "Open blog →",
     "setup": "From the repo root (Directus up, DIRECTUS_TOKEN set):"
   },
