@@ -58,7 +58,7 @@ export async function getProjects(options: GetProjectsOptions = {}): Promise<Pro
     const rows = await client.request(readItems(collections.projects, {
       filter: { _and: and },
       deep: translationsDeepFilter(locale),
-      fields: [...PROJECT_LIST_FIELDS], sort: options.sort ?? ["sort", "-completed_on", "title"],
+      fields: [...PROJECT_LIST_FIELDS], sort: options.sort ?? ["sort", "-completed_on"],
       ...(limit !== undefined ? { limit } : {}),
     }));
     return (rows as Record<string, unknown>[])

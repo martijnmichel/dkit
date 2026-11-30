@@ -56,7 +56,7 @@ export async function getServices(options: GetServicesOptions = {}): Promise<Ser
     const rows = await client.request(readItems(collections.services, {
       filter: { _and: and },
       deep: translationsDeepFilter(locale),
-      fields: [...SERVICE_LIST_FIELDS], sort: options.sort ?? ["sort", "title"],
+      fields: [...SERVICE_LIST_FIELDS], sort: options.sort ?? ["sort"],
       ...(limit !== undefined ? { limit } : {}),
     }));
     return (rows as Record<string, unknown>[])

@@ -76,7 +76,7 @@ export async function getFaqItems(
         filter: { _and: and },
         deep: translationsDeepFilter(locale),
         fields: [...FAQ_FIELDS],
-        sort: options.sort ?? ["sort", "question"],
+        sort: options.sort ?? ["sort"],
         ...(limit !== undefined ? { limit } : {}),
       }),
     );
