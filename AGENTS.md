@@ -1,5 +1,11 @@
 # AGENTS
 
+## Commits
+
+No AI co-authors. Never add `Co-Authored-By` (Cursor / Composer / Copilot / …). Authored as the user only.
+
+Enforced by `.githooks` (`pnpm hooks:install` / `prepare`): `commit-msg` strips AI trailers; `pre-push` rejects them. Do not use `--no-verify`.
+
 ## Frameworks (current release)
 
 **Next.js + `shadcn` | `minimal` only.** Do not author, update, or document Nuxt/Vue UI while this stands.

@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Hard block: refuse push if any commit still carries an AI co-author trailer.
+set -euo pipefail
+
+pattern='^[[:space:]]*Co-Authored-By:[[:space:]].*(Cursor|Composer|Copilot|ChatGPT|OpenAI|Anthropic|Claude|Gemini|assistant|cursoragent)'
+
+z40=0000000000000000000000000000000000000000
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  if [ "$local_sha" = "$z40" ]; then
+    continue
+  fi
+
+  if [ "$remote_sha" = "$z40" ]; then
+    range="$local_sha"
+  else
+    range="${remote_sha}..${local_sha}"
+  fi
+
+  bad="$(git log --format='%H %s' "$range" 2>/dev/null | while read -r hash subject; do
+    if git log -1 --format='%B' "$hash" | grep -Eiq "$pattern"; then
+      echo "$hash $subject"
+    fi
+  done)"
+
+  if [ -n "$bad" ]; then
+    echo "error: push blocked — AI Co-Authored-By trailer found:" >&2
+    echo "$bad" >&2
+    echo "Rewrite those commits without the trailer (see .cursor/rules/no-ai-coauthor.mdc)." >&2
+    exit 1
+  fi
+done
