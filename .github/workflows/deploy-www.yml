@@ -13,13 +13,12 @@ jobs:
       - name: Require GH_PAT for private premium submodule
         run: |
           if [ -z "${{ secrets.GH_PAT }}" ]; then
-            echo "::error::Add repo secret GH_PAT (classic PAT or fine-grained) with read access to martijnmichel/dkit-registry-premium. GITHUB_TOKEN cannot clone other private repos."
+            echo "::error::Add repo secret GH_PAT with read access to martijnmichel/dkit-registry-premium."
             exit 1
           fi
 
       - uses: actions/checkout@v4
         with:
-          # Private packages/registry-premium — needs a PAT that can read that repo
           submodules: recursive
           token: ${{ secrets.GH_PAT }}
 
@@ -37,3 +36,25 @@ jobs:
           tags: |
             ghcr.io/${{ github.repository_owner }}/dkit-www:latest
             ghcr.io/${{ github.repository_owner }}/dkit-www:${{ github.sha }}
+
+      - name: Pull & recreate on Strato
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          # GHCR image may be private — log in on the server if needed
+          script: |
+            set -euo pipefail
+            cd /opt/apps/dkit/deploy
+            # Ensure compose pointer exists
+            test -f .env || cp .env.example .env
+            # Pull may need ghcr auth if the package is private
+            if [ -n "${{ secrets.GH_PAT }}" ]; then
+              echo "${{ secrets.GH_PAT }}" | docker login ghcr.io -u ${{ github.repository_owner }} --password-stdin
+            fi
+            docker compose pull
+            docker compose up -d --force-recreate --remove-orphans
+            docker compose ps
+            curl -sf "http://127.0.0.1:3082/api/health"
+            echo

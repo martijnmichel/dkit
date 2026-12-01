@@ -11,6 +11,9 @@
 # Or from deploy/:
 #   ./up.sh
 #   # same as: docker compose up -d --pull always --force-recreate
+#
+# CI: Actions workflow "Deploy www image" builds GHCR then SSHs here
+# (secrets DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY).
 
 name: dkit-www
 
