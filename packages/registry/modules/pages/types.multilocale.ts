@@ -1,3 +1,5 @@
+type DkitSortField<T extends string> = T | `-${T}`;
+
 /* ── Translation row type ── */
 
 export type SitePageTranslation = {
@@ -8,6 +10,15 @@ export type SitePageTranslation = {
   slug: string;
   excerpt?: string | null;
   body?: string | null;
+};
+
+/* ── Wire type (Directus / DkitSchema when multilocales) ── */
+
+export type SitePageRow = {
+  id: string;
+  status: "published" | "draft" | "archived";
+  published_at?: string | null;
+  translations?: SitePageTranslation[] | null;
 };
 
 /* ── Public API type (flat) ── */
@@ -25,13 +36,13 @@ export type SitePage = {
 /** Shared list/query options for pages fetches. */
 export type GetPagesOptions = {
   /** Directus status filter. Default `"published"`. Pass `null` to skip. */
-  status?: string | null;
+  status?: SitePage["status"] | null;
   limit?: number;
-  sort?: string[];
+  sort?: Array<DkitSortField<"published_at" | "id" | "status">>;
   locale?: string;
 };
 
 export type GetPageBySlugOptions = {
-  status?: string | null;
+  status?: SitePage["status"] | null;
   locale?: string;
 };

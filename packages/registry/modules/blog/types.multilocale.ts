@@ -1,3 +1,5 @@
+type DkitSortField<T extends string> = T | `-${T}`;
+
 export type DirectusFileRef = {
   id: string;
 };
@@ -27,6 +29,39 @@ export type BlogAuthorTranslation = {
   authors_id?: string;
   languages_code?: string | { code?: string };
   bio?: string | null;
+};
+
+/* ── Wire types (Directus response / DkitSchema when multilocale) ── */
+
+export type BlogAuthorRow = {
+  id: string;
+  status: "published" | "draft";
+  name: string;
+  slug: string;
+  avatar?: string | DirectusFileRef | null;
+  translations?: BlogAuthorTranslation[] | null;
+};
+
+export type BlogCategoryRow = {
+  id: string;
+  translations?: BlogCategoryTranslation[] | null;
+};
+
+export type PostsCategoriesRow = {
+  id: number;
+  posts_id: string | BlogPostRow;
+  categories_id: string | BlogCategoryRow;
+};
+
+export type BlogPostRow = {
+  id: string;
+  status: "published" | "draft" | "archived";
+  published_at?: string | null;
+  featured_image?: string | DirectusFileRef | null;
+  author?: string | BlogAuthorRow | null;
+  /** M2M junction rows (expanded `categories_id` is a category wire row). */
+  categories?: PostsCategoriesRow[] | null;
+  translations?: BlogPostTranslation[] | null;
 };
 
 /* ── Public API types (flat — UI sees the same shape) ── */
@@ -59,38 +94,32 @@ export type BlogPost = {
   categories?: Array<string | BlogCategory> | null;
 };
 
-export type PostsCategoriesRow = {
-  id: number;
-  posts_id: string | BlogPost;
-  categories_id: string | BlogCategory;
-};
-
 /** Shared list/query options for blog fetches. */
 export type GetBlogPostsOptions = {
   /** Directus status filter. Default `"published"`. Pass `null` to skip. */
-  status?: string | null;
+  status?: BlogPost["status"] | null;
   limit?: number;
   /** Filter by category slug. */
   category?: string;
-  sort?: string[];
+  sort?: Array<DkitSortField<"published_at" | "id" | "status">>;
   /** Override resolved locale (BCP 47 code). */
   locale?: string;
 };
 
 export type GetBlogAuthorsOptions = {
-  status?: string | null;
+  status?: BlogAuthor["status"] | null;
   limit?: number;
-  sort?: string[];
+  sort?: Array<DkitSortField<"name" | "id" | "status" | "slug">>;
   locale?: string;
 };
 
 export type GetBlogCategoriesOptions = {
   limit?: number;
-  sort?: string[];
+  sort?: Array<DkitSortField<"id">>;
   locale?: string;
 };
 
 export type GetBlogBySlugOptions = {
-  status?: string | null;
+  status?: BlogPost["status"] | null;
   locale?: string;
 };

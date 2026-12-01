@@ -1,3 +1,5 @@
+type DkitSortField<T extends string> = T | `-${T}`;
+
 export type DirectusFileRef = { id: string };
 
 export type ProjectTranslation = {
@@ -9,6 +11,16 @@ export type ProjectTranslation = {
   summary?: string | null;
   location?: string | null;
   body?: string | null;
+};
+
+export type ProjectRow = {
+  id: string;
+  status: "published" | "draft" | "archived";
+  featured_image?: string | DirectusFileRef | null;
+  client?: string | null;
+  completed_on?: string | null;
+  sort?: number | null;
+  translations?: ProjectTranslation[] | null;
 };
 
 export type Project = {
@@ -26,13 +38,13 @@ export type Project = {
 };
 
 export type GetProjectsOptions = {
-  status?: string | null;
+  status?: Project["status"] | null;
   limit?: number;
-  sort?: string[];
+  sort?: Array<DkitSortField<"sort" | "completed_on" | "id" | "status">>;
   locale?: string;
 };
 
 export type GetProjectBySlugOptions = {
-  status?: string | null;
+  status?: Project["status"] | null;
   locale?: string;
 };

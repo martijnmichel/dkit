@@ -1,3 +1,5 @@
+type DkitSortField<T extends string> = T | `-${T}`;
+
 export type DirectusFileRef = { id: string };
 
 export type TestimonialTranslation = {
@@ -6,6 +8,16 @@ export type TestimonialTranslation = {
   languages_code?: string | { code?: string };
   quote: string;
   author_role?: string | null;
+};
+
+export type TestimonialRow = {
+  id: string;
+  status: "published" | "draft";
+  author_name: string;
+  company?: string | null;
+  avatar?: string | DirectusFileRef | null;
+  sort?: number | null;
+  translations?: TestimonialTranslation[] | null;
 };
 
 export type Testimonial = {
@@ -20,8 +32,8 @@ export type Testimonial = {
 };
 
 export type GetTestimonialsOptions = {
-  status?: string | null;
+  status?: Testimonial["status"] | null;
   limit?: number;
-  sort?: string[];
+  sort?: Array<DkitSortField<"sort" | "id" | "status" | "author_name">>;
   locale?: string;
 };

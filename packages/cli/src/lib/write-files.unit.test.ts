@@ -68,7 +68,7 @@ describe("writeModuleLib", () => {
     const lib = fs.readFileSync(path.join(root, "lib/dkit/blog.ts"), "utf8");
     assert.match(lib, /from "\.\/blog\.types"/);
     assert.match(lib, /@\/lib\/dkit\/i18n/);
-    assert.match(lib, /pickTranslation|resolveLocale/);
+    assert.match(lib, /withLocale|resolveLocale/);
   });
 });
 

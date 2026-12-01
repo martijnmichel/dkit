@@ -1,48 +1,46 @@
 import {
   dkitQueryFailed,
   getDirectus,
-  readItem,
   readItems,
 } from "@/lib/dkit/client";
 import { collections } from "@/lib/dkit/config";
 import { queryLimit, statusFilter } from "@/lib/dkit/helpers";
 import {
-  isUsableTranslation,
-  pickTranslation,
   requireLocaleTranslation,
   resolveLocale,
   translationsDeepFilter,
+  withLocale,
 } from "@/lib/dkit/i18n";
 import type {
   GetPageBySlugOptions,
   GetPagesOptions,
   SitePage,
-  SitePageTranslation,
+  SitePageRow,
 } from "./types.multilocale";
 
 export type {
   GetPageBySlugOptions,
   GetPagesOptions,
   SitePage,
+  SitePageRow,
   SitePageTranslation,
 } from "./types.multilocale";
 
-function flattenPage(row: Record<string, unknown>, locale: string): SitePage | null {
-  const trans = pickTranslation(
-    row.translations as SitePageTranslation[] | undefined,
+function flattenPage(row: SitePageRow, locale: string): SitePage | null {
+  return withLocale(
+    row,
     locale,
+    (r, t) => ({
+      id: r.id,
+      status: r.status,
+      title: t.title,
+      slug: t.slug,
+      excerpt: t.excerpt ?? null,
+      body: t.body ?? null,
+      published_at: r.published_at ?? null,
+    }),
+    { required: ["title", "slug"] },
   );
-  if (!isUsableTranslation(trans)) return null;
-
-  return {
-    id: row.id as string,
-    status: row.status as SitePage["status"],
-    title: trans!.title!,
-    slug: trans!.slug!,
-    excerpt: trans?.excerpt ?? null,
-    body: trans?.body ?? null,
-    published_at: (row.published_at as string | null) ?? null,
-  };
 }
 
 const PAGE_LIST_FIELDS = [
@@ -72,7 +70,7 @@ export async function getPages(
   }
   const locale = await resolveLocale(options.locale);
   const status = statusFilter(options.status);
-  const and: Record<string, unknown>[] = [requireLocaleTranslation(locale)];
+  const and: object[] = [requireLocaleTranslation(locale)];
   if (status) and.unshift(status);
   const limit = queryLimit(options.limit);
   try {
@@ -85,7 +83,7 @@ export async function getPages(
         ...(limit !== undefined ? { limit } : {}),
       }),
     );
-    return (rows as Record<string, unknown>[])
+    return (rows as SitePageRow[])
       .map((r) => flattenPage(r, locale))
       .filter((p): p is SitePage => p != null);
   } catch (err) {
@@ -106,7 +104,7 @@ export async function getPageBySlug(
   }
   const locale = await resolveLocale(options.locale);
   const status = statusFilter(options.status);
-  const and: Record<string, unknown>[] = [
+  const and: object[] = [
     {
       translations: {
         _and: [
@@ -127,7 +125,7 @@ export async function getPageBySlug(
         limit: 1,
       }),
     );
-    const row = (rows as Record<string, unknown>[])[0];
+    const row = (rows as SitePageRow[])[0];
     return row ? flattenPage(row, locale) : null;
   } catch (err) {
     dkitQueryFailed(`getPageBySlug(${slug}) failed (collection=${collections.pages})`, err);
@@ -154,7 +152,7 @@ export async function getPageById(
         limit: 1,
       }),
     );
-    const row = (rows as Record<string, unknown>[])[0];
+    const row = (rows as SitePageRow[])[0];
     return row ? flattenPage(row, locale) : null;
   } catch (err) {
     dkitQueryFailed(`getPageById(${id}) failed`, err);

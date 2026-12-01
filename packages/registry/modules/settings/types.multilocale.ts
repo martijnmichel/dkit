@@ -21,6 +21,19 @@ export type SiteSocialLink = {
 
 export type SiteFeatureFlags = Record<string, boolean>;
 
+/** Wire singleton shape (Directus / DkitSchema when multilocales). */
+export type SiteSettingsRow = {
+  id: string;
+  logo?: string | DirectusFileRef | null;
+  favicon?: string | DirectusFileRef | null;
+  og_image?: string | DirectusFileRef | null;
+  contact_email?: string | null;
+  social_links?: SiteSocialLink[] | null;
+  maintenance_mode?: boolean | null;
+  feature_flags?: SiteFeatureFlags | null;
+  translations?: SiteSettingsTranslation[] | null;
+};
+
 export type SiteSettings = {
   id: string;
   site_name: string;

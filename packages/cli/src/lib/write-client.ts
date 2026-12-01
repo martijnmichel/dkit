@@ -3,15 +3,37 @@ import path from "node:path";
 import type { DkitProjectConfig } from "@dkit/shared";
 import { resolveAliasPath } from "./paths.js";
 
-/** logical collection name → type binding for schema fields */
+/**
+ * logical collection name → type binding for schema fields.
+ * `wireTypeName` is the Directus response shape when `multilocale` is on
+ * (includes `translations[]`); public flat types stay on `typeName`.
+ */
 const COLLECTION_TYPES: Record<
   string,
-  { moduleId: string; typeName: string; singleton?: boolean }
+  {
+    moduleId: string;
+    typeName: string;
+    /** Schema type when project multilocale is enabled */
+    wireTypeName?: string;
+    singleton?: boolean;
+  }
 > = {
   /* blog */
-  posts: { moduleId: "blog", typeName: "BlogPost" },
-  authors: { moduleId: "blog", typeName: "BlogAuthor" },
-  categories: { moduleId: "blog", typeName: "BlogCategory" },
+  posts: {
+    moduleId: "blog",
+    typeName: "BlogPost",
+    wireTypeName: "BlogPostRow",
+  },
+  authors: {
+    moduleId: "blog",
+    typeName: "BlogAuthor",
+    wireTypeName: "BlogAuthorRow",
+  },
+  categories: {
+    moduleId: "blog",
+    typeName: "BlogCategory",
+    wireTypeName: "BlogCategoryRow",
+  },
   posts_categories: { moduleId: "blog", typeName: "PostsCategoriesRow" },
   posts_translations: { moduleId: "blog", typeName: "BlogPostTranslation" },
   categories_translations: {
@@ -24,25 +46,63 @@ const COLLECTION_TYPES: Record<
   },
 
   /* pages */
-  pages: { moduleId: "pages", typeName: "SitePage" },
+  pages: {
+    moduleId: "pages",
+    typeName: "SitePage",
+    wireTypeName: "SitePageRow",
+  },
   pages_translations: { moduleId: "pages", typeName: "SitePageTranslation" },
 
   /* page-builder */
-  builder_pages: { moduleId: "page-builder", typeName: "BuilderPage" },
-  block_hero: { moduleId: "page-builder", typeName: "BlockHero" },
-  block_richtext: { moduleId: "page-builder", typeName: "BlockRichtext" },
-  block_cta: { moduleId: "page-builder", typeName: "BlockCta" },
-  block_faq: { moduleId: "page-builder", typeName: "BlockFaq" },
-  block_faq_items: { moduleId: "page-builder", typeName: "BlockFaqItem" },
-  block_card_grid: { moduleId: "page-builder", typeName: "BlockCardGrid" },
+  builder_pages: {
+    moduleId: "page-builder",
+    typeName: "BuilderPage",
+    wireTypeName: "BuilderPageRow",
+  },
+  block_hero: {
+    moduleId: "page-builder",
+    typeName: "BlockHero",
+    wireTypeName: "BlockHeroRow",
+  },
+  block_richtext: {
+    moduleId: "page-builder",
+    typeName: "BlockRichtext",
+    wireTypeName: "BlockRichtextRow",
+  },
+  block_cta: {
+    moduleId: "page-builder",
+    typeName: "BlockCta",
+    wireTypeName: "BlockCtaRow",
+  },
+  block_faq: {
+    moduleId: "page-builder",
+    typeName: "BlockFaq",
+    wireTypeName: "BlockFaqRow",
+  },
+  block_faq_items: {
+    moduleId: "page-builder",
+    typeName: "BlockFaqItem",
+    wireTypeName: "BlockFaqItemRow",
+  },
+  block_card_grid: {
+    moduleId: "page-builder",
+    typeName: "BlockCardGrid",
+    wireTypeName: "BlockCardGridRow",
+  },
   block_card_grid_cards: {
     moduleId: "page-builder",
     typeName: "BlockCardGridCard",
+    wireTypeName: "BlockCardGridCardRow",
   },
-  block_carousel: { moduleId: "page-builder", typeName: "BlockCarousel" },
+  block_carousel: {
+    moduleId: "page-builder",
+    typeName: "BlockCarousel",
+    wireTypeName: "BlockCarouselRow",
+  },
   block_carousel_slides: {
     moduleId: "page-builder",
     typeName: "BlockCarouselSlide",
+    wireTypeName: "BlockCarouselSlideRow",
   },
   block_featured_blog: {
     moduleId: "page-builder",
@@ -108,6 +168,7 @@ const COLLECTION_TYPES: Record<
   site_settings: {
     moduleId: "settings",
     typeName: "SiteSettings",
+    wireTypeName: "SiteSettingsRow",
     singleton: true,
   },
   site_settings_translations: {
@@ -116,8 +177,16 @@ const COLLECTION_TYPES: Record<
   },
 
   /* navigation */
-  nav_menus: { moduleId: "navigation", typeName: "NavMenu" },
-  nav_items: { moduleId: "navigation", typeName: "NavItem" },
+  nav_menus: {
+    moduleId: "navigation",
+    typeName: "NavMenu",
+    wireTypeName: "NavMenuRow",
+  },
+  nav_items: {
+    moduleId: "navigation",
+    typeName: "NavItem",
+    wireTypeName: "NavItemRow",
+  },
   nav_menus_translations: {
     moduleId: "navigation",
     typeName: "NavMenuTranslation",
@@ -128,35 +197,55 @@ const COLLECTION_TYPES: Record<
   },
 
   /* faq */
-  faq_items: { moduleId: "faq", typeName: "FaqItem" },
+  faq_items: {
+    moduleId: "faq",
+    typeName: "FaqItem",
+    wireTypeName: "FaqItemRow",
+  },
   faq_items_translations: {
     moduleId: "faq",
     typeName: "FaqItemTranslation",
   },
 
   /* testimonials */
-  testimonials: { moduleId: "testimonials", typeName: "Testimonial" },
+  testimonials: {
+    moduleId: "testimonials",
+    typeName: "Testimonial",
+    wireTypeName: "TestimonialRow",
+  },
   testimonials_translations: {
     moduleId: "testimonials",
     typeName: "TestimonialTranslation",
   },
 
   /* projects */
-  projects: { moduleId: "projects", typeName: "Project" },
+  projects: {
+    moduleId: "projects",
+    typeName: "Project",
+    wireTypeName: "ProjectRow",
+  },
   projects_translations: {
     moduleId: "projects",
     typeName: "ProjectTranslation",
   },
 
   /* services */
-  services: { moduleId: "services", typeName: "Service" },
+  services: {
+    moduleId: "services",
+    typeName: "Service",
+    wireTypeName: "ServiceRow",
+  },
   services_translations: {
     moduleId: "services",
     typeName: "ServiceTranslation",
   },
 
   /* team */
-  team_members: { moduleId: "team", typeName: "TeamMember" },
+  team_members: {
+    moduleId: "team",
+    typeName: "TeamMember",
+    wireTypeName: "TeamMemberRow",
+  },
   team_members_translations: {
     moduleId: "team",
     typeName: "TeamMemberTranslation",
@@ -180,21 +269,26 @@ export function writeDkitClient(
   const importsByModule = new Map<string, Set<string>>();
   const schemaFields: string[] = [];
 
+  const useWire = Boolean(config.multilocale);
+
   for (const [logical, physical] of Object.entries(collectionMap)) {
     const binding = COLLECTION_TYPES[logical];
     if (!binding) continue;
     if (!installed.has(binding.moduleId)) continue;
+
+    const schemaType =
+      useWire && binding.wireTypeName
+        ? binding.wireTypeName
+        : binding.typeName;
 
     let set = importsByModule.get(binding.moduleId);
     if (!set) {
       set = new Set();
       importsByModule.set(binding.moduleId, set);
     }
-    set.add(binding.typeName);
+    set.add(schemaType);
     // Regular collections must be arrays — bare objects are singletons in @directus/sdk
-    const typeExpr = binding.singleton
-      ? binding.typeName
-      : `${binding.typeName}[]`;
+    const typeExpr = binding.singleton ? schemaType : `${schemaType}[]`;
     schemaFields.push(`  ${JSON.stringify(physical)}: ${typeExpr};`);
   }
 
