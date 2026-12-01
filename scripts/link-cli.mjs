@@ -75,4 +75,9 @@ console.log(`
 
   dkit --help
   dkit init
+
+Debug (local www on :3000): monorepo-linked dkit defaults to
+http://localhost:3000/api — not dkit.run. Start www, then:
+
+  dkit login --key <local-key>
 `);
