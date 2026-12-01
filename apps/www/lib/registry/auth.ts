@@ -1,8 +1,8 @@
 import { findLicense, type LicenseRecord } from "./licenses";
 
-export function bearerLicense(
+export async function bearerLicense(
   request: Request,
-): LicenseRecord | null {
+): Promise<LicenseRecord | null> {
   const auth = request.headers.get("authorization") || "";
   const key = auth.replace(/^Bearer\s+/i, "").trim();
   if (!key) return null;

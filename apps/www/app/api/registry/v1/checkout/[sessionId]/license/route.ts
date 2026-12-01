@@ -24,7 +24,7 @@ export async function GET(
       session.customer_email ||
       "unknown@buyer";
     const product = session.metadata?.dkit_product || PRODUCT_PAGE_BUILDER;
-    const { license, created } = upsertLicenseFromCheckout({
+    const { license, created } = await upsertLicenseFromCheckout({
       email,
       products: [product],
       stripeSessionId: session.id,

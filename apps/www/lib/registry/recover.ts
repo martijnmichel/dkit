@@ -45,7 +45,7 @@ export async function recoverLicenseByEmail(
   }
   recentByEmail.set(email, Date.now());
 
-  const license = findLicenseByEmail(email);
+  const license = await findLicenseByEmail(email);
   if (!license) {
     return { ok: true, detail: "no_license" };
   }
@@ -77,7 +77,7 @@ export async function recoverLicenseByEmail(
 
   const sent = await sendLicenseKeyEmail(license, "recover");
   if (sent.sent) {
-    touchLicenseEmailed(license.key);
+    await touchLicenseEmailed(license.key);
     return { ok: true, detail: "sent" };
   }
   if (sent.reason === "not_configured") {

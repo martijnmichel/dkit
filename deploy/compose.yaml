@@ -30,7 +30,8 @@ services:
       NODE_ENV: production
       HOSTNAME: "0.0.0.0"
       PORT: "3000"
-      LICENSE_STORE: /app/apps/www/data/licenses.json
+      # Licenses: set KURBO_ADMIN_APP_TOKEN in secrets → cms.kurbo.dev `dkit_license`.
+      # LICENSE_STORE only if you intentionally force the legacy JSON file.
     volumes:
       - www-licenses:/app/apps/www/data
     healthcheck:
