@@ -10,6 +10,7 @@ const LOCAL_REGISTRY_API = "http://localhost:3000/api";
 
 export type DkitCredentials = {
   licenseKey?: string;
+  /** @deprecated Ignored — API is local vs published CLI, not stored. */
   registryApi?: string;
 };
 
@@ -30,15 +31,6 @@ export function isLocalMonorepoCli(): boolean {
     }
   }
   return false;
-}
-
-function isProdRegistryApi(url: string): boolean {
-  try {
-    const host = new URL(url).hostname;
-    return host === "dkit.run" || host.endsWith(".dkit.run");
-  } catch {
-    return /dkit\.run/i.test(url);
-  }
 }
 
 export type VerifiedLicense = {
@@ -68,8 +60,12 @@ export function readCredentials(): DkitCredentials {
 export function writeCredentials(next: DkitCredentials): void {
   const file = credentialsPath();
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  const merged = { ...readCredentials(), ...next };
-  fs.writeFileSync(file, JSON.stringify(merged, null, 2) + "\n", {
+  // Persist the key only. Registry host is chosen by which CLI you run
+  // (monorepo → localhost, published → dkit.run), not by this file.
+  const licenseKey = next.licenseKey?.trim() || readCredentials().licenseKey;
+  const out: DkitCredentials = {};
+  if (licenseKey) out.licenseKey = licenseKey;
+  fs.writeFileSync(file, JSON.stringify(out, null, 2) + "\n", {
     mode: 0o600,
   });
 }
@@ -99,14 +95,8 @@ export function resolveRegistryApi(
   const fromConfig = config?.registryApi?.trim();
   if (fromConfig) return fromConfig.replace(/\/$/, "");
 
-  const stored = readCredentials().registryApi?.trim();
-  // Monorepo-linked CLI → local www (never prod registry / live Kurbo licenses).
-  if (isLocalMonorepoCli()) {
-    if (stored && !isProdRegistryApi(stored)) return stored.replace(/\/$/, "");
-    return LOCAL_REGISTRY_API;
-  }
-
-  if (stored) return stored.replace(/\/$/, "");
+  // Never read credentials.registryApi — that reused localhost across npx/prod.
+  if (isLocalMonorepoCli()) return LOCAL_REGISTRY_API;
   return DEFAULT_REGISTRY_API;
 }
 
