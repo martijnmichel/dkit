@@ -11,17 +11,30 @@ while read -r local_ref local_sha remote_ref remote_sha; do
     continue
   fi
 
-  if [ "$remote_sha" = "$z40" ]; then
-    range="$local_sha"
-  else
-    range="${remote_sha}..${local_sha}"
+  # Resolve annotated tags to commits for history checks.
+  local_commit="$(git rev-parse -q --verify "${local_sha}^{commit}" 2>/dev/null || true)"
+  if [ -z "$local_commit" ]; then
+    continue
   fi
 
-  bad="$(git log --format='%H %s' "$range" 2>/dev/null | while read -r hash subject; do
-    if git log -1 --format='%B' "$hash" | grep -Eiq "$pattern"; then
-      echo "$hash $subject"
+  if [ "$remote_sha" = "$z40" ] || ! git cat-file -e "${remote_sha}^{commit}" 2>/dev/null; then
+    range="$local_commit"
+  else
+    remote_commit="$(git rev-parse -q --verify "${remote_sha}^{commit}" 2>/dev/null || true)"
+    if [ -z "$remote_commit" ]; then
+      range="$local_commit"
+    else
+      range="${remote_commit}..${local_commit}"
     fi
-  done)"
+  fi
+
+  bad="$(
+    git log --format='%H %s' "$range" 2>/dev/null | while read -r hash subject; do
+      if git log -1 --format='%B' "$hash" | grep -Eiq "$pattern"; then
+        echo "$hash $subject"
+      fi
+    done
+  )"
 
   if [ -n "$bad" ]; then
     echo "error: push blocked — AI Co-Authored-By trailer found:" >&2
