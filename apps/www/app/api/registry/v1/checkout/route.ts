@@ -28,6 +28,7 @@ export async function POST(request: Request) {
       mode: "payment",
       customer_email: body.email || undefined,
       customer_creation: "always",
+      allow_promotion_codes: true,
       line_items: [{ price: pageBuilderPriceId(), quantity: 1 }],
       success_url: `${www}/docs/modules/page-builder/?licensed=1&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${www}/docs/modules/page-builder/?canceled=1`,
