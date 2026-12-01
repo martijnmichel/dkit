@@ -2,6 +2,7 @@
 /**
  * Point this clone at .githooks (commit-msg strip + pre-push AI co-author block).
  * Repo-local only — does not touch global git config.
+ * No-op in Docker / pack installs (no .git).
  */
 import { execFileSync } from "node:child_process";
 import { chmodSync, existsSync } from "node:fs";
@@ -11,9 +12,9 @@ import { fileURLToPath } from "node:url";
 const root = join(fileURLToPath(new URL("..", import.meta.url)));
 const hooks = join(root, ".githooks");
 
-if (!existsSync(hooks)) {
-  console.error("missing .githooks/");
-  process.exit(1);
+if (!existsSync(join(root, ".git")) || !existsSync(hooks)) {
+  console.log("git hooks: skip (not a full git checkout)");
+  process.exit(0);
 }
 
 for (const name of ["commit-msg", "pre-push"]) {
