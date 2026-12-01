@@ -4,6 +4,13 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
+const keepApp = new Set([
+  "page.tsx",
+  "layout.tsx",
+  "globals.css",
+  "_components",
+]);
+
 const targets = [
   path.join(root, "components/dkit"),
   path.join(root, "lib/dkit"),
@@ -11,41 +18,19 @@ const targets = [
   path.join(root, "styles/dkit"),
 ];
 
-const scaffoldedAppDirs = [
-  "[slug]",
-  "blog",
-  "booking",
-  "composed",
-  "contact",
-  "contact-form",
-  "dkit",
-  "faq",
-  "pages",
-  "projects",
-  "services",
-  "team",
-  "testimonials",
-];
-
-for (const name of scaffoldedAppDirs) {
-  targets.push(path.join(root, "app", name));
-}
-
 for (const target of targets) {
   if (!fs.existsSync(target)) continue;
   fs.rmSync(target, { recursive: true, force: true });
   console.log(`removed ${path.relative(root, target)}`);
 }
 
-// Collision leftovers like app/blog-dkit, app/services-dkit-dkit, …
 const appDir = path.join(root, "app");
 if (fs.existsSync(appDir)) {
   for (const name of fs.readdirSync(appDir)) {
-    if (name.includes("-dkit")) {
-      const abs = path.join(appDir, name);
-      fs.rmSync(abs, { recursive: true, force: true });
-      console.log(`removed app/${name}`);
-    }
+    if (keepApp.has(name)) continue;
+    const abs = path.join(appDir, name);
+    fs.rmSync(abs, { recursive: true, force: true });
+    console.log(`removed app/${name}`);
   }
 }
 
@@ -56,7 +41,6 @@ function writeStub(rel, contents) {
   console.log(`restored ${rel} stub`);
 }
 
-// Restore stubs so layout / pages always resolve module barrels.
 writeStub(
   "components/dkit/blog/index.tsx",
   `/** Stub — run \`dkit add blog\` to generate real UI exports. */

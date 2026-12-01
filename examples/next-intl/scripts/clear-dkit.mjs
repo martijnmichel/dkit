@@ -4,6 +4,9 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
+const keepApp = new Set(["layout.tsx", "globals.css", "_components", "[locale]"]);
+const keepLocale = new Set(["layout.tsx", "page.tsx"]);
+
 const targets = [
   path.join(root, "components/dkit"),
   path.join(root, "lib/dkit"),
@@ -11,50 +14,24 @@ const targets = [
   path.join(root, "styles/dkit"),
 ];
 
-const scaffoldedAppDirs = [
-  "[slug]",
-  "blog",
-  "booking",
-  "composed",
-  "contact",
-  "contact-form",
-  "faq",
-  "pages",
-  "projects",
-  "services",
-  "team",
-  "testimonials",
-];
-
-// Mistaken scaffolds outside [locale]
-for (const name of scaffoldedAppDirs) {
-  targets.push(path.join(root, "app", name));
-}
-
-// Locale-segment scaffolds
-const localeDir = path.join(root, "app", "[locale]");
-for (const name of scaffoldedAppDirs) {
-  targets.push(path.join(localeDir, name));
-}
-
 for (const target of targets) {
   if (!fs.existsSync(target)) continue;
   fs.rmSync(target, { recursive: true, force: true });
   console.log(`removed ${path.relative(root, target)}`);
 }
 
-function removeDkitCollisionDirs(dir, label) {
+function clearDir(dir, keep, label) {
   if (!fs.existsSync(dir)) return;
   for (const name of fs.readdirSync(dir)) {
-    if (!name.includes("-dkit")) continue;
+    if (keep.has(name)) continue;
     const abs = path.join(dir, name);
     fs.rmSync(abs, { recursive: true, force: true });
     console.log(`removed ${label}/${name}`);
   }
 }
 
-removeDkitCollisionDirs(path.join(root, "app"), "app");
-removeDkitCollisionDirs(localeDir, "app/[locale]");
+clearDir(path.join(root, "app"), keepApp, "app");
+clearDir(path.join(root, "app", "[locale]"), keepLocale, "app/[locale]");
 
 function writeStub(rel, contents) {
   const dest = path.join(root, rel);
