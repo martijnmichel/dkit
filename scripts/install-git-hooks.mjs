@@ -1,0 +1,29 @@
+#!/usr/bin/env node
+/**
+ * Point this clone at .githooks (commit-msg strip + pre-push AI co-author block).
+ * Repo-local only — does not touch global git config.
+ */
+import { execFileSync } from "node:child_process";
+import { chmodSync, existsSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = join(fileURLToPath(new URL("..", import.meta.url)));
+const hooks = join(root, ".githooks");
+
+if (!existsSync(hooks)) {
+  console.error("missing .githooks/");
+  process.exit(1);
+}
+
+for (const name of ["commit-msg", "pre-push"]) {
+  const p = join(hooks, name);
+  if (existsSync(p)) chmodSync(p, 0o755);
+}
+
+execFileSync("git", ["config", "core.hooksPath", ".githooks"], {
+  cwd: root,
+  stdio: "inherit",
+});
+
+console.log("git hooks: core.hooksPath=.githooks (AI co-author blocked)");
