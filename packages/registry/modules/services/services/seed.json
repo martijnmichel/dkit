@@ -38,6 +38,182 @@
         "image": "d1000000-0000-4000-8000-000000000002",
         "sort": 2,
         "body": "<p>A second sample service lets you test sorting, card layouts, and the <code>price_label</code> display.</p><h2>Fields to check</h2><p><code>status</code> gates public reads. <code>price_label</code> is an optional short string shown in the list and detail views — leave it empty when pricing is not public.</p><h3>Deliverables</h3><ul><li>Wireframes and interactive prototypes</li><li>Visual design and design system</li><li>Front-end and back-end implementation</li><li>Deployment and handover documentation</li></ul><blockquote><p>After install, open this service in your app and confirm list + detail layouts look right before you replace the sample content.</p></blockquote><p>Safe to delete once you have verified the install.</p>"
+      },
+      {
+        "id": "c3c3c3c3-c3c3-4c3c-8c3c-c3c3c3c3c303",
+        "status": "published",
+        "title": "Sample: brand workshops",
+        "slug": "sample-brand-workshops",
+        "summary": "Extra sample service #3 for infinite-list demos.",
+        "price_label": "From €1,500",
+        "image": "d1000000-0000-4000-8000-000000000001",
+        "sort": 3,
+        "body": "<p>Sample service <strong>#3</strong> — safe to delete after verifying pagination.</p>"
+      },
+      {
+        "id": "c3c3c3c3-c3c3-4c3c-8c3c-c3c3c3c3c304",
+        "status": "published",
+        "title": "Sample: UX research",
+        "slug": "sample-ux-research",
+        "summary": "Extra sample service #4 for infinite-list demos.",
+        "price_label": "Custom quote",
+        "image": "d1000000-0000-4000-8000-000000000002",
+        "sort": 4,
+        "body": "<p>Sample service <strong>#4</strong> — safe to delete after verifying pagination.</p>"
+      },
+      {
+        "id": "c3c3c3c3-c3c3-4c3c-8c3c-c3c3c3c3c305",
+        "status": "published",
+        "title": "Sample: content strategy",
+        "slug": "sample-content-strategy",
+        "summary": "Extra sample service #5 for infinite-list demos.",
+        "price_label": "From €1,500",
+        "image": "d1000000-0000-4000-8000-000000000001",
+        "sort": 5,
+        "body": "<p>Sample service <strong>#5</strong> — safe to delete after verifying pagination.</p>"
+      },
+      {
+        "id": "c3c3c3c3-c3c3-4c3c-8c3c-c3c3c3c3c306",
+        "status": "published",
+        "title": "Sample: SEO retainers",
+        "slug": "sample-seo-retainers",
+        "summary": "Extra sample service #6 for infinite-list demos.",
+        "price_label": "Custom quote",
+        "image": "d1000000-0000-4000-8000-000000000002",
+        "sort": 6,
+        "body": "<p>Sample service <strong>#6</strong> — safe to delete after verifying pagination.</p>"
+      },
+      {
+        "id": "c3c3c3c3-c3c3-4c3c-8c3c-c3c3c3c3c307",
+        "status": "published",
+        "title": "Sample: performance audits",
+        "slug": "sample-performance-audits",
+        "summary": "Extra sample service #7 for infinite-list demos.",
+        "price_label": "From €1,500",
+        "image": "d1000000-0000-4000-8000-000000000001",
+        "sort": 7,
+        "body": "<p>Sample service <strong>#7</strong> — safe to delete after verifying pagination.</p>"
+      },
+      {
+        "id": "c3c3c3c3-c3c3-4c3c-8c3c-c3c3c3c3c308",
+        "status": "published",
+        "title": "Sample: accessibility reviews",
+        "slug": "sample-accessibility-reviews",
+        "summary": "Extra sample service #8 for infinite-list demos.",
+        "price_label": "Custom quote",
+        "image": "d1000000-0000-4000-8000-000000000002",
+        "sort": 8,
+        "body": "<p>Sample service <strong>#8</strong> — safe to delete after verifying pagination.</p>"
+      },
+      {
+        "id": "c3c3c3c3-c3c3-4c3c-8c3c-c3c3c3c3c309",
+        "status": "published",
+        "title": "Sample: CMS migrations",
+        "slug": "sample-cms-migrations",
+        "summary": "Extra sample service #9 for infinite-list demos.",
+        "price_label": "From €1,500",
+        "image": "d1000000-0000-4000-8000-000000000001",
+        "sort": 9,
+        "body": "<p>Sample service <strong>#9</strong> — safe to delete after verifying pagination.</p>"
+      },
+      {
+        "id": "c3c3c3c3-c3c3-4c3c-8c3c-c3c3c3c3c30a",
+        "status": "published",
+        "title": "Sample: design ops",
+        "slug": "sample-design-ops",
+        "summary": "Extra sample service #10 for infinite-list demos.",
+        "price_label": "Custom quote",
+        "image": "d1000000-0000-4000-8000-000000000002",
+        "sort": 10,
+        "body": "<p>Sample service <strong>#10</strong> — safe to delete after verifying pagination.</p>"
+      },
+      {
+        "id": "c3c3c3c3-c3c3-4c3c-8c3c-c3c3c3c3c30b",
+        "status": "published",
+        "title": "Sample: training & enablement",
+        "slug": "sample-training-enablement",
+        "summary": "Extra sample service #11 for infinite-list demos.",
+        "price_label": "From €1,500",
+        "image": "d1000000-0000-4000-8000-000000000001",
+        "sort": 11,
+        "body": "<p>Sample service <strong>#11</strong> — safe to delete after verifying pagination.</p>"
+      },
+      {
+        "id": "c3c3c3c3-c3c3-4c3c-8c3c-c3c3c3c3c30c",
+        "status": "published",
+        "title": "Sample: product discovery",
+        "slug": "sample-product-discovery",
+        "summary": "Extra sample service #12 for infinite-list demos.",
+        "price_label": "Custom quote",
+        "image": "d1000000-0000-4000-8000-000000000002",
+        "sort": 12,
+        "body": "<p>Sample service <strong>#12</strong> — safe to delete after verifying pagination.</p>"
+      },
+      {
+        "id": "c3c3c3c3-c3c3-4c3c-8c3c-c3c3c3c3c30d",
+        "status": "published",
+        "title": "Sample: API integrations",
+        "slug": "sample-api-integrations",
+        "summary": "Extra sample service #13 for infinite-list demos.",
+        "price_label": "From €1,500",
+        "image": "d1000000-0000-4000-8000-000000000001",
+        "sort": 13,
+        "body": "<p>Sample service <strong>#13</strong> — safe to delete after verifying pagination.</p>"
+      },
+      {
+        "id": "c3c3c3c3-c3c3-4c3c-8c3c-c3c3c3c3c30e",
+        "status": "published",
+        "title": "Sample: analytics setup",
+        "slug": "sample-analytics-setup",
+        "summary": "Extra sample service #14 for infinite-list demos.",
+        "price_label": "Custom quote",
+        "image": "d1000000-0000-4000-8000-000000000002",
+        "sort": 14,
+        "body": "<p>Sample service <strong>#14</strong> — safe to delete after verifying pagination.</p>"
+      },
+      {
+        "id": "c3c3c3c3-c3c3-4c3c-8c3c-c3c3c3c3c30f",
+        "status": "published",
+        "title": "Sample: support playbooks",
+        "slug": "sample-support-playbooks",
+        "summary": "Extra sample service #15 for infinite-list demos.",
+        "price_label": "From €1,500",
+        "image": "d1000000-0000-4000-8000-000000000001",
+        "sort": 15,
+        "body": "<p>Sample service <strong>#15</strong> — safe to delete after verifying pagination.</p>"
+      },
+      {
+        "id": "c3c3c3c3-c3c3-4c3c-8c3c-c3c3c3c3c310",
+        "status": "published",
+        "title": "Sample: prototyping sprints",
+        "slug": "sample-prototyping-sprints",
+        "summary": "Extra sample service #16 for infinite-list demos.",
+        "price_label": "Custom quote",
+        "image": "d1000000-0000-4000-8000-000000000002",
+        "sort": 16,
+        "body": "<p>Sample service <strong>#16</strong> — safe to delete after verifying pagination.</p>"
+      },
+      {
+        "id": "c3c3c3c3-c3c3-4c3c-8c3c-c3c3c3c3c311",
+        "status": "published",
+        "title": "Sample: launch support",
+        "slug": "sample-launch-support",
+        "summary": "Extra sample service #17 for infinite-list demos.",
+        "price_label": "From €1,500",
+        "image": "d1000000-0000-4000-8000-000000000001",
+        "sort": 17,
+        "body": "<p>Sample service <strong>#17</strong> — safe to delete after verifying pagination.</p>"
+      },
+      {
+        "id": "c3c3c3c3-c3c3-4c3c-8c3c-c3c3c3c3c312",
+        "status": "published",
+        "title": "Sample: retainer engineering",
+        "slug": "sample-retainer-engineering",
+        "summary": "Extra sample service #18 for infinite-list demos.",
+        "price_label": "Custom quote",
+        "image": "d1000000-0000-4000-8000-000000000002",
+        "sort": 18,
+        "body": "<p>Sample service <strong>#18</strong> — safe to delete after verifying pagination.</p>"
       }
     ]
   }
