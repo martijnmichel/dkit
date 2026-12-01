@@ -20,6 +20,7 @@
     "dkit:unlink": "pnpm --dir packages/cli unlink --global",
     "premium:push": "node ./scripts/premium-push.mjs",
     "premium:pack": "pnpm --dir packages/registry-premium pack:items",
+    "seed:bulk": "node ./scripts/seed-bulk.mjs",
     "dev:www": "node ./scripts/dev-www-premium.mjs",
     "dev:www:only": "pnpm --filter @dkit/www dev",
     "typecheck": "pnpm -r --filter=./packages/* typecheck",
