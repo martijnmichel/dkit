@@ -123,6 +123,18 @@ pnpm directus:reset    # wipe volumes + restart (12)
 pnpm directus:reset:all
 ```
 
+Optional Directus **commercial license** (v12 / `:8010` only):
+
+```bash
+cp docker/directus/.env.example docker/directus/.env
+# set LICENSE_KEY=DXXXX-… (or LICENSE_TOKEN=… for offline — not both)
+pnpm directus:up
+# if already running:
+docker compose -f docker/directus/compose.yaml up -d --force-recreate directus
+```
+
+Confirm under **Settings → License**. Key binds to `PUBLIC_URL` (`http://localhost:8010`).
+
 Create a **static admin token** in Directus (User → Token), then in a Next.js app:
 
 ```bash

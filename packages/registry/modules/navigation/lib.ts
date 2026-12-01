@@ -56,7 +56,7 @@ function sortItems(a: NavItem, b: NavItem): number {
 /** Walk parent → children until the branch is exhausted. */
 async function fetchNavDescendants(
   roots: NavItem[],
-  status: Record<string, unknown> | undefined,
+  status: ReturnType<typeof statusFilter<NavItem["status"]>>,
 ): Promise<NavItem[]> {
   const client = getDirectus();
   if (!client || !collections.nav_items || roots.length === 0) return roots;
@@ -65,14 +65,11 @@ async function fetchNavDescendants(
   let frontier = roots.map((item) => item.id);
 
   while (frontier.length > 0) {
-    const childAnd: Record<string, unknown>[] = [
-      { parent: { _in: frontier } },
-    ];
-    if (status) childAnd.unshift(status);
-
     const kids = (await client.request(
       readItems(collections.nav_items, {
-        filter: { _and: childAnd },
+        filter: status
+          ? { _and: [status, { parent: { _in: frontier } }] }
+          : { parent: { _in: frontier } },
         fields: [...ITEM_FIELDS],
         sort: ["sort"],
         limit: -1,
@@ -184,13 +181,13 @@ export async function getNavMenuByKey(
     return null;
   }
   const status = statusFilter(options.status);
-  const menuAnd: Record<string, unknown>[] = [{ key: { _eq: key } }];
-  if (status) menuAnd.unshift(status);
 
   try {
     const menus = await client.request(
       readItems(collections.nav_menus, {
-        filter: { _and: menuAnd },
+        filter: status
+          ? { _and: [status, { key: { _eq: key } }] }
+          : { key: { _eq: key } },
         fields: [...MENU_FIELDS],
         limit: 1,
       }),
@@ -199,15 +196,19 @@ export async function getNavMenuByKey(
     if (!menu) return null;
 
     // Top-level rows own the menu FK; nested Sub-items only set `parent`.
-    const rootAnd: Record<string, unknown>[] = [
-      { menu: { _eq: menu.id } },
-      { parent: { _null: true } },
-    ];
-    if (status) rootAnd.unshift(status);
-
     const roots = await client.request(
       readItems(collections.nav_items, {
-        filter: { _and: rootAnd },
+        filter: status
+          ? {
+              _and: [
+                status,
+                { menu: { _eq: menu.id } },
+                { parent: { _null: true } },
+              ],
+            }
+          : {
+              _and: [{ menu: { _eq: menu.id } }, { parent: { _null: true } }],
+            },
         fields: [...ITEM_FIELDS],
         sort: ["sort"],
         limit: -1,

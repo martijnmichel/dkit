@@ -1,7 +1,7 @@
 {
   "files": [
     {
-      "id": "p1000000-0000-4000-8000-000000000001",
+      "id": "c1000000-0000-4000-8000-000000000001",
       "filename_download": "brand-identity-cover.jpg",
       "title": "Sample cover — brand identity (Unsplash)",
       "type": "image/jpeg",
@@ -19,7 +19,7 @@
         "client": "Acme Corp",
         "location": "Amsterdam, NL",
         "completed_on": "2025-09-15",
-        "featured_image": "p1000000-0000-4000-8000-000000000001",
+        "featured_image": "c1000000-0000-4000-8000-000000000001",
         "sort": 1,
         "body": "<p>This is <strong>sample seed data</strong> from the projects module. Replace or delete it once your own case studies are ready.</p><h2>What to verify</h2><p>Use this project to confirm the public API, featured image, client/location metadata, and rich-text rendering in your app.</p><blockquote><p>Sample HTML includes headings, quotes, and lists so you can judge layout and <code>.dkit-prose</code> immediately after install.</p></blockquote><h3>Scope</h3><ul><li>Logo concept and refinement</li><li>Typography and colour palette</li><li>Brand guidelines document</li></ul><h3>Outcome</h3><ol><li>Open this item in Directus to edit fields</li><li>Confirm list and detail views render correctly</li><li>Replace every sample field before going to production</li></ol><p>Safe to delete after verifying the install.</p>"
       },

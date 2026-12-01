@@ -50,8 +50,8 @@ export async function resolveLocale(
  * Filter: item must have a translation for `locale` with every listed field
  * non-empty. Defaults to title + slug (posts, pages, projects, services).
  *
- * Return type is intentionally loose — Directus `QueryFilter` cannot express
- * dynamic translation field names without collapsing to `any`/`never`.
+ * Return is intentionally loose — dynamic translation field names do not fit
+ * `QueryFilter` literals from `@directus/sdk`.
  */
 export function requireLocaleTranslation(
   locale: string,
@@ -70,7 +70,7 @@ export function requireLocaleTranslation(
 
 /**
  * Deep query: only load translation rows for this locale.
- * Loose return — same reason as `requireLocaleTranslation`.
+ * Use as `deep: translationsDeepFilter(locale)` on readItems.
  */
 export function translationsDeepFilter(
   locale: string,

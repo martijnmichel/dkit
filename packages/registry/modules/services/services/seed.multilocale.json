@@ -1,7 +1,7 @@
 {
   "files": [
     {
-      "id": "s1000000-0000-4000-8000-000000000001",
+      "id": "d1000000-0000-4000-8000-000000000001",
       "filename_download": "strategy-consulting.jpg",
       "title": "Sample image — strategy & consulting (Unsplash)",
       "type": "image/jpeg",
@@ -14,7 +14,7 @@
         "id": "c3c3c3c3-c3c3-4c3c-8c3c-c3c3c3c3c3c3",
         "status": "published",
         "sort": 1,
-        "image": "s1000000-0000-4000-8000-000000000001",
+        "image": "d1000000-0000-4000-8000-000000000001",
         "translations": [
           {
             "languages_code": "en-US",

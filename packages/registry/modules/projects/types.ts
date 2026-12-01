@@ -1,3 +1,5 @@
+type DkitSortField<T extends string> = T | `-${T}`;
+
 export type DirectusFileRef = {
   id: string;
 };
@@ -18,11 +20,11 @@ export type Project = {
 
 export type GetProjectsOptions = {
   /** Directus status filter. Default `"published"`. Pass `null` to skip. */
-  status?: string | null;
+  status?: Project["status"] | null;
   limit?: number;
-  sort?: string[];
+  sort?: Array<DkitSortField<"sort" | "completed_on" | "id" | "status">>;
 };
 
 export type GetProjectBySlugOptions = {
-  status?: string | null;
+  status?: Project["status"] | null;
 };

@@ -65,13 +65,12 @@ export async function getServices(
     return [];
   }
   const status = statusFilter(options.status);
-  const and: Record<string, unknown>[] = [];
-  if (status) and.push(status);
+  const filter = status;
   const limit = queryLimit(options.limit);
   try {
     return await client.request(
       readItems(collections.services, {
-        filter: and.length ? { _and: and } : undefined,
+        filter,
         fields: [...SERVICE_LIST_FIELDS],
         sort: options.sort ?? ["sort", "title"],
         ...(limit !== undefined ? { limit } : {}),
@@ -97,12 +96,13 @@ export async function getServiceBySlug(
     return null;
   }
   const status = statusFilter(options.status);
-  const and: Record<string, unknown>[] = [{ slug: { _eq: slug } }];
-  if (status) and.unshift(status);
+  const filter = status
+    ? { _and: [status, { slug: { _eq: slug } }] }
+    : { slug: { _eq: slug } };
   try {
     const rows = await client.request(
       readItems(collections.services, {
-        filter: { _and: and },
+        filter,
         fields: [...SERVICE_DETAIL_FIELDS],
         limit: 1,
       }),

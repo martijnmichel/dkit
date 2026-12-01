@@ -1,7 +1,7 @@
 {
   "files": [
     {
-      "id": "t1000000-0000-4000-8000-000000000001",
+      "id": "a1000000-0000-4000-8000-000000000001",
       "filename_download": "morgan-lee-photo.jpg",
       "title": "Sample photo — Morgan Lee (Unsplash)",
       "type": "image/jpeg",
@@ -15,7 +15,7 @@
         "status": "published",
         "name": "Alex Sample",
         "slug": "alex-sample",
-        "photo": "t1000000-0000-4000-8000-000000000001",
+        "photo": "a1000000-0000-4000-8000-000000000001",
         "sort": 1,
         "translations": [
           {

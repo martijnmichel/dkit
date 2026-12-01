@@ -29,6 +29,11 @@ services:
         condition: service_healthy
       cache:
         condition: service_started
+    # Optional LICENSE_KEY / LICENSE_TOKEN — copy .env.example → .env (gitignored).
+    # Do not set both (Directus refuses to start). Leave unset for Core tier.
+    env_file:
+      - path: .env
+        required: false
     environment:
       SECRET: "dkit-dev-secret-change-me"
       DB_CLIENT: "pg"

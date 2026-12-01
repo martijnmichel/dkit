@@ -1,12 +1,16 @@
 /** Authoring shim — installed apps use generated lib/dkit/client.ts */
 export type DirectusFileRef = { id: string };
 
+export type DkitSchema = Record<string, object | object[]>;
+
 type DirectusClient = {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   request: <T = any>(...args: unknown[]) => Promise<T>;
 };
 
-export function getDirectus(): DirectusClient | null {
+export type DkitClient = DirectusClient;
+
+export function getDirectus(): DkitClient | null {
   return null;
 }
 

@@ -1,3 +1,5 @@
+type DkitSortField<T extends string> = T | `-${T}`;
+
 export type DirectusFileRef = {
   id: string;
 };
@@ -39,24 +41,24 @@ export type PostsCategoriesRow = {
 /** Shared list/query options for blog fetches. */
 export type GetBlogPostsOptions = {
   /** Directus status filter. Default `"published"`. Pass `null` to skip. */
-  status?: string | null;
+  status?: BlogPost["status"] | null;
   limit?: number;
   /** Filter by category slug. */
   category?: string;
-  sort?: string[];
+  sort?: Array<DkitSortField<"published_at" | "id" | "status">>;
 };
 
 export type GetBlogAuthorsOptions = {
-  status?: string | null;
+  status?: BlogAuthor["status"] | null;
   limit?: number;
-  sort?: string[];
+  sort?: Array<DkitSortField<"name" | "id" | "status" | "slug">>;
 };
 
 export type GetBlogCategoriesOptions = {
   limit?: number;
-  sort?: string[];
+  sort?: Array<DkitSortField<"id">>;
 };
 
 export type GetBlogBySlugOptions = {
-  status?: string | null;
+  status?: BlogPost["status"] | null;
 };

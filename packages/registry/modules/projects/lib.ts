@@ -69,13 +69,12 @@ export async function getProjects(
     return [];
   }
   const status = statusFilter(options.status);
-  const and: Record<string, unknown>[] = [];
-  if (status) and.push(status);
+  const filter = status;
   const limit = queryLimit(options.limit);
   try {
     return await client.request(
       readItems(collections.projects, {
-        filter: and.length ? { _and: and } : undefined,
+        filter,
         fields: [...PROJECT_LIST_FIELDS],
         sort: options.sort ?? ["sort", "-completed_on", "title"],
         ...(limit !== undefined ? { limit } : {}),
@@ -101,12 +100,13 @@ export async function getProjectBySlug(
     return null;
   }
   const status = statusFilter(options.status);
-  const and: Record<string, unknown>[] = [{ slug: { _eq: slug } }];
-  if (status) and.unshift(status);
+  const filter = status
+    ? { _and: [status, { slug: { _eq: slug } }] }
+    : { slug: { _eq: slug } };
   try {
     const rows = await client.request(
       readItems(collections.projects, {
-        filter: { _and: and },
+        filter,
         fields: [...PROJECT_DETAIL_FIELDS],
         limit: 1,
       }),

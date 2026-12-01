@@ -61,7 +61,7 @@ export async function getFaqItems(
   }
   const locale = await resolveLocale(options.locale);
   const status = statusFilter(options.status);
-  const and: object[] = [requireLocaleTranslation(locale, ["question", "answer"])];
+  const and = [requireLocaleTranslation(locale, ["question", "answer"])];
   if (status) and.unshift(status);
   if (options.category) {
     and.push({
@@ -73,11 +73,12 @@ export async function getFaqItems(
       },
     });
   }
+  const filter = { _and: and };
   const limit = queryLimit(options.limit);
   try {
     const rows = await client.request(
       readItems(collections.faq_items, {
-        filter: { _and: and },
+        filter,
         deep: translationsDeepFilter(locale),
         fields: [...FAQ_FIELDS],
         sort: options.sort ?? ["sort"],
@@ -104,12 +105,7 @@ export async function getFaqItemById(
   try {
     const rows = await client.request(
       readItems(collections.faq_items, {
-        filter: {
-          _and: [
-            { id: { _eq: id } },
-            requireLocaleTranslation(locale, ["question", "answer"]),
-          ],
-        },
+        filter: { _and: [{ id: { _eq: id } }, requireLocaleTranslation(locale, ["question", "answer"])] },
         deep: translationsDeepFilter(locale),
         fields: [...FAQ_FIELDS],
         limit: 1,

@@ -70,13 +70,14 @@ export async function getPages(
   }
   const locale = await resolveLocale(options.locale);
   const status = statusFilter(options.status);
-  const and: object[] = [requireLocaleTranslation(locale)];
-  if (status) and.unshift(status);
+  const filter = status
+    ? { _and: [status, requireLocaleTranslation(locale)] }
+    : requireLocaleTranslation(locale);
   const limit = queryLimit(options.limit);
   try {
     const rows = await client.request(
       readItems(collections.pages, {
-        filter: { _and: and },
+        filter,
         deep: translationsDeepFilter(locale),
         fields: [...PAGE_LIST_FIELDS],
         sort: options.sort ?? ["-published_at"],
@@ -104,22 +105,20 @@ export async function getPageBySlug(
   }
   const locale = await resolveLocale(options.locale);
   const status = statusFilter(options.status);
-  const and: object[] = [
-    {
-      translations: {
-        _and: [
-          { languages_code: { _eq: locale } },
-          { slug: { _eq: slug } },
-          { title: { _nempty: true } },
-        ],
-      },
+  const bySlug = {
+    translations: {
+      _and: [
+        { languages_code: { _eq: locale } },
+        { slug: { _eq: slug } },
+        { title: { _nempty: true } },
+      ],
     },
-  ];
-  if (status) and.unshift(status);
+  };
+  const filter = status ? { _and: [status, bySlug] } : bySlug;
   try {
     const rows = await client.request(
       readItems(collections.pages, {
-        filter: { _and: and },
+        filter,
         deep: translationsDeepFilter(locale),
         fields: [...PAGE_DETAIL_FIELDS],
         limit: 1,
@@ -144,9 +143,7 @@ export async function getPageById(
   try {
     const rows = await client.request(
       readItems(collections.pages, {
-        filter: {
-          _and: [{ id: { _eq: id } }, requireLocaleTranslation(locale)],
-        },
+        filter: { _and: [{ id: { _eq: id } }, requireLocaleTranslation(locale)] },
         deep: translationsDeepFilter(locale),
         fields: [...PAGE_DETAIL_FIELDS],
         limit: 1,
