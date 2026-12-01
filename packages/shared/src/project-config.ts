@@ -47,7 +47,7 @@ export const DkitProjectConfigSchema = z.object({
    * Prefer env `DKIT_LICENSE_KEY` in CI; do not commit secrets.
    */
   licenseKey: z.string().min(1).optional(),
-  /** Authenticated premium registry API base (default https://api.dkit.run) */
+  /** Authenticated premium registry API base (default https://dkit.run/api) */
   registryApi: z.string().url().optional(),
   tailwind: z.boolean().default(true),
   /**

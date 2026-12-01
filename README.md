@@ -87,7 +87,7 @@ pnpm --filter @dkit/www dev
 
 ### Docs site (Docker)
 
-Static Next export served by nginx — same image used for [dkit.run](https://dkit.run).
+Next.js app (docs + `/api` premium registry) — same image used for [dkit.run](https://dkit.run).
 
 ```bash
 # build + run locally → http://localhost:3082
@@ -142,17 +142,28 @@ pnpm example:next-intl:dev
 
 `directus:reset` wipes the Directus DB volumes for a clean schema re-apply.
 
+CLI Directus e2e (wipe → bootstrap static token → `init` / `add` / re-add):
+
+```bash
+pnpm test:e2e:directus
+# keep existing DB: DKIT_E2E_SKIP_RESET=1 pnpm test:e2e:directus
+```
+
+Unit/file-writer tests stay offline (`pnpm --filter @kurbo/dkit test`).
+
 > **Contributors:** a Nuxt playground still lives under `examples/nuxt` for internal testing. The public CLI rejects `--framework nuxt` until that path is re-enabled.
 
 ## License
 
 **Open core.** The public repository, CLI (`@kurbo/dkit`), and free modules/blocks are **MIT**.
 
-Premium modules (starting with **page-builder**, $99 one-time) live in the private [`dkit-registry-premium`](https://github.com/martijnmichel/dkit-registry-premium) repo (commercial license), mounted here as the `packages/registry-premium` submodule. See [docs/premium](https://dkit.run/docs/premium/).
+Premium modules (starting with **page-builder**, $99 one-time / lifetime) live in the private [`dkit-registry-premium`](https://github.com/martijnmichel/dkit-registry-premium) repo (commercial license), mounted here as the `packages/registry-premium` submodule. Buyers get one durable key; later products merge onto it. See [docs/premium](https://dkit.run/docs/premium/).
 
 ```bash
 git submodule update --init --recursive   # maintainers
 pnpm premium:push                         # commit/push premium submodule
-pnpm premium:pack                         # tarballs for registry-api
-pnpm dev:registry-api                     # Stripe + authenticated downloads
+pnpm premium:pack                         # tarballs for /api/registry
+# apps/www/.env.local from .env.example (Stripe test keys)
+pnpm dev:www                              # www (docs+/api) + stripe listen
+pnpm dev:www:only                         # www only
 ```

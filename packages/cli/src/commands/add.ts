@@ -74,6 +74,10 @@ import {
   applyPageBuilderCompanions,
   writePageBuilderPeers,
 } from "../lib/page-builder-companions.js";
+import {
+  ensurePremiumAccess,
+  ensurePremiumAccessForIds,
+} from "../lib/premium-fetch.js";
 
 function cancelIf<T>(value: T | symbol): asserts value is T {
   if (p.isCancel(value)) {
@@ -167,6 +171,14 @@ export function addCommand(): Command {
         }
         const primaryIsBlock = registryEntry.type === "dkit:block";
 
+        // Gate premium before any interactive prompts (verifies key with API)
+        try {
+          await ensurePremiumAccess(registryEntry, config);
+        } catch (e) {
+          p.cancel(e instanceof Error ? e.message : String(e));
+          process.exit(1);
+        }
+
         let withBlocks = opts.with
           ? opts.with.split(",").map((s) => s.trim()).filter(Boolean)
           : undefined;
@@ -212,6 +224,17 @@ export function addCommand(): Command {
           withBlocks,
           templateOverrides,
         });
+
+        try {
+          await ensurePremiumAccessForIds(
+            [...plan.modules, ...plan.blocks],
+            index,
+            config,
+          );
+        } catch (e) {
+          p.cancel(e instanceof Error ? e.message : String(e));
+          process.exit(1);
+        }
 
         p.log.info(
           `Plan: modules [${plan.modules.join(", ") || "—"}] · components [${plan.blocks.join(", ") || "—"}] · framework ${framework} · ui kit ${config.uiAdapter}`,

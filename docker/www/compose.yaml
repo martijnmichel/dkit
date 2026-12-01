@@ -1,4 +1,4 @@
-# Docs site (static export + nginx) — https://dkit.run
+# Docs site + premium API (Next.js) — https://dkit.run
 # From repo root:
 #   docker compose -f docker/www/compose.yaml up --build
 #   open http://localhost:3082
@@ -10,5 +10,16 @@ services:
       dockerfile: apps/www/Dockerfile
     image: dkit-www:local
     ports:
-      - "${DKIT_WWW_PORT:-3082}:80"
+      - "${DKIT_WWW_PORT:-3082}:3000"
+    environment:
+      PUBLIC_WWW_URL: ${PUBLIC_WWW_URL:-http://localhost:3082}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      STRIPE_PRICE_PAGE_BUILDER: ${STRIPE_PRICE_PAGE_BUILDER:-}
+      LICENSE_STORE: /app/apps/www/data/licenses.json
+    volumes:
+      - www-licenses:/app/apps/www/data
     restart: unless-stopped
+
+volumes:
+  www-licenses:

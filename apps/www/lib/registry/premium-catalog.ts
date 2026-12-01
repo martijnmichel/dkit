@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
-import { premiumDist, premiumRoot } from "./paths.js";
+import { premiumDist, premiumRoot } from "./paths";
 
 export type PremiumItem = {
   id: string;

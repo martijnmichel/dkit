@@ -3,11 +3,17 @@ import os from "node:os";
 import path from "node:path";
 import type { DkitProjectConfig } from "@dkit/shared";
 
-const DEFAULT_REGISTRY_API = "https://api.dkit.run";
+const DEFAULT_REGISTRY_API = "https://dkit.run/api";
 
 export type DkitCredentials = {
   licenseKey?: string;
   registryApi?: string;
+};
+
+export type VerifiedLicense = {
+  email: string;
+  products: string[];
+  createdAt?: string;
 };
 
 export function credentialsPath(): string {
@@ -66,3 +72,48 @@ export function resolveRegistryApi(
 
 export const BUY_PAGE_BUILDER_URL =
   "https://dkit.run/docs/modules/page-builder/";
+
+/**
+ * Confirm a license key with the registry API. Throws on invalid / unreachable.
+ */
+export async function verifyLicenseKey(
+  key: string,
+  registryApi?: string,
+): Promise<VerifiedLicense> {
+  const api = (registryApi ?? resolveRegistryApi()).replace(/\/$/, "");
+  const url = `${api}/registry/v1/me`;
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      headers: { Authorization: `Bearer ${key}` },
+    });
+  } catch (err) {
+    const detail = err instanceof Error ? err.message : String(err);
+    throw new Error(
+      `Could not reach registry API at ${api} (${detail}). Is it running? Set DKIT_REGISTRY_API if needed.`,
+    );
+  }
+
+  if (res.status === 401) {
+    throw new Error(
+      `Invalid license key. Buy at ${BUY_PAGE_BUILDER_URL} then run \`dkit login\` with the key from checkout.`,
+    );
+  }
+  if (!res.ok) {
+    throw new Error(
+      `License verification failed (HTTP ${res.status}) at ${url}`,
+    );
+  }
+
+  const body = (await res.json()) as {
+    email?: string;
+    products?: string[];
+    createdAt?: string;
+    error?: string;
+  };
+  return {
+    email: body.email ?? "",
+    products: body.products ?? [],
+    createdAt: body.createdAt,
+  };
+}

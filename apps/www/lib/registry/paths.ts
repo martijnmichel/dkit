@@ -2,8 +2,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-export const apiRoot = path.resolve(here, "..");
-export const monorepoRoot = path.resolve(apiRoot, "../..");
+/** apps/www */
+export const wwwRoot = path.resolve(here, "../..");
+export const monorepoRoot = path.resolve(wwwRoot, "../..");
 
 export function premiumRoot(): string {
   if (process.env.PREMIUM_ROOT) {
@@ -23,5 +24,5 @@ export function licenseStorePath(): string {
   if (process.env.LICENSE_STORE) {
     return path.resolve(process.env.LICENSE_STORE);
   }
-  return path.join(apiRoot, "data/licenses.json");
+  return path.join(wwwRoot, "data/licenses.json");
 }

@@ -14,6 +14,10 @@ dkit login
 dkit add page-builder --seed
 ```
 
+Maintainers developing in this monorepo can bypass the private registry with
+`DKIT_ALLOW_LOCAL_PREMIUM=1` (uses `packages/registry-premium`). Consumers
+always need a license.
+
 Docs: [dkit.run](https://dkit.run) · Premium: [dkit.run/docs/premium](https://dkit.run/docs/premium/) · Privacy: [dkit.run/privacy](https://dkit.run/privacy/)
 
 **Frameworks:** Next.js is supported. Nuxt is not offered in this release.

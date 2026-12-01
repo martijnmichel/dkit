@@ -1,4 +1,4 @@
-# Static Next export → nginx (build from monorepo root)
+# Next.js docs + premium registry API (build from monorepo root)
 #   docker compose -f docker/www/compose.yaml up --build
 FROM node:22-alpine AS build
 WORKDIR /app
@@ -10,11 +10,23 @@ COPY packages ./packages
 COPY apps/www ./apps/www
 
 RUN pnpm install --frozen-lockfile
+# Premium tarballs for /api/registry/v1/items/*
+RUN pnpm --dir packages/registry-premium pack:items || true
 RUN pnpm --filter @dkit/www build
 
-FROM nginx:1.27-alpine
-COPY apps/www/nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=build /app/apps/www/out /usr/share/nginx/html
-EXPOSE 80
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD wget -qO- http://127.0.0.1/ >/dev/null || exit 1
+FROM node:22-alpine
+WORKDIR /app
+RUN corepack enable && corepack prepare pnpm@9.15.0 --activate
+ENV NODE_ENV=production
+ENV PORT=3000
+ENV HOSTNAME=0.0.0.0
+
+COPY --from=build /app /app
+# Persist issued license keys across restarts
+VOLUME ["/app/apps/www/data"]
+
+EXPOSE 3000
+HEALTHCHECK --interval=30s --timeout=3s --start-period=15s --retries=3 \
+  CMD wget -qO- http://127.0.0.1:3000/api/health >/dev/null || exit 1
+
+CMD ["pnpm", "--filter", "@dkit/www", "start"]

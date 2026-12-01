@@ -140,7 +140,7 @@ export function groupBlockIdsBySlot(
 
 /**
  * Pick a primary block for a slot when not prompting.
- * Prefer: existing primary (if still installed) → template override →
+ * Prefer: explicit `--template` override → existing primary (if still installed) →
  * template default → first option in the group.
  */
 export function pickDefaultSlotPrimary(
@@ -154,11 +154,12 @@ export function pickDefaultSlotPrimary(
     registryRoot: string;
   },
 ): string {
+  const override = opts.templateOverrides?.[slot];
+  if (override && candidates.includes(override)) return override;
+
   if (opts.existing && candidates.includes(opts.existing)) {
     return opts.existing;
   }
-  const override = opts.templateOverrides?.[slot];
-  if (override && candidates.includes(override)) return override;
 
   const meta = readModuleTemplateManifest(
     opts.moduleId,

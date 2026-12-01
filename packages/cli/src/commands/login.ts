@@ -7,6 +7,7 @@ import {
   credentialsPath,
   readCredentials,
   resolveRegistryApi,
+  verifyLicenseKey,
   writeCredentials,
 } from "../lib/license.js";
 
@@ -50,33 +51,16 @@ export function loginCommand(): Command {
         readCredentials().registryApi ||
         resolveRegistryApi();
 
-      // Validate against API when reachable
       try {
-        const res = await fetch(`${registryApi.replace(/\/$/, "")}/registry/v1/me`, {
-          headers: { Authorization: `Bearer ${key}` },
-        });
-        if (res.ok) {
-          const me = (await res.json()) as {
-            email?: string;
-            products?: string[];
-          };
-          p.log.success(
-            `Licensed${me.email ? ` · ${me.email}` : ""}${
-              me.products?.length ? ` · ${me.products.join(", ")}` : ""
-            }`,
-          );
-        } else if (res.status === 401) {
-          p.cancel("Invalid license key");
-          process.exit(1);
-        } else {
-          p.log.warn(
-            `Could not verify license (HTTP ${res.status}) — saving key anyway`,
-          );
-        }
-      } catch {
-        p.log.warn(
-          `Registry API unreachable at ${registryApi} — saving key for offline use`,
+        const me = await verifyLicenseKey(key, registryApi);
+        p.log.success(
+          `Licensed${me.email ? ` · ${me.email}` : ""}${
+            me.products.length ? ` · ${me.products.join(", ")}` : ""
+          }`,
         );
+      } catch (e) {
+        p.cancel(e instanceof Error ? e.message : String(e));
+        process.exit(1);
       }
 
       writeCredentials({ licenseKey: key, registryApi });

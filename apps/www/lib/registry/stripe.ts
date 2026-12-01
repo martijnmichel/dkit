@@ -17,3 +17,11 @@ export function pageBuilderPriceId(): string {
 }
 
 export const PRODUCT_PAGE_BUILDER = "page-builder";
+
+export function publicWwwUrl(): string {
+  return (
+    process.env.PUBLIC_WWW_URL ||
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    "https://dkit.run"
+  ).replace(/\/$/, "");
+}

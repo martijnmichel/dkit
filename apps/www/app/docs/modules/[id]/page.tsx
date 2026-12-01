@@ -137,9 +137,8 @@ export default async function ModulePage({
             <section id="pricing" className="mt-10 scroll-mt-24 space-y-4">
               <h2 className="text-foreground">Pricing</h2>
               <p className="text-[0.9375rem] text-muted-foreground max-w-2xl">
-                Commercial one-time license (${priceUsd}). The public dkit CLI
-                and free modules stay MIT; this module is delivered from the
-                private registry after purchase.
+                ${priceUsd} one-time purchase. After checkout you get a license
+                key to install this module with the CLI.
               </p>
               <BuyPremiumButton
                 product={meta.item.access?.product ?? "page-builder"}

@@ -11,7 +11,7 @@ import { Sparkles } from "lucide-react";
 
 const TITLE = "Premium modules";
 const DESCRIPTION =
-  "Open-core licensing: free MIT modules stay public; commercial modules install from the private registry after a one-time purchase.";
+  "Free modules stay MIT. Premium modules install from the private registry after a one-time purchase.";
 const PATH = "/docs/premium/";
 
 export const metadata = pageMetadata({
@@ -60,7 +60,7 @@ export default function PremiumDocsPage() {
         <DocsSection id="page-builder" title="Page builder — $99">
           <p>
             One-time purchase unlocks <code>page-builder</code> and{" "}
-            <code>page-renderer</code> forever for your license. Buy on the{" "}
+            <code>page-renderer</code>. Buy on the{" "}
             <a href="/docs/modules/page-builder/">module page</a>, then:
           </p>
           <CodeBlock>{`dkit login
@@ -69,8 +69,8 @@ dkit add page-builder --seed`}</CodeBlock>
 
         <DocsSection id="ui-pro" title="Premium UI on free modules">
           <p>
-            Later Pro blocks (product <code>ui-pro</code>) can attach to free
-            schemas — for example a <code>blog-hero</code> block while{" "}
+            Some free modules can gain Pro UI blocks (product{" "}
+            <code>ui-pro</code>) — for example a <code>blog-hero</code> while{" "}
             <code>blog-list</code> stays free. See{" "}
             <a href="/docs/premium/ui-pro/">authoring premium UI blocks</a>.
           </p>

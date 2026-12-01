@@ -2,6 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import {
   isPremiumAccess,
   type RegistryIndexItem,
@@ -10,12 +11,19 @@ import {
   BUY_PAGE_BUILDER_URL,
   resolveLicenseKey,
   resolveRegistryApi,
+  verifyLicenseKey,
 } from "./license.js";
 import type { DkitProjectConfig } from "@dkit/shared";
 
-/** Local submodule path for maintainers (optional). */
+/**
+ * Local submodule path for maintainers.
+ * Only used when `DKIT_ALLOW_LOCAL_PREMIUM=1` — otherwise installs require a license.
+ */
 export function localPremiumItemDir(id: string): string | null {
+  const here = path.dirname(fileURLToPath(import.meta.url));
   const candidates = [
+    // Monorepo checkout (works even when cwd is a temp fixture)
+    path.resolve(here, "../../../registry-premium"),
     path.resolve(process.cwd(), "packages/registry-premium"),
     path.resolve(process.cwd(), "../../packages/registry-premium"),
   ];
@@ -40,32 +48,91 @@ export function localPremiumItemDir(id: string): string | null {
   return null;
 }
 
+export function allowLocalPremium(): boolean {
+  const v = process.env.DKIT_ALLOW_LOCAL_PREMIUM?.trim().toLowerCase();
+  return v === "1" || v === "true" || v === "yes";
+}
+
 export function needsPremiumFetch(entry: RegistryIndexItem): boolean {
   return entry.remote === true || isPremiumAccess(entry.access);
 }
 
+/** Fail fast before prompts when a premium item can't be installed yet. */
+export async function ensurePremiumAccess(
+  entry: RegistryIndexItem,
+  config?: DkitProjectConfig | null,
+): Promise<void> {
+  if (!needsPremiumFetch(entry)) return;
+  if (allowLocalPremium() && localPremiumItemDir(entry.id)) return;
+
+  const license = resolveLicenseKey(config);
+  if (!license) {
+    throw new Error(
+      `"${entry.id}" is a premium module. Buy it at ${BUY_PAGE_BUILDER_URL} then run \`dkit login\`, or set DKIT_LICENSE_KEY.` +
+        (localPremiumItemDir(entry.id)
+          ? ` (monorepo tip: DKIT_ALLOW_LOCAL_PREMIUM=1 to use packages/registry-premium)`
+          : ""),
+    );
+  }
+
+  const me = await verifyLicenseKey(license, resolveRegistryApi(config));
+  const product = entry.access?.product;
+  if (product && !me.products.includes(product)) {
+    throw new Error(
+      `License does not include "${product}" (have: ${me.products.join(", ") || "none"}). Buy at ${BUY_PAGE_BUILDER_URL}`,
+    );
+  }
+}
+
+export async function ensurePremiumAccessForIds(
+  ids: string[],
+  index: { items: RegistryIndexItem[] },
+  config?: DkitProjectConfig | null,
+): Promise<void> {
+  const seen = new Set<string>();
+  for (const id of ids) {
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const entry = index.items.find((i) => i.id === id);
+    if (entry) await ensurePremiumAccess(entry, config);
+  }
+}
+
 /**
- * Resolve a local directory for a premium item: prefer submodule checkout,
- * otherwise download + extract via the registry API using a license key.
+ * Resolve a premium item directory via license + registry API.
+ * Local submodule bypass requires `DKIT_ALLOW_LOCAL_PREMIUM=1`.
  */
 export async function resolvePremiumItemDir(
   entry: RegistryIndexItem,
   config?: DkitProjectConfig | null,
 ): Promise<string> {
-  const local = localPremiumItemDir(entry.id);
-  if (local) return local;
+  if (allowLocalPremium()) {
+    const local = localPremiumItemDir(entry.id);
+    if (local) return local;
+  }
 
   const license = resolveLicenseKey(config);
   if (!license) {
     throw new Error(
-      `"${entry.id}" is a premium module. Buy it at ${BUY_PAGE_BUILDER_URL} then run \`dkit login\`, or set DKIT_LICENSE_KEY.`,
+      `"${entry.id}" is a premium module. Buy it at ${BUY_PAGE_BUILDER_URL} then run \`dkit login\`, or set DKIT_LICENSE_KEY.` +
+        (localPremiumItemDir(entry.id)
+          ? ` (monorepo tip: DKIT_ALLOW_LOCAL_PREMIUM=1 to use packages/registry-premium)`
+          : ""),
     );
   }
 
   const api = resolveRegistryApi(config);
-  const res = await fetch(`${api}/registry/v1/items/${encodeURIComponent(entry.id)}`, {
-    headers: { Authorization: `Bearer ${license}` },
-  });
+  let res: Response;
+  try {
+    res = await fetch(`${api}/registry/v1/items/${encodeURIComponent(entry.id)}`, {
+      headers: { Authorization: `Bearer ${license}` },
+    });
+  } catch (err) {
+    const detail = err instanceof Error ? err.message : String(err);
+    throw new Error(
+      `Could not download "${entry.id}" from ${api} (${detail}). Is the registry API running?`,
+    );
+  }
 
   if (res.status === 401 || res.status === 403) {
     const body = (await res.json().catch(() => ({}))) as {

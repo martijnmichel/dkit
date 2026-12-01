@@ -12,10 +12,9 @@ export const SITE = {
   github: GITHUB,
   kurbo: "https://kurbo.dev",
   kurboQuote: "https://kurbo.dev/en/get-a-quote",
-  /** Premium registry + Stripe checkout API (separate from static www) */
+  /** Premium registry + Stripe checkout (same Next app under /api) */
   registryApi:
-    process.env.NEXT_PUBLIC_DKIT_REGISTRY_API?.replace(/\/$/, "") ||
-    "https://api.dkit.run",
+    process.env.NEXT_PUBLIC_DKIT_REGISTRY_API?.replace(/\/$/, "") || "/api",
   pageBuilderPriceUsd: 99,
   /** Issue template chooser */
   githubIssuesNew: `${GITHUB}/issues/new/choose`,

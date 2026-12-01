@@ -3,10 +3,21 @@
 #   docker compose -f docker/www/compose.yaml build
 #   docker tag dkit-www:local ghcr.io/martijnmichel/dkit-www:latest
 #
-# Put Caddy/Traefik/Cloudflare in front for TLS → this container :80
+# Put Caddy/Traefik/Cloudflare in front for TLS → this container :3000
 services:
   www:
     image: ghcr.io/martijnmichel/dkit-www:latest
     restart: unless-stopped
     ports:
-      - "${DKIT_WWW_PORT:-8080}:80"
+      - "${DKIT_WWW_PORT:-8080}:3000"
+    environment:
+      PUBLIC_WWW_URL: ${PUBLIC_WWW_URL:-https://dkit.run}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:?set STRIPE_SECRET_KEY}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:?set STRIPE_WEBHOOK_SECRET}
+      STRIPE_PRICE_PAGE_BUILDER: ${STRIPE_PRICE_PAGE_BUILDER:?set STRIPE_PRICE_PAGE_BUILDER}
+      LICENSE_STORE: /app/apps/www/data/licenses.json
+    volumes:
+      - www-licenses:/app/apps/www/data
+
+volumes:
+  www-licenses:

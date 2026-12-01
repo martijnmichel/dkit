@@ -1,0 +1,35 @@
+name: E2E Directus
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "packages/cli/**"
+      - "packages/schema/**"
+      - "packages/registry/**"
+      - "packages/registry-premium/**"
+      - "docker/directus/**"
+      - ".github/workflows/e2e-directus.yml"
+
+jobs:
+  directus-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install
+      - run: pnpm --filter @dkit/shared build
+      - run: pnpm --filter @dkit/schema build
+      - name: Directus e2e (reset + install/update)
+        env:
+          # Local submodule for page-builder; license optional for API fallback
+          DKIT_ALLOW_LOCAL_PREMIUM: "1"
+          DKIT_LICENSE_KEY: ${{ secrets.DKIT_LICENSE_KEY }}
+        run: pnpm test:e2e:directus

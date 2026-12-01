@@ -6,6 +6,7 @@ import { loadRegistryIndex } from "./registry.js";
 import {
   listModuleUiOptions,
   mergeBlockIds,
+  pickDefaultSlotPrimary,
   resolveDefaultBlocksFromTemplates,
 } from "./templates.js";
 
@@ -55,5 +56,23 @@ describe("mergeBlockIds", () => {
   it("unions without duplicates", () => {
     assert.deepEqual(mergeBlockIds(["a", "b"], ["b", "c"]), ["a", "b", "c"]);
     assert.deepEqual(mergeBlockIds(undefined, ["x"]), ["x"]);
+  });
+});
+
+describe("pickDefaultSlotPrimary", () => {
+  it("prefers --template override over an existing primary", async () => {
+    const { index, root } = await loadRegistryIndex(registryRoot);
+    const picked = pickDefaultSlotPrimary(
+      "list",
+      ["blog-list", "blog-list-cards"],
+      {
+        existing: "blog-list",
+        templateOverrides: { list: "blog-list-cards" },
+        moduleId: "blog",
+        index,
+        registryRoot: root,
+      },
+    );
+    assert.equal(picked, "blog-list-cards");
   });
 });
