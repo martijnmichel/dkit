@@ -1,14 +1,45 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import type { DkitProjectConfig } from "@dkit/shared";
 
 const DEFAULT_REGISTRY_API = "https://dkit.run/api";
+/** Local `pnpm --filter @dkit/www dev` — debug licenses live in apps/www/data/. */
+const LOCAL_REGISTRY_API = "http://localhost:3000/api";
 
 export type DkitCredentials = {
   licenseKey?: string;
   registryApi?: string;
 };
+
+/** True when this CLI binary is from a dkit monorepo checkout (linked/shim). */
+export function isLocalMonorepoCli(): boolean {
+  const here = path.dirname(fileURLToPath(import.meta.url));
+  const roots = [
+    path.resolve(here, ".."), // packages/cli (dist/)
+    path.resolve(here, "../.."), // packages/cli (src/lib via tsx)
+    path.resolve(here, "../../.."),
+  ];
+  for (const root of roots) {
+    if (
+      fs.existsSync(path.join(root, "apps/www/package.json")) &&
+      fs.existsSync(path.join(root, "packages/cli/package.json"))
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function isProdRegistryApi(url: string): boolean {
+  try {
+    const host = new URL(url).hostname;
+    return host === "dkit.run" || host.endsWith(".dkit.run");
+  } catch {
+    return /dkit\.run/i.test(url);
+  }
+}
 
 export type VerifiedLicense = {
   email: string;
@@ -62,12 +93,21 @@ export function resolveLicenseKey(
 export function resolveRegistryApi(
   config?: Pick<DkitProjectConfig, "registryApi"> | null,
 ): string {
-  const raw =
-    process.env.DKIT_REGISTRY_API?.trim() ||
-    config?.registryApi?.trim() ||
-    readCredentials().registryApi?.trim() ||
-    DEFAULT_REGISTRY_API;
-  return raw.replace(/\/$/, "");
+  const fromEnv = process.env.DKIT_REGISTRY_API?.trim();
+  if (fromEnv) return fromEnv.replace(/\/$/, "");
+
+  const fromConfig = config?.registryApi?.trim();
+  if (fromConfig) return fromConfig.replace(/\/$/, "");
+
+  const stored = readCredentials().registryApi?.trim();
+  // Monorepo-linked CLI → local www (never prod registry / live Kurbo licenses).
+  if (isLocalMonorepoCli()) {
+    if (stored && !isProdRegistryApi(stored)) return stored.replace(/\/$/, "");
+    return LOCAL_REGISTRY_API;
+  }
+
+  if (stored) return stored.replace(/\/$/, "");
+  return DEFAULT_REGISTRY_API;
 }
 
 export const BUY_PAGE_BUILDER_URL =

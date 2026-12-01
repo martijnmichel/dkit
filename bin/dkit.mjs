@@ -18,7 +18,12 @@ if (!fs.existsSync(bin)) {
 
 const child = spawn(process.execPath, [bin, ...process.argv.slice(2)], {
   stdio: "inherit",
-  env: process.env,
+  env: {
+    ...process.env,
+    // Debug against local www unless explicitly overridden.
+    DKIT_REGISTRY_API:
+      process.env.DKIT_REGISTRY_API?.trim() || "http://localhost:3000/api",
+  },
 });
 child.on("exit", (code, signal) => {
   if (signal) process.kill(process.pid, signal);
