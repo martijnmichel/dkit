@@ -1,37 +1,43 @@
 import {
   dkitQueryFailed,
   getDirectus,
-  readItem,
   readItems,
 } from "@/lib/dkit/client";
 import { collections } from "@/lib/dkit/config";
 import { queryLimit, statusFilter } from "@/lib/dkit/helpers";
 import {
-  isUsableTranslation,
-  pickTranslation,
   requireLocaleTranslation,
   resolveLocale,
   translationsDeepFilter,
+  withLocale,
 } from "@/lib/dkit/i18n";
-import type { FaqItem, FaqItemTranslation, GetFaqItemsOptions } from "./types.multilocale";
+import type {
+  FaqItem,
+  FaqItemRow,
+  GetFaqItemsOptions,
+} from "./types.multilocale";
 
-export type { FaqItem, FaqItemTranslation, GetFaqItemsOptions } from "./types.multilocale";
+export type {
+  FaqItem,
+  FaqItemRow,
+  FaqItemTranslation,
+  GetFaqItemsOptions,
+} from "./types.multilocale";
 
-function flattenFaqItem(row: Record<string, unknown>, locale: string): FaqItem | null {
-  const trans = pickTranslation(
-    row.translations as FaqItemTranslation[] | undefined,
+function flattenFaqItem(row: FaqItemRow, locale: string): FaqItem | null {
+  return withLocale(
+    row,
     locale,
+    (r, t) => ({
+      id: r.id,
+      status: r.status,
+      sort: r.sort ?? null,
+      question: t.question,
+      answer: t.answer,
+      category: t.category ?? null,
+    }),
+    { required: ["question", "answer"] },
   );
-  if (!isUsableTranslation(trans, ["question", "answer"])) return null;
-
-  return {
-    id: row.id as string,
-    status: row.status as FaqItem["status"],
-    sort: (row.sort as number | null) ?? null,
-    question: trans!.question!,
-    answer: trans!.answer!,
-    category: trans?.category ?? null,
-  };
 }
 
 const FAQ_FIELDS = [
@@ -55,9 +61,7 @@ export async function getFaqItems(
   }
   const locale = await resolveLocale(options.locale);
   const status = statusFilter(options.status);
-  const and: Record<string, unknown>[] = [
-    requireLocaleTranslation(locale, ["question", "answer"]),
-  ];
+  const and: object[] = [requireLocaleTranslation(locale, ["question", "answer"])];
   if (status) and.unshift(status);
   if (options.category) {
     and.push({
@@ -80,7 +84,7 @@ export async function getFaqItems(
         ...(limit !== undefined ? { limit } : {}),
       }),
     );
-    return (rows as Record<string, unknown>[])
+    return (rows as FaqItemRow[])
       .map((r) => flattenFaqItem(r, locale))
       .filter((f): f is FaqItem => f != null);
   } catch (err) {
@@ -111,7 +115,7 @@ export async function getFaqItemById(
         limit: 1,
       }),
     );
-    const row = (rows as Record<string, unknown>[])[0];
+    const row = (rows as FaqItemRow[])[0];
     return row ? flattenFaqItem(row, locale) : null;
   } catch (err) {
     dkitQueryFailed(`getFaqItemById(${id}) failed`, err);

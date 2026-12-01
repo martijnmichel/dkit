@@ -1,3 +1,5 @@
+type DkitSortField<T extends string> = T | `-${T}`;
+
 export type NavMenuTranslation = {
   id: number;
   nav_menus_id?: string;
@@ -12,6 +14,24 @@ export type NavItemTranslation = {
   languages_code?: string | { code?: string };
   label: string;
   href: string;
+};
+
+export type NavMenuRow = {
+  id: string;
+  status: "published" | "draft" | "archived";
+  key: string;
+  translations?: NavMenuTranslation[] | null;
+};
+
+export type NavItemRow = {
+  id: string;
+  status: "published" | "draft" | "archived";
+  menu?: string | NavMenuRow | null;
+  parent?: string | NavItemRow | null;
+  open_in_new_tab?: boolean | null;
+  sort?: number | null;
+  children?: NavItemRow[];
+  translations?: NavItemTranslation[] | null;
 };
 
 export type NavMenu = {
@@ -42,19 +62,19 @@ export type NavMenuTree = {
 };
 
 export type GetNavMenusOptions = {
-  status?: string | null;
+  status?: NavMenu["status"] | null;
   limit?: number;
-  sort?: string[];
+  sort?: Array<DkitSortField<"key" | "id" | "status">>;
   locale?: string;
 };
 
 export type GetNavMenuByKeyOptions = {
-  status?: string | null;
+  status?: NavMenu["status"] | null;
   locale?: string;
 };
 
 export type GetNavItemsOptions = {
-  status?: string | null;
+  status?: NavItem["status"] | null;
   tree?: boolean;
   locale?: string;
 };

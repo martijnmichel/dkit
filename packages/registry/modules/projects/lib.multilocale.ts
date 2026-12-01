@@ -3,109 +3,196 @@ import {
   directusFileId,
   dkitQueryFailed,
   getDirectus,
-  readItem,
   readItems,
 } from "@/lib/dkit/client";
 import { collections } from "@/lib/dkit/config";
 import { queryLimit, statusFilter } from "@/lib/dkit/helpers";
 import {
-  isUsableTranslation,
-  pickTranslation,
   requireLocaleTranslation,
   resolveLocale,
   translationsDeepFilter,
+  withLocale,
 } from "@/lib/dkit/i18n";
-import type { DirectusFileRef, GetProjectBySlugOptions, GetProjectsOptions, Project, ProjectTranslation } from "./types.multilocale";
+import type {
+  DirectusFileRef,
+  GetProjectBySlugOptions,
+  GetProjectsOptions,
+  Project,
+  ProjectRow,
+} from "./types.multilocale";
 
-export type { DirectusFileRef, GetProjectBySlugOptions, GetProjectsOptions, Project, ProjectTranslation } from "./types.multilocale";
+export type {
+  DirectusFileRef,
+  GetProjectBySlugOptions,
+  GetProjectsOptions,
+  Project,
+  ProjectRow,
+  ProjectTranslation,
+} from "./types.multilocale";
 
-function flattenProject(row: Record<string, unknown>, locale: string): Project | null {
-  const trans = pickTranslation(row.translations as ProjectTranslation[] | undefined, locale);
-  if (!isUsableTranslation(trans)) return null;
-
-  return {
-    id: row.id as string,
-    status: row.status as Project["status"],
-    title: trans!.title!,
-    slug: trans!.slug!,
-    summary: trans?.summary ?? null,
-    body: trans?.body ?? null,
-    featured_image: row.featured_image as Project["featured_image"],
-    client: (row.client as string | null) ?? null,
-    location: trans?.location ?? null,
-    completed_on: (row.completed_on as string | null) ?? null,
-    sort: (row.sort as number | null) ?? null,
-  };
+function flattenProject(row: ProjectRow, locale: string): Project | null {
+  return withLocale(
+    row,
+    locale,
+    (r, t) => ({
+      id: r.id,
+      status: r.status,
+      title: t.title,
+      slug: t.slug,
+      summary: t.summary ?? null,
+      body: t.body ?? null,
+      featured_image: r.featured_image,
+      client: r.client ?? null,
+      location: t.location ?? null,
+      completed_on: r.completed_on ?? null,
+      sort: r.sort ?? null,
+    }),
+    { required: ["title", "slug"] },
+  );
 }
 
-const PROJECT_LIST_FIELDS = ["id", "status", "featured_image", "client", "completed_on", "sort", { translations: ["id", "languages_code", "title", "slug", "summary", "location"] }] as const;
-const PROJECT_DETAIL_FIELDS = ["id", "status", "featured_image", "client", "completed_on", "sort", { translations: ["id", "languages_code", "title", "slug", "summary", "location", "body"] }] as const;
+const PROJECT_LIST_FIELDS = [
+  "id",
+  "status",
+  "featured_image",
+  "client",
+  "completed_on",
+  "sort",
+  {
+    translations: [
+      "id",
+      "languages_code",
+      "title",
+      "slug",
+      "summary",
+      "location",
+    ],
+  },
+] as const;
+const PROJECT_DETAIL_FIELDS = [
+  "id",
+  "status",
+  "featured_image",
+  "client",
+  "completed_on",
+  "sort",
+  {
+    translations: [
+      "id",
+      "languages_code",
+      "title",
+      "slug",
+      "summary",
+      "location",
+      "body",
+    ],
+  },
+] as const;
 
 export function projectImageUrl(project: Project): string | null {
-  const id = directusFileId(project.featured_image as string | DirectusFileRef | null | undefined);
+  const id = directusFileId(
+    project.featured_image as string | DirectusFileRef | null | undefined,
+  );
   return id ? directusAssetUrl(id) : null;
 }
 
-export async function getProjects(options: GetProjectsOptions = {}): Promise<Project[]> {
-  const client = getDirectus(); if (!client) return [];
-  if (!collections.projects) { dkitQueryFailed('collections.projects missing — re-run `dkit add projects`'); return []; }
+export async function getProjects(
+  options: GetProjectsOptions = {},
+): Promise<Project[]> {
+  const client = getDirectus();
+  if (!client) return [];
+  if (!collections.projects) {
+    dkitQueryFailed("collections.projects missing — re-run `dkit add projects`");
+    return [];
+  }
   const locale = await resolveLocale(options.locale);
   const status = statusFilter(options.status);
-  const and: Record<string, unknown>[] = [requireLocaleTranslation(locale)];
+  const and: object[] = [requireLocaleTranslation(locale)];
   if (status) and.unshift(status);
   const limit = queryLimit(options.limit);
   try {
-    const rows = await client.request(readItems(collections.projects, {
-      filter: { _and: and },
-      deep: translationsDeepFilter(locale),
-      fields: [...PROJECT_LIST_FIELDS], sort: options.sort ?? ["sort", "-completed_on"],
-      ...(limit !== undefined ? { limit } : {}),
-    }));
-    return (rows as Record<string, unknown>[])
+    const rows = await client.request(
+      readItems(collections.projects, {
+        filter: { _and: and },
+        deep: translationsDeepFilter(locale),
+        fields: [...PROJECT_LIST_FIELDS],
+        sort: options.sort ?? ["sort", "-completed_on"],
+        ...(limit !== undefined ? { limit } : {}),
+      }),
+    );
+    return (rows as ProjectRow[])
       .map((r) => flattenProject(r, locale))
       .filter((p): p is Project => p != null);
-  } catch (err) { dkitQueryFailed(`getProjects failed`, err); return []; }
+  } catch (err) {
+    dkitQueryFailed(`getProjects failed`, err);
+    return [];
+  }
 }
 
-export async function getProjectBySlug(slug: string, options: GetProjectBySlugOptions = {}): Promise<Project | null> {
-  const client = getDirectus(); if (!client) return null;
-  if (!collections.projects) { dkitQueryFailed("collections.projects missing"); return null; }
+export async function getProjectBySlug(
+  slug: string,
+  options: GetProjectBySlugOptions = {},
+): Promise<Project | null> {
+  const client = getDirectus();
+  if (!client) return null;
+  if (!collections.projects) {
+    dkitQueryFailed("collections.projects missing");
+    return null;
+  }
   const locale = await resolveLocale(options.locale);
   const status = statusFilter(options.status);
-  const and: Record<string, unknown>[] = [{
-    translations: {
-      _and: [
-        { languages_code: { _eq: locale } },
-        { slug: { _eq: slug } },
-        { title: { _nempty: true } },
-      ],
+  const and: object[] = [
+    {
+      translations: {
+        _and: [
+          { languages_code: { _eq: locale } },
+          { slug: { _eq: slug } },
+          { title: { _nempty: true } },
+        ],
+      },
     },
-  }];
+  ];
   if (status) and.unshift(status);
   try {
-    const rows = await client.request(readItems(collections.projects, {
-      filter: { _and: and },
-      deep: translationsDeepFilter(locale),
-      fields: [...PROJECT_DETAIL_FIELDS],
-      limit: 1,
-    }));
-    const row = (rows as Record<string, unknown>[])[0]; return row ? flattenProject(row, locale) : null;
-  } catch (err) { dkitQueryFailed(`getProjectBySlug(${slug}) failed`, err); return null; }
+    const rows = await client.request(
+      readItems(collections.projects, {
+        filter: { _and: and },
+        deep: translationsDeepFilter(locale),
+        fields: [...PROJECT_DETAIL_FIELDS],
+        limit: 1,
+      }),
+    );
+    const row = (rows as ProjectRow[])[0];
+    return row ? flattenProject(row, locale) : null;
+  } catch (err) {
+    dkitQueryFailed(`getProjectBySlug(${slug}) failed`, err);
+    return null;
+  }
 }
 
-export async function getProjectById(id: string, options: GetProjectBySlugOptions = {}): Promise<Project | null> {
-  const client = getDirectus(); if (!client) return null; if (!collections.projects) return null;
+export async function getProjectById(
+  id: string,
+  options: GetProjectBySlugOptions = {},
+): Promise<Project | null> {
+  const client = getDirectus();
+  if (!client) return null;
+  if (!collections.projects) return null;
   const locale = await resolveLocale(options.locale);
   try {
-    const rows = await client.request(readItems(collections.projects, {
-      filter: {
-        _and: [{ id: { _eq: id } }, requireLocaleTranslation(locale)],
-      },
-      deep: translationsDeepFilter(locale),
-      fields: [...PROJECT_DETAIL_FIELDS],
-      limit: 1,
-    }));
-    const row = (rows as Record<string, unknown>[])[0];
-    return row ? flattenProject(row as Record<string, unknown>, locale) : null;
-  } catch (err) { dkitQueryFailed(`getProjectById(${id}) failed`, err); return null; }
+    const rows = await client.request(
+      readItems(collections.projects, {
+        filter: {
+          _and: [{ id: { _eq: id } }, requireLocaleTranslation(locale)],
+        },
+        deep: translationsDeepFilter(locale),
+        fields: [...PROJECT_DETAIL_FIELDS],
+        limit: 1,
+      }),
+    );
+    const row = (rows as ProjectRow[])[0];
+    return row ? flattenProject(row, locale) : null;
+  } catch (err) {
+    dkitQueryFailed(`getProjectById(${id}) failed`, err);
+    return null;
+  }
 }

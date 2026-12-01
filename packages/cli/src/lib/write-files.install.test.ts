@@ -107,7 +107,7 @@ describe("dkit add blog --ui-only (next-intl fixture)", () => {
     const blogLib = readText(root, "lib/dkit/blog.ts");
     assert.match(blogLib, /from "\.\/blog\.types"/);
     assert.match(blogLib, /@\/lib\/dkit\/i18n/);
-    assert.match(blogLib, /pickTranslation|resolveLocale/);
+    assert.match(blogLib, /withLocale|resolveLocale/);
     assert.match(blogLib, /getBlogPosts/);
 
     const locale = readText(root, "lib/dkit/locale.ts");

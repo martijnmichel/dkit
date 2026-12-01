@@ -1,3 +1,5 @@
+type DkitSortField<T extends string> = T | `-${T}`;
+
 /* ── Translation row type ── */
 
 export type FaqItemTranslation = {
@@ -7,6 +9,15 @@ export type FaqItemTranslation = {
   question: string;
   answer: string;
   category?: string | null;
+};
+
+/* ── Wire type ── */
+
+export type FaqItemRow = {
+  id: string;
+  status: "published" | "draft";
+  sort?: number | null;
+  translations?: FaqItemTranslation[] | null;
 };
 
 /* ── Public API type (flat) ── */
@@ -22,10 +33,10 @@ export type FaqItem = {
 
 export type GetFaqItemsOptions = {
   /** Directus status filter. Default `"published"`. Pass `null` to skip. */
-  status?: string | null;
+  status?: FaqItem["status"] | null;
   limit?: number;
   /** Filter by category label. */
   category?: string;
-  sort?: string[];
+  sort?: Array<DkitSortField<"sort" | "id" | "status">>;
   locale?: string;
 };

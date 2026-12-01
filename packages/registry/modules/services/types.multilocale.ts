@@ -1,3 +1,5 @@
+type DkitSortField<T extends string> = T | `-${T}`;
+
 export type DirectusFileRef = { id: string };
 
 export type ServiceTranslation = {
@@ -9,6 +11,14 @@ export type ServiceTranslation = {
   price_label?: string | null;
   summary?: string | null;
   body?: string | null;
+};
+
+export type ServiceRow = {
+  id: string;
+  status: "published" | "draft" | "archived";
+  image?: string | DirectusFileRef | null;
+  sort?: number | null;
+  translations?: ServiceTranslation[] | null;
 };
 
 export type Service = {
@@ -24,13 +34,13 @@ export type Service = {
 };
 
 export type GetServicesOptions = {
-  status?: string | null;
+  status?: Service["status"] | null;
   limit?: number;
-  sort?: string[];
+  sort?: Array<DkitSortField<"sort" | "id" | "status">>;
   locale?: string;
 };
 
 export type GetServiceBySlugOptions = {
-  status?: string | null;
+  status?: Service["status"] | null;
   locale?: string;
 };
