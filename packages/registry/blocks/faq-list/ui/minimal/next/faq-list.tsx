@@ -14,7 +14,6 @@ function groupByCategory(items: FaqItem[]): Map<string, FaqItem[]> {
   return map;
 }
 
-/** Minimal kit — semantic HTML + native details/summary (no Tailwind). */
 export async function FaqList() {
   const items = await getFaqItems();
 

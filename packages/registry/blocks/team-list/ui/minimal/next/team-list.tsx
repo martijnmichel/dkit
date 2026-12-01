@@ -1,7 +1,6 @@
 import { getTeamMembers, teamMemberPhotoUrl } from "@/lib/dkit/team";
 import { moduleHref } from "@/lib/dkit/paths";
 
-/** Minimal kit — stacked list (shared type primitives). */
 export async function TeamList() {
   const members = await getTeamMembers();
   const hrefById = Object.fromEntries(

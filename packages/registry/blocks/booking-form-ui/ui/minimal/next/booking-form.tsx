@@ -8,7 +8,6 @@ import {
 
 const initial: BookingFormState = { ok: false };
 
-/** Minimal kit — semantic form markup only. */
 export function BookingForm() {
   const [state, action, pending] = useActionState(submitBookingForm, initial);
 

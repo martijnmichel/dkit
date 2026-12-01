@@ -1,7 +1,6 @@
 import { getProjects, projectImageUrl } from "@/lib/dkit/projects";
 import { moduleHref } from "@/lib/dkit/paths";
 
-/** Styled with shadcn theme tokens — stacked list like blog-list. */
 export async function ProjectList() {
   const projects = await getProjects();
   const hrefById = Object.fromEntries(

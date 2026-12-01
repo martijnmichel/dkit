@@ -3,7 +3,6 @@ import { moduleHref } from "@/lib/dkit/paths";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-/** Uses your project's shadcn/ui components. */
 export async function TeamDetail({
   slug,
 }: {

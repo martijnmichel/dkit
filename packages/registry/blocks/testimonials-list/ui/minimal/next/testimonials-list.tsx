@@ -3,7 +3,6 @@ import {
   testimonialAvatarUrl,
 } from "@/lib/dkit/testimonials";
 
-/** Minimal kit — stacked list (shared type primitives). */
 export async function TestimonialsList() {
   const testimonials = await getTestimonials();
 

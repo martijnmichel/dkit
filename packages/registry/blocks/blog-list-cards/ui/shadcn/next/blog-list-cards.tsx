@@ -14,7 +14,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
-/** Uses your project's shadcn/ui components. */
 export async function BlogListCards() {
   const posts = await getBlogPosts();
   const hrefById = Object.fromEntries(

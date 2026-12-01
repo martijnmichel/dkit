@@ -6,7 +6,6 @@ import {
 } from "@/lib/dkit/blog";
 import { moduleHref } from "@/lib/dkit/paths";
 
-/** Styled with shadcn theme tokens — inherits your app theme (Next shadcn/ui). */
 export async function BlogList() {
   const posts = await getBlogPosts();
   const hrefById = Object.fromEntries(

@@ -1,7 +1,6 @@
 import { getProjects, projectImageUrl } from "@/lib/dkit/projects";
 import { moduleHref } from "@/lib/dkit/paths";
 
-/** Minimal kit — stacked list (shared type primitives). */
 export async function ProjectList() {
   const projects = await getProjects();
   const hrefById = Object.fromEntries(

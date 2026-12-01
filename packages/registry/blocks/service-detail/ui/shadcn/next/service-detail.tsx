@@ -4,7 +4,6 @@ import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-/** Uses your project's shadcn/ui components. */
 export async function ServiceDetail({
   slug,
 }: {

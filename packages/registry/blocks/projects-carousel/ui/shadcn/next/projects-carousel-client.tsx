@@ -18,7 +18,6 @@ export type ProjectSlide = {
   imageUrl?: string | null;
 };
 
-/** Full-bleed Embla carousel — one project per slide on the section bg. */
 export function ProjectsCarouselClient({
   slides,
 }: {

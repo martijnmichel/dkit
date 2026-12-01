@@ -17,7 +17,6 @@ export type TestimonialSlide = {
   avatarUrl?: string | null;
 };
 
-/** Full-bleed Embla carousel — quote on the section bg, one slide each. */
 export function TestimonialsCarouselClient({
   slides,
 }: {

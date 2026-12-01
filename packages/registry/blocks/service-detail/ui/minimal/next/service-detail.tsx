@@ -1,7 +1,6 @@
 import { getServiceBySlug, serviceImageUrl } from "@/lib/dkit/services";
 import { moduleHref } from "@/lib/dkit/paths";
 
-/** Minimal kit — semantic HTML + dkit-prose only. */
 export async function ServiceDetail({
   slug,
 }: {

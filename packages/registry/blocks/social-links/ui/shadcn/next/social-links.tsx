@@ -6,7 +6,6 @@ import {
   type SiteSocialLink,
 } from "@/lib/dkit/settings";
 
-/** Link row from site settings social_links (platform + href). */
 export async function SocialLinks({
   links: linksProp,
   className,

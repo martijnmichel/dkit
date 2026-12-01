@@ -8,7 +8,6 @@ import {
 
 const initial: ContactFormState = { ok: false };
 
-/** Minimal kit — semantic form markup only. */
 export function ContactForm() {
   const [state, action, pending] = useActionState(submitContactForm, initial);
 

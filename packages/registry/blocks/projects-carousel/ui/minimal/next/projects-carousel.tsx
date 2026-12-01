@@ -5,7 +5,6 @@ import {
   type ProjectSlide,
 } from "./projects-carousel-client";
 
-/** Minimal kit — CSS scroll-snap carousel with tiny prev/next JS. */
 export async function ProjectsCarousel() {
   const projects = await getProjects();
   const slides: ProjectSlide[] = await Promise.all(

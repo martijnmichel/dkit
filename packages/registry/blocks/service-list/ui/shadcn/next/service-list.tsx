@@ -2,7 +2,6 @@ import { getServices, serviceImageUrl } from "@/lib/dkit/services";
 import { moduleHref } from "@/lib/dkit/paths";
 import { Badge } from "@/components/ui/badge";
 
-/** Uses your project's shadcn/ui components. */
 export async function ServiceList() {
   const services = await getServices();
   const hrefById = Object.fromEntries(

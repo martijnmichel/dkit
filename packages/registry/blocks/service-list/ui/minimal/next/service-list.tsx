@@ -1,7 +1,6 @@
 import { getServices, serviceImageUrl } from "@/lib/dkit/services";
 import { moduleHref } from "@/lib/dkit/paths";
 
-/** Minimal kit — stacked list (shared type primitives). */
 export async function ServiceList() {
   const services = await getServices();
   const hrefById = Object.fromEntries(

@@ -6,7 +6,6 @@ import {
 } from "@/lib/dkit/blog";
 import { moduleHref } from "@/lib/dkit/paths";
 
-/** Minimal kit — plain HTML card grid (no Tailwind / shadcn). */
 export async function BlogListCards() {
   const posts = await getBlogPosts();
   const hrefById = Object.fromEntries(

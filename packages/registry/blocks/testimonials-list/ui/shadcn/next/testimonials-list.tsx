@@ -3,7 +3,6 @@ import {
   testimonialAvatarUrl,
 } from "@/lib/dkit/testimonials";
 
-/** Styled with shadcn theme tokens — stacked list like blog-list. */
 export async function TestimonialsList() {
   const testimonials = await getTestimonials();
 

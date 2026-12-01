@@ -9,7 +9,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
-/** Uses your project's shadcn/ui components. */
 export async function ProjectListCards() {
   const projects = await getProjects();
   const hrefById = Object.fromEntries(
