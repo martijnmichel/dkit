@@ -43,8 +43,11 @@ type DkitLicenseRow = {
 };
 
 function useCms(): boolean {
-  // Explicit LICENSE_STORE wins (tests / local file mode).
+  // Never write prod Kurbo from local `next dev`. JSON under data/licenses.json
+  // (or LICENSE_STORE) is the debug store. Production + token → cms.kurbo.dev.
   if (process.env.LICENSE_STORE?.trim()) return false;
+  if (process.env.NODE_ENV !== "production") return false;
+  if (process.env.DKIT_LICENSE_BACKEND?.trim() === "file") return false;
   return cmsConfigured();
 }
 
@@ -143,18 +146,13 @@ async function cmsFindByCustomer(
 async function cmsFindBySession(
   sessionId: string,
 ): Promise<LicenseRecord | null> {
-  const byLatest = await cmsRequest<DkitLicenseRow[]>(
+  // Directus json fields do not support `_contains` — match the latest
+  // session column only. Email / Stripe customer still catch upgrades.
+  const rows = await cmsRequest<DkitLicenseRow[]>(
     "GET",
     `/items/dkit_license?filter[stripe_session_id][_eq]=${encodeURIComponent(sessionId)}&limit=1`,
   );
-  if (byLatest[0]) return fromRow(byLatest[0]);
-
-  // JSON contains (best-effort); fall back to scanning recent rows if needed
-  const byJson = await cmsRequest<DkitLicenseRow[]>(
-    "GET",
-    `/items/dkit_license?filter[stripe_session_ids][_contains]=${encodeURIComponent(sessionId)}&limit=1`,
-  );
-  return byJson[0] ? fromRow(byJson[0]) : null;
+  return rows[0] ? fromRow(rows[0]) : null;
 }
 
 async function ensureCmsUser(email: string): Promise<string | null> {
