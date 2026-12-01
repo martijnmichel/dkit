@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { registryRoot } from "@/lib/registry";
+import { itemSourceRoot } from "@/lib/registry";
 
 export type SeedBundle = {
   files?: Array<{
@@ -11,12 +11,13 @@ export type SeedBundle = {
   items?: Record<string, Record<string, unknown>[]>;
 };
 
-/** Load module seed.json (dev: packages/registry, prod build: public/r). */
+/** Load module seed.json (free registry or premium submodule). */
 export function loadModuleSeed(moduleId: string): SeedBundle | null {
-  const root = registryRoot();
+  const dir = itemSourceRoot("modules", moduleId);
+  if (!dir) return null;
   const candidates = [
-    path.join(root, "modules", moduleId, "services", "seed.json"),
-    path.join(root, "modules", moduleId, "seed.json"),
+    path.join(dir, "services", "seed.json"),
+    path.join(dir, "seed.json"),
   ];
   for (const file of candidates) {
     if (!fs.existsSync(file)) continue;

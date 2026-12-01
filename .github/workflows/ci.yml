@@ -18,4 +18,5 @@ jobs:
       - run: pnpm --filter @dkit/shared build
       - run: pnpm --filter @dkit/schema build
       - run: pnpm --filter @kurbo/dkit build
+      - run: pnpm --filter @kurbo/dkit test
       - run: pnpm --filter @dkit/www build

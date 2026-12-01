@@ -12,6 +12,11 @@ export const SITE = {
   github: GITHUB,
   kurbo: "https://kurbo.dev",
   kurboQuote: "https://kurbo.dev/en/get-a-quote",
+  /** Premium registry + Stripe checkout API (separate from static www) */
+  registryApi:
+    process.env.NEXT_PUBLIC_DKIT_REGISTRY_API?.replace(/\/$/, "") ||
+    "https://api.dkit.run",
+  pageBuilderPriceUsd: 99,
   /** Issue template chooser */
   githubIssuesNew: `${GITHUB}/issues/new/choose`,
   githubFeatureRequest: `${GITHUB}/issues/new?template=02-feature.yml`,

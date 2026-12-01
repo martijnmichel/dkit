@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { registryRoot } from "@/lib/registry";
+import { itemSourceRoot, registryRoot } from "@/lib/registry";
 import type { PreviewFramework, PreviewUiKit } from "@/lib/preview-prefs";
 import { SANDPACK_THEME_CSS } from "@/lib/sandpack/theme-css";
 import { withSandpackIndexTheme } from "@/lib/sandpack/themes";
@@ -38,12 +38,10 @@ function resolveBlockShadcnComponents(
   sources: string[],
 ): string[] {
   const ids = new Set<string>();
-  const manifestPath = path.join(
-    registryRoot(),
-    "blocks",
-    blockId,
-    "module.json",
-  );
+  const blockDir = itemSourceRoot("blocks", blockId);
+  const manifestPath = blockDir
+    ? path.join(blockDir, "module.json")
+    : path.join(registryRoot(), "blocks", blockId, "module.json");
   if (fs.existsSync(manifestPath)) {
     try {
       const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8")) as {
@@ -277,15 +275,9 @@ function readUiFile(
   framework: "next" | "nuxt",
   fileName: string,
 ): string | null {
-  const abs = path.join(
-    registryRoot(),
-    "blocks",
-    blockId,
-    "ui",
-    kit,
-    framework,
-    fileName,
-  );
+  const blockDir = itemSourceRoot("blocks", blockId);
+  if (!blockDir) return null;
+  const abs = path.join(blockDir, "ui", kit, framework, fileName);
   if (!fs.existsSync(abs)) return null;
   return fs.readFileSync(abs, "utf8");
 }
@@ -538,14 +530,10 @@ export default function App() {
   /** Sibling files in the same ui dir (e.g. nav-header-client.tsx). */
   const siblingFiles: SandpackFiles = {};
   const siblingSources: string[] = [raw];
-  const uiDir = path.join(
-    registryRoot(),
-    "blocks",
-    blockId,
-    "ui",
-    kit,
-    "next",
-  );
+  const blockDir = itemSourceRoot("blocks", blockId);
+  const uiDir = blockDir
+    ? path.join(blockDir, "ui", kit, "next")
+    : path.join(registryRoot(), "blocks", blockId, "ui", kit, "next");
   if (fs.existsSync(uiDir)) {
     for (const name of fs.readdirSync(uiDir)) {
       if (name === meta.nextFile) continue;

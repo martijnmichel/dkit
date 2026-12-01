@@ -261,7 +261,7 @@ export function addCommand(): Command {
           for (const moduleId of plan.modules.length
             ? plan.modules
             : await modulesNeedingPathFromBlocks(plan.blocks, index, root)) {
-            const loaded = await loadItem(moduleId, config.registry, framework);
+            const loaded = await loadItem(moduleId, config.registry, framework, undefined, config);
             if (loaded.kind !== "module") continue;
 
             const moduleRouteBlocks = plan.blocks.filter((b) => {
@@ -386,6 +386,7 @@ export function addCommand(): Command {
               config.registry,
               framework,
               config.uiAdapter,
+              config,
             );
             if (loaded.kind !== "block") continue;
             pendingBlocks.push(loaded.item);
@@ -476,7 +477,7 @@ export function addCommand(): Command {
         let languagesEnsured = false;
 
         for (const moduleId of plan.modules) {
-          const loaded = await loadItem(moduleId, config.registry, framework);
+          const loaded = await loadItem(moduleId, config.registry, framework, undefined, config);
           if (loaded.kind !== "module") continue;
           const installedForCompanions = new Set([
             ...Object.keys(existingConfig?.modules ?? {}),
@@ -603,7 +604,7 @@ export function addCommand(): Command {
           for (const dep of be?.registryDependencies ?? []) {
             const depEntry = index.items.find((i) => i.id === dep);
             if (depEntry?.type === "dkit:module") {
-              const loaded = await loadItem(dep, config.registry, framework);
+              const loaded = await loadItem(dep, config.registry, framework, undefined, config);
               if (loaded.kind === "module") {
                 const depMod = resolveModuleArtifacts(loaded.item, config);
                 for (const c of depMod.resolvedCollections ??
@@ -734,6 +735,7 @@ export function addCommand(): Command {
                   config.registry,
                   framework,
                   config.uiAdapter,
+                  config,
                 );
                 if (loaded.kind === "block") routeBlocks.push(loaded.item);
               } catch {

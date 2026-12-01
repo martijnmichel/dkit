@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const src = path.resolve(here, "../../../packages/registry");
+const premiumSrc = path.resolve(here, "../../../packages/registry-premium");
 const dest = path.resolve(here, "../public/r");
 const previewDest = path.resolve(here, "../public/preview");
 const proseSrc = path.join(src, "shared", "prose.css");
@@ -29,9 +30,8 @@ function copyDir(from, to, { jsonOnly = false } = {}) {
   }
 }
 
-function syncPreviewAssets() {
-  fs.rmSync(previewDest, { recursive: true, force: true });
-  const modulesDir = path.join(src, "modules");
+function syncPreviewAssetsFrom(modulesDir) {
+  if (!fs.existsSync(modulesDir)) return;
   for (const name of fs.readdirSync(modulesDir)) {
     const assets = path.join(modulesDir, name, "services", "assets");
     if (!fs.existsSync(assets)) continue;
@@ -45,7 +45,11 @@ function syncPreviewAssets() {
 
 fs.rmSync(dest, { recursive: true, force: true });
 copyDir(src, dest, { jsonOnly: true });
-syncPreviewAssets();
+
+// Keep premium catalog stubs; do not copy premium source into public/r
+fs.rmSync(previewDest, { recursive: true, force: true });
+syncPreviewAssetsFrom(path.join(src, "modules"));
+syncPreviewAssetsFrom(path.join(premiumSrc, "modules"));
 
 if (fs.existsSync(proseSrc)) {
   fs.mkdirSync(path.dirname(proseDest), { recursive: true });

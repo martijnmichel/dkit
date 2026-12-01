@@ -10,7 +10,7 @@ import type {
   DirectusFileRef,
   GetPageBuilderPageBySlugOptions,
   GetPageBuilderPagesOptions,
-} from "../../../../packages/registry/modules/page-builder/types";
+} from "../../../../packages/registry-premium/modules/page-builder/types";
 
 export type {
   BlockCardGrid,
@@ -31,7 +31,7 @@ export type {
   GetPageBuilderPagesOptions,
   Page,
   PageBlock,
-} from "../../../../packages/registry/modules/page-builder/types";
+} from "../../../../packages/registry-premium/modules/page-builder/types";
 
 export function blockImageUrl(
   value: string | DirectusFileRef | null | undefined,

@@ -1,0 +1,15 @@
+{
+  "framework": "next",
+  "uiAdapter": "minimal",
+  "aliases": {
+    "components": "@/components/dkit",
+    "lib": "@/lib/dkit"
+  },
+  "tailwind": true,
+  "collectionPrefix": "dkit_",
+  "multilocale": false,
+  "defaultLocale": "en-US",
+  "localeAdapter": "none",
+  "collections": {},
+  "modules": {}
+}

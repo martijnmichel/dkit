@@ -55,6 +55,35 @@ export const ModuleMultilocaleSchema = z.object({
 });
 export type ModuleMultilocale = z.infer<typeof ModuleMultilocaleSchema>;
 
+/** Commercial gate for registry items (open-core). Omit or tier free = MIT/public. */
+export const AccessProductSchema = z.enum(["page-builder", "ui-pro"]);
+export type AccessProduct = z.infer<typeof AccessProductSchema>;
+
+export const ItemAccessSchema = z.object({
+  tier: z.enum(["free", "premium"]).default("free"),
+  /** Stripe/Kurbo product entitlement required when tier is premium */
+  product: AccessProductSchema.optional(),
+  /** One-time USD list price (catalog / www); informational */
+  priceUsd: z.number().positive().optional(),
+});
+export type ItemAccess = z.infer<typeof ItemAccessSchema>;
+
+export function isPremiumAccess(
+  access: ItemAccess | undefined | null,
+): boolean {
+  return access?.tier === "premium";
+}
+
+export function resolveItemAccess(
+  access: ItemAccess | undefined | null,
+): ItemAccess {
+  if (!access) return { tier: "free" };
+  if (access.tier === "premium" && !access.product) {
+    throw new Error("Premium registry items require access.product");
+  }
+  return access;
+}
+
 export const ModuleManifestSchema = z.object({
   $schema: z.string().optional(),
   type: z.literal("dkit:module"),
@@ -78,6 +107,8 @@ export const ModuleManifestSchema = z.object({
   defaultBasePath: z.string().optional(),
   /** Content / submission locale support when project `multilocale` is on */
   multilocale: ModuleMultilocaleSchema.optional(),
+  /** Open-core access; default free when omitted */
+  access: ItemAccessSchema.optional(),
 });
 
 export type ModuleManifest = z.infer<typeof ModuleManifestSchema>;
@@ -114,6 +145,8 @@ export const BlockManifestSchema = z.object({
    */
   route: BlockRouteSchema.optional(),
   layers: z.array(LayerSchema).default(["ui"]),
+  /** Open-core access; default free when omitted */
+  access: ItemAccessSchema.optional(),
 });
 
 export type BlockManifest = z.infer<typeof BlockManifestSchema>;
@@ -135,34 +168,43 @@ export const RegistryItemSchema = z.discriminatedUnion("type", [
 
 export type RegistryItem = z.infer<typeof RegistryItemSchema>;
 
+export const RegistryIndexItemSchema = z.object({
+  id: z.string(),
+  type: z.enum(["dkit:module", "dkit:block"]),
+  title: z.string(),
+  description: z.string(),
+  version: z.string(),
+  /**
+   * Relative path under the registry root. Empty/omitted for remote-only
+   * premium catalog stubs in the public index.
+   */
+  path: z.string().optional(),
+  /** When true, CLI fetches the item from the authenticated registry API */
+  remote: z.boolean().optional(),
+  access: ItemAccessSchema.optional(),
+  defaultBlocks: z.array(z.string()).optional(),
+  templates: z
+    .record(
+      z.object({
+        default: z.string(),
+        options: z.array(z.string()).optional(),
+      }),
+    )
+    .optional(),
+  registryDependencies: z.array(z.string()).optional(),
+  slot: z.string().optional(),
+  route: BlockRouteSchema.optional(),
+  uiKits: z.array(UiKitSchema).optional(),
+  frameworks: z.array(FrameworkSchema).optional(),
+});
+
+export type RegistryIndexItem = z.infer<typeof RegistryIndexItemSchema>;
+
 export const RegistryIndexSchema = z.object({
   name: z.string(),
   homepage: z.string().url().optional(),
   version: z.string().optional(),
-  items: z.array(
-    z.object({
-      id: z.string(),
-      type: z.enum(["dkit:module", "dkit:block"]),
-      title: z.string(),
-      description: z.string(),
-      version: z.string(),
-      path: z.string(),
-      defaultBlocks: z.array(z.string()).optional(),
-      templates: z
-        .record(
-          z.object({
-            default: z.string(),
-            options: z.array(z.string()).optional(),
-          }),
-        )
-        .optional(),
-      registryDependencies: z.array(z.string()).optional(),
-      slot: z.string().optional(),
-      route: BlockRouteSchema.optional(),
-      uiKits: z.array(UiKitSchema).optional(),
-      frameworks: z.array(FrameworkSchema).optional(),
-    }),
-  ),
+  items: z.array(RegistryIndexItemSchema),
 });
 
 export type RegistryIndex = z.infer<typeof RegistryIndexSchema>;

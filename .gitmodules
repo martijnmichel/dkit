@@ -1,0 +1,3 @@
+[submodule "packages/registry-premium"]
+	path = packages/registry-premium
+	url = https://github.com/martijnmichel/dkit-registry-premium.git

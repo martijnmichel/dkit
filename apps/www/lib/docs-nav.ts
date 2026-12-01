@@ -65,6 +65,12 @@ export const DOCS_GUIDES: DocsNavLink[] = [
     description: "Agent tooling for dkit",
     icon: "bot",
   },
+  {
+    href: "/docs/premium/",
+    title: "Premium modules",
+    description: "Open core + page-builder license",
+    icon: "library",
+  },
 ];
 
 export function docsNavSections(

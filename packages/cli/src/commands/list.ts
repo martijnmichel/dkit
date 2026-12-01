@@ -2,7 +2,7 @@ import { Command } from "commander";
 import pc from "picocolors";
 import fs from "node:fs";
 import path from "node:path";
-import { DkitProjectConfigSchema } from "@dkit/shared";
+import { DkitProjectConfigSchema, isPremiumAccess } from "@dkit/shared";
 import { findProjectRoot } from "../lib/paths.js";
 import { loadRegistryIndex } from "../lib/registry.js";
 import { readProjectConfig } from "../lib/write-files.js";
@@ -23,11 +23,20 @@ export function listCommand(): Command {
 
       console.log(pc.cyan("Modules"));
       for (const m of modules) {
+        const pro = isPremiumAccess(m.access)
+          ? pc.yellow(
+              m.access?.priceUsd != null
+                ? ` Pro $${m.access.priceUsd}`
+                : " Pro",
+            )
+          : "";
         console.log(
-          `  ${pc.green(m.id.padEnd(18))} ${m.description} ${pc.dim(`v${m.version}`)}`,
+          `  ${pc.green(m.id.padEnd(18))} ${m.description}${pro} ${pc.dim(`v${m.version}`)}`,
         );
-        const manifestPath = path.join(root, m.path, "module.json");
-        if (fs.existsSync(manifestPath)) {
+        const manifestPath = m.path
+          ? path.join(root, m.path, "module.json")
+          : "";
+        if (manifestPath && fs.existsSync(manifestPath)) {
           const manifest = JSON.parse(
             fs.readFileSync(manifestPath, "utf8"),
           ) as {
@@ -54,8 +63,9 @@ export function listCommand(): Command {
       console.log(pc.cyan("\nComponents / templates"));
       for (const b of blocks) {
         const slot = b.slot ? pc.dim(` [${b.slot}]`) : "";
+        const pro = isPremiumAccess(b.access) ? pc.yellow(" Pro") : "";
         console.log(
-          `  ${pc.green(b.id.padEnd(22))} ${b.description}${slot} ${pc.dim(`v${b.version}`)}`,
+          `  ${pc.green(b.id.padEnd(22))} ${b.description}${slot}${pro} ${pc.dim(`v${b.version}`)}`,
         );
       }
       console.log(

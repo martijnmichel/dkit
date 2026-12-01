@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { loadModuleSeed, type SeedBundle } from "@/lib/preview/seeds";
-import { registryRoot } from "@/lib/registry";
+import { itemSourceRoot } from "@/lib/registry";
 import { SITE } from "@/lib/seo";
 
 const MIME: Record<string, string> = {
@@ -37,12 +37,9 @@ export function buildSeedAssetMap(
   const map: Record<string, string> = {};
   if (!seed?.files?.length) return map;
 
-  const servicesDir = path.join(
-    registryRoot(),
-    "modules",
-    moduleId,
-    "services",
-  );
+  const moduleDir = itemSourceRoot("modules", moduleId);
+  if (!moduleDir) return map;
+  const servicesDir = path.join(moduleDir, "services");
   const site = previewAssetOrigin(opts.origin);
 
   for (const file of seed.files) {
@@ -576,14 +573,9 @@ export function getFaqItemById(id: string) {
 }
 
 function loadPageBuilderCompanionSeed(peer: string): SeedBundle | null {
-  const file = path.join(
-    registryRoot(),
-    "modules",
-    "page-builder",
-    "services",
-    "companions",
-    `${peer}.seed.json`,
-  );
+  const dir = itemSourceRoot("modules", "page-builder");
+  if (!dir) return null;
+  const file = path.join(dir, "services", "companions", `${peer}.seed.json`);
   if (!fs.existsSync(file)) return null;
   return JSON.parse(fs.readFileSync(file, "utf8")) as SeedBundle;
 }

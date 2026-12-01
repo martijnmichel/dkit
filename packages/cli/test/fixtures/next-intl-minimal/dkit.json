@@ -1,0 +1,16 @@
+{
+  "framework": "next",
+  "uiAdapter": "minimal",
+  "aliases": {
+    "components": "@/components/dkit",
+    "lib": "@/lib/dkit"
+  },
+  "tailwind": true,
+  "collectionPrefix": "ml_",
+  "multilocale": true,
+  "defaultLocale": "en-US",
+  "localeAdapter": "next-intl",
+  "localeFolder": "[locale]",
+  "collections": {},
+  "modules": {}
+}

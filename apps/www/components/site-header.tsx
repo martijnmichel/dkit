@@ -186,8 +186,9 @@ export function SiteFooter() {
               </li>
               <li>
                 <FooterLink href={`${SITE.github}/blob/main/LICENSE`} external>
-                  MIT License
+                  MIT (open core)
                 </FooterLink>
+                <FooterLink href="/docs/premium/">Premium</FooterLink>
               </li>
             </ul>
           </div>

@@ -40,6 +40,7 @@ export default function CliPage() {
         { id: "init", label: "init" },
         { id: "add", label: "add" },
         { id: "list", label: "list" },
+        { id: "login", label: "login" },
         { id: "doctor", label: "doctor" },
       ]}
     >
@@ -102,8 +103,24 @@ dkit add blog --dry-run`}</CodeBlock>
       </DocsSection>
 
       <DocsSection id="list" title="dkit list" icon={List}>
-        <p>Prints registry modules, slots, and components.</p>
+        <p>
+          Prints registry modules, slots, and components. Premium items show a
+          Pro badge.
+        </p>
         <CodeBlock>{`dkit list`}</CodeBlock>
+      </DocsSection>
+
+      <DocsSection id="login" title="dkit login" icon={Terminal}>
+        <p>
+          Saves a premium license key for private registry installs (
+          <a href="/docs/premium/">Premium modules</a>). Also accepts{" "}
+          <code className="font-mono">DKIT_LICENSE_KEY</code> /
+          <code className="font-mono">DKIT_REGISTRY_API</code>.
+        </p>
+        <CodeBlock>{`dkit login
+dkit login --key dkit_…
+dkit login --logout
+dkit add page-builder --seed`}</CodeBlock>
       </DocsSection>
 
       <DocsSection id="doctor" title="dkit doctor" icon={Stethoscope}>

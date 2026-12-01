@@ -7,7 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { getModuleIcon, getRegistry } from "@/lib/registry";
+import { getModuleIcon, getRegistry, isPremiumItem } from "@/lib/registry";
 import {
   breadcrumbJsonLd,
   pageMetadata,
@@ -75,10 +75,16 @@ export default function ModulesPage() {
                 <div className="flex items-center gap-2.5">
                   <DirectusIcon name={m.icon} size="md" className="text-primary" />
                   <CardTitle className="text-base">{m.title}</CardTitle>
+                  {isPremiumItem(m) ? (
+                    <Badge variant="secondary">Pro</Badge>
+                  ) : null}
                 </div>
                 <CardDescription>{m.description}</CardDescription>
                 <p className="pt-1 font-mono text-xs text-muted-foreground">
                   {m.id}
+                  {isPremiumItem(m) && m.access?.priceUsd != null
+                    ? ` · $${m.access.priceUsd}`
+                    : ""}
                 </p>
               </CardHeader>
             </Card>
@@ -104,7 +110,12 @@ export default function ModulesPage() {
                     />
                     <CardTitle className="text-base">{m.title}</CardTitle>
                   </div>
-                  <Badge variant="outline">v{m.version}</Badge>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    {isPremiumItem(m) ? (
+                      <Badge variant="secondary">Pro</Badge>
+                    ) : null}
+                    <Badge variant="outline">v{m.version}</Badge>
+                  </div>
                 </div>
                 <CardDescription>{m.description}</CardDescription>
                 <p className="pt-2 font-mono text-sm text-muted-foreground">

@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { getRegistry, registryRoot } from "@/lib/registry";
+import { getRegistry, itemSourceRoot } from "@/lib/registry";
 
 export type LibExportDoc = {
   name: string;
@@ -244,7 +244,9 @@ export function getModuleLibDoc(moduleId: string): ModuleLibDoc | null {
     (i) => i.type === "dkit:module" && i.id === moduleId,
   );
   if (!item) return null;
-  const libPath = path.join(registryRoot(), item.path, "lib.ts");
+  const dir = itemSourceRoot("modules", moduleId);
+  if (!dir) return null;
+  const libPath = path.join(dir, "lib.ts");
   if (!fs.existsSync(libPath)) return null;
   const source = fs.readFileSync(libPath, "utf8");
   return {

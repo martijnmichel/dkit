@@ -181,7 +181,12 @@
       "title": "Dynamic Page Builder",
       "description": "Composable pages with M2A blocks — hero, rich text, CTA, FAQ, card grid, carousel; featured blog and contact unlock with peers",
       "version": "0.2.0",
-      "path": "modules/page-builder",
+      "remote": true,
+      "access": {
+        "tier": "premium",
+        "product": "page-builder",
+        "priceUsd": 99
+      },
       "defaultBlocks": [
         "page-renderer"
       ]
@@ -192,7 +197,12 @@
       "title": "Page renderer",
       "description": "Renders composed page-builder blocks for Next.js (shadcn + minimal)",
       "version": "0.2.0",
-      "path": "blocks/page-renderer",
+      "remote": true,
+      "access": {
+        "tier": "premium",
+        "product": "page-builder",
+        "priceUsd": 99
+      },
       "registryDependencies": [
         "page-builder"
       ],

@@ -15,6 +15,10 @@ import {
 } from "@dkit/shared";
 import { getBundledRegistryRoot } from "./paths.js";
 import {
+  needsPremiumFetch,
+  resolvePremiumItemDir,
+} from "./premium-fetch.js";
+import {
   resolveDefaultBlocksFromTemplates,
   type TemplateOverrides,
 } from "./templates.js";
@@ -74,6 +78,7 @@ export async function loadItem(
   registryUrlOrPath?: string,
   framework: Framework = "next",
   preferredUiKit?: UiKit,
+  projectConfig?: DkitProjectConfig | null,
 ): Promise<
   | { kind: "module"; item: LoadedModule }
   | { kind: "block"; item: LoadedBlock }
@@ -86,13 +91,19 @@ export async function loadItem(
     );
   }
 
-  if (remote) {
+  let dir: string;
+  if (needsPremiumFetch(entry)) {
+    dir = await resolvePremiumItemDir(entry, projectConfig);
+  } else if (remote) {
     throw new Error(
-      "Remote registry file fetch is not fully wired yet for this MVP build — use the bundled packages/registry (default).",
+      `Remote free registry fetch is not supported for "${id}" yet — use the bundled registry.`,
     );
+  } else if (!entry.path) {
+    throw new Error(`Registry item "${id}" has no path`);
+  } else {
+    dir = path.join(root, entry.path);
   }
 
-  const dir = path.join(root, entry.path);
   if (entry.type === "dkit:module") {
     return { kind: "module", item: loadModuleDir(dir) };
   }
@@ -284,7 +295,10 @@ export function resolveInstallPlan(
   const blocks = new Set<string>();
 
   if (entry.type === "dkit:module") {
-    if (!opts.uiOnly) modules.add(entry.id);
+    // Always include the module itself so --ui-only still writes lib/types
+    // while skipSchema in `add` omits Directus. Block-only --ui-only still
+    // skips registryDependencies modules below (refresh UI without re-lib).
+    modules.add(entry.id);
     if (!opts.schemaOnly) {
       const names = resolveDefaultBlocksFromTemplates(
         entry.id,

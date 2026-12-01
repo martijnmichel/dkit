@@ -7,9 +7,17 @@ npx @kurbo/dkit init
 npx @kurbo/dkit add blog --seed
 ```
 
-Docs: [dkit.run](https://dkit.run) · Privacy: [dkit.run/privacy](https://dkit.run/privacy/)
+Premium modules (e.g. page-builder):
+
+```bash
+dkit login
+dkit add page-builder --seed
+```
+
+Docs: [dkit.run](https://dkit.run) · Premium: [dkit.run/docs/premium](https://dkit.run/docs/premium/) · Privacy: [dkit.run/privacy](https://dkit.run/privacy/)
 
 **Frameworks:** Next.js is supported. Nuxt is not offered in this release.
+**License:** MIT open core; some modules are commercial (private registry).
 
 ## Telemetry
 

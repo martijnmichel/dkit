@@ -6,13 +6,21 @@ import {
 } from "@/lib/directus-icons";
 import type { RestSchemaDoc } from "@/lib/schema-docs";
 
+export type ItemAccess = {
+  tier?: "free" | "premium";
+  product?: string;
+  priceUsd?: number;
+};
+
 export type RegistryItem = {
   id: string;
   type: "dkit:module" | "dkit:block";
   title: string;
   description: string;
   version: string;
-  path: string;
+  path?: string;
+  remote?: boolean;
+  access?: ItemAccess;
   defaultBlocks?: string[];
   registryDependencies?: string[];
   slot?: string;
@@ -38,6 +46,35 @@ export function registryRoot(): string {
   return candidates[0]!;
 }
 
+export function premiumRegistryRoot(): string | null {
+  const candidates = [
+    path.join(process.cwd(), "../../packages/registry-premium"),
+    path.join(process.cwd(), "packages/registry-premium"),
+  ];
+  for (const c of candidates) {
+    if (fs.existsSync(path.join(c, "registry.premium.json"))) return c;
+  }
+  return null;
+}
+
+/** Resolve `modules/<id>` or `blocks/<id>` from free or premium registry trees. */
+export function itemSourceRoot(
+  kind: "modules" | "blocks",
+  id: string,
+): string | null {
+  const free = path.join(registryRoot(), kind, id);
+  if (fs.existsSync(path.join(free, "module.json"))) return free;
+  const prem = premiumRegistryRoot();
+  if (!prem) return null;
+  const paid = path.join(prem, kind, id);
+  if (fs.existsSync(path.join(paid, "module.json"))) return paid;
+  return null;
+}
+
+export function isPremiumItem(item: RegistryItem | undefined | null): boolean {
+  return item?.access?.tier === "premium" || item?.remote === true;
+}
+
 export function getBlocksForModule(moduleId: string): RegistryItem[] {
   return getRegistry().items.filter(
     (i) =>
@@ -53,13 +90,55 @@ export function getRegistry(): RegistryIndex {
   ) as RegistryIndex;
 }
 
+function resolveItemDir(item: RegistryItem): string | null {
+  if (item.path) {
+    const free = path.join(registryRoot(), item.path);
+    if (fs.existsSync(path.join(free, "module.json"))) return free;
+  }
+
+  const prem = premiumRegistryRoot();
+  if (!prem) return null;
+
+  const premiumIndex = JSON.parse(
+    fs.readFileSync(path.join(prem, "registry.premium.json"), "utf8"),
+  ) as RegistryIndex;
+  const premiumItem = premiumIndex.items.find((i) => i.id === item.id);
+  if (premiumItem?.path) {
+    const dir = path.join(prem, premiumItem.path);
+    if (fs.existsSync(path.join(dir, "module.json"))) return dir;
+  }
+
+  for (const kind of ["modules", "blocks"] as const) {
+    const dir = path.join(prem, kind, item.id);
+    if (fs.existsSync(path.join(dir, "module.json"))) return dir;
+  }
+  return null;
+}
+
 export function getModuleMeta(id: string) {
-  const root = registryRoot();
   const index = getRegistry();
   const item = index.items.find((i) => i.id === id);
   if (!item) return null;
 
-  const dir = path.join(root, item.path);
+  const dir = resolveItemDir(item);
+  if (!dir) {
+    return {
+      item,
+      manifest: {
+        id: item.id,
+        title: item.title,
+        description: item.description,
+        version: item.version,
+        access: item.access,
+      } as Record<string, unknown>,
+      schema: undefined,
+      access: undefined,
+      flows: undefined,
+      seed: undefined,
+      sourceMissing: true as const,
+    };
+  }
+
   const manifest = JSON.parse(
     fs.readFileSync(path.join(dir, "module.json"), "utf8"),
   ) as Record<string, unknown>;
@@ -81,7 +160,15 @@ export function getModuleMeta(id: string) {
   if (fs.existsSync(seedPath))
     seed = JSON.parse(fs.readFileSync(seedPath, "utf8"));
 
-  return { item, manifest, schema, access, flows, seed };
+  return {
+    item,
+    manifest,
+    schema,
+    access,
+    flows,
+    seed,
+    sourceMissing: false as const,
+  };
 }
 
 /**

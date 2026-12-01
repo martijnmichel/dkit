@@ -41,9 +41,12 @@ function readModuleTemplateManifest(
   const entry = index.items.find((i) => i.id === moduleId);
   if (!entry || entry.type !== "dkit:module") return null;
 
-  const manifestPath = path.join(registryRoot, entry.path, "module.json");
   let templates = entry.templates;
   let defaultBlocks = entry.defaultBlocks;
+  if (!entry.path) {
+    return { templates, defaultBlocks };
+  }
+  const manifestPath = path.join(registryRoot, entry.path, "module.json");
   if (fs.existsSync(manifestPath)) {
     const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8")) as {
       templates?: Record<string, { default: string; options?: string[] }>;

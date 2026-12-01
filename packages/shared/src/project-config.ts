@@ -42,6 +42,13 @@ export const DkitProjectConfigSchema = z.object({
     })
     .default({}),
   registry: z.string().url().optional(),
+  /**
+   * License key for premium registry items (`dkit login`).
+   * Prefer env `DKIT_LICENSE_KEY` in CI; do not commit secrets.
+   */
+  licenseKey: z.string().min(1).optional(),
+  /** Authenticated premium registry API base (default https://api.dkit.run) */
+  registryApi: z.string().url().optional(),
   tailwind: z.boolean().default(true),
   /**
    * Prepended to every collection name on install.
