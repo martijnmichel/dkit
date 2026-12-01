@@ -64,13 +64,15 @@ Monorepo for the CLI, registry, MCP server, and [dkit.run](https://dkit.run) doc
 
 ```bash
 pnpm install
-pnpm dkit:link          # build + pnpm link --global → `dkit` on PATH
+pnpm dkit:link          # build + ~/.local/bin/dkit → monorepo CLI (npx stays published)
 dkit --help
 dkit init               # prompts for URL + token (flags only prefill)
 dkit init --yes --url … --token …   # CI / non-interactive
 
-# without global link:
+# or without PATH shim:
 pnpm dkit --help
+# published package (prod registry):
+npx @kurbo/dkit --help
 ```
 
 Stack: **Commander** (commands/flags) + **@clack/prompts** (interactive questions).

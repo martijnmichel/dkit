@@ -25,7 +25,8 @@ if (run("pnpm", ["--filter", "@dkit/schema", "build"]) !== 0) process.exit(1);
 if (run("pnpm", ["--filter", "@kurbo/dkit", "build"]) !== 0) process.exit(1);
 fs.chmodSync(bin, 0o755);
 
-// Prefer a user-local symlink that doesn't need pnpm global setup
+// User-local PATH shim only — do NOT npm/pnpm link --global.
+// A global link hijacks `npx @kurbo/dkit` and points it at this checkout.
 const localBinDir = path.join(os.homedir(), ".local", "bin");
 const localBin = path.join(localBinDir, "dkit");
 fs.mkdirSync(localBinDir, { recursive: true });
@@ -55,29 +56,20 @@ Then:  source ~/.zshrc
   console.log("✓ ~/.local/bin is on PATH");
 }
 
-// Also try pnpm/npm global link when available (nice for upgrades)
-const pnpmLink = run("pnpm", ["link", "--global"], cliDir, { silent: true });
-if (pnpmLink !== 0) {
-  const npmLink = run("npm", ["link"], cliDir, { silent: true });
-  if (npmLink === 0) {
-    console.log("→ Also linked via npm link");
-  } else {
-    console.log(
-      "→ Skipped pnpm/npm global link (optional). Local symlink is enough.",
-    );
-  }
-} else {
-  console.log("→ Also linked via pnpm link --global");
+// Drop any leftover global link so published npx stays clean.
+for (const [cmd, args] of [
+  ["npm", ["unlink", "-g", "@kurbo/dkit"]],
+  ["pnpm", ["unlink", "--global", "@kurbo/dkit"]],
+]) {
+  run(cmd, args, cliDir, { silent: true });
 }
+console.log("→ Cleared global npm/pnpm @kurbo/dkit link (npx stays published)");
 
 console.log(`
-✓ Done. Run:
+✓ Done.
 
-  dkit --help
-  dkit init
+  dkit …                 local monorepo CLI → http://localhost:3000/api
+  npx @kurbo/dkit …      published CLI → https://dkit.run/api
 
-Debug (local www on :3000): monorepo-linked dkit defaults to
-http://localhost:3000/api — not dkit.run. Start www, then:
-
-  dkit login --key <local-key>
+Debug: start www, then  dkit login --key <local-key>
 `);
