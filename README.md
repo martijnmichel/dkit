@@ -114,9 +114,11 @@ Dockerfile: `apps/www/Dockerfile` (build context = repo root).
 ### Local Directus
 
 ```bash
-pnpm directus:up      # http://localhost:8010 (v11 profile → :8011)
+pnpm directus:up       # Directus 12 → http://localhost:8010
+pnpm directus:up:all   # + Directus 11 profile → :8011
 # admin@example.com / dkit-admin
-pnpm directus:reset   # wipe volumes + restart
+pnpm directus:reset    # wipe volumes + restart (12)
+pnpm directus:reset:all
 ```
 
 Create a **static admin token** in Directus (User → Token), then in a Next.js app:
@@ -146,11 +148,13 @@ pnpm example:next-intl:dev
 
 `directus:reset` wipes the Directus DB volumes for a clean schema re-apply.
 
-CLI Directus e2e (wipe → bootstrap static token → `init` / `add` / re-add):
+CLI Directus e2e (wipe → bootstrap static token → `init` / `add` / re-add on **12 and 11**):
 
 ```bash
-pnpm test:e2e:directus
-# keep existing DB: DKIT_E2E_SKIP_RESET=1 pnpm test:e2e:directus
+pnpm test:e2e:directus          # both majors
+pnpm test:e2e:directus:12       # Directus 12 only (:8010)
+pnpm test:e2e:directus:11       # Directus 11 only (:8011)
+# keep existing DBs: DKIT_E2E_SKIP_RESET=1 pnpm test:e2e:directus
 ```
 
 Unit/file-writer tests stay offline (`pnpm --filter @kurbo/dkit test`).

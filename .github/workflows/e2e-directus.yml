@@ -14,7 +14,11 @@ on:
 jobs:
   directus-e2e:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        directus_major: ["12", "11"]
     steps:
       - uses: actions/checkout@v5
         with:
@@ -27,9 +31,9 @@ jobs:
       - run: pnpm install
       - run: pnpm --filter @dkit/shared build
       - run: pnpm --filter @dkit/schema build
-      - name: Directus e2e (reset + install/update)
+      - name: Directus ${{ matrix.directus_major }} e2e
         env:
-          # Local submodule for page-builder; license optional for API fallback
+          DKIT_E2E_DIRECTUS_VERSIONS: ${{ matrix.directus_major }}
           DKIT_ALLOW_LOCAL_PREMIUM: "1"
           DKIT_LICENSE_KEY: ${{ secrets.DKIT_LICENSE_KEY }}
         run: pnpm test:e2e:directus

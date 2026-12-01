@@ -3,6 +3,8 @@ services:
     image: postgres:16-alpine
     volumes:
       - directus_pg:/var/lib/postgresql/data
+      # Creates `directus11` for the v11 profile (runs only on fresh volume).
+      - ./init-databases.sql:/docker-entrypoint-initdb.d/01-databases.sql:ro
     environment:
       POSTGRES_USER: directus
       POSTGRES_PASSWORD: directus
