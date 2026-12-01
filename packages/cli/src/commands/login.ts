@@ -5,7 +5,6 @@ import {
   BUY_PAGE_BUILDER_URL,
   clearCredentials,
   credentialsPath,
-  readCredentials,
   resolveRegistryApi,
   verifyLicenseKey,
   writeCredentials,
@@ -46,10 +45,7 @@ export function loginCommand(): Command {
       }
 
       const registryApi =
-        opts.registryApi?.trim() ||
-        process.env.DKIT_REGISTRY_API?.trim() ||
-        readCredentials().registryApi ||
-        resolveRegistryApi();
+        opts.registryApi?.trim() || resolveRegistryApi();
 
       try {
         const me = await verifyLicenseKey(key, registryApi);
@@ -58,13 +54,14 @@ export function loginCommand(): Command {
             me.products.length ? ` · ${me.products.join(", ")}` : ""
           }`,
         );
+        p.log.info(`Registry ${registryApi}`);
       } catch (e) {
         p.cancel(e instanceof Error ? e.message : String(e));
         process.exit(1);
       }
 
-      writeCredentials({ licenseKey: key, registryApi });
-      p.log.info(`Saved ${credentialsPath()}`);
+      writeCredentials({ licenseKey: key });
+      p.log.info(`Saved ${credentialsPath()} (key only)`);
       p.log.info(`Buy / manage: ${BUY_PAGE_BUILDER_URL}`);
       p.outro("Ready — try: dkit add page-builder");
     });
