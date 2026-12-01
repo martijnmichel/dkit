@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { loadModuleSeed, type SeedBundle } from "@/lib/preview/seeds";
-import { itemSourceRoot } from "@/lib/registry";
+import { itemSourceRoot, registryRoot } from "@/lib/registry";
 import { SITE } from "@/lib/seo";
 
 const MIME: Record<string, string> = {
@@ -270,6 +270,32 @@ export function getBlogPosts(options: { status?: string | null; limit?: number; 
   if (options.limit != null) rows = rows.slice(0, options.limit);
   return rows;
 }
+export function getBlogPostsPage(options: {
+  status?: string | null;
+  limit?: number;
+  page?: number;
+  category?: string;
+} = {}) {
+  const page = Math.max(1, options.page ?? 1);
+  const limit = Math.max(1, options.limit ?? 12);
+  const all = getBlogPosts({ status: options.status, category: options.category });
+  const total = all.length;
+  const start = (page - 1) * limit;
+  return {
+    data: all.slice(start, start + limit),
+    pagination: {
+      page,
+      limit,
+      total,
+      hasMore: page * limit < total,
+    },
+  };
+}
+export type BlogPost = any;
+export type Paginated<T> = {
+  data: T[];
+  pagination: { page: number; limit: number; total: number; hasMore: boolean };
+};
 export function getBlogPostBySlug(slug: string, options: { status?: string | null } = {}) {
   const status = options.status === null ? null : (options.status ?? "published");
   const row = (SEED.items?.posts ?? []).find((r: any) => {
@@ -396,6 +422,32 @@ export function getProjects(options: { status?: string | null; limit?: number } 
   return list;
 }
 
+export function getProjectsPage(options: {
+  status?: string | null;
+  limit?: number;
+  page?: number;
+} = {}) {
+  const page = Math.max(1, options.page ?? 1);
+  const limit = Math.max(1, options.limit ?? 12);
+  const all = getProjects({ status: options.status });
+  const total = all.length;
+  const start = (page - 1) * limit;
+  return {
+    data: all.slice(start, start + limit),
+    pagination: {
+      page,
+      limit,
+      total,
+      hasMore: page * limit < total,
+    },
+  };
+}
+export type Project = any;
+export type Paginated<T> = {
+  data: T[];
+  pagination: { page: number; limit: number; total: number; hasMore: boolean };
+};
+
 export function getProjectBySlug(slug: string, options: { status?: string | null } = {}) {
   const status = options.status === null ? null : (options.status ?? "published");
   return rows().find((r) => {
@@ -436,6 +488,32 @@ export function getServices(options: { status?: string | null; limit?: number } 
   if (options.limit != null) list = list.slice(0, options.limit);
   return list;
 }
+
+export function getServicesPage(options: {
+  status?: string | null;
+  limit?: number;
+  page?: number;
+} = {}) {
+  const page = Math.max(1, options.page ?? 1);
+  const limit = Math.max(1, options.limit ?? 12);
+  const all = getServices({ status: options.status });
+  const total = all.length;
+  const start = (page - 1) * limit;
+  return {
+    data: all.slice(start, start + limit),
+    pagination: {
+      page,
+      limit,
+      total,
+      hasMore: page * limit < total,
+    },
+  };
+}
+export type Service = any;
+export type Paginated<T> = {
+  data: T[];
+  pagination: { page: number; limit: number; total: number; hasMore: boolean };
+};
 
 export function getServiceBySlug(slug: string, options: { status?: string | null } = {}) {
   const status = options.status === null ? null : (options.status ?? "published");
@@ -853,6 +931,37 @@ export function getNavItems(key: string, options: { status?: string | null; tree
   }
   return tree.items;
 }
+`;
+}
+
+export function buildHelpersMockSource(): string {
+  const file = path.join(registryRoot(), "shared", "helpers.ts");
+  if (fs.existsSync(file)) return fs.readFileSync(file, "utf8");
+  return `export const DEFAULT_PAGE_SIZE = 12;
+export type Pagination = { page: number; limit: number; total: number; hasMore: boolean };
+export type Paginated<T> = { data: T[]; pagination: Pagination };
+export function toPaginated(data, page, limit, total) {
+  const safePage = Math.max(1, page);
+  const safeLimit = Math.max(1, limit);
+  const safeTotal = Math.max(0, total);
+  return {
+    data,
+    pagination: {
+      page: safePage,
+      limit: safeLimit,
+      total: safeTotal,
+      hasMore: safePage * safeLimit < safeTotal,
+    },
+  };
+}
+export function statusFilter(status, fallback = "published") {
+  if (status === null) return undefined;
+  return { status: { _eq: status ?? fallback } };
+}
+export function queryLimit(limit) {
+  return typeof limit === "number" && Number.isFinite(limit) ? limit : undefined;
+}
+export function aggregateCount() { return 0; }
 `;
 }
 

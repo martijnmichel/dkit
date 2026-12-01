@@ -16,6 +16,7 @@ import {
   buildConfigMockSource,
   buildContactMockSource,
   buildFaqMockSource,
+  buildHelpersMockSource,
   buildNavigationMockSource,
   buildPageBuilderMockSource,
   buildPageBuilderPeersMockSource,
@@ -105,6 +106,18 @@ const BLOCK_META: Record<
     nuxtFile: "BlogListCards.vue",
     exportName: "BlogListCards",
   },
+  "blog-infinite-list": {
+    module: "blog",
+    uiKits: ["shadcn", "minimal"],
+    nextFile: "blog-infinite-list.tsx",
+    exportName: "BlogInfiniteList",
+  },
+  "blog-infinite-list-cards": {
+    module: "blog",
+    uiKits: ["shadcn", "minimal"],
+    nextFile: "blog-infinite-list-cards.tsx",
+    exportName: "BlogInfiniteListCards",
+  },
   "blog-detail": {
     module: "blog",
     uiKits: ["shadcn", "minimal"],
@@ -186,6 +199,18 @@ const BLOCK_META: Record<
     nextFile: "project-list-cards.tsx",
     exportName: "ProjectListCards",
   },
+  "project-infinite-list": {
+    module: "projects",
+    uiKits: ["shadcn", "minimal"],
+    nextFile: "project-infinite-list.tsx",
+    exportName: "ProjectInfiniteList",
+  },
+  "project-infinite-list-cards": {
+    module: "projects",
+    uiKits: ["shadcn", "minimal"],
+    nextFile: "project-infinite-list-cards.tsx",
+    exportName: "ProjectInfiniteListCards",
+  },
   "projects-carousel": {
     module: "projects",
     uiKits: ["shadcn", "minimal"],
@@ -210,6 +235,18 @@ const BLOCK_META: Record<
     uiKits: ["shadcn", "minimal"],
     nextFile: "service-list-cards.tsx",
     exportName: "ServiceListCards",
+  },
+  "service-infinite-list": {
+    module: "services",
+    uiKits: ["shadcn", "minimal"],
+    nextFile: "service-infinite-list.tsx",
+    exportName: "ServiceInfiniteList",
+  },
+  "service-infinite-list-cards": {
+    module: "services",
+    uiKits: ["shadcn", "minimal"],
+    nextFile: "service-infinite-list-cards.tsx",
+    exportName: "ServiceInfiniteListCards",
   },
   "service-detail": {
     module: "services",
@@ -312,6 +349,7 @@ function sharedLibFiles(
       buildSeedAssetMap(moduleId, assetOpts),
     ),
     [`${prefix}/dkit/config.ts`]: buildConfigMockSource(),
+    [`${prefix}/dkit/helpers.ts`]: buildHelpersMockSource(),
     [`${prefix}/dkit/paths.ts`]: buildPathsMockSource(),
   };
   if (moduleId === "blog") {
@@ -543,6 +581,20 @@ export default function App() {
       const source = fs.readFileSync(abs, "utf8");
       siblingSources.push(source);
       const dest = `/components/${name}`;
+      siblingFiles[dest] = rewriteImports(source, dest, { baseUi });
+    }
+  }
+
+  /** Shared InfiniteList shell used by *-infinite-list blocks. */
+  const needsInfiniteList = [raw, ...siblingSources].some((s) =>
+    /@\/components\/dkit\/infinite-list/.test(s),
+  );
+  if (needsInfiniteList) {
+    const infinitePath = path.join(registryRoot(), "shared", "infinite-list.tsx");
+    if (fs.existsSync(infinitePath)) {
+      const source = fs.readFileSync(infinitePath, "utf8");
+      const dest = "/components/dkit/infinite-list.tsx";
+      siblingSources.push(source);
       siblingFiles[dest] = rewriteImports(source, dest, { baseUi });
     }
   }
