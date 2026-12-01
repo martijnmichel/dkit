@@ -243,7 +243,7 @@ export async function getBlogPosts(
   }
   const locale = await resolveLocale(options.locale);
   const status = statusFilter(options.status);
-  const and: object[] = [requireLocaleTranslation(locale)];
+  const and = [requireLocaleTranslation(locale)];
   if (status) and.unshift(status);
   if (options.category) {
     and.push({
@@ -259,11 +259,12 @@ export async function getBlogPosts(
       },
     });
   }
+  const filter = { _and: and };
   const limit = queryLimit(options.limit);
   try {
     const rows = await client.request(
       readItems(collections.posts, {
-        filter: { _and: and },
+        filter,
         deep: translationsDeepFilter(locale),
         fields: [...POST_LIST_FIELDS],
         sort: options.sort ?? ["-published_at"],
@@ -294,22 +295,20 @@ export async function getBlogPostBySlug(
   }
   const locale = await resolveLocale(options.locale);
   const status = statusFilter(options.status);
-  const and: object[] = [
-    {
-      translations: {
-        _and: [
-          { languages_code: { _eq: locale } },
-          { slug: { _eq: slug } },
-          { title: { _nempty: true } },
-        ],
-      },
+  const bySlug = {
+    translations: {
+      _and: [
+        { languages_code: { _eq: locale } },
+        { slug: { _eq: slug } },
+        { title: { _nempty: true } },
+      ],
     },
-  ];
-  if (status) and.unshift(status);
-  try {
+  };
+  const filter = status ? { _and: [status, bySlug] } : bySlug;
+try {
     const rows = await client.request(
       readItems(collections.posts, {
-        filter: { _and: and },
+        filter,
         deep: translationsDeepFilter(locale),
         fields: [...POST_DETAIL_FIELDS],
         limit: 1,
@@ -337,9 +336,7 @@ export async function getBlogPostById(
   try {
     const rows = await client.request(
       readItems(collections.posts, {
-        filter: {
-          _and: [{ id: { _eq: id } }, requireLocaleTranslation(locale)],
-        },
+        filter: { _and: [{ id: { _eq: id } }, requireLocaleTranslation(locale)] },
         deep: translationsDeepFilter(locale),
         fields: [...POST_DETAIL_FIELDS],
         limit: 1,
@@ -385,19 +382,20 @@ export async function getBlogAuthors(
 
 export async function getBlogAuthorBySlug(
   slug: string,
-  options: GetBlogBySlugOptions = {},
+  options: Pick<GetBlogAuthorsOptions, "status" | "locale"> = {},
 ): Promise<BlogAuthor | null> {
   const client = getDirectus();
   if (!client) return null;
   if (!collections.authors) return null;
   const locale = await resolveLocale(options.locale);
   const status = statusFilter(options.status);
-  const and: object[] = [{ slug: { _eq: slug } }];
-  if (status) and.unshift(status);
+  const filter = status
+    ? { _and: [status, { slug: { _eq: slug } }] }
+    : { slug: { _eq: slug } };
   try {
     const rows = await client.request(
       readItems(collections.authors, {
-        filter: { _and: and },
+        filter,
         deep: translationsDeepFilter(locale),
         fields: [...AUTHOR_FIELDS],
         limit: 1,
@@ -413,7 +411,7 @@ export async function getBlogAuthorBySlug(
 
 export async function getBlogAuthorById(
   id: string,
-  options: GetBlogBySlugOptions = {},
+  options: Pick<GetBlogAuthorsOptions, "locale"> = {},
 ): Promise<BlogAuthor | null> {
   const client = getDirectus();
   if (!client) return null;
@@ -507,9 +505,7 @@ export async function getBlogCategoryById(
   try {
     const rows = await client.request(
       readItems(collections.categories, {
-        filter: {
-          _and: [{ id: { _eq: id } }, requireLocaleTranslation(locale)],
-        },
+        filter: { _and: [{ id: { _eq: id } }, requireLocaleTranslation(locale)] },
         deep: translationsDeepFilter(locale),
         fields: [...CATEGORY_FIELDS],
         limit: 1,

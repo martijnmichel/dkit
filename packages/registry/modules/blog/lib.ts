@@ -111,7 +111,7 @@ export async function getBlogPosts(
     return [];
   }
   const status = statusFilter(options.status);
-  const and: Record<string, unknown>[] = [];
+  const and = [];
   if (status) and.push(status);
   if (options.category) {
     and.push({
@@ -120,11 +120,12 @@ export async function getBlogPosts(
       },
     });
   }
+  const filter = and.length ? { _and: and } : undefined;
   const limit = queryLimit(options.limit);
   try {
     return await client.request(
       readItems(collections.posts, {
-        filter: and.length ? { _and: and } : undefined,
+        filter,
         fields: [...POST_LIST_FIELDS],
         sort: options.sort ?? ["-published_at"],
         ...(limit !== undefined ? { limit } : {}),
@@ -150,12 +151,13 @@ export async function getBlogPostBySlug(
     return null;
   }
   const status = statusFilter(options.status);
-  const and: Record<string, unknown>[] = [{ slug: { _eq: slug } }];
-  if (status) and.unshift(status);
+  const filter = status
+    ? { _and: [status, { slug: { _eq: slug } }] }
+    : { slug: { _eq: slug } };
   try {
     const rows = await client.request(
       readItems(collections.posts, {
-        filter: { _and: and },
+        filter,
         fields: [...POST_DETAIL_FIELDS],
         limit: 1,
       }),
@@ -215,18 +217,19 @@ export async function getBlogAuthors(
 
 export async function getBlogAuthorBySlug(
   slug: string,
-  options: GetBlogBySlugOptions = {},
+  options: Pick<GetBlogAuthorsOptions, "status"> = {},
 ): Promise<BlogAuthor | null> {
   const client = getDirectus();
   if (!client) return null;
   if (!collections.authors) return null;
   const status = statusFilter(options.status);
-  const and: Record<string, unknown>[] = [{ slug: { _eq: slug } }];
-  if (status) and.unshift(status);
+  const filter = status
+    ? { _and: [status, { slug: { _eq: slug } }] }
+    : { slug: { _eq: slug } };
   try {
     const rows = await client.request(
       readItems(collections.authors, {
-        filter: { _and: and },
+        filter,
         fields: [...AUTHOR_FIELDS],
         limit: 1,
       }),

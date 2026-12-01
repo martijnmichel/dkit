@@ -2,7 +2,7 @@
  * Shared rich-text styles for dkit content modules (blog, pages, page-builder, …).
  * Import once in your app CSS. Override tokens below to match your brand.
  *
- * Uses shadcn / shadcn-vue CSS variables when present
+ * Uses shadcn CSS variables when present
  * (--foreground, --muted-foreground, --primary, --border, --muted, --radius)
  * with sensible fallbacks for bare projects.
  *

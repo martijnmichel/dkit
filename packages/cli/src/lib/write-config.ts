@@ -45,12 +45,16 @@ ${collectionsEntries}
 } as const;
 
 export type DkitCollection = keyof typeof collections;
+/** Physical Directus collection name (schema key). */
+export type DkitCollectionName = (typeof collections)[DkitCollection];
 
 export const modules = {
 ${modulesEntries}
 } as const;
 
-export function collection(name: DkitCollection): string {
+export function collection<K extends DkitCollection>(
+  name: K,
+): (typeof collections)[K] {
   return collections[name];
 }
 

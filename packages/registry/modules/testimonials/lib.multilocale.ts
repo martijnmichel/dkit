@@ -76,13 +76,14 @@ export async function getTestimonials(
   }
   const locale = await resolveLocale(options.locale);
   const status = statusFilter(options.status);
-  const and: object[] = [requireLocaleTranslation(locale, ["quote"])];
-  if (status) and.unshift(status);
+  const filter = status
+    ? { _and: [status, requireLocaleTranslation(locale, ["quote"])] }
+    : requireLocaleTranslation(locale, ["quote"]);
   const limit = queryLimit(options.limit);
   try {
     const rows = await client.request(
       readItems(collections.testimonials, {
-        filter: { _and: and },
+        filter,
         deep: translationsDeepFilter(locale),
         fields: [...TESTIMONIAL_FIELDS],
         sort: options.sort ?? ["sort", "author_name"],
@@ -109,12 +110,7 @@ export async function getTestimonialById(
   try {
     const rows = await client.request(
       readItems(collections.testimonials, {
-        filter: {
-          _and: [
-            { id: { _eq: id } },
-            requireLocaleTranslation(locale, ["quote"]),
-          ],
-        },
+        filter: { _and: [{ id: { _eq: id } }, requireLocaleTranslation(locale, ["quote"])] },
         deep: translationsDeepFilter(locale),
         fields: [...TESTIMONIAL_FIELDS],
         limit: 1,

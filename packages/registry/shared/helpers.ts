@@ -4,9 +4,6 @@
  * Safe to edit.
  */
 
-/** Sort key or its descending form (`published_at` | `-published_at`). */
-export type DkitSortField<T extends string> = T | `-${T}`;
-
 /**
  * Default status=published; pass `status: null` to skip the filter.
  * Generic so `_eq` keeps the collection's status union (not widened to `string`).

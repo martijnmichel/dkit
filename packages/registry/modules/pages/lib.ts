@@ -83,12 +83,13 @@ export async function getPageBySlug(
     return null;
   }
   const status = statusFilter(options.status);
-  const and: Record<string, unknown>[] = [{ slug: { _eq: slug } }];
-  if (status) and.unshift(status);
+  const filter = status
+    ? { _and: [status, { slug: { _eq: slug } }] }
+    : { slug: { _eq: slug } };
   try {
     const rows = await client.request(
       readItems(collections.pages, {
-        filter: { _and: and },
+        filter,
         fields: [...PAGE_DETAIL_FIELDS],
         limit: 1,
       }),

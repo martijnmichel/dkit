@@ -81,12 +81,13 @@ export async function getTeamMemberBySlug(
     return null;
   }
   const status = statusFilter(options.status);
-  const and: Record<string, unknown>[] = [{ slug: { _eq: slug } }];
-  if (status) and.unshift(status);
+  const filter = status
+    ? { _and: [status, { slug: { _eq: slug } }] }
+    : { slug: { _eq: slug } };
   try {
     const rows = await client.request(
       readItems(collections.team_members, {
-        filter: { _and: and },
+        filter,
         fields: [...TEAM_MEMBER_FIELDS],
         limit: 1,
       }),

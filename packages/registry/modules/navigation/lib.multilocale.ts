@@ -152,7 +152,7 @@ export function navLinkProps(item: Pick<NavItem, "href" | "open_in_new_tab">): {
 
 async function fetchNavDescendants(
   roots: NavItem[],
-  status: ReturnType<typeof statusFilter>,
+  status: ReturnType<typeof statusFilter<NavItemRow["status"]>>,
   locale: string,
 ): Promise<NavItem[]> {
   const client = getDirectus();
@@ -160,14 +160,22 @@ async function fetchNavDescendants(
   const all = [...roots];
   let frontier = roots.map((i) => i.id);
   while (frontier.length > 0) {
-    const childAnd: object[] = [
-      { parent: { _in: frontier } },
-      requireLocaleTranslation(locale, ["label"]),
-    ];
-    if (status) childAnd.unshift(status);
     const kids = await client.request(
       readItems(collections.nav_items, {
-        filter: { _and: childAnd },
+        filter: status
+          ? {
+              _and: [
+                status,
+                { parent: { _in: frontier } },
+                requireLocaleTranslation(locale, ["label"]),
+              ],
+            }
+          : {
+              _and: [
+                { parent: { _in: frontier } },
+                requireLocaleTranslation(locale, ["label"]),
+              ],
+            },
         deep: translationsDeepFilter(locale),
         fields: [...ITEM_FIELDS],
         sort: ["sort"],
@@ -248,12 +256,12 @@ export async function getNavMenuByKey(
   }
   const locale = await resolveLocale(options.locale);
   const status = statusFilter(options.status);
-  const menuAnd: object[] = [{ key: { _eq: key } }];
-  if (status) menuAnd.unshift(status);
   try {
     const menus = await client.request(
       readItems(collections.nav_menus, {
-        filter: { _and: menuAnd },
+        filter: status
+          ? { _and: [status, { key: { _eq: key } }] }
+          : { key: { _eq: key } },
         deep: translationsDeepFilter(locale),
         fields: [...MENU_FIELDS],
         limit: 1,
@@ -262,15 +270,24 @@ export async function getNavMenuByKey(
     const menu = (menus as NavMenuRow[])[0];
     if (!menu) return null;
     const fm = flattenMenu(menu, locale);
-    const rootAnd: object[] = [
-      { menu: { _eq: fm.id } },
-      { parent: { _null: true } },
-      requireLocaleTranslation(locale, ["label"]),
-    ];
-    if (status) rootAnd.unshift(status);
     const roots = await client.request(
       readItems(collections.nav_items, {
-        filter: { _and: rootAnd },
+        filter: status
+          ? {
+              _and: [
+                status,
+                { menu: { _eq: fm.id } },
+                { parent: { _null: true } },
+                requireLocaleTranslation(locale, ["label"]),
+              ],
+            }
+          : {
+              _and: [
+                { menu: { _eq: fm.id } },
+                { parent: { _null: true } },
+                requireLocaleTranslation(locale, ["label"]),
+              ],
+            },
         deep: translationsDeepFilter(locale),
         fields: [...ITEM_FIELDS],
         sort: ["sort"],

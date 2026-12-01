@@ -1,14 +1,14 @@
 {
   "files": [
     {
-      "id": "s1000000-0000-4000-8000-000000000001",
+      "id": "d1000000-0000-4000-8000-000000000001",
       "filename_download": "strategy-consulting.jpg",
       "title": "Sample image — strategy & consulting (Unsplash)",
       "type": "image/jpeg",
       "path": "assets/strategy-consulting.jpg"
     },
     {
-      "id": "s1000000-0000-4000-8000-000000000002",
+      "id": "d1000000-0000-4000-8000-000000000002",
       "filename_download": "design-development.jpg",
       "title": "Sample image — design & development (Unsplash)",
       "type": "image/jpeg",
@@ -24,7 +24,7 @@
         "slug": "sample-strategy-consulting",
         "summary": "Sample service — discovery workshops, roadmapping, and technical advisory for digital products.",
         "price_label": "From €2,500",
-        "image": "s1000000-0000-4000-8000-000000000001",
+        "image": "d1000000-0000-4000-8000-000000000001",
         "sort": 1,
         "body": "<p>This is <strong>sample seed data</strong> from the services module. Replace or delete it once your own offerings are ready.</p><h2>What to verify</h2><p>Use this service to confirm the public API, image field, price label, and rich-text rendering in your app.</p><blockquote><p>Sample HTML includes headings, quotes, and lists so you can judge layout and <code>.dkit-prose</code> immediately after install.</p></blockquote><h3>Includes</h3><ul><li>Stakeholder interviews</li><li>Competitive analysis</li><li>Technical architecture review</li><li>Prioritised roadmap deliverable</li></ul><h3>Next steps</h3><ol><li>Open this item in Directus to edit fields</li><li>Confirm list and detail views render correctly</li><li>Replace every sample field before going to production</li></ol><p>Safe to delete after verifying the install.</p>"
       },
@@ -35,7 +35,7 @@
         "slug": "sample-design-development",
         "summary": "Sample service — end-to-end UI/UX design and full-stack implementation for web applications.",
         "price_label": "Custom quote",
-        "image": "s1000000-0000-4000-8000-000000000002",
+        "image": "d1000000-0000-4000-8000-000000000002",
         "sort": 2,
         "body": "<p>A second sample service lets you test sorting, card layouts, and the <code>price_label</code> display.</p><h2>Fields to check</h2><p><code>status</code> gates public reads. <code>price_label</code> is an optional short string shown in the list and detail views — leave it empty when pricing is not public.</p><h3>Deliverables</h3><ul><li>Wireframes and interactive prototypes</li><li>Visual design and design system</li><li>Front-end and back-end implementation</li><li>Deployment and handover documentation</li></ul><blockquote><p>After install, open this service in your app and confirm list + detail layouts look right before you replace the sample content.</p></blockquote><p>Safe to delete once you have verified the install.</p>"
       }

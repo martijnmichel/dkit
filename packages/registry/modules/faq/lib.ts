@@ -32,16 +32,15 @@ export async function getFaqItems(
     return [];
   }
   const status = statusFilter(options.status);
-  const and: Record<string, unknown>[] = [];
+  const and = [];
   if (status) and.push(status);
-  if (options.category) {
-    and.push({ category: { _eq: options.category } });
-  }
+  if (options.category) and.push({ category: { _eq: options.category } });
+  const filter = and.length ? { _and: and } : undefined;
   const limit = queryLimit(options.limit);
   try {
     return await client.request(
       readItems(collections.faq_items, {
-        filter: and.length ? { _and: and } : undefined,
+        filter,
         fields: [...FAQ_FIELDS],
         sort: options.sort ?? ["sort", "question"],
         ...(limit !== undefined ? { limit } : {}),
