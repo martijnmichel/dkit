@@ -8,18 +8,45 @@ const targets = [
   path.join(root, "components/dkit"),
   path.join(root, "lib/dkit"),
   path.join(root, "dkit.json"),
-  // Generated slug routes (not the hand-written app/blog/**)
-  path.join(root, "app/[slug]"),
-  path.join(root, "app/pages"),
-  path.join(root, "app/composed"),
-  path.join(root, "app/contact"),
-  path.join(root, "app/contact-form"),
+  path.join(root, "styles/dkit"),
 ];
+
+const scaffoldedAppDirs = [
+  "[slug]",
+  "blog",
+  "booking",
+  "composed",
+  "contact",
+  "contact-form",
+  "dkit",
+  "faq",
+  "pages",
+  "projects",
+  "services",
+  "team",
+  "testimonials",
+];
+
+for (const name of scaffoldedAppDirs) {
+  targets.push(path.join(root, "app", name));
+}
 
 for (const target of targets) {
   if (!fs.existsSync(target)) continue;
   fs.rmSync(target, { recursive: true, force: true });
   console.log(`removed ${path.relative(root, target)}`);
+}
+
+// Collision leftovers like app/blog-dkit, app/services-dkit-dkit, …
+const appDir = path.join(root, "app");
+if (fs.existsSync(appDir)) {
+  for (const name of fs.readdirSync(appDir)) {
+    if (name.includes("-dkit")) {
+      const abs = path.join(appDir, name);
+      fs.rmSync(abs, { recursive: true, force: true });
+      console.log(`removed app/${name}`);
+    }
+  }
 }
 
 function writeStub(rel, contents) {
