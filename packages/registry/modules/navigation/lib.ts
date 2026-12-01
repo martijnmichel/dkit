@@ -1,5 +1,5 @@
 import {
-  dkitQueryFailed,
+  queryFailed,
   getDirectus,
   readItem,
   readItems,
@@ -126,7 +126,7 @@ export async function getNavMenus(
   const client = getDirectus();
   if (!client) return [];
   if (!collections.nav_menus) {
-    dkitQueryFailed(
+    queryFailed(
       'collections.nav_menus missing from lib/dkit/config — re-run `dkit add navigation`',
     );
     return [];
@@ -142,7 +142,7 @@ export async function getNavMenus(
       }),
     );
   } catch (err) {
-    dkitQueryFailed(
+    queryFailed(
       `getNavMenus failed (collection=${collections.nav_menus})`,
       err,
     );
@@ -161,7 +161,7 @@ export async function getNavMenuById(id: string): Promise<NavMenu | null> {
       }),
     );
   } catch (err) {
-    dkitQueryFailed(`getNavMenuById(${id}) failed`, err);
+    queryFailed(`getNavMenuById(${id}) failed`, err);
     return null;
   }
 }
@@ -177,7 +177,7 @@ export async function getNavMenuByKey(
   const client = getDirectus();
   if (!client) return null;
   if (!collections.nav_menus || !collections.nav_items) {
-    dkitQueryFailed("collections.nav_menus / nav_items missing from config");
+    queryFailed("collections.nav_menus / nav_items missing from config");
     return null;
   }
   const status = statusFilter(options.status);
@@ -224,7 +224,7 @@ export async function getNavMenuByKey(
       items: buildNavTree(items),
     };
   } catch (err) {
-    dkitQueryFailed(`getNavMenuByKey(${key}) failed`, err);
+    queryFailed(`getNavMenuByKey(${key}) failed`, err);
     return null;
   }
 }

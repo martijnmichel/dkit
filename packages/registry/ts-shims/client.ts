@@ -1,20 +1,20 @@
 /** Authoring shim — installed apps use generated lib/dkit/client.ts */
 export type DirectusFileRef = { id: string };
 
-export type DkitSchema = Record<string, object | object[]>;
+export type Schema = Record<string, object | object[]>;
 
 type DirectusClient = {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   request: <T = any>(...args: unknown[]) => Promise<T>;
 };
 
-export type DkitClient = DirectusClient;
+export type Client = DirectusClient;
 
-export function getDirectus(): DkitClient | null {
+export function getDirectus(): Client | null {
   return null;
 }
 
-export function dkitQueryFailed(_context: string, _err?: unknown): void {
+export function queryFailed(_context: string, _err?: unknown): void {
   // no-op in registry authoring shim
 }
 
@@ -43,5 +43,9 @@ export function readItems(..._args: unknown[]): unknown {
 }
 
 export function readSingleton(..._args: unknown[]): unknown {
+  return undefined;
+}
+
+export function aggregate(..._args: unknown[]): unknown {
   return undefined;
 }

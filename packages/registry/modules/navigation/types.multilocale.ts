@@ -1,4 +1,4 @@
-type DkitSortField<T extends string> = T | `-${T}`;
+type SortField<T extends string> = T | `-${T}`;
 
 export type NavMenuTranslation = {
   id: number;
@@ -64,7 +64,7 @@ export type NavMenuTree = {
 export type GetNavMenusOptions = {
   status?: NavMenu["status"] | null;
   limit?: number;
-  sort?: Array<DkitSortField<"key" | "id" | "status">>;
+  sort?: Array<SortField<"key" | "id" | "status">>;
   locale?: string;
 };
 

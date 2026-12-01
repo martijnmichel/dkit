@@ -1,4 +1,4 @@
-type DkitSortField<T extends string> = T | `-${T}`;
+type SortField<T extends string> = T | `-${T}`;
 
 export type DirectusFileRef = {
   id: string;
@@ -21,7 +21,7 @@ export type GetTeamMembersOptions = {
   /** Directus status filter. Default `"published"`. Pass `null` to skip. */
   status?: TeamMember["status"] | null;
   limit?: number;
-  sort?: Array<DkitSortField<"sort" | "name" | "id" | "status" | "slug">>;
+  sort?: Array<SortField<"sort" | "name" | "id" | "status" | "slug">>;
 };
 
 export type GetTeamMemberBySlugOptions = {

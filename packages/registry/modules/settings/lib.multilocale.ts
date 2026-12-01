@@ -1,7 +1,7 @@
 import {
   directusAssetUrl,
   directusFileId,
-  dkitQueryFailed,
+  queryFailed,
   getDirectus,
   readSingleton,
 } from "@/lib/dkit/client";
@@ -87,7 +87,7 @@ export async function getSettings(
   const client = getDirectus();
   if (!client) return null;
   if (!collections.site_settings) {
-    dkitQueryFailed(
+    queryFailed(
       "collections.site_settings missing — re-run `dkit add settings`",
     );
     return null;
@@ -99,7 +99,7 @@ export async function getSettings(
     );
     return row ? flattenSettings(row as SiteSettingsRow, locale) : null;
   } catch (err) {
-    dkitQueryFailed(`getSettings failed`, err);
+    queryFailed(`getSettings failed`, err);
     return null;
   }
 }

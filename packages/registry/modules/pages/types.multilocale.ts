@@ -1,4 +1,4 @@
-type DkitSortField<T extends string> = T | `-${T}`;
+type SortField<T extends string> = T | `-${T}`;
 
 /* ── Translation row type ── */
 
@@ -12,7 +12,7 @@ export type SitePageTranslation = {
   body?: string | null;
 };
 
-/* ── Wire type (Directus / DkitSchema when multilocales) ── */
+/* ── Wire type (Directus / Schema when multilocales) ── */
 
 export type SitePageRow = {
   id: string;
@@ -38,7 +38,7 @@ export type GetPagesOptions = {
   /** Directus status filter. Default `"published"`. Pass `null` to skip. */
   status?: SitePage["status"] | null;
   limit?: number;
-  sort?: Array<DkitSortField<"published_at" | "id" | "status">>;
+  sort?: Array<SortField<"published_at" | "id" | "status">>;
   locale?: string;
 };
 

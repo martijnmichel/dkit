@@ -1,0 +1,26 @@
+import { loadProjectInfinitePage } from "./project-infinite-list-cards-actions";
+import { ProjectInfiniteListCardsClient } from "./project-infinite-list-cards-client";
+
+export async function ProjectInfiniteListCards() {
+  const first = await loadProjectInfinitePage(1);
+
+  return (
+    <div className="mx-auto max-w-5xl px-6 py-16 sm:py-20">
+      <header className="mb-12 max-w-xl">
+        <p className="mb-3 text-xs font-medium tracking-[0.2em] text-primary uppercase">
+          Portfolio
+        </p>
+        <h1 className="text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
+          Projects
+        </h1>
+        <p className="mt-4 text-muted-foreground">
+          Browse case studies in a card grid.
+        </p>
+      </header>
+      <ProjectInfiniteListCardsClient
+        initialRows={first.rows}
+        initialPagination={first.pagination}
+      />
+    </div>
+  );
+}

@@ -1,34 +1,48 @@
 import {
+  aggregate,
   directusAssetUrl,
   directusFileId,
-  dkitQueryFailed,
+  queryFailed,
   getDirectus,
   readItem,
   readItems,
 } from "@/lib/dkit/client";
 import { collections } from "@/lib/dkit/config";
-import { queryLimit, statusFilter } from "@/lib/dkit/helpers";
+import {
+  aggregateCount,
+  DEFAULT_PAGE_SIZE,
+  queryLimit,
+  statusFilter,
+  toPaginated,
+  type Paginated,
+} from "@/lib/dkit/helpers";
 import type {
   BlogAuthor,
   BlogCategory,
   BlogPost,
+  BlogPostRow,
   GetBlogAuthorsOptions,
   GetBlogBySlugOptions,
   GetBlogCategoriesOptions,
   GetBlogPostsOptions,
+  GetBlogPostsPageOptions,
+  PostsCategoriesRow,
 } from "./types";
 
 export type {
   BlogAuthor,
   BlogCategory,
   BlogPost,
+  BlogPostRow,
   DirectusFileRef,
   GetBlogAuthorsOptions,
   GetBlogBySlugOptions,
   GetBlogCategoriesOptions,
   GetBlogPostsOptions,
+  GetBlogPostsPageOptions,
   PostsCategoriesRow,
 } from "./types";
+export type { Paginated } from "@/lib/dkit/helpers";
 
 const POST_LIST_FIELDS = [
   "id",
@@ -74,28 +88,30 @@ export function featuredImageUrl(post: BlogPost): string | null {
   return id ? directusAssetUrl(id) : null;
 }
 
-type JunctionCategory = {
-  id?: number | string;
-  categories_id?: BlogCategory | string | null;
-};
-
-export function normalizeCategories(
-  raw: BlogPost["categories"] | JunctionCategory[] | null | undefined,
-): BlogCategory[] {
-  if (!Array.isArray(raw)) return [];
-  const out: BlogCategory[] = [];
-  for (const item of raw) {
-    if (!item || typeof item !== "object") continue;
-    if ("title" in item && "id" in item) {
-      out.push(item as BlogCategory);
-      continue;
-    }
-    const related = (item as JunctionCategory).categories_id;
-    if (related && typeof related === "object" && "id" in related) {
-      out.push(related);
+/** Unwrap M2M junction rows → public categories. */
+function mapPost(row: BlogPostRow): BlogPost {
+  const categories: BlogCategory[] = [];
+  if (Array.isArray(row.categories)) {
+    for (const item of row.categories) {
+      if (!item || typeof item !== "object") continue;
+      const related = item.categories_id;
+      if (related && typeof related === "object" && "id" in related) {
+        categories.push(related);
+      }
     }
   }
-  return out;
+  return {
+    id: row.id,
+    status: row.status,
+    title: row.title,
+    slug: row.slug,
+    excerpt: row.excerpt ?? null,
+    body: row.body ?? null,
+    published_at: row.published_at ?? null,
+    featured_image: row.featured_image,
+    author: row.author ?? null,
+    categories,
+  };
 }
 
 /** Posts, newest first. Defaults to status=published (pass status: null to skip). */
@@ -105,25 +121,26 @@ export async function getBlogPosts(
   const client = getDirectus();
   if (!client) return [];
   if (!collections.posts) {
-    dkitQueryFailed(
+    queryFailed(
       'collections.posts missing from lib/dkit/config — re-run `dkit add blog` (check collection prefix matches Directus, e.g. "dkit_posts")',
     );
     return [];
   }
   const status = statusFilter(options.status);
-  const and = [];
-  if (status) and.push(status);
-  if (options.category) {
-    and.push({
-      categories: {
-        categories_id: { slug: { _eq: options.category } },
-      },
-    });
-  }
-  const filter = and.length ? { _and: and } : undefined;
+  const category = options.category
+    ? {
+        categories: {
+          categories_id: { slug: { _eq: options.category } },
+        },
+      }
+    : undefined;
+  const filter =
+    status && category
+      ? { _and: [status, category] }
+      : (status ?? category);
   const limit = queryLimit(options.limit);
   try {
-    return await client.request(
+    const rows = await client.request(
       readItems(collections.posts, {
         filter,
         fields: [...POST_LIST_FIELDS],
@@ -131,12 +148,71 @@ export async function getBlogPosts(
         ...(limit !== undefined ? { limit } : {}),
       }),
     );
+    return (rows as BlogPostRow[]).map(mapPost);
   } catch (err) {
-    dkitQueryFailed(
+    queryFailed(
       `getBlogPosts failed (collection=${collections.posts})`,
       err,
     );
     return [];
+  }
+}
+
+/** Paginated posts for infinite / load-more UIs. */
+export async function getBlogPostsPage(
+  options: GetBlogPostsPageOptions = {},
+): Promise<Paginated<BlogPost>> {
+  const page = Math.max(1, options.page ?? 1);
+  const limit = Math.max(1, options.limit ?? DEFAULT_PAGE_SIZE);
+  const empty = toPaginated<BlogPost>([], page, limit, 0);
+  const client = getDirectus();
+  if (!client) return empty;
+  if (!collections.posts) {
+    queryFailed(
+      'collections.posts missing from lib/dkit/config — re-run `dkit add blog`',
+    );
+    return empty;
+  }
+  const status = statusFilter(options.status);
+  const category = options.category
+    ? {
+        categories: {
+          categories_id: { slug: { _eq: options.category } },
+        },
+      }
+    : undefined;
+  const filter =
+    status && category
+      ? { _and: [status, category] }
+      : (status ?? category);
+  const sort = options.sort ?? ["-published_at"];
+  try {
+    const [rows, countRows] = await Promise.all([
+      client.request(
+        readItems(collections.posts, {
+          filter,
+          fields: [...POST_LIST_FIELDS],
+          sort,
+          limit,
+          page,
+        }),
+      ),
+      client.request(
+        aggregate(collections.posts, {
+          aggregate: { count: "*" },
+          query: { filter },
+        }),
+      ),
+    ]);
+    return toPaginated(
+      (rows as BlogPostRow[]).map(mapPost),
+      page,
+      limit,
+      aggregateCount(countRows),
+    );
+  } catch (err) {
+    queryFailed(`getBlogPostsPage failed (collection=${collections.posts})`, err);
+    return empty;
   }
 }
 
@@ -147,7 +223,7 @@ export async function getBlogPostBySlug(
   const client = getDirectus();
   if (!client) return null;
   if (!collections.posts) {
-    dkitQueryFailed("collections.posts missing from lib/dkit/config");
+    queryFailed("collections.posts missing from lib/dkit/config");
     return null;
   }
   const status = statusFilter(options.status);
@@ -162,9 +238,10 @@ export async function getBlogPostBySlug(
         limit: 1,
       }),
     );
-    return rows[0] ?? null;
+    const row = (rows as BlogPostRow[])[0];
+    return row ? mapPost(row) : null;
   } catch (err) {
-    dkitQueryFailed(
+    queryFailed(
       `getBlogPostBySlug(${slug}) failed (collection=${collections.posts})`,
       err,
     );
@@ -177,13 +254,14 @@ export async function getBlogPostById(id: string): Promise<BlogPost | null> {
   if (!client) return null;
   if (!collections.posts) return null;
   try {
-    return await client.request(
+    const row = await client.request(
       readItem(collections.posts, id, {
         fields: [...POST_DETAIL_FIELDS],
       }),
     );
+    return row ? mapPost(row as BlogPostRow) : null;
   } catch (err) {
-    dkitQueryFailed(`getBlogPostById(${id}) failed`, err);
+    queryFailed(`getBlogPostById(${id}) failed`, err);
     return null;
   }
 }
@@ -207,7 +285,7 @@ export async function getBlogAuthors(
       }),
     );
   } catch (err) {
-    dkitQueryFailed(
+    queryFailed(
       `getBlogAuthors failed (collection=${collections.authors})`,
       err,
     );
@@ -236,7 +314,7 @@ export async function getBlogAuthorBySlug(
     );
     return rows[0] ?? null;
   } catch (err) {
-    dkitQueryFailed(`getBlogAuthorBySlug(${slug}) failed`, err);
+    queryFailed(`getBlogAuthorBySlug(${slug}) failed`, err);
     return null;
   }
 }
@@ -252,7 +330,7 @@ export async function getBlogAuthorById(id: string): Promise<BlogAuthor | null> 
       }),
     );
   } catch (err) {
-    dkitQueryFailed(`getBlogAuthorById(${id}) failed`, err);
+    queryFailed(`getBlogAuthorById(${id}) failed`, err);
     return null;
   }
 }
@@ -274,7 +352,7 @@ export async function getBlogCategories(
       }),
     );
   } catch (err) {
-    dkitQueryFailed(
+    queryFailed(
       `getBlogCategories failed (collection=${collections.categories})`,
       err,
     );
@@ -298,7 +376,7 @@ export async function getBlogCategoryBySlug(
     );
     return rows[0] ?? null;
   } catch (err) {
-    dkitQueryFailed(`getBlogCategoryBySlug(${slug}) failed`, err);
+    queryFailed(`getBlogCategoryBySlug(${slug}) failed`, err);
     return null;
   }
 }
@@ -316,7 +394,7 @@ export async function getBlogCategoryById(
       }),
     );
   } catch (err) {
-    dkitQueryFailed(`getBlogCategoryById(${id}) failed`, err);
+    queryFailed(`getBlogCategoryById(${id}) failed`, err);
     return null;
   }
 }

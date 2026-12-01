@@ -1,4 +1,4 @@
-type DkitSortField<T extends string> = T | `-${T}`;
+type SortField<T extends string> = T | `-${T}`;
 
 export type DirectusFileRef = { id: string };
 
@@ -40,8 +40,13 @@ export type Project = {
 export type GetProjectsOptions = {
   status?: Project["status"] | null;
   limit?: number;
-  sort?: Array<DkitSortField<"sort" | "completed_on" | "id" | "status">>;
+  sort?: Array<SortField<"sort" | "completed_on" | "id" | "status">>;
   locale?: string;
+};
+
+export type GetProjectsPageOptions = GetProjectsOptions & {
+  /** 1-based page index. Default `1`. */
+  page?: number;
 };
 
 export type GetProjectBySlugOptions = {

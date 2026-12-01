@@ -46,10 +46,12 @@ import {
 } from "../lib/routes.js";
 import { writeDkitRuntimeConfig } from "../lib/write-config.js";
 import {
+  blockNeedsInfiniteList,
   listBlockUiConflicts,
   readProjectConfig,
   writeBlockUi,
-  writeDkitClient,
+  writeClient,
+  writeInfiniteList,
   writeModuleLib,
   writePathHelpers,
   writeProjectConfig,
@@ -662,6 +664,18 @@ export function addCommand(): Command {
             p.log.info(`ui: would write ${DKIT_MINIMAL_REL}`);
           }
 
+          const needsInfiniteList = pendingBlocks.some((block) =>
+            blockNeedsInfiniteList(block.manifest.id),
+          );
+          if (needsInfiniteList) {
+            if (opts.dryRun) {
+              p.log.info("ui: would write components/dkit/infinite-list.tsx");
+            } else {
+              const infiniteListFile = writeInfiniteList(projectRoot, config);
+              p.log.step(`wrote ${infiniteListFile}`);
+            }
+          }
+
           for (const block of pendingBlocks) {
             if (opts.dryRun) {
               p.log.info(
@@ -847,7 +861,7 @@ export function addCommand(): Command {
             config,
             collectionMap,
           );
-          const { client, schema } = writeDkitClient(
+          const { client, schema } = writeClient(
             projectRoot,
             config,
             collectionMap,

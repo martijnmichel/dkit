@@ -1,0 +1,14 @@
+{
+  "type": "dkit:block",
+  "id": "project-infinite-list",
+  "title": "Project infinite list",
+  "description": "Stacked project list with load-more pagination",
+  "version": "0.1.0",
+  "frameworks": ["next"],
+  "uiKits": ["shadcn", "minimal"],
+  "slot": "list",
+  "route": { "kind": "index" },
+  "registryDependencies": ["projects"],
+  "dependencies": ["@directus/sdk"],
+  "layers": ["ui"]
+}

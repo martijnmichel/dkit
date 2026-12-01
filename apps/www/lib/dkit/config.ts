@@ -47,7 +47,7 @@ export const collections = {
   nav_items: "nav_items",
 } as const;
 
-export type DkitCollection = keyof typeof collections;
+export type CollectionKey = keyof typeof collections;
 
 export const modules = {
   blog: { basePath: "/docs/modules/blog/demo", blocks: undefined },
@@ -64,7 +64,7 @@ export const modules = {
   faq: { basePath: "/faq", blocks: undefined },
 } as const;
 
-export function collection(name: DkitCollection): string {
+export function collection(name: CollectionKey): string {
   return collections[name];
 }
 

@@ -1,17 +1,26 @@
 import {
+  aggregate,
   directusAssetUrl,
   directusFileId,
-  dkitQueryFailed,
+  queryFailed,
   getDirectus,
   readItem,
   readItems,
 } from "@/lib/dkit/client";
 import { collections } from "@/lib/dkit/config";
-import { queryLimit, statusFilter } from "@/lib/dkit/helpers";
+import {
+  aggregateCount,
+  DEFAULT_PAGE_SIZE,
+  queryLimit,
+  statusFilter,
+  toPaginated,
+  type Paginated,
+} from "@/lib/dkit/helpers";
 import type {
   DirectusFileRef,
   GetServiceBySlugOptions,
   GetServicesOptions,
+  GetServicesPageOptions,
   Service,
 } from "./types";
 
@@ -19,8 +28,10 @@ export type {
   DirectusFileRef,
   GetServiceBySlugOptions,
   GetServicesOptions,
+  GetServicesPageOptions,
   Service,
 } from "./types";
+export type { Paginated } from "@/lib/dkit/helpers";
 
 const SERVICE_LIST_FIELDS = [
   "id",
@@ -59,7 +70,7 @@ export async function getServices(
   const client = getDirectus();
   if (!client) return [];
   if (!collections.services) {
-    dkitQueryFailed(
+    queryFailed(
       'collections.services missing from lib/dkit/config — re-run `dkit add services`',
     );
     return [];
@@ -77,11 +88,51 @@ export async function getServices(
       }),
     );
   } catch (err) {
-    dkitQueryFailed(
+    queryFailed(
       `getServices failed (collection=${collections.services})`,
       err,
     );
     return [];
+  }
+}
+
+/** Paginated services for infinite / load-more UIs. */
+export async function getServicesPage(
+  options: GetServicesPageOptions = {},
+): Promise<Paginated<Service>> {
+  const page = Math.max(1, options.page ?? 1);
+  const limit = Math.max(1, options.limit ?? DEFAULT_PAGE_SIZE);
+  const empty = toPaginated<Service>([], page, limit, 0);
+  const client = getDirectus();
+  if (!client) return empty;
+  if (!collections.services) {
+    queryFailed("collections.services missing — re-run `dkit add services`");
+    return empty;
+  }
+  const status = statusFilter(options.status);
+  const sort = options.sort ?? ["sort", "title"];
+  try {
+    const [rows, countRows] = await Promise.all([
+      client.request(
+        readItems(collections.services, {
+          filter: status,
+          fields: [...SERVICE_LIST_FIELDS],
+          sort,
+          limit,
+          page,
+        }),
+      ),
+      client.request(
+        aggregate(collections.services, {
+          aggregate: { count: "*" },
+          query: { filter: status },
+        }),
+      ),
+    ]);
+    return toPaginated(rows as Service[], page, limit, aggregateCount(countRows));
+  } catch (err) {
+    queryFailed(`getServicesPage failed`, err);
+    return empty;
   }
 }
 
@@ -92,7 +143,7 @@ export async function getServiceBySlug(
   const client = getDirectus();
   if (!client) return null;
   if (!collections.services) {
-    dkitQueryFailed("collections.services missing from lib/dkit/config");
+    queryFailed("collections.services missing from lib/dkit/config");
     return null;
   }
   const status = statusFilter(options.status);
@@ -109,7 +160,7 @@ export async function getServiceBySlug(
     );
     return rows[0] ?? null;
   } catch (err) {
-    dkitQueryFailed(
+    queryFailed(
       `getServiceBySlug(${slug}) failed (collection=${collections.services})`,
       err,
     );
@@ -128,7 +179,7 @@ export async function getServiceById(id: string): Promise<Service | null> {
       }),
     );
   } catch (err) {
-    dkitQueryFailed(`getServiceById(${id}) failed`, err);
+    queryFailed(`getServiceById(${id}) failed`, err);
     return null;
   }
 }

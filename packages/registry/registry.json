@@ -19,7 +19,9 @@
           "default": "blog-list",
           "options": [
             "blog-list",
-            "blog-list-cards"
+            "blog-list-cards",
+            "blog-infinite-list",
+            "blog-infinite-list-cards"
           ]
         },
         "detail": {
@@ -70,6 +72,50 @@
       "frameworks": [
         "next",
         "nuxt"
+      ],
+      "uiKits": [
+        "shadcn",
+        "minimal"
+      ]
+    },
+    {
+      "id": "blog-infinite-list",
+      "type": "dkit:block",
+      "title": "Blog infinite list",
+      "description": "Stacked post list with load-more pagination",
+      "version": "0.1.0",
+      "path": "blocks/blog-infinite-list",
+      "registryDependencies": [
+        "blog"
+      ],
+      "slot": "list",
+      "route": {
+        "kind": "index"
+      },
+      "frameworks": [
+        "next"
+      ],
+      "uiKits": [
+        "shadcn",
+        "minimal"
+      ]
+    },
+    {
+      "id": "blog-infinite-list-cards",
+      "type": "dkit:block",
+      "title": "Blog infinite list (cards)",
+      "description": "Card grid of posts with load-more pagination",
+      "version": "0.1.0",
+      "path": "blocks/blog-infinite-list-cards",
+      "registryDependencies": [
+        "blog"
+      ],
+      "slot": "list",
+      "route": {
+        "kind": "index"
+      },
+      "frameworks": [
+        "next"
       ],
       "uiKits": [
         "shadcn",
@@ -145,7 +191,7 @@
       "id": "contact-form",
       "type": "dkit:module",
       "title": "Contact form",
-      "description": "Public form → Directus inbox; optional email if Directus mail is configured",
+      "description": "Public form \u2192 Directus inbox; optional email if Directus mail is configured",
       "version": "0.1.0",
       "path": "modules/contact-form",
       "defaultBlocks": [
@@ -179,7 +225,7 @@
       "id": "page-builder",
       "type": "dkit:module",
       "title": "Dynamic Page Builder",
-      "description": "Composable pages with M2A blocks — hero, rich text, CTA, FAQ, card grid, carousel; featured blog and contact unlock with peers",
+      "description": "Composable pages with M2A blocks \u2014 hero, rich text, CTA, FAQ, card grid, carousel; featured blog and contact unlock with peers",
       "version": "0.2.0",
       "remote": true,
       "access": {
@@ -223,7 +269,7 @@
       "id": "settings",
       "type": "dkit:module",
       "title": "Settings",
-      "description": "Site brand and config singleton — name, logo, contact, socials, feature flags",
+      "description": "Site brand and config singleton \u2014 name, logo, contact, socials, feature flags",
       "version": "0.1.0",
       "path": "modules/settings",
       "defaultBlocks": [
@@ -237,7 +283,7 @@
       "id": "site-logo",
       "type": "dkit:block",
       "title": "Site logo",
-      "description": "Renders the settings logo image only — optional link wrap",
+      "description": "Renders the settings logo image only \u2014 optional link wrap",
       "version": "0.1.0",
       "path": "blocks/site-logo",
       "registryDependencies": [
@@ -256,7 +302,7 @@
       "id": "site-brand",
       "type": "dkit:block",
       "title": "Site brand",
-      "description": "Logo, site name, and tagline from settings — compose into header/footer layouts",
+      "description": "Logo, site name, and tagline from settings \u2014 compose into header/footer layouts",
       "version": "0.1.0",
       "path": "blocks/site-brand",
       "registryDependencies": [
@@ -294,7 +340,7 @@
       "id": "maintenance-gate",
       "type": "dkit:block",
       "title": "Maintenance gate",
-      "description": "Wraps the app — shows a maintenance screen when settings.maintenance_mode is on",
+      "description": "Wraps the app \u2014 shows a maintenance screen when settings.maintenance_mode is on",
       "version": "0.1.0",
       "path": "blocks/maintenance-gate",
       "registryDependencies": [
@@ -339,7 +385,7 @@
       "id": "nav-header",
       "type": "dkit:block",
       "title": "Nav header",
-      "description": "Primary menu nav (desktop + mobile) — no brand; compose with site-brand yourself",
+      "description": "Primary menu nav (desktop + mobile) \u2014 no brand; compose with site-brand yourself",
       "version": "0.1.0",
       "path": "blocks/nav-header",
       "registryDependencies": [
@@ -358,7 +404,7 @@
       "id": "nav-footer",
       "type": "dkit:block",
       "title": "Nav footer",
-      "description": "Footer menu link row — no brand/socials; compose with site-brand / social-links yourself",
+      "description": "Footer menu link row \u2014 no brand/socials; compose with site-brand / social-links yourself",
       "version": "0.1.0",
       "path": "blocks/nav-footer",
       "registryDependencies": [
@@ -390,6 +436,8 @@
           "options": [
             "project-list",
             "project-list-cards",
+            "project-infinite-list",
+            "project-infinite-list-cards",
             "projects-carousel"
           ]
         },
@@ -446,10 +494,54 @@
       ]
     },
     {
+      "id": "project-infinite-list",
+      "type": "dkit:block",
+      "title": "Project infinite list",
+      "description": "Stacked project list with load-more pagination",
+      "version": "0.1.0",
+      "path": "blocks/project-infinite-list",
+      "registryDependencies": [
+        "projects"
+      ],
+      "slot": "list",
+      "route": {
+        "kind": "index"
+      },
+      "frameworks": [
+        "next"
+      ],
+      "uiKits": [
+        "shadcn",
+        "minimal"
+      ]
+    },
+    {
+      "id": "project-infinite-list-cards",
+      "type": "dkit:block",
+      "title": "Project infinite list (cards)",
+      "description": "Card grid of projects with load-more pagination",
+      "version": "0.1.0",
+      "path": "blocks/project-infinite-list-cards",
+      "registryDependencies": [
+        "projects"
+      ],
+      "slot": "list",
+      "route": {
+        "kind": "index"
+      },
+      "frameworks": [
+        "next"
+      ],
+      "uiKits": [
+        "shadcn",
+        "minimal"
+      ]
+    },
+    {
       "id": "projects-carousel",
       "type": "dkit:block",
       "title": "Projects carousel",
-      "description": "Full-bleed portfolio slider — one project per slide",
+      "description": "Full-bleed portfolio slider \u2014 one project per slide",
       "version": "0.1.0",
       "path": "blocks/projects-carousel",
       "registryDependencies": [
@@ -505,7 +597,9 @@
           "default": "service-list",
           "options": [
             "service-list",
-            "service-list-cards"
+            "service-list-cards",
+            "service-infinite-list",
+            "service-infinite-list-cards"
           ]
         },
         "detail": {
@@ -545,6 +639,50 @@
       "description": "Card grid of services with image, pricing, and summary",
       "version": "0.1.0",
       "path": "blocks/service-list-cards",
+      "registryDependencies": [
+        "services"
+      ],
+      "slot": "list",
+      "route": {
+        "kind": "index"
+      },
+      "frameworks": [
+        "next"
+      ],
+      "uiKits": [
+        "shadcn",
+        "minimal"
+      ]
+    },
+    {
+      "id": "service-infinite-list",
+      "type": "dkit:block",
+      "title": "Service infinite list",
+      "description": "Stacked service list with load-more pagination",
+      "version": "0.1.0",
+      "path": "blocks/service-infinite-list",
+      "registryDependencies": [
+        "services"
+      ],
+      "slot": "list",
+      "route": {
+        "kind": "index"
+      },
+      "frameworks": [
+        "next"
+      ],
+      "uiKits": [
+        "shadcn",
+        "minimal"
+      ]
+    },
+    {
+      "id": "service-infinite-list-cards",
+      "type": "dkit:block",
+      "title": "Service infinite list (cards)",
+      "description": "Card grid of services with load-more pagination",
+      "version": "0.1.0",
+      "path": "blocks/service-infinite-list-cards",
       "registryDependencies": [
         "services"
       ],
@@ -651,7 +789,7 @@
       "id": "testimonials-carousel",
       "type": "dkit:block",
       "title": "Testimonials carousel",
-      "description": "Full-bleed testimonial slider — one quote per slide",
+      "description": "Full-bleed testimonial slider \u2014 one quote per slide",
       "version": "0.1.0",
       "path": "blocks/testimonials-carousel",
       "registryDependencies": [
@@ -766,7 +904,7 @@
       "id": "booking-form",
       "type": "dkit:module",
       "title": "Booking request",
-      "description": "Public booking request → Directus inbox; optional email if Directus mail is configured",
+      "description": "Public booking request \u2192 Directus inbox; optional email if Directus mail is configured",
       "version": "0.1.0",
       "path": "modules/booking-form",
       "defaultBlocks": [

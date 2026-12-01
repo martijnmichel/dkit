@@ -12,9 +12,18 @@ import {
   detectShadcnPrimitiveBase,
 } from "./shadcn.js";
 
-export { writeClientHelper, writeDkitClient } from "./write-client.js";
+export {
+  writeClient,
+  writeClient as writeDkitClient,
+  writeClientHelper,
+} from "./write-client.js";
 export { writeQueryHelpers } from "./write-helpers.js";
 export { writePathHelpers } from "./write-paths.js";
+export {
+  blockNeedsInfiniteList,
+  writeInfiniteList,
+} from "./write-infinite-list.js";
+
 
 /** Install module types + lib as lib/dkit/{id}.types.ts and lib/dkit/{id}.ts. */
 export function writeModuleLib(
