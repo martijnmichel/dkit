@@ -1,7 +1,10 @@
 name: Release
 
 on:
-  workflow_dispatch:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
 
 concurrency:
   group: release
@@ -9,6 +12,7 @@ concurrency:
 
 jobs:
   release:
+    if: github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -20,6 +24,7 @@ jobs:
         with:
           fetch-depth: 0
           fetch-tags: true
+          ref: ${{ github.event.workflow_run.head_sha }}
       - name: Fetch semantic-release git notes
         run: git fetch origin "+refs/notes/*:refs/notes/*" || true
       - uses: pnpm/action-setup@v4
