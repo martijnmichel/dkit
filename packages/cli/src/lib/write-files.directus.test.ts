@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  DIRECTUS_E2E_MAJOR,
   DIRECTUS_STATIC_TOKEN,
   DIRECTUS_URL,
   collectionHasItems,
   ensureStaticAdminToken,
+  fetchDirectusVersionHint,
   isDirectusE2EEnabled,
   listCollectionNames,
   waitForDirectus,
@@ -22,13 +24,28 @@ const enabled = isDirectusE2EEnabled();
 const canTestPremium = Boolean(
   process.env.DKIT_LICENSE_KEY || localPremiumItemDir("page-builder"),
 );
+const suiteLabel = DIRECTUS_E2E_MAJOR
+  ? `dkit Directus ${DIRECTUS_E2E_MAJOR} e2e (install + update)`
+  : "dkit Directus e2e (install + update)";
 
 async function prepareDirectus(): Promise<string> {
   await waitForDirectus();
-  return ensureStaticAdminToken();
+  const token = await ensureStaticAdminToken();
+  if (DIRECTUS_E2E_MAJOR) {
+    const hint = await fetchDirectusVersionHint(DIRECTUS_URL, token);
+    if (hint) {
+      const major = Number(hint.split(".")[0]);
+      assert.equal(
+        major,
+        DIRECTUS_E2E_MAJOR,
+        `expected Directus ${DIRECTUS_E2E_MAJOR} at ${DIRECTUS_URL}, got ${hint}`,
+      );
+    }
+  }
+  return token;
 }
 
-describe("dkit Directus e2e (install + update)", { skip: !enabled }, () => {
+describe(suiteLabel, { skip: !enabled }, () => {
   it("init + add blog --seed writes files and schema, re-add updates cleanly", async () => {
     const token = await prepareDirectus();
     const root = copyFixture("next-minimal");

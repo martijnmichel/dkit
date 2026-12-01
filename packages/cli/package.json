@@ -35,7 +35,9 @@
     "dev": "tsx watch src/bin.ts",
     "link:global": "pnpm build && pnpm link --global",
     "test": "node --import tsx --test src/**/*.test.ts",
-    "test:e2e:directus": "node ./scripts/run-directus-e2e.mjs",
+    "test:e2e:directus": "node --import tsx ./scripts/run-directus-e2e.mjs",
+    "test:e2e:directus:12": "DKIT_E2E_DIRECTUS_VERSIONS=12 node --import tsx ./scripts/run-directus-e2e.mjs",
+    "test:e2e:directus:11": "DKIT_E2E_DIRECTUS_VERSIONS=11 node --import tsx ./scripts/run-directus-e2e.mjs",
     "lint": "echo 'no lint configured'"
   },
   "dependencies": {
