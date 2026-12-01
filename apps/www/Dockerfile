@@ -10,8 +10,10 @@ COPY packages ./packages
 COPY apps/www ./apps/www
 
 RUN pnpm install --frozen-lockfile
-# Premium tarballs for /api/registry/v1/items/*
-RUN pnpm --dir packages/registry-premium pack:items || true
+# Premium tarballs for /api/registry/v1/items/* (requires submodule present in packages/)
+RUN test -f packages/registry-premium/package.json \
+  && pnpm --dir packages/registry-premium pack:items \
+  || (echo "WARN: packages/registry-premium missing — premium downloads will 500 until pack:items" && mkdir -p packages/registry-premium/dist)
 RUN pnpm --filter @dkit/www build
 
 FROM node:22-alpine

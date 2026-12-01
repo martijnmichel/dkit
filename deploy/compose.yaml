@@ -1,23 +1,46 @@
-# Production-style deploy for https://dkit.run
-# Pull a published image, or build locally first:
-#   docker compose -f docker/www/compose.yaml build
-#   docker tag dkit-www:local ghcr.io/martijnmichel/dkit-www:latest
+# Production deploy for https://dkit.run (Strato: /opt/apps/dkit)
 #
-# Put Caddy/Traefik/Cloudflare in front for TLS → this container :3000
+# Secrets live outside git (same pattern as sonid / Finestra / sitilunigiana):
+#   /root/secrets/dkit.env
+# Compose project `.env` in this directory points at it:
+#   DKIT_ENV_FILE=/root/secrets/dkit.env
+#
+#   cd /opt/apps/dkit
+#   docker compose -f deploy/compose.yaml --project-directory deploy up -d
+#
+# Or from deploy/:
+#   cd /opt/apps/dkit/deploy && docker compose up -d
+
+name: dkit-www
+
 services:
   www:
     image: ghcr.io/martijnmichel/dkit-www:latest
+    container_name: dkit-www
     restart: unless-stopped
     ports:
-      - "${DKIT_WWW_PORT:-8080}:3000"
+      - "${DKIT_WWW_PORT:-3082}:3000"
+    env_file:
+      - ${DKIT_ENV_FILE:-/root/secrets/dkit.env}
     environment:
-      PUBLIC_WWW_URL: ${PUBLIC_WWW_URL:-https://dkit.run}
-      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:?set STRIPE_SECRET_KEY}
-      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:?set STRIPE_WEBHOOK_SECRET}
-      STRIPE_PRICE_PAGE_BUILDER: ${STRIPE_PRICE_PAGE_BUILDER:?set STRIPE_PRICE_PAGE_BUILDER}
+      NODE_ENV: production
+      HOSTNAME: "0.0.0.0"
+      PORT: "3000"
       LICENSE_STORE: /app/apps/www/data/licenses.json
     volumes:
       - www-licenses:/app/apps/www/data
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "wget",
+          "-qO-",
+          "http://127.0.0.1:3000/api/health",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
 
 volumes:
   www-licenses:

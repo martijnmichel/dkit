@@ -3,6 +3,7 @@ import { initCommand } from "./commands/init.js";
 import { addCommand } from "./commands/add.js";
 import { listCommand } from "./commands/list.js";
 import { loginCommand } from "./commands/login.js";
+import { licenseCommand } from "./commands/license.js";
 import { doctorCommand } from "./commands/doctor.js";
 import {
   flushTelemetry,
@@ -34,6 +35,7 @@ export async function run(argv: string[]): Promise<void> {
   program.addCommand(addCommand());
   program.addCommand(listCommand());
   program.addCommand(loginCommand());
+  program.addCommand(licenseCommand());
   program.addCommand(doctorCommand());
 
   // Commander: thisCommand = hook owner (root `dkit`); actionCommand = subcommand.

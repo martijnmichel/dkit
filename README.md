@@ -56,9 +56,9 @@ Monorepo for the CLI, registry, MCP server, and [dkit.run](https://dkit.run) doc
 | `packages/schema` | Schema / policies / flows / seed apply |
 | `packages/shared` | Manifest + `dkit.json` Zod schemas |
 | `packages/registry` | Modules (`dkit:module`) + UI blocks (`dkit:block`) |
-| `apps/www` | Docs / preview site → [dkit.run](https://dkit.run) |
+| `apps/www` | Docs + `/api` premium registry → [dkit.run](https://dkit.run) |
 | `docker/directus` | Ephemeral local Directus for testing |
-| `docker/www` | Build & run the docs site (nginx) |
+| `docker/www` | Build & run the docs site (Next.js) |
 
 ### Local CLI
 
@@ -99,10 +99,14 @@ docker compose -f docker/www/compose.yaml up --build
 pnpm www:down
 ```
 
-Production-style pull (after GHCR publish):
+Production (Strato): secrets in `/root/secrets/dkit.env`, compose pointer in `deploy/.env`:
 
 ```bash
-docker compose -f deploy/compose.yaml up -d
+# once
+sudo cp deploy/dkit.env.example /root/secrets/dkit.env   # fill Stripe/Resend
+cp deploy/.env.example deploy/.env                       # DKIT_ENV_FILE=/root/secrets/dkit.env
+
+cd /opt/apps/dkit/deploy && docker compose up -d
 ```
 
 Dockerfile: `apps/www/Dockerfile` (build context = repo root).

@@ -1,5 +1,9 @@
 import { NextResponse } from "next/server";
-import { upsertLicenseFromCheckout } from "@/lib/registry/licenses";
+import { sendLicenseKeyEmail } from "@/lib/registry/email";
+import {
+  touchLicenseEmailed,
+  upsertLicenseFromCheckout,
+} from "@/lib/registry/licenses";
 import { PRODUCT_PAGE_BUILDER, getStripe } from "@/lib/registry/stripe";
 
 export const runtime = "nodejs";
@@ -63,6 +67,17 @@ export async function POST(request: Request) {
       console.log(
         `${created ? "Minted" : "Updated"} lifetime key for ${email} products=[${license.products.join(",")}] key=${license.key.slice(0, 12)}…`,
       );
+
+      // Purchase email once per new key (upgrades can re-send if never emailed).
+      if (created || !license.lastEmailedAt) {
+        const mailed = await sendLicenseKeyEmail(license, "purchase");
+        if (mailed.sent) {
+          touchLicenseEmailed(license.key);
+          console.log(`License email sent to ${email} id=${mailed.id ?? "—"}`);
+        } else {
+          console.warn(`License email not sent (${mailed.reason})`, mailed);
+        }
+      }
     }
   }
 

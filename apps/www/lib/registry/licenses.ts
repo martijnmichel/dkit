@@ -13,6 +13,8 @@ export type LicenseRecord = {
   stripeCustomerId?: string | null;
   createdAt: string;
   updatedAt?: string;
+  /** Last time we emailed the key (purchase or recovery). */
+  lastEmailedAt?: string;
 };
 
 type Store = { licenses: LicenseRecord[] };
@@ -64,6 +66,24 @@ export function findLicense(key: string): LicenseRecord | null {
   const normalized = key.trim();
   if (!normalized) return null;
   return readStore().licenses.find((l) => l.key === normalized) ?? null;
+}
+
+export function findLicenseByEmail(email: string): LicenseRecord | null {
+  if (isUnknownEmail(email)) return null;
+  const emailNorm = normalizeEmail(email);
+  return (
+    readStore().licenses.find((l) => normalizeEmail(l.email) === emailNorm) ??
+    null
+  );
+}
+
+export function touchLicenseEmailed(key: string): void {
+  const store = readStore();
+  const license = store.licenses.find((l) => l.key === key);
+  if (!license) return;
+  license.lastEmailedAt = new Date().toISOString();
+  license.updatedAt = license.lastEmailedAt;
+  writeStore(store);
 }
 
 export function licenseHasProduct(

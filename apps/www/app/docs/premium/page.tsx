@@ -40,6 +40,7 @@ export default function PremiumDocsPage() {
         toc={[
           { id: "open-core", label: "Open core" },
           { id: "page-builder", label: "Page builder" },
+          { id: "license", label: "License key" },
           { id: "ui-pro", label: "Premium UI" },
         ]}
       >
@@ -65,6 +66,19 @@ export default function PremiumDocsPage() {
           </p>
           <CodeBlock>{`dkit login
 dkit add page-builder --seed`}</CodeBlock>
+        </DocsSection>
+
+        <DocsSection id="license" title="License key">
+          <p>
+            After checkout, your key is shown on the success page and emailed to
+            the address you used to pay. Save it, then:
+          </p>
+          <CodeBlock>{`dkit login --key dkit_…`}</CodeBlock>
+          <p>
+            Lost the key? Recover it to that same email (the CLI never prints
+            the key):
+          </p>
+          <CodeBlock>{`dkit license recover`}</CodeBlock>
         </DocsSection>
 
         <DocsSection id="ui-pro" title="Premium UI on free modules">
