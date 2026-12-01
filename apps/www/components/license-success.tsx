@@ -1,7 +1,10 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { SITE } from "@/lib/seo";
-import { useEffect, useState } from "react";
+import { cn } from "@/lib/utils";
+import { CheckIcon, CopyIcon } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
 
 /**
  * On ?licensed=1&session_id=… after Stripe Checkout, fetch the license key
@@ -10,6 +13,7 @@ import { useEffect, useState } from "react";
 export function LicenseSuccessBanner() {
   const [key, setKey] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -47,6 +51,17 @@ export function LicenseSuccessBanner() {
     };
   }, []);
 
+  const onCopy = useCallback(async () => {
+    if (!key) return;
+    try {
+      await navigator.clipboard.writeText(key);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1600);
+    } catch {
+      /* clipboard may be denied */
+    }
+  }, [key]);
+
   if (!key && !error) {
     if (typeof window === "undefined") return null;
     const params = new URLSearchParams(window.location.search);
@@ -72,12 +87,28 @@ export function LicenseSuccessBanner() {
     <div className="mt-6 space-y-3 rounded-lg border border-primary/30 bg-primary/5 px-4 py-4 text-sm">
       <p className="font-medium text-foreground">Purchase complete</p>
       <p className="text-muted-foreground">
-        Save this license key, then run{" "}
-        <code className="font-mono text-xs">dkit login</code> in your project.
+        We also email this key to the address from checkout. Save it, then run{" "}
+        <code className="font-mono text-xs">dkit login</code>. Lost it later?{" "}
+        <code className="font-mono text-xs">dkit license recover</code>
       </p>
-      <pre className="overflow-x-auto rounded-md bg-background px-3 py-2 font-mono text-xs">
-        {key}
-      </pre>
+      <div className="relative overflow-hidden rounded-md border border-border bg-background">
+        <pre className="m-0 overflow-x-auto px-3 py-2.5 pr-12 font-mono text-xs">
+          {key}
+        </pre>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          onClick={onCopy}
+          className={cn(
+            "absolute top-1.5 right-1.5 text-muted-foreground hover:text-foreground",
+            copied && "text-primary hover:text-primary",
+          )}
+          aria-label={copied ? "Copied" : "Copy license key"}
+        >
+          {copied ? <CheckIcon /> : <CopyIcon />}
+        </Button>
+      </div>
       <pre className="overflow-x-auto rounded-md bg-background px-3 py-2 font-mono text-xs text-muted-foreground">
         {`dkit login --key ${key}
 dkit add page-builder --seed`}

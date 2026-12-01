@@ -120,6 +120,7 @@ dkit add blog --dry-run`}</CodeBlock>
         <CodeBlock>{`dkit login
 dkit login --key dkit_…
 dkit login --logout
+dkit license recover
 dkit add page-builder --seed`}</CodeBlock>
       </DocsSection>
 

@@ -12,7 +12,6 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const wwwEnvPath = path.join(root, "apps/www/.env.local");
-const legacyEnvPath = path.join(root, "apps/registry-api/.env");
 const premiumDistIndex = path.join(
   root,
   "packages/registry-premium/dist/registry.premium.json",
@@ -93,21 +92,15 @@ function shutdown(code = 0) {
 process.on("SIGINT", () => shutdown(0));
 process.on("SIGTERM", () => shutdown(0));
 
-const envFile = fs.existsSync(wwwEnvPath)
-  ? wwwEnvPath
-  : fs.existsSync(legacyEnvPath)
-    ? legacyEnvPath
-    : null;
-
-if (!envFile) {
+if (!fs.existsSync(wwwEnvPath)) {
   fail(
     `Missing apps/www/.env.local. Copy from apps/www/.env.example and set Kurbo Stripe test keys.`,
   );
 }
 
-const baseEnv = loadDotEnv(envFile);
+const baseEnv = loadDotEnv(wwwEnvPath);
 for (const key of ["STRIPE_SECRET_KEY", "STRIPE_PRICE_PAGE_BUILDER"]) {
-  if (!baseEnv[key]) fail(`${key} missing in ${path.relative(root, envFile)}`);
+  if (!baseEnv[key]) fail(`${key} missing in apps/www/.env.local`);
 }
 
 {
