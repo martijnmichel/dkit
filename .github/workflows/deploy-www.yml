@@ -43,16 +43,15 @@ jobs:
           host: ${{ secrets.DEPLOY_HOST }}
           username: ${{ secrets.DEPLOY_USER }}
           key: ${{ secrets.DEPLOY_SSH_KEY }}
-          # GHCR image may be private — log in on the server if needed
+          # Image is private (contains premium tarballs). Login only for pull, then logout
+          # so the PAT is not left in /root/.docker/config.json on the server.
           script: |
             set -euo pipefail
             cd <app-root>/deploy
-            # Ensure compose pointer exists
             test -f .env || cp .env.example .env
-            # Pull may need ghcr auth if the package is private
-            if [ -n "${{ secrets.GH_PAT }}" ]; then
-              echo "${{ secrets.GH_PAT }}" | docker login ghcr.io -u ${{ github.repository_owner }} --password-stdin
-            fi
+            cleanup() { docker logout ghcr.io >/dev/null 2>&1 || true; }
+            trap cleanup EXIT
+            echo "${{ secrets.GH_PAT }}" | docker login ghcr.io -u "${{ github.repository_owner }}" --password-stdin >/dev/null
             docker compose pull
             docker compose up -d --force-recreate --remove-orphans
             docker compose ps
