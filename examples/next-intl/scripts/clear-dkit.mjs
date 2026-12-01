@@ -8,14 +8,34 @@ const targets = [
   path.join(root, "components/dkit"),
   path.join(root, "lib/dkit"),
   path.join(root, "dkit.json"),
-  // Mistaken scaffolds outside [locale] (root layout has no <html>/<body>)
-  path.join(root, "app/blog"),
-  path.join(root, "app/[slug]"),
-  path.join(root, "app/pages"),
-  path.join(root, "app/composed"),
-  path.join(root, "app/contact"),
-  path.join(root, "app/contact-form"),
+  path.join(root, "styles/dkit"),
 ];
+
+const scaffoldedAppDirs = [
+  "[slug]",
+  "blog",
+  "booking",
+  "composed",
+  "contact",
+  "contact-form",
+  "faq",
+  "pages",
+  "projects",
+  "services",
+  "team",
+  "testimonials",
+];
+
+// Mistaken scaffolds outside [locale]
+for (const name of scaffoldedAppDirs) {
+  targets.push(path.join(root, "app", name));
+}
+
+// Locale-segment scaffolds
+const localeDir = path.join(root, "app", "[locale]");
+for (const name of scaffoldedAppDirs) {
+  targets.push(path.join(localeDir, name));
+}
 
 for (const target of targets) {
   if (!fs.existsSync(target)) continue;
@@ -23,21 +43,18 @@ for (const target of targets) {
   console.log(`removed ${path.relative(root, target)}`);
 }
 
-// Remove collision leftovers like app/blog-dkit, app/blog-dkit-dkit, …
-const appDir = path.join(root, "app");
-if (fs.existsSync(appDir)) {
-  for (const name of fs.readdirSync(appDir)) {
-    if (
-      name === "blog-dkit" ||
-      name.startsWith("blog-dkit-") ||
-      name.startsWith("pages-dkit")
-    ) {
-      const abs = path.join(appDir, name);
-      fs.rmSync(abs, { recursive: true, force: true });
-      console.log(`removed app/${name}`);
-    }
+function removeDkitCollisionDirs(dir, label) {
+  if (!fs.existsSync(dir)) return;
+  for (const name of fs.readdirSync(dir)) {
+    if (!name.includes("-dkit")) continue;
+    const abs = path.join(dir, name);
+    fs.rmSync(abs, { recursive: true, force: true });
+    console.log(`removed ${label}/${name}`);
   }
 }
+
+removeDkitCollisionDirs(path.join(root, "app"), "app");
+removeDkitCollisionDirs(localeDir, "app/[locale]");
 
 function writeStub(rel, contents) {
   const dest = path.join(root, rel);

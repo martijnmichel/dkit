@@ -10,10 +10,7 @@ function installed(moduleId: string): ModConfig | null {
   return (modules as Record<string, ModConfig>)[moduleId] ?? null;
 }
 
-function pickBlock(
-  mod: ModConfig,
-  preferred: string[],
-): string | null {
+function pickBlock(mod: ModConfig, preferred: string[]): string | null {
   const set = new Set(mod.blocks ?? []);
   for (const id of preferred) {
     if (set.has(id)) return id;
@@ -128,21 +125,6 @@ export async function HomeSections() {
     } else if (block === "blog-list") {
       const { BlogList } = await import("@/components/dkit/blog/list");
       sections.push(<BlogList key="blog" />);
-    }
-  }
-
-  const contact = installed("contact-form");
-  if (contact) {
-    const block = pickBlock(contact, ["contact-form-ui"]);
-    if (block === "contact-form-ui") {
-      const { ContactForm } = await import(
-        "@/components/dkit/contact-form/ui"
-      );
-      sections.push(
-        <section key="contact" className="mx-auto max-w-2xl px-6 py-16">
-          <ContactForm />
-        </section>,
-      );
     }
   }
 

@@ -10,10 +10,7 @@ function installed(moduleId: string): ModConfig | null {
   return (modules as Record<string, ModConfig>)[moduleId] ?? null;
 }
 
-function pickBlock(
-  mod: ModConfig,
-  preferred: string[],
-): string | null {
+function pickBlock(mod: ModConfig, preferred: string[]): string | null {
   const set = new Set(mod.blocks ?? []);
   for (const id of preferred) {
     if (set.has(id)) return id;
@@ -119,12 +116,21 @@ export async function HomeSections() {
 
   const blog = installed("blog");
   if (blog) {
-    const block = pickBlock(blog, ["blog-list-cards", "blog-list"]);
+    const block = pickBlock(blog, [
+      "blog-list-cards",
+      "blog-infinite-list",
+      "blog-list",
+    ]);
     if (block === "blog-list-cards") {
       const { BlogListCards } = await import(
         "@/components/dkit/blog/list-cards"
       );
       sections.push(<BlogListCards key="blog" />);
+    } else if (block === "blog-infinite-list") {
+      const { BlogInfiniteList } = await import(
+        "@/components/dkit/blog/infinite-list"
+      );
+      sections.push(<BlogInfiniteList key="blog" />);
     } else if (block === "blog-list") {
       const { BlogList } = await import("@/components/dkit/blog/list");
       sections.push(<BlogList key="blog" />);
