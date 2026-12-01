@@ -10,10 +10,10 @@ jobs:
       contents: read
       packages: write
     steps:
-      - name: Require GH_PAT for private premium submodule
+      - name: Require GH_PAT for private submodule + GHCR pull
         run: |
           if [ -z "${{ secrets.GH_PAT }}" ]; then
-            echo "::error::Add repo secret GH_PAT with read access to martijnmichel/dkit-registry-premium."
+            echo "::error::Add repo secret GH_PAT (classic: repo + read:packages, or fine-grained: Contents on dkit-registry-premium + Packages read on dkit-www)."
             exit 1
           fi
 
@@ -36,6 +36,13 @@ jobs:
           tags: |
             ghcr.io/${{ github.repository_owner }}/dkit-www:latest
             ghcr.io/${{ github.repository_owner }}/dkit-www:${{ github.sha }}
+
+      # Fail fast if GH_PAT cannot pull the private image (same auth production host uses).
+      - name: Verify GH_PAT can pull private ghcr image
+        run: |
+          echo "${{ secrets.GH_PAT }}" | docker login ghcr.io -u "${{ github.repository_owner }}" --password-stdin
+          docker pull "ghcr.io/${{ github.repository_owner }}/dkit-www:${{ github.sha }}"
+          docker logout ghcr.io
 
       - name: Pull & recreate on production host
         uses: appleboy/ssh-action@v1.2.0
