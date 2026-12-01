@@ -57,7 +57,7 @@ export async function POST(request: Request) {
         session.customer_details?.email ||
         session.customer_email ||
         "unknown@buyer";
-      const { license, created } = upsertLicenseFromCheckout({
+      const { license, created } = await upsertLicenseFromCheckout({
         email,
         products: [product],
         stripeSessionId: session.id,
@@ -72,7 +72,7 @@ export async function POST(request: Request) {
       if (created || !license.lastEmailedAt) {
         const mailed = await sendLicenseKeyEmail(license, "purchase");
         if (mailed.sent) {
-          touchLicenseEmailed(license.key);
+          await touchLicenseEmailed(license.key);
           console.log(`License email sent to ${email} id=${mailed.id ?? "—"}`);
         } else {
           console.warn(`License email not sent (${mailed.reason})`, mailed);

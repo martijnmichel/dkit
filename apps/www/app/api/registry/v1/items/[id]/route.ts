@@ -13,7 +13,7 @@ export async function GET(
   request: Request,
   context: { params: Promise<{ id: string }> },
 ) {
-  const license = bearerLicense(request);
+  const license = await bearerLicense(request);
   if (!license) {
     return NextResponse.json(
       {

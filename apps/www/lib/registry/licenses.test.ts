@@ -7,19 +7,24 @@ import { upsertLicenseFromCheckout } from "./licenses";
 
 describe("upsertLicenseFromCheckout", () => {
   let dir: string;
+  let prevCms: string | undefined;
 
   beforeEach(() => {
     dir = fs.mkdtempSync(path.join(os.tmpdir(), "dkit-licenses-"));
     process.env.LICENSE_STORE = path.join(dir, "licenses.json");
+    prevCms = process.env.KURBO_ADMIN_APP_TOKEN;
+    delete process.env.KURBO_ADMIN_APP_TOKEN;
   });
 
   afterEach(() => {
     delete process.env.LICENSE_STORE;
+    if (prevCms === undefined) delete process.env.KURBO_ADMIN_APP_TOKEN;
+    else process.env.KURBO_ADMIN_APP_TOKEN = prevCms;
     fs.rmSync(dir, { recursive: true, force: true });
   });
 
-  it("reuses the same lifetime key when the same email buys again", () => {
-    const first = upsertLicenseFromCheckout({
+  it("reuses the same lifetime key when the same email buys again", async () => {
+    const first = await upsertLicenseFromCheckout({
       email: "Dev@Example.com",
       products: ["page-builder"],
       stripeSessionId: "cs_1",
@@ -27,7 +32,7 @@ describe("upsertLicenseFromCheckout", () => {
     });
     assert.equal(first.created, true);
 
-    const second = upsertLicenseFromCheckout({
+    const second = await upsertLicenseFromCheckout({
       email: "dev@example.com",
       products: ["ui-pro"],
       stripeSessionId: "cs_2",
@@ -41,14 +46,14 @@ describe("upsertLicenseFromCheckout", () => {
     ]);
   });
 
-  it("is idempotent for the same checkout session", () => {
-    const first = upsertLicenseFromCheckout({
+  it("is idempotent for the same checkout session", async () => {
+    const first = await upsertLicenseFromCheckout({
       email: "a@b.co",
       products: ["page-builder"],
       stripeSessionId: "cs_same",
       stripeCustomerId: "cus_x",
     });
-    const again = upsertLicenseFromCheckout({
+    const again = await upsertLicenseFromCheckout({
       email: "a@b.co",
       products: ["page-builder"],
       stripeSessionId: "cs_same",
@@ -59,14 +64,14 @@ describe("upsertLicenseFromCheckout", () => {
     assert.deepEqual(again.license.products, ["page-builder"]);
   });
 
-  it("merges by email when stripe customer id is missing on the second buy", () => {
-    const first = upsertLicenseFromCheckout({
+  it("merges by email when stripe customer id is missing on the second buy", async () => {
+    const first = await upsertLicenseFromCheckout({
       email: "same@kurbo.dev",
       products: ["page-builder"],
       stripeSessionId: "cs_a",
       stripeCustomerId: null,
     });
-    const second = upsertLicenseFromCheckout({
+    const second = await upsertLicenseFromCheckout({
       email: "same@kurbo.dev",
       products: ["ui-pro"],
       stripeSessionId: "cs_b",
