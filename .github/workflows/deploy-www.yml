@@ -55,5 +55,14 @@ jobs:
             docker compose pull
             docker compose up -d --force-recreate --remove-orphans
             docker compose ps
-            curl -sf "http://127.0.0.1:3082/api/health"
-            echo
+            # Next needs a moment after recreate; curl 56 = connection reset while booting
+            for i in $(seq 1 30); do
+              if curl -sf "http://127.0.0.1:3082/api/health"; then
+                echo
+                exit 0
+              fi
+              sleep 1
+            done
+            echo "health check timed out" >&2
+            docker compose logs --tail 80 www >&2 || true
+            exit 1
