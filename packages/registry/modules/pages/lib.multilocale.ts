@@ -1,5 +1,5 @@
 import {
-  dkitQueryFailed,
+  queryFailed,
   getDirectus,
   readItems,
 } from "@/lib/dkit/client";
@@ -63,7 +63,7 @@ export async function getPages(
   const client = getDirectus();
   if (!client) return [];
   if (!collections.pages) {
-    dkitQueryFailed(
+    queryFailed(
       'collections.pages missing from lib/dkit/config — re-run `dkit add pages`',
     );
     return [];
@@ -88,7 +88,7 @@ export async function getPages(
       .map((r) => flattenPage(r, locale))
       .filter((p): p is SitePage => p != null);
   } catch (err) {
-    dkitQueryFailed(`getPages failed (collection=${collections.pages})`, err);
+    queryFailed(`getPages failed (collection=${collections.pages})`, err);
     return [];
   }
 }
@@ -100,7 +100,7 @@ export async function getPageBySlug(
   const client = getDirectus();
   if (!client) return null;
   if (!collections.pages) {
-    dkitQueryFailed("collections.pages missing from lib/dkit/config");
+    queryFailed("collections.pages missing from lib/dkit/config");
     return null;
   }
   const locale = await resolveLocale(options.locale);
@@ -127,7 +127,7 @@ export async function getPageBySlug(
     const row = (rows as SitePageRow[])[0];
     return row ? flattenPage(row, locale) : null;
   } catch (err) {
-    dkitQueryFailed(`getPageBySlug(${slug}) failed (collection=${collections.pages})`, err);
+    queryFailed(`getPageBySlug(${slug}) failed (collection=${collections.pages})`, err);
     return null;
   }
 }
@@ -152,7 +152,7 @@ export async function getPageById(
     const row = (rows as SitePageRow[])[0];
     return row ? flattenPage(row, locale) : null;
   } catch (err) {
-    dkitQueryFailed(`getPageById(${id}) failed`, err);
+    queryFailed(`getPageById(${id}) failed`, err);
     return null;
   }
 }

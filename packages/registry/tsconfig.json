@@ -17,6 +17,7 @@
       "@/lib/dkit/client": ["./ts-shims/client.ts"],
       "@/lib/dkit/config": ["./ts-shims/config.ts"],
       "@/lib/dkit/helpers": ["./shared/helpers.ts"],
+      "@/lib/dkit/paths": ["./shared/paths.ts"],
       "@/lib/dkit/i18n": ["./shared/i18n.ts"],
       "@/lib/dkit/locale": ["./ts-shims/locale.ts"],
       "@/lib/dkit/page-builder-peers": ["./ts-shims/page-builder-peers.ts"],
@@ -33,6 +34,7 @@
       "@/lib/dkit/team": ["./modules/team/lib.ts"],
       "@/lib/dkit/testimonials": ["./modules/testimonials/lib.ts"],
       "@/lib/utils": ["./ts-shims/utils.ts"],
+      "@/components/dkit/infinite-list": ["./shared/infinite-list.tsx"],
       "@/components/ui/*": ["./ui-kits/shadcn/next/*"]
     }
   },
@@ -41,6 +43,7 @@
     "blocks/**/*.tsx",
     "modules/**/*.ts",
     "shared/**/*.ts",
+    "shared/**/*.tsx",
     "ui-kits/**/*.ts",
     "ui-kits/**/*.tsx",
     "ts-shims/**/*.ts"

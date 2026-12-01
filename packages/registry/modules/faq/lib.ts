@@ -1,5 +1,5 @@
 import {
-  dkitQueryFailed,
+  queryFailed,
   getDirectus,
   readItem,
   readItems,
@@ -26,7 +26,7 @@ export async function getFaqItems(
   const client = getDirectus();
   if (!client) return [];
   if (!collections.faq_items) {
-    dkitQueryFailed(
+    queryFailed(
       'collections.faq_items missing from lib/dkit/config — re-run `dkit add faq`',
     );
     return [];
@@ -47,7 +47,7 @@ export async function getFaqItems(
       }),
     );
   } catch (err) {
-    dkitQueryFailed(
+    queryFailed(
       `getFaqItems failed (collection=${collections.faq_items})`,
       err,
     );
@@ -66,7 +66,7 @@ export async function getFaqItemById(id: string): Promise<FaqItem | null> {
       }),
     );
   } catch (err) {
-    dkitQueryFailed(`getFaqItemById(${id}) failed`, err);
+    queryFailed(`getFaqItemById(${id}) failed`, err);
     return null;
   }
 }

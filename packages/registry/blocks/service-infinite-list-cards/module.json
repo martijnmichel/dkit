@@ -1,0 +1,15 @@
+{
+  "type": "dkit:block",
+  "id": "service-infinite-list-cards",
+  "title": "Service infinite list (cards)",
+  "description": "Card grid of services with load-more pagination",
+  "version": "0.1.0",
+  "frameworks": ["next"],
+  "uiKits": ["shadcn", "minimal"],
+  "shadcnComponents": ["card"],
+  "slot": "list",
+  "route": { "kind": "index" },
+  "registryDependencies": ["services"],
+  "dependencies": ["@directus/sdk"],
+  "layers": ["ui"]
+}

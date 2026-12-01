@@ -25,7 +25,9 @@
       "default": "blog-list",
       "options": [
         "blog-list",
-        "blog-list-cards"
+        "blog-list-cards",
+        "blog-infinite-list",
+        "blog-infinite-list-cards"
       ]
     },
     "detail": {

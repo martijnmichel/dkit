@@ -1,5 +1,5 @@
 import {
-  dkitQueryFailed,
+  queryFailed,
   getDirectus,
   readItem,
   readItems,
@@ -198,7 +198,7 @@ export async function getNavMenus(
   const client = getDirectus();
   if (!client) return [];
   if (!collections.nav_menus) {
-    dkitQueryFailed(
+    queryFailed(
       "collections.nav_menus missing — re-run `dkit add navigation`",
     );
     return [];
@@ -217,7 +217,7 @@ export async function getNavMenus(
     );
     return (rows as NavMenuRow[]).map((r) => flattenMenu(r, locale));
   } catch (err) {
-    dkitQueryFailed(`getNavMenus failed`, err);
+    queryFailed(`getNavMenus failed`, err);
     return [];
   }
 }
@@ -239,7 +239,7 @@ export async function getNavMenuById(
     );
     return row ? flattenMenu(row as NavMenuRow, locale) : null;
   } catch (err) {
-    dkitQueryFailed(`getNavMenuById(${id}) failed`, err);
+    queryFailed(`getNavMenuById(${id}) failed`, err);
     return null;
   }
 }
@@ -251,7 +251,7 @@ export async function getNavMenuByKey(
   const client = getDirectus();
   if (!client) return null;
   if (!collections.nav_menus || !collections.nav_items) {
-    dkitQueryFailed("collections.nav_menus / nav_items missing");
+    queryFailed("collections.nav_menus / nav_items missing");
     return null;
   }
   const locale = await resolveLocale(options.locale);
@@ -300,7 +300,7 @@ export async function getNavMenuByKey(
     const items = await fetchNavDescendants(flatRoots, status, locale);
     return { id: fm.id, key: fm.key, name: fm.name, items: buildNavTree(items) };
   } catch (err) {
-    dkitQueryFailed(`getNavMenuByKey(${key}) failed`, err);
+    queryFailed(`getNavMenuByKey(${key}) failed`, err);
     return null;
   }
 }

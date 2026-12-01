@@ -1,7 +1,7 @@
 import {
   directusAssetUrl,
   directusFileId,
-  dkitQueryFailed,
+  queryFailed,
   getDirectus,
   readItem,
   readItems,
@@ -45,7 +45,7 @@ export async function getTeamMembers(
   const client = getDirectus();
   if (!client) return [];
   if (!collections.team_members) {
-    dkitQueryFailed(
+    queryFailed(
       'collections.team_members missing from lib/dkit/config — re-run `dkit add team`',
     );
     return [];
@@ -62,7 +62,7 @@ export async function getTeamMembers(
       }),
     );
   } catch (err) {
-    dkitQueryFailed(
+    queryFailed(
       `getTeamMembers failed (collection=${collections.team_members})`,
       err,
     );
@@ -77,7 +77,7 @@ export async function getTeamMemberBySlug(
   const client = getDirectus();
   if (!client) return null;
   if (!collections.team_members) {
-    dkitQueryFailed("collections.team_members missing from lib/dkit/config");
+    queryFailed("collections.team_members missing from lib/dkit/config");
     return null;
   }
   const status = statusFilter(options.status);
@@ -94,7 +94,7 @@ export async function getTeamMemberBySlug(
     );
     return rows[0] ?? null;
   } catch (err) {
-    dkitQueryFailed(
+    queryFailed(
       `getTeamMemberBySlug(${slug}) failed (collection=${collections.team_members})`,
       err,
     );
@@ -115,7 +115,7 @@ export async function getTeamMemberById(
       }),
     );
   } catch (err) {
-    dkitQueryFailed(`getTeamMemberById(${id}) failed`, err);
+    queryFailed(`getTeamMemberById(${id}) failed`, err);
     return null;
   }
 }

@@ -1,7 +1,7 @@
 import {
   directusAssetUrl,
   directusFileId,
-  dkitQueryFailed,
+  queryFailed,
   getDirectus,
   readItem,
   readItems,
@@ -77,7 +77,7 @@ export async function getTeamMembers(
   const client = getDirectus();
   if (!client) return [];
   if (!collections.team_members) {
-    dkitQueryFailed("collections.team_members missing — re-run `dkit add team`");
+    queryFailed("collections.team_members missing — re-run `dkit add team`");
     return [];
   }
   const locale = await resolveLocale(options.locale);
@@ -95,7 +95,7 @@ export async function getTeamMembers(
     );
     return (rows as TeamMemberRow[]).map((r) => flattenTeamMember(r, locale));
   } catch (err) {
-    dkitQueryFailed(`getTeamMembers failed`, err);
+    queryFailed(`getTeamMembers failed`, err);
     return [];
   }
 }
@@ -107,7 +107,7 @@ export async function getTeamMemberBySlug(
   const client = getDirectus();
   if (!client) return null;
   if (!collections.team_members) {
-    dkitQueryFailed("collections.team_members missing");
+    queryFailed("collections.team_members missing");
     return null;
   }
   const locale = await resolveLocale(options.locale);
@@ -127,7 +127,7 @@ export async function getTeamMemberBySlug(
     const row = (rows as TeamMemberRow[])[0];
     return row ? flattenTeamMember(row, locale) : null;
   } catch (err) {
-    dkitQueryFailed(`getTeamMemberBySlug(${slug}) failed`, err);
+    queryFailed(`getTeamMemberBySlug(${slug}) failed`, err);
     return null;
   }
 }
@@ -149,7 +149,7 @@ export async function getTeamMemberById(
     );
     return row ? flattenTeamMember(row as TeamMemberRow, locale) : null;
   } catch (err) {
-    dkitQueryFailed(`getTeamMemberById(${id}) failed`, err);
+    queryFailed(`getTeamMemberById(${id}) failed`, err);
     return null;
   }
 }

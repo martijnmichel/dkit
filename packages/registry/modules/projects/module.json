@@ -26,6 +26,8 @@
       "options": [
         "project-list",
         "project-list-cards",
+        "project-infinite-list",
+        "project-infinite-list-cards",
         "projects-carousel"
       ]
     },

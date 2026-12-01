@@ -5,16 +5,20 @@ import { resolveAliasPath } from "./paths.js";
 
 /**
  * logical collection name → type binding for schema fields.
- * `wireTypeName` is the Directus response shape when `multilocale` is on
- * (includes `translations[]`); public flat types stay on `typeName`.
+ * `wireTypeName` is the Directus response / query shape (junctions, translations).
+ * Public flat types stay on `typeName` for services → UI.
+ * `schemaWire: true` uses the wire type in Schema even without multilocale
+ * (needed for M2M junction fields like posts.categories).
  */
 const COLLECTION_TYPES: Record<
   string,
   {
     moduleId: string;
     typeName: string;
-    /** Schema type when project multilocale is enabled */
+    /** Schema type when multilocale is on (or when schemaWire is set) */
     wireTypeName?: string;
+    /** Prefer wireTypeName in schema without multilocale (relation / junction shape). */
+    schemaWire?: boolean;
     singleton?: boolean;
   }
 > = {
@@ -23,6 +27,7 @@ const COLLECTION_TYPES: Record<
     moduleId: "blog",
     typeName: "BlogPost",
     wireTypeName: "BlogPostRow",
+    schemaWire: true,
   },
   authors: {
     moduleId: "blog",
@@ -256,7 +261,7 @@ const COLLECTION_TYPES: Record<
  * Write lib/dkit/client.ts + schema.ts.
  * Schema keys use physical collection names so `readItems(collections.posts)` type-checks.
  */
-export function writeDkitClient(
+export function writeClient(
   projectRoot: string,
   config: DkitProjectConfig,
   collectionMap: Record<string, string> = config.collections ?? {},
@@ -277,7 +282,7 @@ export function writeDkitClient(
     if (!installed.has(binding.moduleId)) continue;
 
     const schemaType =
-      useWire && binding.wireTypeName
+      binding.wireTypeName && (useWire || binding.schemaWire)
         ? binding.wireTypeName
         : binding.typeName;
 
@@ -315,7 +320,7 @@ export function writeDkitClient(
  * Collection values are arrays (regular collections). Singletons would be bare objects.
  */
 ${importLines.length ? `${importLines.join("\n")}\n` : ""}${languageInlineType}
-export type DkitSchema = {
+export type Schema = {
 ${schemaFields.length ? `${schemaFields.join("\n")}\n` : ""}
 };
 `;
@@ -326,9 +331,10 @@ ${schemaFields.length ? `${schemaFields.join("\n")}\n` : ""}
  * Modules must import getDirectus / directusFileId / directusAssetUrl from here —
  * never redefine them in lib/dkit/<module>.ts.
  *
- * Typing pipeline: module *.types → schema (DkitSchema) → this client → services → UI.
+ * Typing pipeline: module *.types → schema (Schema) → this client → services → UI.
  */
 import {
+  aggregate,
   createDirectus,
   createItem,
   readItem,
@@ -336,13 +342,13 @@ import {
   readSingleton,
   rest,
 } from "@directus/sdk";
-import type { DkitSchema } from "./schema";
+import type { Schema } from "./schema";
 
-export type { DkitSchema } from "./schema";
+export type { Schema } from "./schema";
 
 export type DirectusFileRef = { id: string };
 
-export type DkitClient = ReturnType<typeof createDkitClient>;
+export type Client = ReturnType<typeof createClient>;
 
 function directusBaseUrl(): string | undefined {
   return (
@@ -353,15 +359,15 @@ function directusBaseUrl(): string | undefined {
   );
 }
 
-function createDkitClient(url: string) {
-  return createDirectus<DkitSchema>(url).with(rest());
+function createClient(url: string) {
+  return createDirectus<Schema>(url).with(rest());
 }
 
 /**
  * Log soft-fail query problems in development.
  * Production stays quiet so empty lists don’t spam logs.
  */
-export function dkitQueryFailed(context: string, err?: unknown): void {
+export function queryFailed(context: string, err?: unknown): void {
   if (process.env.NODE_ENV === "production") return;
   if (err !== undefined) {
     console.error(\`[dkit] \${context}\`, err);
@@ -374,15 +380,15 @@ export function dkitQueryFailed(context: string, err?: unknown): void {
  * Server-side Directus client (public role / no admin token).
  * Returns null when DIRECTUS_URL is unset so pages can fail soft.
  */
-export function getDirectus(): DkitClient | null {
+export function getDirectus(): Client | null {
   const url = directusBaseUrl();
   if (!url) {
-    dkitQueryFailed(
+    queryFailed(
       "DIRECTUS_URL is unset — helpers return empty. Set DIRECTUS_URL in .env.local (Next) or NUXT_PUBLIC_DIRECTUS_URL / runtimeConfig (Nuxt).",
     );
     return null;
   }
-  return createDkitClient(url);
+  return createClient(url);
 }
 
 /** Normalize a string id or expanded file object to a file id. */
@@ -404,17 +410,17 @@ export function directusAssetUrl(
   return \`\${base}/assets/\${fileId}\`;
 }
 
-export { createItem, readItem, readItems, readSingleton };
+export { aggregate, createItem, readItem, readItems, readSingleton };
 `;
   fs.writeFileSync(clientFile, clientContents, "utf8");
 
   return { client: clientFile, schema: schemaFile };
 }
 
-/** @deprecated use writeDkitClient */
+/** @deprecated use writeClient */
 export function writeClientHelper(
   projectRoot: string,
   config: DkitProjectConfig,
 ): string {
-  return writeDkitClient(projectRoot, config).client;
+  return writeClient(projectRoot, config).client;
 }

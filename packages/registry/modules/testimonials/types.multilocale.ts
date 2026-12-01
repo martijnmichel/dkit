@@ -1,4 +1,4 @@
-type DkitSortField<T extends string> = T | `-${T}`;
+type SortField<T extends string> = T | `-${T}`;
 
 export type DirectusFileRef = { id: string };
 
@@ -34,6 +34,6 @@ export type Testimonial = {
 export type GetTestimonialsOptions = {
   status?: Testimonial["status"] | null;
   limit?: number;
-  sort?: Array<DkitSortField<"sort" | "id" | "status" | "author_name">>;
+  sort?: Array<SortField<"sort" | "id" | "status" | "author_name">>;
   locale?: string;
 };

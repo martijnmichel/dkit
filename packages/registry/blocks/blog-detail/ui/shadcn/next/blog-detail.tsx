@@ -3,7 +3,6 @@ import {
   authorName,
   featuredImageUrl,
   getBlogPostBySlug,
-  normalizeCategories,
 } from "@/lib/dkit/blog";
 import { moduleHref } from "@/lib/dkit/paths";
 import { Badge } from "@/components/ui/badge";
@@ -33,7 +32,7 @@ export async function BlogDetail({
 
   const name = authorName(post);
   const avatar = authorAvatarUrl(post);
-  const categories = normalizeCategories(post.categories);
+  const categories = post.categories ?? [];
   const imageUrl = featuredImageUrl(post);
 
   return (

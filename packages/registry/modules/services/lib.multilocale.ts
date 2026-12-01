@@ -1,12 +1,20 @@
 import {
+  aggregate,
   directusAssetUrl,
   directusFileId,
-  dkitQueryFailed,
+  queryFailed,
   getDirectus,
   readItems,
 } from "@/lib/dkit/client";
 import { collections } from "@/lib/dkit/config";
-import { queryLimit, statusFilter } from "@/lib/dkit/helpers";
+import {
+  aggregateCount,
+  DEFAULT_PAGE_SIZE,
+  queryLimit,
+  statusFilter,
+  toPaginated,
+  type Paginated,
+} from "@/lib/dkit/helpers";
 import {
   requireLocaleTranslation,
   resolveLocale,
@@ -17,6 +25,7 @@ import type {
   DirectusFileRef,
   GetServiceBySlugOptions,
   GetServicesOptions,
+  GetServicesPageOptions,
   Service,
   ServiceRow,
 } from "./types.multilocale";
@@ -25,10 +34,12 @@ export type {
   DirectusFileRef,
   GetServiceBySlugOptions,
   GetServicesOptions,
+  GetServicesPageOptions,
   Service,
   ServiceRow,
   ServiceTranslation,
 } from "./types.multilocale";
+export type { Paginated } from "@/lib/dkit/helpers";
 
 function flattenService(row: ServiceRow, locale: string): Service | null {
   return withLocale(
@@ -96,7 +107,7 @@ export async function getServices(
   const client = getDirectus();
   if (!client) return [];
   if (!collections.services) {
-    dkitQueryFailed("collections.services missing — re-run `dkit add services`");
+    queryFailed("collections.services missing — re-run `dkit add services`");
     return [];
   }
   const locale = await resolveLocale(options.locale);
@@ -119,8 +130,55 @@ export async function getServices(
       .map((r) => flattenService(r, locale))
       .filter((s): s is Service => s != null);
   } catch (err) {
-    dkitQueryFailed(`getServices failed`, err);
+    queryFailed(`getServices failed`, err);
     return [];
+  }
+}
+
+export async function getServicesPage(
+  options: GetServicesPageOptions = {},
+): Promise<Paginated<Service>> {
+  const page = Math.max(1, options.page ?? 1);
+  const limit = Math.max(1, options.limit ?? DEFAULT_PAGE_SIZE);
+  const empty = toPaginated<Service>([], page, limit, 0);
+  const client = getDirectus();
+  if (!client) return empty;
+  if (!collections.services) {
+    queryFailed("collections.services missing — re-run `dkit add services`");
+    return empty;
+  }
+  const locale = await resolveLocale(options.locale);
+  const status = statusFilter(options.status);
+  const filter = status
+    ? { _and: [status, requireLocaleTranslation(locale)] }
+    : requireLocaleTranslation(locale);
+  const sort = options.sort ?? ["sort"];
+  try {
+    const [rows, countRows] = await Promise.all([
+      client.request(
+        readItems(collections.services, {
+          filter,
+          deep: translationsDeepFilter(locale),
+          fields: [...SERVICE_LIST_FIELDS],
+          sort,
+          limit,
+          page,
+        }),
+      ),
+      client.request(
+        aggregate(collections.services, {
+          aggregate: { count: "*" },
+          query: { filter },
+        }),
+      ),
+    ]);
+    const data = (rows as ServiceRow[])
+      .map((r) => flattenService(r, locale))
+      .filter((s): s is Service => s != null);
+    return toPaginated(data, page, limit, aggregateCount(countRows));
+  } catch (err) {
+    queryFailed(`getServicesPage failed`, err);
+    return empty;
   }
 }
 
@@ -131,7 +189,7 @@ export async function getServiceBySlug(
   const client = getDirectus();
   if (!client) return null;
   if (!collections.services) {
-    dkitQueryFailed("collections.services missing");
+    queryFailed("collections.services missing");
     return null;
   }
   const locale = await resolveLocale(options.locale);
@@ -158,7 +216,7 @@ export async function getServiceBySlug(
     const row = (rows as ServiceRow[])[0];
     return row ? flattenService(row, locale) : null;
   } catch (err) {
-    dkitQueryFailed(`getServiceBySlug(${slug}) failed`, err);
+    queryFailed(`getServiceBySlug(${slug}) failed`, err);
     return null;
   }
 }
@@ -183,7 +241,7 @@ export async function getServiceById(
     const row = (rows as ServiceRow[])[0];
     return row ? flattenService(row, locale) : null;
   } catch (err) {
-    dkitQueryFailed(`getServiceById(${id}) failed`, err);
+    queryFailed(`getServiceById(${id}) failed`, err);
     return null;
   }
 }

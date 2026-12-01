@@ -1,5 +1,5 @@
 import {
-  dkitQueryFailed,
+  queryFailed,
   getDirectus,
   readItem,
   readItems,
@@ -48,7 +48,7 @@ export async function getPages(
   const client = getDirectus();
   if (!client) return [];
   if (!collections.pages) {
-    dkitQueryFailed(
+    queryFailed(
       'collections.pages missing from lib/dkit/config — re-run `dkit add pages` (check collection prefix matches Directus, e.g. "dkit_pages")',
     );
     return [];
@@ -64,7 +64,7 @@ export async function getPages(
       }),
     );
   } catch (err) {
-    dkitQueryFailed(
+    queryFailed(
       `getPages failed (collection=${collections.pages})`,
       err,
     );
@@ -79,7 +79,7 @@ export async function getPageBySlug(
   const client = getDirectus();
   if (!client) return null;
   if (!collections.pages) {
-    dkitQueryFailed("collections.pages missing from lib/dkit/config");
+    queryFailed("collections.pages missing from lib/dkit/config");
     return null;
   }
   const status = statusFilter(options.status);
@@ -96,7 +96,7 @@ export async function getPageBySlug(
     );
     return rows[0] ?? null;
   } catch (err) {
-    dkitQueryFailed(
+    queryFailed(
       `getPageBySlug(${slug}) failed (collection=${collections.pages})`,
       err,
     );
@@ -115,7 +115,7 @@ export async function getPageById(id: string): Promise<SitePage | null> {
       }),
     );
   } catch (err) {
-    dkitQueryFailed(`getPageById(${id}) failed`, err);
+    queryFailed(`getPageById(${id}) failed`, err);
     return null;
   }
 }

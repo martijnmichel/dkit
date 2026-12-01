@@ -1,4 +1,4 @@
-type DkitSortField<T extends string> = T | `-${T}`;
+type SortField<T extends string> = T | `-${T}`;
 
 export type NavMenu = {
   id: string;
@@ -32,7 +32,7 @@ export type GetNavMenusOptions = {
   /** Directus status filter. Default `"published"`. Pass `null` to skip. */
   status?: NavMenu["status"] | null;
   limit?: number;
-  sort?: Array<DkitSortField<"key" | "id" | "status">>;
+  sort?: Array<SortField<"key" | "id" | "status">>;
 };
 
 export type GetNavMenuByKeyOptions = {

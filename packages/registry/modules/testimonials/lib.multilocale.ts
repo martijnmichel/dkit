@@ -1,7 +1,7 @@
 import {
   directusAssetUrl,
   directusFileId,
-  dkitQueryFailed,
+  queryFailed,
   getDirectus,
   readItems,
 } from "@/lib/dkit/client";
@@ -69,7 +69,7 @@ export async function getTestimonials(
   const client = getDirectus();
   if (!client) return [];
   if (!collections.testimonials) {
-    dkitQueryFailed(
+    queryFailed(
       "collections.testimonials missing — re-run `dkit add testimonials`",
     );
     return [];
@@ -94,7 +94,7 @@ export async function getTestimonials(
       .map((r) => flattenTestimonial(r, locale))
       .filter((t): t is Testimonial => t != null);
   } catch (err) {
-    dkitQueryFailed(`getTestimonials failed`, err);
+    queryFailed(`getTestimonials failed`, err);
     return [];
   }
 }
@@ -119,7 +119,7 @@ export async function getTestimonialById(
     const row = (rows as TestimonialRow[])[0];
     return row ? flattenTestimonial(row, locale) : null;
   } catch (err) {
-    dkitQueryFailed(`getTestimonialById(${id}) failed`, err);
+    queryFailed(`getTestimonialById(${id}) failed`, err);
     return null;
   }
 }

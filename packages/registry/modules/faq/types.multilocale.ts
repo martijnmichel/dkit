@@ -1,4 +1,4 @@
-type DkitSortField<T extends string> = T | `-${T}`;
+type SortField<T extends string> = T | `-${T}`;
 
 /* ── Translation row type ── */
 
@@ -37,6 +37,6 @@ export type GetFaqItemsOptions = {
   limit?: number;
   /** Filter by category label. */
   category?: string;
-  sort?: Array<DkitSortField<"sort" | "id" | "status">>;
+  sort?: Array<SortField<"sort" | "id" | "status">>;
   locale?: string;
 };

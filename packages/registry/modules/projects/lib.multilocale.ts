@@ -1,12 +1,20 @@
 import {
+  aggregate,
   directusAssetUrl,
   directusFileId,
-  dkitQueryFailed,
+  queryFailed,
   getDirectus,
   readItems,
 } from "@/lib/dkit/client";
 import { collections } from "@/lib/dkit/config";
-import { queryLimit, statusFilter } from "@/lib/dkit/helpers";
+import {
+  aggregateCount,
+  DEFAULT_PAGE_SIZE,
+  queryLimit,
+  statusFilter,
+  toPaginated,
+  type Paginated,
+} from "@/lib/dkit/helpers";
 import {
   requireLocaleTranslation,
   resolveLocale,
@@ -17,6 +25,7 @@ import type {
   DirectusFileRef,
   GetProjectBySlugOptions,
   GetProjectsOptions,
+  GetProjectsPageOptions,
   Project,
   ProjectRow,
 } from "./types.multilocale";
@@ -25,10 +34,12 @@ export type {
   DirectusFileRef,
   GetProjectBySlugOptions,
   GetProjectsOptions,
+  GetProjectsPageOptions,
   Project,
   ProjectRow,
   ProjectTranslation,
 } from "./types.multilocale";
+export type { Paginated } from "@/lib/dkit/helpers";
 
 function flattenProject(row: ProjectRow, locale: string): Project | null {
   return withLocale(
@@ -102,7 +113,7 @@ export async function getProjects(
   const client = getDirectus();
   if (!client) return [];
   if (!collections.projects) {
-    dkitQueryFailed("collections.projects missing — re-run `dkit add projects`");
+    queryFailed("collections.projects missing — re-run `dkit add projects`");
     return [];
   }
   const locale = await resolveLocale(options.locale);
@@ -125,8 +136,55 @@ export async function getProjects(
       .map((r) => flattenProject(r, locale))
       .filter((p): p is Project => p != null);
   } catch (err) {
-    dkitQueryFailed(`getProjects failed`, err);
+    queryFailed(`getProjects failed`, err);
     return [];
+  }
+}
+
+export async function getProjectsPage(
+  options: GetProjectsPageOptions = {},
+): Promise<Paginated<Project>> {
+  const page = Math.max(1, options.page ?? 1);
+  const limit = Math.max(1, options.limit ?? DEFAULT_PAGE_SIZE);
+  const empty = toPaginated<Project>([], page, limit, 0);
+  const client = getDirectus();
+  if (!client) return empty;
+  if (!collections.projects) {
+    queryFailed("collections.projects missing — re-run `dkit add projects`");
+    return empty;
+  }
+  const locale = await resolveLocale(options.locale);
+  const status = statusFilter(options.status);
+  const filter = status
+    ? { _and: [status, requireLocaleTranslation(locale)] }
+    : requireLocaleTranslation(locale);
+  const sort = options.sort ?? ["sort", "-completed_on"];
+  try {
+    const [rows, countRows] = await Promise.all([
+      client.request(
+        readItems(collections.projects, {
+          filter,
+          deep: translationsDeepFilter(locale),
+          fields: [...PROJECT_LIST_FIELDS],
+          sort,
+          limit,
+          page,
+        }),
+      ),
+      client.request(
+        aggregate(collections.projects, {
+          aggregate: { count: "*" },
+          query: { filter },
+        }),
+      ),
+    ]);
+    const data = (rows as ProjectRow[])
+      .map((r) => flattenProject(r, locale))
+      .filter((p): p is Project => p != null);
+    return toPaginated(data, page, limit, aggregateCount(countRows));
+  } catch (err) {
+    queryFailed(`getProjectsPage failed`, err);
+    return empty;
   }
 }
 
@@ -137,7 +195,7 @@ export async function getProjectBySlug(
   const client = getDirectus();
   if (!client) return null;
   if (!collections.projects) {
-    dkitQueryFailed("collections.projects missing");
+    queryFailed("collections.projects missing");
     return null;
   }
   const locale = await resolveLocale(options.locale);
@@ -164,7 +222,7 @@ export async function getProjectBySlug(
     const row = (rows as ProjectRow[])[0];
     return row ? flattenProject(row, locale) : null;
   } catch (err) {
-    dkitQueryFailed(`getProjectBySlug(${slug}) failed`, err);
+    queryFailed(`getProjectBySlug(${slug}) failed`, err);
     return null;
   }
 }
@@ -189,7 +247,7 @@ export async function getProjectById(
     const row = (rows as ProjectRow[])[0];
     return row ? flattenProject(row, locale) : null;
   } catch (err) {
-    dkitQueryFailed(`getProjectById(${id}) failed`, err);
+    queryFailed(`getProjectById(${id}) failed`, err);
     return null;
   }
 }

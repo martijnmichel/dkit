@@ -1,4 +1,4 @@
-type DkitSortField<T extends string> = T | `-${T}`;
+type SortField<T extends string> = T | `-${T}`;
 
 export type FaqItem = {
   id: string;
@@ -15,5 +15,5 @@ export type GetFaqItemsOptions = {
   limit?: number;
   /** Filter by category label. */
   category?: string;
-  sort?: Array<DkitSortField<"sort" | "id" | "status">>;
+  sort?: Array<SortField<"sort" | "id" | "status">>;
 };

@@ -1,4 +1,4 @@
-type DkitSortField<T extends string> = T | `-${T}`;
+type SortField<T extends string> = T | `-${T}`;
 
 export type DirectusFileRef = {
   id: string;
@@ -31,7 +31,7 @@ export type BlogAuthorTranslation = {
   bio?: string | null;
 };
 
-/* ── Wire types (Directus response / DkitSchema when multilocale) ── */
+/* ── Wire types (Directus response / Schema when multilocale) ── */
 
 export type BlogAuthorRow = {
   id: string;
@@ -91,7 +91,8 @@ export type BlogPost = {
   published_at?: string | null;
   featured_image?: string | DirectusFileRef | null;
   author?: string | BlogAuthor | null;
-  categories?: Array<string | BlogCategory> | null;
+  /** Flattened at the service edge — UI never sees junction rows. */
+  categories?: BlogCategory[] | null;
 };
 
 /** Shared list/query options for blog fetches. */
@@ -101,21 +102,27 @@ export type GetBlogPostsOptions = {
   limit?: number;
   /** Filter by category slug. */
   category?: string;
-  sort?: Array<DkitSortField<"published_at" | "id" | "status">>;
+  sort?: Array<SortField<"published_at" | "id" | "status">>;
   /** Override resolved locale (BCP 47 code). */
   locale?: string;
+};
+
+/** Paginated list options for `getBlogPostsPage`. */
+export type GetBlogPostsPageOptions = GetBlogPostsOptions & {
+  /** 1-based page index. Default `1`. */
+  page?: number;
 };
 
 export type GetBlogAuthorsOptions = {
   status?: BlogAuthor["status"] | null;
   limit?: number;
-  sort?: Array<DkitSortField<"name" | "id" | "status" | "slug">>;
+  sort?: Array<SortField<"name" | "id" | "status" | "slug">>;
   locale?: string;
 };
 
 export type GetBlogCategoriesOptions = {
   limit?: number;
-  sort?: Array<DkitSortField<"id">>;
+  sort?: Array<SortField<"id">>;
   locale?: string;
 };
 

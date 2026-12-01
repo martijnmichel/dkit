@@ -1,4 +1,4 @@
-type DkitSortField<T extends string> = T | `-${T}`;
+type SortField<T extends string> = T | `-${T}`;
 
 export type SitePage = {
   id: string;
@@ -15,7 +15,7 @@ export type GetPagesOptions = {
   /** Directus status filter. Default `"published"`. Pass `null` to skip. */
   status?: SitePage["status"] | null;
   limit?: number;
-  sort?: Array<DkitSortField<"published_at" | "id" | "status">>;
+  sort?: Array<SortField<"published_at" | "id" | "status">>;
 };
 
 export type GetPageBySlugOptions = {
