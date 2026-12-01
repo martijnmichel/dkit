@@ -6,7 +6,7 @@
   "type": "module",
   "homepage": "https://dkit.run",
   "bin": {
-    "dkit": "./dist/bin.js"
+    "dkit": "dist/bin.js"
   },
   "files": [
     "dist",
