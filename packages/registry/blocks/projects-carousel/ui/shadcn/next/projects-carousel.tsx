@@ -5,7 +5,6 @@ import {
   type ProjectSlide,
 } from "./projects-carousel-client";
 
-/** Uses your project's shadcn carousel — full-bleed, one project per slide. */
 export async function ProjectsCarousel() {
   const projects = await getProjects();
   const slides: ProjectSlide[] = await Promise.all(

@@ -1,7 +1,6 @@
 import { getTeamMemberBySlug, teamMemberPhotoUrl } from "@/lib/dkit/team";
 import { moduleHref } from "@/lib/dkit/paths";
 
-/** Minimal kit — semantic HTML profile page. */
 export async function TeamDetail({
   slug,
 }: {

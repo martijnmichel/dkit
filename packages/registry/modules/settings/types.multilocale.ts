@@ -35,7 +35,9 @@ export type SiteSettings = {
 };
 
 export type GetSettingsOptions = {
+  /** Ignored — settings is a singleton. Present for API consistency with other getters. */
   status?: string | null;
+  /** Override resolved locale (BCP 47 code). */
   locale?: string;
 };
 

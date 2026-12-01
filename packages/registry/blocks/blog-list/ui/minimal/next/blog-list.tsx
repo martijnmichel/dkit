@@ -6,7 +6,6 @@ import {
 } from "@/lib/dkit/blog";
 import { moduleHref } from "@/lib/dkit/paths";
 
-/** Minimal kit — semantic HTML + small inlined layout CSS (no Tailwind). */
 export async function BlogList() {
   const posts = await getBlogPosts();
   const hrefById = Object.fromEntries(

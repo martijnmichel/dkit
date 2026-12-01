@@ -7,7 +7,6 @@ import {
   type TestimonialSlide,
 } from "./testimonials-carousel-client";
 
-/** Uses your project's shadcn carousel — full-bleed, one quote per slide. */
 export async function TestimonialsCarousel() {
   const testimonials = await getTestimonials();
   const slides: TestimonialSlide[] = testimonials.map((t) => ({

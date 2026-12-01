@@ -1,7 +1,6 @@
 import { getServices, serviceImageUrl } from "@/lib/dkit/services";
 import { moduleHref } from "@/lib/dkit/paths";
 
-/** Minimal kit — uses shared .dkit-card / type primitives. */
 export async function ServiceListCards() {
   const services = await getServices();
   const hrefById = Object.fromEntries(

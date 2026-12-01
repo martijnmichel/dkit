@@ -6,7 +6,6 @@ import {
   type SiteSocialLink,
 } from "@/lib/dkit/settings";
 
-/** Minimal kit — platform link row from settings. */
 export async function SocialLinks({
   links: linksProp,
   "aria-label": ariaLabel = "Social links",

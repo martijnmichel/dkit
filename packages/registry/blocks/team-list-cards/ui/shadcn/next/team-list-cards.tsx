@@ -8,7 +8,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
-/** Uses your project's shadcn/ui components. */
 export async function TeamListCards() {
   const members = await getTeamMembers();
   const hrefById = Object.fromEntries(

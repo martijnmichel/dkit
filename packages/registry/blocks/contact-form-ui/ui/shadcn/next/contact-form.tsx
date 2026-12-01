@@ -13,7 +13,6 @@ import { Textarea } from "@/components/ui/textarea";
 
 const initial: ContactFormState = { ok: false };
 
-/** Uses your project's shadcn/ui components. */
 export function ContactForm() {
   const [state, action, pending] = useActionState(submitContactForm, initial);
 

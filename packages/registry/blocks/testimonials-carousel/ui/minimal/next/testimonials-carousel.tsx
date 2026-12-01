@@ -7,7 +7,6 @@ import {
   type TestimonialSlide,
 } from "./testimonials-carousel-client";
 
-/** Minimal kit — CSS scroll-snap carousel with tiny prev/next JS. */
 export async function TestimonialsCarousel() {
   const testimonials = await getTestimonials();
   const slides: TestimonialSlide[] = testimonials.map((t) => ({

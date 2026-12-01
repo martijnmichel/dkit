@@ -12,10 +12,6 @@ export type ProjectSlide = {
   imageUrl?: string | null;
 };
 
-/**
- * Full-bleed CSS scroll-snap carousel.
- * Prev/next only call scrollBy — motion is CSS (snap + smooth scroll).
- */
 export function ProjectsCarouselClient({
   slides,
 }: {

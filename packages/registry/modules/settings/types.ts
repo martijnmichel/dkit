@@ -42,7 +42,7 @@ export type SiteSettings = {
 };
 
 export type GetSettingsOptions = {
-  /** Unused today — reserved for future draft/preview. */
+  /** Ignored — settings is a singleton. Present for API consistency with other getters. */
   status?: string | null;
 };
 
@@ -50,7 +50,7 @@ export type GetSettingsOptions = {
 export type BuildSiteMetadataOptions = {
   /**
    * Absolute site origin (`https://example.com`).
-   * Falls back to `NEXT_PUBLIC_SITE_URL` / `SITE_URL` / `NUXT_PUBLIC_SITE_URL`.
+   * Falls back to `NEXT_PUBLIC_SITE_URL` / `SITE_URL`.
    */
   siteUrl?: string;
   /** Page path appended to siteUrl for canonical / OG url (default `/`). */

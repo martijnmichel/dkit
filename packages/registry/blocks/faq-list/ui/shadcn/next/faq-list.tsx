@@ -20,7 +20,6 @@ function groupByCategory(items: FaqItem[]): Map<string, FaqItem[]> {
   return map;
 }
 
-/** Uses your project's shadcn/ui accordion. */
 export async function FaqList() {
   const items = await getFaqItems();
 

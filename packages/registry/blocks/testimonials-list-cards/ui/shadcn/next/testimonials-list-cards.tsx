@@ -8,7 +8,6 @@ import {
   CardFooter,
 } from "@/components/ui/card";
 
-/** Uses your project's shadcn/ui components. */
 export async function TestimonialsListCards() {
   const testimonials = await getTestimonials();
 

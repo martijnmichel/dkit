@@ -3,7 +3,6 @@ import {
   testimonialAvatarUrl,
 } from "@/lib/dkit/testimonials";
 
-/** Minimal kit — uses shared .dkit-card / type primitives. */
 export async function TestimonialsListCards() {
   const testimonials = await getTestimonials();
 
