@@ -13,18 +13,6 @@ components.json
 dkit.json
 styles/dkit/
 
-# Scaffolded by `dkit add` (keep hand-written pages/index.vue)
-# [slug] must be escaped — bare [slug] is a gitignore character class
-pages/[[]slug[]].vue
-pages/blog/
-pages/booking/
-pages/composed/
-pages/contact/
-pages/contact-form/
-pages/faq/
-pages/pages/
-pages/projects/
-pages/services/
-pages/team/
-pages/testimonials/
-pages/*-dkit*/
+# Scaffolded routes — keep only the hand-written home page
+pages/*
+!pages/index.vue
