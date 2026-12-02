@@ -48,9 +48,9 @@ export async function BlogListCards() {
               <a
                 key={post.id}
                 href={hrefById[post.id]!}
-                className="group block no-underline transition hover:-translate-y-0.5"
+                className="group block h-full no-underline transition hover:-translate-y-0.5"
               >
-                <Card className="h-full overflow-hidden pt-0 pb-6 shadow-sm transition group-hover:border-primary/40 group-hover:shadow-md">
+                <Card className="h-full overflow-hidden pt-0 shadow-sm transition group-hover:border-primary/40 group-hover:shadow-md">
                   {imageUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -81,13 +81,15 @@ export async function BlogListCards() {
                     </CardTitle>
                   </CardHeader>
                   {post.excerpt ? (
-                    <CardContent>
+                    <CardContent className="flex-1">
                       <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">
                         {post.excerpt}
                       </p>
                     </CardContent>
-                  ) : null}
-                  <CardFooter className="justify-between gap-3">
+                  ) : (
+                    <div className="flex-1" />
+                  )}
+                  <CardFooter className="mt-auto justify-between gap-3">
                     {name ? (
                       <span className="inline-flex items-center gap-2 text-xs text-muted-foreground">
                         {avatar ? (

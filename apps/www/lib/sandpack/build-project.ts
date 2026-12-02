@@ -3,7 +3,10 @@ import path from "node:path";
 import { itemSourceRoot, registryRoot } from "@/lib/registry";
 import type { PreviewFramework, PreviewUiKit } from "@/lib/preview-prefs";
 import { SANDPACK_THEME_CSS } from "@/lib/sandpack/theme-css";
-import { withSandpackIndexTheme } from "@/lib/sandpack/themes";
+import {
+  buildSandpackTailwindThemeStyle,
+  withSandpackIndexTheme,
+} from "@/lib/sandpack/themes";
 import type {
   BlockSandpackProject,
   KitVariantFiles,
@@ -616,12 +619,81 @@ export default function App() {
       ? resolveBlockShadcnComponents(blockId, siblingSources)
       : [];
 
+  /**
+   * CRA Sandpack often ignores custom `<head>` from `/public/index.html`.
+   * Inject `@theme` from the entry so @tailwindcss/browser registers
+   * bg-muted / border-border / text-muted-foreground etc.
+   */
+  const indexTsx = isMinimal
+    ? `import React, { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import "./styles.css";
+import App from "./App";
+
+const root = createRoot(document.getElementById("root")!);
+root.render(
+  <StrictMode>
+    <App />
+  </StrictMode>
+);
+`
+    : `import React, { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import "./styles.css";
+import App from "./App";
+
+const DKIT_TW_THEME = ${JSON.stringify(buildSandpackTailwindThemeStyle())};
+
+/** CRA Sandpack ignores custom HTML head — inject @theme before the Play CDN boots. */
+(function injectDkitTwTheme() {
+  if (document.getElementById("dkit-tw-theme")) return;
+  const el = document.createElement("style");
+  el.id = "dkit-tw-theme";
+  el.setAttribute("type", "text/tailwindcss");
+  el.textContent = DKIT_TW_THEME;
+  document.head.appendChild(el);
+})();
+
+let mounted = false;
+function mount() {
+  if (mounted) return;
+  mounted = true;
+  createRoot(document.getElementById("root")!).render(
+    <StrictMode>
+      <App />
+    </StrictMode>
+  );
+}
+
+function ensureTwBrowserThenMount() {
+  const src = "https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4";
+  const existing = document.querySelector(
+    \`script[src="\${src}"]\`,
+  ) as HTMLScriptElement | null;
+
+  if (existing) {
+    // May have loaded before @theme existed — reload so tokens register.
+    existing.remove();
+  }
+
+  const s = document.createElement("script");
+  s.src = src;
+  s.dataset.dkitTw = "1";
+  s.onload = () => mount();
+  s.onerror = () => mount();
+  document.head.appendChild(s);
+}
+
+ensureTwBrowserThenMount();
+`;
+
   return {
     ...mapLibFiles(sharedLibFiles(meta.module, "/lib", opts)),
     ...sandpackUiKitFiles(kit, "next", shadcnComponents),
     ...siblingFiles,
     "/components/Block.tsx": component,
     "/App.tsx": isClientOnly ? appClient : appAsync,
+    "/index.tsx": indexTsx,
     "/styles.css": isMinimal
       ? `/* swapped at preview time for browser-default chrome */`
       : SANDPACK_THEME_CSS,
