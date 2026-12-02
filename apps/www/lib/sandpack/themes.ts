@@ -382,10 +382,11 @@ export function withSandpackThemeCss(
   const next = { ...files };
   if ("/styles.css" in next) next["/styles.css"] = css;
   if ("/src/styles.css" in next) next["/src/styles.css"] = css;
-  if ("/index.html" in next) {
-    next["/index.html"] = useTailwind
-      ? withSandpackIndexTheme(next["/index.html"]!)
-      : stripSandpackTailwind(next["/index.html"]!);
+  for (const htmlPath of ["/public/index.html", "/index.html"] as const) {
+    if (!(htmlPath in next)) continue;
+    next[htmlPath] = useTailwind
+      ? withSandpackIndexTheme(next[htmlPath]!)
+      : stripSandpackTailwind(next[htmlPath]!);
   }
   return next;
 }
