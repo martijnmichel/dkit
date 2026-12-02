@@ -37,9 +37,9 @@ export function ProjectInfiniteListCardsClient({
             <a
               key={row.id}
               href={row.href}
-              className="group block no-underline transition hover:-translate-y-0.5"
+              className="group block h-full no-underline transition hover:-translate-y-0.5"
             >
-              <Card className="h-full overflow-hidden pt-0 pb-6 shadow-sm transition group-hover:border-primary/40 group-hover:shadow-md">
+              <Card className="h-full overflow-hidden pt-0 shadow-sm transition group-hover:border-primary/40 group-hover:shadow-md">
                 {row.imageUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -56,12 +56,14 @@ export function ProjectInfiniteListCardsClient({
                   </CardTitle>
                 </CardHeader>
                 {row.summary ? (
-                  <CardContent>
+                  <CardContent className="flex-1">
                     <p className="line-clamp-3 text-sm text-muted-foreground">
                       {row.summary}
                     </p>
                   </CardContent>
-                ) : null}
+                ) : (
+                  <div className="flex-1" />
+                )}
               </Card>
             </a>
           ))}

@@ -141,6 +141,13 @@ const TAILWIND_THEME_MAP = `
   --radius-md: calc(var(--radius) - 2px);
   --radius-sm: calc(var(--radius) - 4px);
 }
+
+/* Same as shadcn globals — bare border-t / ring use token, not currentColor. */
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+}
 `.trim();
 
 const MINIMAL_UI_CSS = `

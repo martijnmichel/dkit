@@ -111,7 +111,10 @@ function SandpackStage({
           recompileMode: "delayed",
           recompileDelay: 400,
           bundlerTimeOut: 120_000,
+          // Next injects @tailwindcss/browser from /index.tsx (after @theme).
+          // Nuxt still relies on Vite index.html + externalResources.
           externalResources:
+            resolved.actualFramework === "nuxt" &&
             resolved.actualKit === "shadcn"
               ? ["https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"]
               : [],
