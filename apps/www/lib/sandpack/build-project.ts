@@ -324,7 +324,10 @@ function rewriteImports(
   filePath: string,
   opts: { baseUi?: boolean } = {},
 ): string {
-  let src = source.replace(/^["']use client["'];?\s*/m, "");
+  // Preview is a CRA SPA (classic Sandpack) — strip Next RSC directives.
+  let src = source
+    .replace(/^["']use client["'];?\s*/m, "")
+    .replace(/^["']use server["'];?\s*/m, "");
   // Sandpack shadcn kit is base-nova — match CLI adaptShadcnBlockSource.
   if (opts.baseUi) src = rewriteAsChildToRender(src);
   return rewriteAtImports(src, filePath);
@@ -536,8 +539,9 @@ export default function App() {
 }
 `;
 
+  /** Classic Sandpack (`react-ts` / CRA) — not Vite/Nodebox (BroadcastChannel flakes). */
   const indexHtml = isMinimal
-    ? `<!doctype html>
+    ? `<!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -546,11 +550,10 @@ export default function App() {
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/index.tsx"></script>
   </body>
 </html>
 `
-    : withSandpackIndexTheme(`<!doctype html>
+    : withSandpackIndexTheme(`<!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -560,7 +563,6 @@ export default function App() {
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/index.tsx"></script>
   </body>
 </html>
 `);
@@ -623,18 +625,7 @@ export default function App() {
     "/styles.css": isMinimal
       ? `/* swapped at preview time for browser-default chrome */`
       : SANDPACK_THEME_CSS,
-    "/index.html": indexHtml,
-    "/vite.config.ts": `import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
-import path from "path";
-
-export default defineConfig({
-  plugins: [react()],
-  resolve: {
-    alias: { "@": path.resolve(__dirname, ".") },
-  },
-});
-`,
+    "/public/index.html": indexHtml,
   };
 }
 

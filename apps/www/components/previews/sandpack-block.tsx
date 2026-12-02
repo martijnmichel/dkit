@@ -12,7 +12,6 @@ import {
   THEME_PRESETS,
   withSandpackThemeCss,
 } from "@/lib/sandpack/themes";
-import { enqueueSandpackStart } from "@/lib/sandpack/start-queue";
 import { sandpackDepsForFiles } from "@/lib/sandpack/ui-kit-deps";
 import type { BlockSandpackProject } from "@/lib/sandpack/types";
 import { resolveProjectUiKit } from "@/lib/sandpack/types";
@@ -22,7 +21,7 @@ import {
   SandpackPreview,
   SandpackProvider,
 } from "@codesandbox/sandpack-react";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef } from "react";
 
 function frameworkLabel(fw: PreviewFramework): string {
   return fw === "nuxt" ? "Nuxt" : "Next";
@@ -88,94 +87,64 @@ function SandpackStage({
   showCode: boolean;
 }) {
   const resolved = useResolvedVariant(project, framework, uiKit, theme);
-  const hostRef = useRef<HTMLDivElement>(null);
-  /** Near viewport — may still wait on the global Nodebox start queue. */
-  const [visible, setVisible] = useState(false);
-  /** Allowed to mount after serialized start (avoids DNS failures on dkit.run). */
-  const [booted, setBooted] = useState(false);
-
-  useEffect(() => {
-    const el = hostRef.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) setVisible(true);
-      },
-      { rootMargin: "240px 0px", threshold: 0.01 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (!visible || booted) return;
-    return enqueueSandpackStart(() => setBooted(true));
-  }, [visible, booted]);
 
   if (!resolved.files) return null;
 
+  // Next uses classic CRA bundler (no Nodebox / BroadcastChannel SW).
+  // Nuxt stays on Vite Nodebox — gated / unused in the current release.
   const template =
-    resolved.actualFramework === "nuxt" ? "vite-vue-ts" : "vite-react-ts";
+    resolved.actualFramework === "nuxt" ? "vite-vue-ts" : "react-ts";
   const kitDeps = sandpackDepsForFiles(resolved.files, {
     framework: resolved.actualFramework,
     kit: resolved.actualKit,
   });
 
   return (
-    <div ref={hostRef} style={{ minHeight: height }}>
-      {booted ? (
-        <SandpackProvider
-          key={`${project.blockId}-${resolved.actualFramework}-${resolved.actualKit}-${theme}-${height}`}
-          template={template}
-          theme="light"
-          files={resolved.files}
-          options={{
-            recompileMode: "delayed",
-            recompileDelay: 400,
-            bundlerTimeOut: 120_000,
-            // Minimal kit = browser-default form chrome — no Tailwind Preflight.
-            externalResources:
-              resolved.actualKit === "shadcn"
-                ? ["https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"]
-                : [],
-          }}
-          customSetup={{
-            dependencies: {
-              ...(resolved.actualFramework === "nuxt"
-                ? {}
-                : { react: "^19.0.0", "react-dom": "^19.0.0" }),
-              ...kitDeps,
-            },
+    <div style={{ minHeight: height }}>
+      <SandpackProvider
+        key={`${project.blockId}-${resolved.actualFramework}-${resolved.actualKit}-${theme}-${height}`}
+        template={template}
+        theme="light"
+        files={resolved.files}
+        options={{
+          autorun: true,
+          recompileMode: "delayed",
+          recompileDelay: 400,
+          bundlerTimeOut: 120_000,
+          externalResources:
+            resolved.actualKit === "shadcn"
+              ? ["https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"]
+              : [],
+        }}
+        customSetup={{
+          dependencies: {
+            ...(resolved.actualFramework === "nuxt"
+              ? {}
+              : { react: "^19.0.0", "react-dom": "^19.0.0" }),
+            ...kitDeps,
+          },
+        }}
+      >
+        <SandpackLayout
+          style={{
+            border: "none",
+            borderRadius: 0,
+            overflow: "hidden",
+            background: "#fff",
           }}
         >
-          <SandpackLayout
-            style={{
-              border: "none",
-              borderRadius: 0,
-              overflow: "hidden",
-              background: "#fff",
-            }}
-          >
-            {showCode ? (
-              <SandpackCodeEditor showTabs showLineNumbers style={{ height }} />
-            ) : null}
-            <SandpackPreview
-              showNavigator={false}
-              showOpenInCodeSandbox={false}
-              showRefreshButton
-              showRestartButton
-              style={{ height, background: "#fff" }}
-            />
-          </SandpackLayout>
-        </SandpackProvider>
-      ) : (
-        <div
-          className="flex items-center justify-center bg-white text-sm text-neutral-400"
-          style={{ height }}
-        >
-          {visible ? "Starting preview…" : "Loading preview…"}
-        </div>
-      )}
+          {showCode ? (
+            <SandpackCodeEditor showTabs showLineNumbers style={{ height }} />
+          ) : null}
+          <SandpackPreview
+            showNavigator={false}
+            showOpenInCodeSandbox={false}
+            showRefreshButton
+            showRestartButton
+            style={{ height, background: "#fff" }}
+          />
+        </SandpackLayout>
+      </SandpackProvider>
     </div>
   );
 }
@@ -278,14 +247,24 @@ export function SandpackBlockPreview({
         </p>
       ) : null}
 
-      <SandpackStage
-        project={project}
-        framework={framework}
-        uiKit={uiKit}
-        theme={theme}
-        height={showCode ? 360 : 520}
-        showCode={showCode}
-      />
+      {/* Unmount inline Nodebox while expanded — two Providers for one block blanks both. */}
+      {!expanded ? (
+        <SandpackStage
+          project={project}
+          framework={framework}
+          uiKit={uiKit}
+          theme={theme}
+          height={showCode ? 360 : 520}
+          showCode={showCode}
+        />
+      ) : (
+        <div
+          className="flex items-center justify-center bg-white text-sm text-neutral-400"
+          style={{ height: showCode ? 360 : 520 }}
+        >
+          Expanded…
+        </div>
+      )}
 
       <dialog
         ref={dialogRef}
