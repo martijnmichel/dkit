@@ -28,7 +28,7 @@ import {
   pageMetadata,
   SITE,
 } from "@/lib/seo";
-import { parseFlowsBundle, parseSeedBundle } from "@/lib/services-docs";
+import { parseFlowsBundle } from "@/lib/services-docs";
 import { LayoutTemplate } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -76,11 +76,7 @@ export default async function ModulePage({
   } | undefined;
 
   const { flows } = parseFlowsBundle(meta.flows);
-  const { files, collections } = parseSeedBundle(meta.seed);
-  const hasFlowsSeed =
-    flows.length > 0 ||
-    files.length > 0 ||
-    collections.some((c) => c.count > 0);
+  const hasFlows = flows.length > 0;
   const hasLib = Boolean(getModuleLibDoc(id)?.exports.length);
 
   const blocks = getBlocksForModule(id);
@@ -95,7 +91,7 @@ export default async function ModulePage({
   if (schema) toc.push({ id: "schema", label: "Schema" });
   if (access) toc.push({ id: "access", label: "Access" });
   if (hasLib) toc.push({ id: "services", label: "Services" });
-  if (hasFlowsSeed) toc.push({ id: "flows-seed", label: "Flows & seed" });
+  if (hasFlows) toc.push({ id: "flows", label: "Flows" });
   toc.push({ id: "preview", label: "UI preview" });
 
   return (
@@ -186,13 +182,9 @@ dkit add ${id} --seed`}</CodeBlock>
             </div>
           ) : null}
 
-          {hasFlowsSeed ? (
+          {hasFlows ? (
             <div className="mt-16">
-              <FlowsSeedReference
-                moduleId={id}
-                flows={meta.flows}
-                seed={meta.seed}
-              />
+              <FlowsSeedReference flows={meta.flows} />
             </div>
           ) : null}
 

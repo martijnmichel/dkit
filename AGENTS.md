@@ -33,7 +33,7 @@ Also see `.cursor/rules/frameworks.mdc`.
 ## Module services (`packages/registry/modules/*/lib.ts`)
 
 **Services** = owned TypeScript fetch/write helpers installed as `lib/dkit/<module>.ts`.  
-**Not** Directus flows/seed — those live under the registry `services/` folder and are labeled **Flows & seed** in docs.
+**Not** Directus flows/seed — those live under the registry `services/` folder. Module pages document **Flows**; seed stays install-only (`--seed`).
 
 When adding or changing a module:
 
