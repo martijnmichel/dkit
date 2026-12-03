@@ -76,9 +76,10 @@ export default async function ServicesPage() {
           and form submissions.
         </p>
         <p>
-          Directus flows and sample seed data are separate — they ship under{" "}
+          Directus flows are separate — they ship under{" "}
           <code>services/</code> in the registry and show on each module page as{" "}
-          <strong>Flows &amp; seed</strong>.
+          <strong>Flows</strong>. Sample seed data is optional via{" "}
+          <code>--seed</code> at install time.
         </p>
       </DocsSection>
 
