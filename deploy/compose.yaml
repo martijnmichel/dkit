@@ -1,21 +1,23 @@
 # Production deploy for https://dkit.run (production host: <app-root>)
 #
-# Secrets live outside git (same pattern as sonid / Finestra / sitilunigiana):
+# Secrets live outside git:
 #   <secrets>/dkit.env
 # Compose project `.env` in this directory points at it:
 #   DKIT_ENV_FILE=<secrets>/dkit.env
 #
-#   cd <app-root>
-#   docker compose -f deploy/compose.yaml --project-directory deploy up -d
+#   cd <app-root>/deploy && ./up.sh
 #
-# Or from deploy/:
-#   ./up.sh
-#   # same as: docker compose up -d --pull always --force-recreate
+# Recipe demos (profile `demos`): blog/artist/business/restaurant/influencer
+#   docker compose --profile demos up -d
+# CI: workflow_dispatch deploy_demos=true builds demo images + syncs schema/seed.
 #
 # CI: Actions workflow "Deploy www image" builds GHCR then SSHs here
 # (secrets DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY).
 
 name: dkit-www
+
+include:
+  - path: ../docker/demo/compose.demos.yaml
 
 services:
   www:
@@ -31,7 +33,7 @@ services:
       HOSTNAME: "0.0.0.0"
       PORT: "3000"
       # Licenses: production + KURBO_ADMIN_APP_TOKEN → cms.kurbo.dev `dkit_license`.
-      # Local `next dev` never uses CMS (JSON under apps/www/data/).
+      # Local `next.dev` never uses CMS (JSON under apps/www/data/).
     volumes:
       - www-licenses:/app/apps/www/data
     healthcheck:

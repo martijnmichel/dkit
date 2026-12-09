@@ -14,7 +14,7 @@ export type ItemAccess = {
 
 export type RegistryItem = {
   id: string;
-  type: "dkit:module" | "dkit:block";
+  type: "dkit:module" | "dkit:block" | "dkit:recipe";
   title: string;
   description: string;
   version: string;
@@ -23,6 +23,7 @@ export type RegistryItem = {
   access?: ItemAccess;
   defaultBlocks?: string[];
   registryDependencies?: string[];
+  modules?: string[];
   slot?: string;
   route?: { kind: "index" | "slug" | "static" };
 };

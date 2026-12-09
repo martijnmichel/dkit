@@ -19,8 +19,7 @@ RUN pnpm --filter @kurbo/dkit build
 RUN pnpm --filter @dkit/shared build
 
 # Frontend-only recipe scaffold (schema applied later by sync against SQLite CMS).
-RUN mkdir -p /app/site \
-  && node ./packages/cli/dist/bin.js create "$RECIPE" /app/site --yes --force \
+RUN node ./packages/cli/dist/bin.js create "$RECIPE" site --yes --force \
   && test -f /app/site/package.json
 
 WORKDIR /app/site
@@ -43,6 +42,7 @@ COPY --from=build /app/site /app/site
 COPY --from=build /app/packages /app/packages
 COPY --from=build /app/node_modules /app/node_modules
 COPY --from=build /app/package.json /app/pnpm-workspace.yaml /app/pnpm-lock.yaml /app/.npmrc /app/
+COPY --from=build /app/bin /app/bin
 COPY docker/demo/sync.mjs /app/demo-sync.mjs
 
 EXPOSE 3000

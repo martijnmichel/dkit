@@ -12,19 +12,21 @@ import { usePathname } from "next/navigation";
 function isActive(pathname: string, href: string) {
   const path = pathname.endsWith("/") ? pathname : `${pathname}/`;
   const target = href.endsWith("/") ? href : `${href}/`;
-  if (target === "/docs/modules/") {
-    return path === "/docs/modules/";
+  if (target === "/docs/modules/" || target === "/docs/recipes/") {
+    return path === target;
   }
   return path === target || path.startsWith(target);
 }
 
 export function DocsSidebar({
   modules,
+  recipes = [],
 }: {
   modules: Array<{ id: string; title: string; icon?: string }>;
+  recipes?: Array<{ id: string; title: string }>;
 }) {
   const pathname = usePathname() ?? "";
-  const sections: DocsNavSection[] = docsNavSections(modules);
+  const sections: DocsNavSection[] = docsNavSections(modules, recipes);
 
   return (
     <aside className="flex h-full flex-col">

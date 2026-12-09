@@ -12,7 +12,10 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-const LUCIDE: Record<Exclude<DocsNavIcon, "module">, LucideIcon> = {
+const LUCIDE: Record<
+  Exclude<DocsNavIcon, "module" | "recipe">,
+  LucideIcon
+> = {
   compass: Compass,
   rocket: Rocket,
   terminal: Terminal,
@@ -41,9 +44,9 @@ export function DocsNavIconView({
         className,
       )}
     >
-      {icon === "module" ? (
+      {icon === "module" || icon === "recipe" ? (
         <DirectusIcon
-          name={directusIcon ?? "box"}
+          name={directusIcon ?? (icon === "recipe" ? "auto_awesome_mosaic" : "box")}
           size="nav"
           className="text-current"
         />

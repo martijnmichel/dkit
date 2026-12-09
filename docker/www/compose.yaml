@@ -1,4 +1,5 @@
 # Local docs site + premium API (Next.js) — https://dkit.run
+# Optional recipe demos: --profile demos
 #
 # Secrets: optional env file (defaults to apps/www/.env.local for local).
 # On production host production use deploy/compose.yaml + <secrets>/dkit.env.
@@ -6,9 +7,14 @@
 # From repo root:
 #   docker compose -f docker/www/compose.yaml up --build
 #   open http://localhost:3082
+# Demos:
+#   docker compose -f docker/www/compose.yaml --profile demos up --build
 # Override host port: DKIT_WWW_PORT=3090 pnpm www:up
 
 name: dkit-www-local
+
+include:
+  - path: ../demo/compose.demos.yaml
 
 services:
   www:

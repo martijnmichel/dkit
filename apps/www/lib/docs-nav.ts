@@ -6,7 +6,8 @@ export type DocsNavIcon =
   | "palette"
   | "languages"
   | "bot"
-  | "module";
+  | "module"
+  | "recipe";
 
 export type DocsNavLink = {
   href: string;
@@ -75,6 +76,7 @@ export const DOCS_GUIDES: DocsNavLink[] = [
 
 export function docsNavSections(
   modules: Array<{ id: string; title: string; icon?: string }>,
+  recipes: Array<{ id: string; title: string }> = [],
 ): DocsNavSection[] {
   return [
     { title: "Guides", items: DOCS_GUIDES },
@@ -95,6 +97,25 @@ export function docsNavSections(
           description: m.id,
           icon: "module" as const,
           directusIcon: m.icon,
+        })),
+      ],
+    },
+    {
+      title: "Recipes",
+      items: [
+        {
+          href: "/docs/recipes/",
+          title: "Overview",
+          description: "Full-site starters",
+          icon: "recipe",
+          directusIcon: "auto_awesome_mosaic",
+        },
+        ...recipes.map((r) => ({
+          href: `/docs/recipes/${r.id}/`,
+          title: r.title,
+          description: r.id,
+          icon: "recipe" as const,
+          directusIcon: "auto_awesome_mosaic",
         })),
       ],
     },

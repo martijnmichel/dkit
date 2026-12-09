@@ -8,6 +8,7 @@ COPY package.json pnpm-workspace.yaml pnpm-lock.yaml .npmrc ./
 COPY tsconfig.base.json ./
 COPY packages ./packages
 COPY apps/www ./apps/www
+COPY docker/demo/recipes.json ./docker/demo/recipes.json
 
 RUN pnpm install --frozen-lockfile
 # Premium tarballs for /api/registry/v1/items/* (requires submodule present in packages/)

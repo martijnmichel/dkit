@@ -19,7 +19,11 @@ const STATIC_TOKEN = process.env.DIRECTUS_TOKEN;
 const DIRECTUS_URL = (process.env.DIRECTUS_URL || "").replace(/\/$/, "");
 const SITE_ROOT = process.env.DKIT_SITE_ROOT || "/app/site";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const root =
+  process.env.DKIT_MONOREPO_ROOT ||
+  (path.basename(path.dirname(fileURLToPath(import.meta.url))) === "demo"
+    ? path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
+    : "/app");
 const cliBin = path.join(root, "packages/cli/dist/bin.js");
 
 function sleep(ms) {
