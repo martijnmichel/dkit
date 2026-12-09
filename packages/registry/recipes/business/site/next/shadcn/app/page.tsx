@@ -20,7 +20,7 @@ export default async function HomePage() {
           className="pointer-events-none absolute inset-0 opacity-40"
           style={{
             background:
-              "radial-gradient(ellipse 80% 60% at 20% 10%, color-mix(in oklab, var(--recipe-accent) 35%, transparent), transparent 70%)",
+              "radial-gradient(ellipse 80% 60% at 20% 10%, color-mix(in oklab, var(--primary) 35%, transparent), transparent 70%)",
           }}
         />
         <div className="relative mx-auto max-w-5xl px-6 py-24 md:py-32">

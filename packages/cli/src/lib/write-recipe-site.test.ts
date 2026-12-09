@@ -29,7 +29,7 @@ function seedRecipe(root: string): string {
   );
   fs.writeFileSync(
     path.join(app, "globals.css"),
-    `:root { --recipe-accent: #0F766E; }\n`,
+    `:root { --primary: #0F766E; }\n`,
   );
   fs.writeFileSync(
     path.join(app, "page.tsx"),
@@ -142,7 +142,7 @@ describe("writeRecipeSite", () => {
     assert.ok(fs.existsSync(path.join(project, "app/globals.css")));
     assert.match(
       fs.readFileSync(path.join(project, "app/globals.css"), "utf8"),
-      /--recipe-accent:\s*#0F766E/,
+      /--primary:\s*#0F766E/,
     );
 
     const page = fs.readFileSync(
