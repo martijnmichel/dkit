@@ -8,24 +8,26 @@ import { NavHeader } from "@/components/dkit/navigation/nav-header";
 export async function SiteShell({ children }: { children: ReactNode }) {
   return (
     <MaintenanceGate>
-      <header className="sticky top-0 z-20 border-b bg-background/80 backdrop-blur-md">
-        <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-6">
-          <div className="flex shrink-0 items-center">
-            <SiteBrand showTagline={false} homeHref="/" />
+      <div className="flex min-h-screen flex-col">
+        <header className="sticky top-0 z-20 border-b bg-background/80 backdrop-blur-md">
+          <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-6">
+            <div className="flex shrink-0 items-center">
+              <SiteBrand showTagline={false} homeHref="/" />
+            </div>
+            <div className="flex min-w-0 flex-1 items-center justify-end">
+              <NavHeader />
+            </div>
           </div>
-          <div className="flex min-w-0 flex-1 items-center justify-end">
-            <NavHeader />
+        </header>
+        <div className="flex-1">{children}</div>
+        <footer className="border-t bg-muted/40">
+          <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-10">
+            <SiteBrand homeHref="/" showTagline />
+            <NavFooter />
+            <SocialLinks />
           </div>
-        </div>
-      </header>
-      {children}
-      <footer className="border-t">
-        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-10">
-          <SiteBrand homeHref="/" showTagline />
-          <NavFooter />
-          <SocialLinks />
-        </div>
-      </footer>
+        </footer>
+      </div>
     </MaintenanceGate>
   );
 }
