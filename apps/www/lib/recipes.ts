@@ -174,16 +174,16 @@ export function getRecipe(id: string): RecipeDoc | null {
 }
 
 export function isPremiumRecipe(recipe: RecipeDoc): boolean {
-  return (
-    recipe.access?.tier === "premium" ||
-    isPremiumItem({
-      id: recipe.id,
-      type: "dkit:module",
-      title: recipe.title,
-      description: recipe.description,
-      version: recipe.version,
-      access: recipe.access,
-      remote: recipe.access?.tier === "premium",
-    })
-  );
+  if (recipe.access?.tier === "premium" || recipe.demo?.tier === "premium") {
+    return true;
+  }
+  return isPremiumItem({
+    id: recipe.id,
+    type: "dkit:recipe",
+    title: recipe.title,
+    description: recipe.description,
+    version: recipe.version,
+    access: recipe.access,
+    remote: true,
+  });
 }
