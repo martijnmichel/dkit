@@ -183,7 +183,7 @@ Premium modules (starting with **page-builder**, $99 one-time / lifetime) live i
 
 ```bash
 git submodule update --init --recursive   # maintainers
-pnpm premium:push                         # commit/push premium submodule
+pnpm premium:push                         # push premium submodule (parent commit already syncs it)
 pnpm premium:pack                         # tarballs for /api/registry
 # apps/www/.env.local from .env.example (Stripe test keys)
 pnpm dev:www                              # www (docs+/api) + stripe listen

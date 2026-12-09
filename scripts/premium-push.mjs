@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
- * Commit + push packages/registry-premium (submodule), then stage the
- * updated submodule SHA on the parent repo for the next parent commit.
+ * Push packages/registry-premium (submodule) to origin, committing first if
+ * needed. Parent commits already auto-commit the submodule via `.githooks/commit-msg`
+ * (same message); this script is for pushing the private premium remote.
  *
  * Usage: pnpm premium:push [--message "…"]
  */

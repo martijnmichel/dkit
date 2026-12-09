@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 /**
- * Point this clone at .githooks (commit-msg strip + pre-push AI co-author block).
+ * Point this clone at .githooks:
+ * - commit-msg: strip AI co-authors; auto-commit registry-premium with same message
+ * - pre-push: block AI co-author trailers
  * Repo-local only — does not touch global git config.
  * No-op in Docker / pack installs (no .git).
  */
@@ -27,4 +29,6 @@ execFileSync("git", ["config", "core.hooksPath", ".githooks"], {
   stdio: "inherit",
 });
 
-console.log("git hooks: core.hooksPath=.githooks (AI co-author blocked)");
+console.log(
+  "git hooks: core.hooksPath=.githooks (AI co-author blocked; premium auto-commit)",
+);

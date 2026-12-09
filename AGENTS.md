@@ -4,7 +4,7 @@
 
 No AI co-authors. Never add `Co-Authored-By` (Cursor / Composer / Copilot / …). Authored as the user only.
 
-Enforced by `.githooks` (`pnpm hooks:install` / `prepare`): `commit-msg` strips AI trailers; `pre-push` rejects them. Do not use `--no-verify`.
+Enforced by `.githooks` (`pnpm hooks:install` / `prepare`): `commit-msg` strips AI trailers and auto-commits `packages/registry-premium` with the same message (stages the submodule pointer); `pre-push` rejects AI trailers. Do not use `--no-verify`. Skip premium sync with `DKIT_SKIP_PREMIUM_COMMIT=1`. Push the private premium remote with `pnpm premium:push`.
 
 ## Frameworks (current release)
 
