@@ -27,16 +27,20 @@ export async function SiteBrand({
   const tagline = settings.tagline?.trim();
 
   return (
-    <div className={className}>
+    <div className={["flex flex-col justify-center", className].filter(Boolean).join(" ")}>
       <a
         href={homeHref}
-        className="inline-flex items-center gap-2.5 font-semibold tracking-tight text-foreground"
+        className="inline-flex items-center gap-2.5 leading-none font-semibold tracking-tight text-foreground"
       >
         {logo ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={logo} alt="" className="h-8 w-auto" />
+          <img
+            src={logo}
+            alt=""
+            className="h-7 w-auto shrink-0 object-contain"
+          />
         ) : null}
-        <span className="truncate text-lg">{name}</span>
+        <span className="truncate text-lg leading-none">{name}</span>
       </a>
       {showTagline && tagline ? (
         <p className="mt-1 max-w-sm text-sm leading-relaxed text-muted-foreground">

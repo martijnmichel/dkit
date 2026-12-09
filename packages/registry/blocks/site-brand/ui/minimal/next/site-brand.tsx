@@ -26,20 +26,29 @@ export async function SiteBrand({
   return (
     <div className="dkit-site-brand">
       <style>{`
+        .dkit-site-brand {
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+        }
         .dkit-site-brand__link {
           display: inline-flex;
           align-items: center;
           gap: 0.625rem;
           font-weight: 600;
+          line-height: 1;
           text-decoration: none;
           color: inherit;
         }
         .dkit-site-brand__link img {
-          height: 2rem;
+          height: 1.75rem;
           width: auto;
+          flex-shrink: 0;
+          object-fit: contain;
         }
         .dkit-site-brand__name {
           font-size: 1.125rem;
+          line-height: 1;
         }
         .dkit-site-brand__tagline {
           margin: 0.35rem 0 0;

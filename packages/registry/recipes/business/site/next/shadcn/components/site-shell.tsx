@@ -9,11 +9,11 @@ export async function SiteShell({ children }: { children: ReactNode }) {
   return (
     <MaintenanceGate>
       <header className="sticky top-0 z-20 border-b bg-background/80 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-3">
-          <div className="min-w-0 shrink">
+        <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-6">
+          <div className="flex shrink-0 items-center">
             <SiteBrand showTagline={false} homeHref="/" />
           </div>
-          <div className="min-w-0 flex-1">
+          <div className="flex min-w-0 flex-1 items-center justify-end">
             <NavHeader />
           </div>
         </div>
