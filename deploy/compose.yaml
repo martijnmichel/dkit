@@ -7,12 +7,10 @@
 #
 #   cd <app-root>/deploy && ./up.sh
 #
-# Recipe demos (profile `demos`): blog/artist/business/restaurant/influencer
-#   docker compose --profile demos up -d
-# CI: workflow_dispatch deploy_demos=true builds demo images + syncs schema/seed.
+# Recipe demos (profile `demos`): local only — pnpm demos:pack && pnpm demos:push
 #
 # CI: Actions workflow "Deploy www image" builds GHCR then SSHs here
-# (secrets DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY).
+# (secrets DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY). www only — no demos.
 
 name: dkit-www
 

@@ -1,6 +1,23 @@
-# Recipe demos: SQLite Directus + Next per recipe.
+# Recipe demos: SQLite Directus + Next standalone bind-mounts.
 # Profile `demos` — not started on www-only deploys.
+#
+# Artifacts from local pack (gitignored):
+#   pnpm demos:pack && pnpm demos:push
+#   docker/demo/dist/<recipe>/runtime  → Next server
+#   docker/demo/dist/<recipe>/site     → dkit create --continue (host CLI)
+#
 # Included from deploy/compose.yaml and docker/www/compose.yaml.
+
+x-demo-next: &demo-next
+  profiles: ["demos"]
+  image: node:22-alpine
+  restart: unless-stopped
+  working_dir: /app
+  environment:
+    NODE_ENV: production
+    HOSTNAME: "0.0.0.0"
+    PORT: "3000"
+  command: ["node", "server.js"]
 
 services:
   demo-blog-cms:
@@ -25,10 +42,8 @@ services:
       - demo-blog-uploads:/directus/uploads
 
   demo-blog:
-    profiles: ["demos"]
-    image: ${DKIT_DEMO_BLOG_IMAGE:-ghcr.io/martijnmichel/dkit/demo:blog}
+    <<: *demo-next
     container_name: dkit-demo-blog
-    restart: unless-stopped
     ports:
       - "${DKIT_DEMO_BLOG_PORT:-3090}:3000"
     environment:
@@ -37,6 +52,8 @@ services:
       PORT: "3000"
       DIRECTUS_URL: http://demo-blog-cms:8055
       NEXT_PUBLIC_DIRECTUS_URL: ${DKIT_DEMO_BLOG_CMS_PUBLIC_URL:-http://localhost:3091}
+    volumes:
+      - ./dist/blog/runtime:/app:ro
     depends_on:
       - demo-blog-cms
 
@@ -62,10 +79,8 @@ services:
       - demo-artist-uploads:/directus/uploads
 
   demo-artist:
-    profiles: ["demos"]
-    image: ${DKIT_DEMO_ARTIST_IMAGE:-ghcr.io/martijnmichel/dkit/demo:artist}
+    <<: *demo-next
     container_name: dkit-demo-artist
-    restart: unless-stopped
     ports:
       - "${DKIT_DEMO_ARTIST_PORT:-3092}:3000"
     environment:
@@ -74,6 +89,8 @@ services:
       PORT: "3000"
       DIRECTUS_URL: http://demo-artist-cms:8055
       NEXT_PUBLIC_DIRECTUS_URL: ${DKIT_DEMO_ARTIST_CMS_PUBLIC_URL:-http://localhost:3093}
+    volumes:
+      - ./dist/artist/runtime:/app:ro
     depends_on:
       - demo-artist-cms
 
@@ -99,10 +116,8 @@ services:
       - demo-business-uploads:/directus/uploads
 
   demo-business:
-    profiles: ["demos"]
-    image: ${DKIT_DEMO_BUSINESS_IMAGE:-ghcr.io/martijnmichel/dkit/demo:business}
+    <<: *demo-next
     container_name: dkit-demo-business
-    restart: unless-stopped
     ports:
       - "${DKIT_DEMO_BUSINESS_PORT:-3094}:3000"
     environment:
@@ -111,6 +126,8 @@ services:
       PORT: "3000"
       DIRECTUS_URL: http://demo-business-cms:8055
       NEXT_PUBLIC_DIRECTUS_URL: ${DKIT_DEMO_BUSINESS_CMS_PUBLIC_URL:-http://localhost:3095}
+    volumes:
+      - ./dist/business/runtime:/app:ro
     depends_on:
       - demo-business-cms
 
@@ -136,10 +153,8 @@ services:
       - demo-restaurant-uploads:/directus/uploads
 
   demo-restaurant:
-    profiles: ["demos"]
-    image: ${DKIT_DEMO_RESTAURANT_IMAGE:-ghcr.io/martijnmichel/dkit/demo:restaurant}
+    <<: *demo-next
     container_name: dkit-demo-restaurant
-    restart: unless-stopped
     ports:
       - "${DKIT_DEMO_RESTAURANT_PORT:-3096}:3000"
     environment:
@@ -148,6 +163,8 @@ services:
       PORT: "3000"
       DIRECTUS_URL: http://demo-restaurant-cms:8055
       NEXT_PUBLIC_DIRECTUS_URL: ${DKIT_DEMO_RESTAURANT_CMS_PUBLIC_URL:-http://localhost:3097}
+    volumes:
+      - ./dist/restaurant/runtime:/app:ro
     depends_on:
       - demo-restaurant-cms
 
@@ -173,10 +190,8 @@ services:
       - demo-influencer-uploads:/directus/uploads
 
   demo-influencer:
-    profiles: ["demos"]
-    image: ${DKIT_DEMO_INFLUENCER_IMAGE:-ghcr.io/martijnmichel/dkit/demo:influencer}
+    <<: *demo-next
     container_name: dkit-demo-influencer
-    restart: unless-stopped
     ports:
       - "${DKIT_DEMO_INFLUENCER_PORT:-3098}:3000"
     environment:
@@ -185,6 +200,8 @@ services:
       PORT: "3000"
       DIRECTUS_URL: http://demo-influencer-cms:8055
       NEXT_PUBLIC_DIRECTUS_URL: ${DKIT_DEMO_INFLUENCER_CMS_PUBLIC_URL:-http://localhost:3099}
+    volumes:
+      - ./dist/influencer/runtime:/app:ro
     depends_on:
       - demo-influencer-cms
 

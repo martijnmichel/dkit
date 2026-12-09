@@ -12,6 +12,8 @@ coverage
 .directus
 docker/directus/uploads
 docker/directus/extensions
+docker/demo/.work
+docker/demo/dist
 *.tsbuildinfo
 .pnpm-store
 packages/cli/vendor

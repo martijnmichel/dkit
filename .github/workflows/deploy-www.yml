@@ -2,11 +2,6 @@ name: Deploy www image
 
 on:
   workflow_dispatch:
-    inputs:
-      deploy_demos:
-        description: "Also build/push recipe demos and sync CMS schema/seed"
-        type: boolean
-        default: false
 
 jobs:
   docker:
@@ -43,34 +38,10 @@ jobs:
             ghcr.io/${{ github.repository_owner }}/dkit-www:latest
             ghcr.io/${{ github.repository_owner }}/dkit-www:${{ github.sha }}
 
-      - name: Build & push recipe demos
-        if: ${{ inputs.deploy_demos }}
-        run: |
-          set -euo pipefail
-          # Repo-scoped package so GITHUB_TOKEN can create/push tags.
-          # ghcr.io/<owner>/<repo>/demo:<recipe>
-          IMAGE="ghcr.io/${{ github.repository }}/demo"
-          SHA="${{ github.sha }}"
-          for recipe in blog artist business restaurant influencer; do
-            echo "::group::demo-$recipe"
-            docker build \
-              -f docker/demo/Dockerfile \
-              --build-arg "RECIPE=$recipe" \
-              -t "${IMAGE}:${recipe}" \
-              -t "${IMAGE}:${recipe}-${SHA}" \
-              .
-            docker push "${IMAGE}:${recipe}"
-            docker push "${IMAGE}:${recipe}-${SHA}"
-            echo "::endgroup::"
-          done
-
       - name: Verify GH_PAT can pull private ghcr image
         run: |
           echo "${{ secrets.GH_PAT }}" | docker login ghcr.io -u "${{ github.repository_owner }}" --password-stdin
           docker pull "ghcr.io/${{ github.repository_owner }}/dkit-www:${{ github.sha }}"
-          if [ "${{ inputs.deploy_demos }}" = "true" ]; then
-            docker pull "ghcr.io/${{ github.repository }}/demo:blog"
-          fi
           docker logout ghcr.io
 
       - name: Pull & recreate on production host
@@ -89,19 +60,11 @@ jobs:
             git submodule update --init --recursive || true
             cd <app-root>/deploy
             test -f .env || cp .env.example .env
-            # Merge new demo keys without clobbering existing secrets
-            if ! grep -q '^DKIT_DEMO_TOKEN=' .env 2>/dev/null; then
-              grep '^DKIT_DEMO_' .env.example >> .env || true
-            fi
             cleanup() { docker logout ghcr.io >/dev/null 2>&1 || true; }
             trap cleanup EXIT
             echo "${{ secrets.GH_PAT }}" | docker login ghcr.io -u "${{ github.repository_owner }}" --password-stdin >/dev/null
-            docker compose pull
-            if [ "${{ inputs.deploy_demos }}" = "true" ]; then
-              docker compose --profile demos up -d --force-recreate --remove-orphans
-            else
-              docker compose up -d --force-recreate --no-deps www
-            fi
+            docker compose pull www
+            docker compose up -d --force-recreate --no-deps www
             docker compose ps
             # Next needs a moment after recreate; curl 56 = connection reset while booting
             for i in $(seq 1 30); do
@@ -116,12 +79,3 @@ jobs:
                 exit 1
               fi
             done
-            if [ "${{ inputs.deploy_demos }}" = "true" ]; then
-              set -a
-              # shellcheck disable=SC1091
-              [ -f .env ] && . ./.env
-              set +a
-              export DKIT_DEMO_TOKEN="${DKIT_DEMO_TOKEN:?set DKIT_DEMO_TOKEN in deploy/.env}"
-              export COMPOSE_DIR=<app-root>/deploy
-              bash <app-root>/docker/demo/sync-all.sh
-            fi
