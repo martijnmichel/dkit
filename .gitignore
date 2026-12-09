@@ -8,6 +8,7 @@ out
 .env
 .env.local
 .env.*.local
+deploy/.env.local
 coverage
 .directus
 docker/directus/uploads
