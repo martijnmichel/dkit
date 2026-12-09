@@ -123,6 +123,8 @@ pnpm directus:reset    # wipe volumes + restart (12)
 pnpm directus:reset:all
 ```
 
+`directus:up` / `directus:reset` wait until Directus is ready, stamp a stable static admin token (`dkit-dev-static-token`), print an **auto-login** link, and open it in the browser (`DKIT_DIRECTUS_OPEN=0` to skip). Re-run just that step with `pnpm directus:ready`.
+
 Optional Directus **commercial license** (v12 / `:8010` only):
 
 ```bash
@@ -135,10 +137,10 @@ docker compose -f docker/directus/compose.yaml up -d --force-recreate directus
 
 Confirm under **Settings → License**. Key binds to `PUBLIC_URL` (`http://localhost:8010`).
 
-Create a **static admin token** in Directus (User → Token), then in a Next.js app:
+Then in a Next.js app (token is set automatically after up/reset):
 
 ```bash
-npx @kurbo/dkit init --url http://localhost:8010 --token <token>
+npx @kurbo/dkit init --url http://localhost:8010 --token dkit-dev-static-token
 npx @kurbo/dkit add blog --seed
 ```
 
@@ -146,7 +148,7 @@ npx @kurbo/dkit add blog --seed
 
 ```bash
 pnpm directus:up
-export DIRECTUS_TOKEN=<static-admin-token>
+export DIRECTUS_TOKEN=dkit-dev-static-token
 
 # Next.js playground (:3001)
 pnpm example:next:setup
