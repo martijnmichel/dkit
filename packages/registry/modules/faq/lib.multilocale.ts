@@ -61,19 +61,18 @@ export async function getFaqItems(
   }
   const locale = await resolveLocale(options.locale);
   const status = statusFilter(options.status);
-  const and = [requireLocaleTranslation(locale, ["question", "answer"])];
-  if (status) and.unshift(status);
-  if (options.category) {
-    and.push({
-      translations: {
-        _and: [
-          { languages_code: { _eq: locale } },
-          { category: { _eq: options.category } },
-        ],
-      },
-    });
-  }
-  const filter = { _and: and };
+  const localeFields = requireLocaleTranslation(locale, ["question", "answer"]);
+  const localeFilter = options.category
+    ? {
+        translations: {
+          ...localeFields.translations,
+          category: { _eq: options.category },
+        },
+      }
+    : localeFields;
+  const filter = {
+    _and: [...(status ? [status] : []), localeFilter],
+  };
   const limit = queryLimit(options.limit);
   try {
     const rows = await client.request(

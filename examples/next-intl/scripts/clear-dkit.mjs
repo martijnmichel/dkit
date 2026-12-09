@@ -204,12 +204,16 @@ export async function resolveLocale(explicit) {
   return "en-US";
 }
 export function requireLocaleTranslation(locale, fields = ["title", "slug"]) {
+  const translations = { languages_code: { _eq: locale } };
+  for (const field of fields) translations[field] = { _nempty: true };
+  return { translations };
+}
+export function requireLocaleTranslationBySlug(locale, slug) {
   return {
     translations: {
-      _and: [
-        { languages_code: { _eq: locale } },
-        ...fields.map((field) => ({ [field]: { _nempty: true } })),
-      ],
+      languages_code: { _eq: locale },
+      slug: { _eq: slug },
+      title: { _nempty: true },
     },
   };
 }

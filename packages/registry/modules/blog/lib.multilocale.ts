@@ -18,6 +18,7 @@ import {
 } from "@/lib/dkit/helpers";
 import {
   requireLocaleTranslation,
+  requireLocaleTranslationBySlug,
   resolveLocale,
   translationsDeepFilter,
   withLocale,
@@ -231,23 +232,24 @@ export async function getBlogPosts(
   }
   const locale = await resolveLocale(options.locale);
   const status = statusFilter(options.status);
-  const and = [requireLocaleTranslation(locale)];
-  if (status) and.unshift(status);
-  if (options.category) {
-    and.push({
-      categories: {
-        categories_id: {
-          translations: {
-            _and: [
-              { languages_code: { _eq: locale } },
-              { slug: { _eq: options.category } },
-            ],
-          },
-        },
-      },
-    });
-  }
-  const filter = { _and: and };
+  const filter = {
+    _and: [
+      ...(status ? [status] : []),
+      requireLocaleTranslation(locale),
+      ...(options.category
+        ? [
+            {
+              categories: {
+                categories_id: requireLocaleTranslationBySlug(
+                  locale,
+                  options.category,
+                ),
+              },
+            },
+          ]
+        : []),
+    ],
+  };
   const limit = queryLimit(options.limit);
   try {
     const rows = await client.request(
@@ -288,23 +290,24 @@ export async function getBlogPostsPage(
   }
   const locale = await resolveLocale(options.locale);
   const status = statusFilter(options.status);
-  const and = [requireLocaleTranslation(locale)];
-  if (status) and.unshift(status);
-  if (options.category) {
-    and.push({
-      categories: {
-        categories_id: {
-          translations: {
-            _and: [
-              { languages_code: { _eq: locale } },
-              { slug: { _eq: options.category } },
-            ],
-          },
-        },
-      },
-    });
-  }
-  const filter = { _and: and };
+  const filter = {
+    _and: [
+      ...(status ? [status] : []),
+      requireLocaleTranslation(locale),
+      ...(options.category
+        ? [
+            {
+              categories: {
+                categories_id: requireLocaleTranslationBySlug(
+                  locale,
+                  options.category,
+                ),
+              },
+            },
+          ]
+        : []),
+    ],
+  };
   const sort = options.sort ?? ["-published_at"];
   try {
     const [rows, countRows] = await Promise.all([
@@ -347,17 +350,9 @@ export async function getBlogPostBySlug(
   }
   const locale = await resolveLocale(options.locale);
   const status = statusFilter(options.status);
-  const bySlug = {
-    translations: {
-      _and: [
-        { languages_code: { _eq: locale } },
-        { slug: { _eq: slug } },
-        { title: { _nempty: true } },
-      ],
-    },
-  };
+  const bySlug = requireLocaleTranslationBySlug(locale, slug);
   const filter = status ? { _and: [status, bySlug] } : bySlug;
-try {
+  try {
     const rows = await client.request(
       readItems(collections.posts, {
         filter,
@@ -524,15 +519,7 @@ export async function getBlogCategoryBySlug(
   try {
     const rows = await client.request(
       readItems(collections.categories, {
-        filter: {
-          translations: {
-            _and: [
-              { languages_code: { _eq: locale } },
-              { slug: { _eq: slug } },
-              { title: { _nempty: true } },
-            ],
-          },
-        },
+        filter: requireLocaleTranslationBySlug(locale, slug),
         deep: translationsDeepFilter(locale),
         fields: [...CATEGORY_FIELDS],
         limit: 1,

@@ -124,9 +124,10 @@ export default function LocalizationPage() {
             Init also writes <code>lib/dkit/locale.ts</code> (
             <code>getRequestLocale()</code>) and{" "}
             <code>lib/dkit/i18n.ts</code> (shared helpers such as{" "}
-            <code>resolveLocale</code>, <code>pickTranslation</code>, and{" "}
-            <code>requireLocaleTranslation</code>). Pick an adapter so content
-            queries follow your app:
+            <code>resolveLocale</code>, <code>pickTranslation</code>,{" "}
+            <code>requireLocaleTranslation</code>, and{" "}
+            <code>requireLocaleTranslationBySlug</code>). Pick an adapter so
+            content queries follow your app:
           </p>
           <ul className="list-disc space-y-2 pl-5">
             <li>

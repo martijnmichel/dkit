@@ -7,6 +7,7 @@ import { collections } from "@/lib/dkit/config";
 import { queryLimit, statusFilter } from "@/lib/dkit/helpers";
 import {
   requireLocaleTranslation,
+  requireLocaleTranslationBySlug,
   resolveLocale,
   translationsDeepFilter,
   withLocale,
@@ -105,15 +106,7 @@ export async function getPageBySlug(
   }
   const locale = await resolveLocale(options.locale);
   const status = statusFilter(options.status);
-  const bySlug = {
-    translations: {
-      _and: [
-        { languages_code: { _eq: locale } },
-        { slug: { _eq: slug } },
-        { title: { _nempty: true } },
-      ],
-    },
-  };
+  const bySlug = requireLocaleTranslationBySlug(locale, slug);
   const filter = status ? { _and: [status, bySlug] } : bySlug;
   try {
     const rows = await client.request(

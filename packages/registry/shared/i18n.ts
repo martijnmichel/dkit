@@ -46,24 +46,79 @@ export async function resolveLocale(
   return defaultLocale;
 }
 
+type NonEmpty = { _nempty: true };
+
 /**
  * Filter: item must have a translation for `locale` with every listed field
  * non-empty. Defaults to title + slug (posts, pages, projects, services).
  *
- * Return is intentionally loose — dynamic translation field names do not fit
- * `QueryFilter` literals from `@directus/sdk`.
+ * Uses a flat relational filter (implicit AND). Nested `_and` under
+ * `translations` is not part of `@directus/sdk` `NestedRelationalFilter`.
  */
+export function requireLocaleTranslation(locale: string): {
+  translations: {
+    languages_code: { _eq: string };
+    title: NonEmpty;
+    slug: NonEmpty;
+  };
+};
 export function requireLocaleTranslation(
   locale: string,
-  fields: string[] = ["title", "slug"],
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-): any {
+  fields: readonly ["question", "answer"],
+): {
+  translations: {
+    languages_code: { _eq: string };
+    question: NonEmpty;
+    answer: NonEmpty;
+  };
+};
+export function requireLocaleTranslation(
+  locale: string,
+  fields: readonly ["quote"],
+): {
+  translations: {
+    languages_code: { _eq: string };
+    quote: NonEmpty;
+  };
+};
+export function requireLocaleTranslation(
+  locale: string,
+  fields: readonly ["label"],
+): {
+  translations: {
+    languages_code: { _eq: string };
+    label: NonEmpty;
+  };
+};
+export function requireLocaleTranslation(
+  locale: string,
+  fields: readonly string[] = ["title", "slug"],
+): { translations: Record<string, { _eq: string } | NonEmpty> } {
+  const translations: Record<string, { _eq: string } | NonEmpty> = {
+    languages_code: { _eq: locale },
+  };
+  for (const field of fields) {
+    translations[field] = { _nempty: true };
+  }
+  return { translations };
+}
+
+/**
+ * Filter: translation for `locale` whose slug equals `slug` and title is set.
+ * Flat relational shape — assignable to `QueryFilter` without casts.
+ */
+export function requireLocaleTranslationBySlug(locale: string, slug: string): {
+  translations: {
+    languages_code: { _eq: string };
+    slug: { _eq: string };
+    title: NonEmpty;
+  };
+} {
   return {
     translations: {
-      _and: [
-        { languages_code: { _eq: locale } },
-        ...fields.map((field) => ({ [field]: { _nempty: true } })),
-      ],
+      languages_code: { _eq: locale },
+      slug: { _eq: slug },
+      title: { _nempty: true },
     },
   };
 }
@@ -72,10 +127,9 @@ export function requireLocaleTranslation(
  * Deep query: only load translation rows for this locale.
  * Use as `deep: translationsDeepFilter(locale)` on readItems.
  */
-export function translationsDeepFilter(
-  locale: string,
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-): any {
+export function translationsDeepFilter(locale: string): {
+  translations: { _filter: { languages_code: { _eq: string } } };
+} {
   return {
     translations: { _filter: { languages_code: { _eq: locale } } },
   };
