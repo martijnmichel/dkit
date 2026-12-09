@@ -989,7 +989,7 @@
       "registryDependencies": [
         "menu"
       ],
-      "slot": "list",
+      "slot": "page",
       "route": {
         "kind": "slug"
       },

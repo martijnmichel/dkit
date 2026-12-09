@@ -56,6 +56,7 @@ describe("resolveDefaultBlocksFromTemplates", () => {
     const blocks = resolveDefaultBlocksFromTemplates("menu", index, root, {});
     assert.deepEqual(blocks, [
       "menu-tabs",
+      "menu-page",
       "menu-item-detail",
       "menu-featured",
     ]);

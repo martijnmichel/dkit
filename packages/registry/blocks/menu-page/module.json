@@ -7,7 +7,7 @@
   "frameworks": ["next"],
   "uiKits": ["shadcn", "minimal"],
   "shadcnComponents": ["badge"],
-  "slot": "list",
+  "slot": "page",
   "route": { "kind": "slug" },
   "registryDependencies": ["menu"],
   "dependencies": ["@directus/sdk"],

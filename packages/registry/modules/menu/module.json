@@ -26,9 +26,14 @@
       "default": "menu-tabs",
       "options": [
         "menu-tabs",
-        "menu-page",
         "menu-accordion",
         "menu-index"
+      ]
+    },
+    "page": {
+      "default": "menu-page",
+      "options": [
+        "menu-page"
       ]
     },
     "detail": {

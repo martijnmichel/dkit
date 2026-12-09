@@ -116,17 +116,9 @@ export function adaptNextLinkImports(source: string): string {
   return out;
 }
 
-function parseRecipeAccent(layoutSource: string): string {
-  const m = layoutSource.match(
-    /--recipe-accent[^:]*:\s*["']?(#[0-9A-Fa-f]{3,8})["']?/,
-  );
-  return m?.[1] ?? "#0F766E";
-}
-
-function localeLayoutSource(
-  accent: string,
-  opts: { emitSetRequestLocale: boolean },
-): string {
+function localeLayoutSource(opts: {
+  emitSetRequestLocale: boolean;
+}): string {
   const intlServerImport = opts.emitSetRequestLocale
     ? `import { getMessages, setRequestLocale } from "next-intl/server";`
     : `import { getMessages } from "next-intl/server";`;
@@ -183,10 +175,7 @@ ${setLocaleLine}
 
   return (
     <html lang={locale} className={cn(display.variable, sans.variable, "font-sans")}>
-      <body
-        className="min-h-screen bg-background text-foreground antialiased"
-        style={{ ["--recipe-accent" as string]: ${JSON.stringify(accent)} }}
-      >
+      <body className="min-h-screen bg-background text-foreground antialiased">
         <NextIntlClientProvider messages={messages}>
           <JsonLd data={jsonLd} />
           <SiteShell>{children}</SiteShell>
@@ -215,11 +204,6 @@ function writeAppOverlay(
   const localeDir = path.join(appRoot, localeFolder);
   fs.mkdirSync(localeDir, { recursive: true });
 
-  let accent = "#0F766E";
-  const layoutSrcPath = path.join(appFrom, "layout.tsx");
-  if (fs.existsSync(layoutSrcPath)) {
-    accent = parseRecipeAccent(fs.readFileSync(layoutSrcPath, "utf8"));
-  }
   const emitSetRequestLocale = shouldEmitSetRequestLocale(
     projectRoot,
     "next-intl",
@@ -268,7 +252,7 @@ function writeAppOverlay(
 
   writeFile(
     path.join(localeDir, "layout.tsx"),
-    localeLayoutSource(accent, { emitSetRequestLocale }),
+    localeLayoutSource({ emitSetRequestLocale }),
     path.join("app", localeFolder, "layout.tsx").replace(/\\/g, "/"),
     force,
     out,

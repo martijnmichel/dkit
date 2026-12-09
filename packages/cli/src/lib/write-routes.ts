@@ -43,6 +43,15 @@ export type RouteTarget = {
  * When `slotPrimaries` is set, only the primary block for each slot contributes
  * (so two list variants don’t both claim the index page).
  */
+/** When several blocks claim the same route kind, prefer page → list → detail. */
+const ROUTE_SLOT_PRIORITY = ["page", "list", "detail", "fragment"];
+
+function routeSlotRank(slot: string | undefined): number {
+  if (!slot) return ROUTE_SLOT_PRIORITY.length;
+  const i = ROUTE_SLOT_PRIORITY.indexOf(slot);
+  return i === -1 ? ROUTE_SLOT_PRIORITY.length : i;
+}
+
 export function routeTargetsFromBlocks(
   blocks: Array<{
     manifest: {
@@ -62,6 +71,7 @@ export function routeTargetsFromBlocks(
   const { componentsAlias, moduleId, framework, slotPrimaries } = opts;
   const alias = componentsAlias.replace(/\/$/, "");
   const out: Partial<Record<BlockRouteKind, RouteTarget>> = {};
+  const slotForKind: Partial<Record<BlockRouteKind, string | undefined>> = {};
 
   for (const b of blocks) {
     const kind = b.manifest.route?.kind;
@@ -69,6 +79,14 @@ export function routeTargetsFromBlocks(
     if (!kind || !id) continue;
     const slot = b.manifest.slot;
     if (slot && slotPrimaries?.[slot] && slotPrimaries[slot] !== id) {
+      continue;
+    }
+
+    const existingSlot = slotForKind[kind];
+    if (
+      out[kind] &&
+      routeSlotRank(slot) >= routeSlotRank(existingSlot)
+    ) {
       continue;
     }
 
@@ -87,6 +105,7 @@ export function routeTargetsFromBlocks(
       exportName: blockExportName(id),
       importPath,
     };
+    slotForKind[kind] = slot;
   }
   return out;
 }

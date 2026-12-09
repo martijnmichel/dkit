@@ -23,10 +23,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
 
   return (
     <html lang="en" className={cn(display.variable, sans.variable, "font-sans")}>
-      <body
-        className="min-h-screen bg-background text-foreground antialiased"
-        style={{ ["--recipe-accent" as string]: "#0F766E" }}
-      >
+      <body className="min-h-screen bg-background text-foreground antialiased">
         <JsonLd data={jsonLd} />
         <SiteShell>{children}</SiteShell>
       </body>
