@@ -50,9 +50,6 @@ services:
       ADMIN_PASSWORD: "dkit-admin"
       # Pre-accept MSCL owner dialog on first boot (re-applied after directus:reset).
       PROJECT_OWNER: "admin@example.com"
-      # Local-only: allow scripts/directus-ready.mjs auto-login page (session cookie).
-      CORS_ENABLED: "true"
-      CORS_ORIGIN: "true"
       PUBLIC_URL: "http://localhost:8010"
       WEBSOCKETS_ENABLED: "true"
 

@@ -47,9 +47,6 @@ services:
       ADMIN_PASSWORD: "dkit-admin"
       # Pre-accept MSCL owner dialog on first boot.
       PROJECT_OWNER: "admin@example.com"
-      # Local-only: allow auto-login helper pages (session cookie).
-      CORS_ENABLED: "true"
-      CORS_ORIGIN: "true"
       PUBLIC_URL: "http://localhost:8010"
       WEBSOCKETS_ENABLED: "true"
 

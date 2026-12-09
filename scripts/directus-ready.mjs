@@ -1,8 +1,13 @@
 #!/usr/bin/env node
 /**
  * After `directus:up` / `directus:reset`: wait until Directus accepts admin login,
- * stamp a deterministic static token, print credentials, and serve a one-shot
- * auto-login page (Studio needs a session cookie — a bare /admin URL won't).
+ * stamp a deterministic static token, print credentials, and open a one-shot
+ * auto-login URL.
+ *
+ * Studio auth is cookie-based. A page on another host (e.g. 127.0.0.1) cannot
+ * plant a cookie for localhost:8010 via fetch. Instead we serve a tiny helper
+ * on *localhost*, log in server-side, and 302 to /admin while forwarding the
+ * session Set-Cookie (host-only cookies are shared across ports on localhost).
  *
  * Env:
  *   DIRECTUS_URL / DIRECTUS_ADMIN_EMAIL / DIRECTUS_ADMIN_PASSWORD / DIRECTUS_TOKEN
@@ -91,54 +96,52 @@ async function ensureStaticAdminToken(url) {
   }
 }
 
-function loginPageHtml(directusUrl) {
-  const email = JSON.stringify(ADMIN_EMAIL);
-  const password = JSON.stringify(ADMIN_PASSWORD);
-  const target = JSON.stringify(`${directusUrl}/admin`);
-  const loginUrl = JSON.stringify(`${directusUrl}/auth/login`);
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <title>dkit · Directus login</title>
-  <style>
-    body { font: 14px/1.4 system-ui, sans-serif; padding: 2rem; color: #111; }
-    .err { color: #b00020; white-space: pre-wrap; }
-  </style>
-</head>
-<body>
-  <p>Signing in to Directus…</p>
-  <pre class="err" id="err" hidden></pre>
-  <script>
-    (async () => {
-      try {
-        const res = await fetch(${loginUrl}, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-          body: JSON.stringify({
-            email: ${email},
-            password: ${password},
-            mode: "session",
-          }),
-        });
-        if (!res.ok) {
-          const text = await res.text();
-          throw new Error("Login failed HTTP " + res.status + ": " + text);
-        }
-        location.replace(${target});
-      } catch (e) {
-        const el = document.getElementById("err");
-        el.hidden = false;
-        el.textContent = String(e && e.message ? e.message : e);
-      }
-    })();
-  </script>
-</body>
-</html>`;
+/** Make Directus Set-Cookie safe to re-emit from our localhost helper. */
+function rewriteSessionCookie(raw) {
+  return raw
+    .split(";")
+    .map((p) => p.trim())
+    .filter((p) => {
+      const lower = p.toLowerCase();
+      // Host-only (no Domain) so the cookie applies to all localhost ports.
+      if (lower.startsWith("domain=")) return false;
+      // Helper is http:// — drop Secure if present.
+      if (lower === "secure") return false;
+      return true;
+    })
+    .join("; ");
 }
 
-/** Serve a one-shot page that session-logs into Directus, then exits. */
+async function sessionLoginCookies(directusUrl) {
+  const loginRes = await fetch(`${directusUrl}/auth/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      email: ADMIN_EMAIL,
+      password: ADMIN_PASSWORD,
+      mode: "session",
+    }),
+  });
+  if (!loginRes.ok) {
+    const text = await loginRes.text();
+    throw new Error(`Session login failed HTTP ${loginRes.status}: ${text}`);
+  }
+  const cookies =
+    typeof loginRes.headers.getSetCookie === "function"
+      ? loginRes.headers.getSetCookie()
+      : [];
+  if (!cookies.length) {
+    throw new Error(
+      "Session login returned no Set-Cookie (is Directus using mode=session?)",
+    );
+  }
+  return cookies.map(rewriteSessionCookie);
+}
+
+/**
+ * One-shot helper on localhost → set session cookie → 302 to Directus admin.
+ * Must bind to `localhost` (same host as PUBLIC_URL), not 127.0.0.1.
+ */
 function serveAutoLogin(directusUrl) {
   return new Promise((resolve, reject) => {
     let settled = false;
@@ -149,19 +152,27 @@ function serveAutoLogin(directusUrl) {
       resolve();
     };
 
-    const server = http.createServer((req, res) => {
-      res.writeHead(200, {
-        "Content-Type": "text/html; charset=utf-8",
-        "Cache-Control": "no-store",
-      });
-      res.end(loginPageHtml(directusUrl));
-      // Keep listening briefly so the page's session login can finish.
-      setTimeout(done, 4000);
+    const server = http.createServer(async (_req, res) => {
+      try {
+        const cookies = await sessionLoginCookies(directusUrl);
+        res.writeHead(302, {
+          Location: `${directusUrl}/admin`,
+          "Set-Cookie": cookies,
+          "Cache-Control": "no-store",
+        });
+        res.end();
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : String(e);
+        res.writeHead(500, { "Content-Type": "text/plain; charset=utf-8" });
+        res.end(`dkit auto-login failed:\n${msg}\n`);
+      }
+      setTimeout(done, 1500);
     });
     server.once("error", reject);
-    server.listen(0, "127.0.0.1", () => {
-      const { port } = server.address();
-      const link = `http://127.0.0.1:${port}/`;
+    server.listen(0, "localhost", () => {
+      const addr = server.address();
+      const port = typeof addr === "object" && addr ? addr.port : 0;
+      const link = `http://localhost:${port}/`;
       console.log(`  Auto-login:  ${link}`);
       const opener =
         process.platform === "darwin"
@@ -174,7 +185,6 @@ function serveAutoLogin(directusUrl) {
       } catch {
         // Printed link is enough — open it while this process is still waiting.
       }
-      // Don't hang forever if nobody opens the link.
       setTimeout(done, 15_000);
     });
   });
@@ -183,16 +193,22 @@ function serveAutoLogin(directusUrl) {
 const urls = parseUrls();
 
 for (const url of urls) {
+  const host = new URL(url).hostname;
+  if (host !== "localhost" && OPEN) {
+    console.warn(
+      `  Warning: auto-login expects hostname "localhost" (got "${host}"). Cookie forwarding may fail.`,
+    );
+  }
   console.log(`→ Waiting for Directus at ${url}…`);
   await waitForDirectus(url);
   await ensureStaticAdminToken(url);
   console.log(`→ Ready ${url}`);
-  console.log(`  Login:       ${ADMIN_EMAIL} / ${ADMIN_PASSWORD}`);
+  console.log(`  Login:        ${ADMIN_EMAIL} / ${ADMIN_PASSWORD}`);
   console.log(`  Static token: ${STATIC_TOKEN}`);
-  console.log(`  Admin:       ${url}/admin`);
+  console.log(`  Admin:        ${url}/admin`);
   if (OPEN) {
     await serveAutoLogin(url);
   } else {
-    console.log("  Auto-login:  skipped (DKIT_DIRECTUS_OPEN=0)");
+    console.log("  Auto-login:   skipped (DKIT_DIRECTUS_OPEN=0)");
   }
 }

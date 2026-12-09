@@ -41,11 +41,15 @@ export function installDependency(
           ? ["add", "-D", pkg]
           : ["add", pkg]; // pnpm, bun
   const command = `${pm} ${args.join(" ")}`;
+  // Quiet Node DEP0169 (`url.parse`) from package-manager / lockfile tooling.
+  const nodeOpts = [process.env.NODE_OPTIONS, "--disable-warning=DEP0169"]
+    .filter(Boolean)
+    .join(" ");
   const res = spawnSync(pm, args, {
     cwd: projectRoot,
     stdio: "inherit",
     shell: false,
-    env: process.env,
+    env: { ...process.env, NODE_OPTIONS: nodeOpts },
   });
   return {
     ok: res.status === 0,
