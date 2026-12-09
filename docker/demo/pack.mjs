@@ -5,8 +5,8 @@
  * Uses DKIT_ALLOW_LOCAL_PREMIUM so premium recipes (restaurant) resolve from
  * packages/registry-premium — no license key, nothing secret in the artifact.
  *
- *   pnpm demos:pack              # all recipes
- *   pnpm demos:pack blog restaurant
+ *   pnpm demos:pack
+ *   pnpm demos:pack --only blog,restaurant
  *
  * Output (gitignored):
  *   docker/demo/dist/<id>/runtime/  — Next standalone (compose bind-mount)
@@ -28,7 +28,34 @@ const RECIPES_FILE = path.join(DEMO_DIR, "recipes.json");
 const ALL = JSON.parse(fs.readFileSync(RECIPES_FILE, "utf8")).recipes.map(
   (r) => r.id,
 );
-const selected = process.argv.slice(2).filter((a) => !a.startsWith("-"));
+
+function parseArgs(argv) {
+  /** @type {string[]} */
+  let only = [];
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === "--only" || a.startsWith("--only=")) {
+      const raw = a.startsWith("--only=")
+        ? a.slice("--only=".length)
+        : argv[++i];
+      if (!raw?.trim()) {
+        throw new Error("--only requires a comma-separated list (e.g. blog,restaurant)");
+      }
+      only = raw
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      continue;
+    }
+    if (a.startsWith("-")) {
+      throw new Error(`Unknown flag: ${a} (supported: --only)`);
+    }
+    throw new Error(`Unexpected argument: ${a} (use --only blog,restaurant)`);
+  }
+  return only;
+}
+
+const selected = parseArgs(process.argv.slice(2));
 const recipes = selected.length ? selected : ALL;
 
 function run(cmd, args, opts = {}) {
