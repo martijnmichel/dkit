@@ -1,10 +1,18 @@
 import Link from "next/link";
-import { ServiceList } from "@/components/dkit/services/list";
-import { TeamList } from "@/components/dkit/team/list";
-import { TestimonialsList } from "@/components/dkit/testimonials/list";
-import { FaqList } from "@/components/dkit/faq/list";
+import { getServices } from "@/lib/dkit/services";
+import { getTeamMembers, teamMemberPhotoUrl } from "@/lib/dkit/team";
+import { getTestimonials } from "@/lib/dkit/testimonials";
+import { getFaqItems } from "@/lib/dkit/faq";
+import { modulePath } from "@/lib/dkit/paths";
 
 export default async function HomePage() {
+  const [services, team, quotes, faqs] = await Promise.all([
+    getServices({ limit: 4 }),
+    getTeamMembers({ limit: 4 }),
+    getTestimonials({ limit: 3 }),
+    getFaqItems({ limit: 5 }),
+  ]);
+
   return (
     <main>
       <section className="relative overflow-hidden border-b">
@@ -38,27 +46,153 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
-      
-      <section className="mx-auto max-w-5xl px-6 py-16">
-        <h2 className="font-[family-name:var(--font-display)] text-2xl tracking-tight">Services</h2>
-        <div className="mt-8"><ServiceList /></div>
-      </section>
-      <section className="border-t bg-muted/30">
-        <div className="mx-auto max-w-5xl px-6 py-16">
-          <h2 className="font-[family-name:var(--font-display)] text-2xl tracking-tight">Team</h2>
-          <div className="mt-8"><TeamList /></div>
+
+      <section className="mx-auto max-w-5xl px-6 py-16 md:py-24">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <h2 className="font-[family-name:var(--font-display)] text-2xl tracking-tight md:text-3xl">
+            Services
+          </h2>
+          <Link
+            href="/services"
+            className="text-sm text-muted-foreground underline-offset-4 hover:underline"
+          >
+            All services
+          </Link>
         </div>
+        {services.length === 0 ? (
+          <p className="mt-10 text-muted-foreground">No services published yet.</p>
+        ) : (
+          <ul className="mt-10 divide-y divide-border">
+            {services.map((service) => (
+              <li key={service.id}>
+                <Link
+                  href={modulePath("services", service.slug)}
+                  className="group flex flex-wrap items-baseline justify-between gap-3 py-6"
+                >
+                  <span>
+                    <span className="block font-[family-name:var(--font-display)] text-xl tracking-tight transition group-hover:text-primary">
+                      {service.title}
+                    </span>
+                    {service.summary ? (
+                      <span className="mt-1 line-clamp-2 block max-w-xl text-sm text-muted-foreground">
+                        {service.summary}
+                      </span>
+                    ) : null}
+                  </span>
+                  {service.price_label ? (
+                    <span className="text-sm tabular-nums text-muted-foreground">
+                      {service.price_label}
+                    </span>
+                  ) : null}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
-      <section className="mx-auto max-w-5xl px-6 py-16">
-        <h2 className="font-[family-name:var(--font-display)] text-2xl tracking-tight">What clients say</h2>
-        <div className="mt-8"><TestimonialsList /></div>
-      </section>
-      <section className="border-t">
-        <div className="mx-auto max-w-3xl px-6 py-16">
-          <h2 className="font-[family-name:var(--font-display)] text-2xl tracking-tight">FAQ</h2>
-          <div className="mt-8"><FaqList /></div>
-        </div>
-      </section>
+
+      {team.length > 0 ? (
+        <section className="border-t bg-muted/30">
+          <div className="mx-auto max-w-5xl px-6 py-16 md:py-24">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <h2 className="font-[family-name:var(--font-display)] text-2xl tracking-tight md:text-3xl">
+                Team
+              </h2>
+              <Link
+                href="/team"
+                className="text-sm text-muted-foreground underline-offset-4 hover:underline"
+              >
+                Meet everyone
+              </Link>
+            </div>
+            <ul className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+              {team.map((member) => {
+                const photo = teamMemberPhotoUrl(member);
+                return (
+                  <li key={member.id}>
+                    <Link
+                      href={modulePath("team", member.slug)}
+                      className="group block"
+                    >
+                      {photo ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={photo}
+                          alt=""
+                          className="aspect-square w-full object-cover"
+                        />
+                      ) : (
+                        <span className="flex aspect-square items-end bg-muted p-3 text-sm text-muted-foreground">
+                          {member.name}
+                        </span>
+                      )}
+                      <span className="mt-3 block font-medium transition group-hover:text-primary">
+                        {member.name}
+                      </span>
+                      {member.role ? (
+                        <span className="text-sm text-muted-foreground">
+                          {member.role}
+                        </span>
+                      ) : null}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </section>
+      ) : null}
+
+      {quotes.length > 0 ? (
+        <section className="border-t">
+          <div className="mx-auto max-w-5xl px-6 py-16 md:py-24">
+            <h2 className="font-[family-name:var(--font-display)] text-2xl tracking-tight md:text-3xl">
+              What clients say
+            </h2>
+            <ul className="mt-12 grid gap-10 md:grid-cols-3">
+              {quotes.map((t) => (
+                <li key={t.id}>
+                  <blockquote className="text-base leading-relaxed">
+                    “{t.quote}”
+                  </blockquote>
+                  <p className="mt-4 text-sm text-muted-foreground">
+                    {t.author_name}
+                    {t.company ? ` · ${t.company}` : null}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ) : null}
+
+      {faqs.length > 0 ? (
+        <section className="border-t">
+          <div className="mx-auto max-w-3xl px-6 py-16 md:py-24">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <h2 className="font-[family-name:var(--font-display)] text-2xl tracking-tight md:text-3xl">
+                FAQ
+              </h2>
+              <Link
+                href="/faq"
+                className="text-sm text-muted-foreground underline-offset-4 hover:underline"
+              >
+                More answers
+              </Link>
+            </div>
+            <ul className="mt-10 space-y-8">
+              {faqs.map((item) => (
+                <li key={item.id}>
+                  <h3 className="font-medium tracking-tight">{item.question}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                    {item.answer}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ) : null}
     </main>
   );
 }
