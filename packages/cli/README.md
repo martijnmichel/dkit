@@ -13,7 +13,7 @@ npx @kurbo/dkit add blog --seed
 
 ## Recipes
 
-`dkit create <recipe> [directory]` scaffolds create-next-app, optionally writes a Directus docker compose file, then installs a curated module set and a Next + shadcn site shell (layout, home, sitemap, robots, JSON-LD).
+`dkit create <recipe> [directory]` asks setup questions first. If you opt into local Directus, compose is written immediately so you can boot it, then the CLI waits for URL/token before scaffolding Next and installing modules + site shell.
 
 | Recipe | Tier | Modules |
 |---|---|---|

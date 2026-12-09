@@ -44,11 +44,7 @@ import { installDependency } from "../lib/install-dep.js";
 import { patchNextConfigForDirectus } from "../lib/patch-next-config.js";
 import { ensureProseCssImport } from "../lib/write-prose.js";
 import { writeSharedUi } from "../lib/write-shared-ui.js";
-import {
-  canScaffoldNextIntl,
-  ensureLocaleRuntime,
-} from "../lib/locale-setup.js";
-import { detectNextIntlLocales } from "../lib/locale-detect.js";
+import { ensureLocaleRuntime } from "../lib/locale-setup.js";
 import { fetchDirectusLanguageLocales } from "../lib/ensure-languages.js";
 
 function cancelIf<T>(value: T | symbol): asserts value is T {
@@ -214,6 +210,10 @@ export function createCommand(): Command {
           return;
         }
 
+        // ═══════════════════════════════════════════
+        // Phase 1 — questions only (no project writes)
+        // ═══════════════════════════════════════════
+
         let recipeId = recipeArg;
         if (!recipeId) {
           if (opts.yes) {
@@ -245,11 +245,9 @@ export function createCommand(): Command {
             );
             process.exit(1);
           }
-        } else {
-          fs.mkdirSync(projectRoot, { recursive: true });
         }
 
-        // Load recipe (premium gate)
+        // Load recipe (premium gate) — read-only registry access
         let configStub = DkitProjectConfigSchema.parse({
           framework: "next",
           uiAdapter: "shadcn" as UiAdapter,
@@ -282,48 +280,28 @@ export function createCommand(): Command {
           configStub,
         );
 
-        // —— Scaffold Next ——
-        p.log.step("Creating Next.js app…");
-        const pm = detectPackageManager(parentCwd);
-        const scaffold = scaffoldFrameworkApp(projectRoot, "next", pm);
-        if (!scaffold.ok) {
-          p.cancel(scaffold.error ?? "create-next-app failed");
-          process.exit(1);
-        }
-        p.log.success("Next.js project created");
-        if (patchNextConfigForDirectus(projectRoot)) {
-          p.log.step("next.config: disabled cacheComponents for Directus");
-        }
-
-        const sdkInstall = installDependency(projectRoot, "@directus/sdk");
-        if (sdkInstall.ok && !sdkInstall.skipped) {
-          p.log.step("installed @directus/sdk");
-        } else if (!sdkInstall.ok) {
-          p.log.warn(
-            `Could not install @directus/sdk — run: ${sdkInstall.command || "pnpm add @directus/sdk"}`,
-          );
-        }
-
-        // —— Compose ask ——
+        // Compose — write immediately when yes so Directus can boot before token prompt
         let wroteCompose = false;
         if (opts.directusCompose) {
+          fs.mkdirSync(projectRoot, { recursive: true });
           writeDirectusCompose(projectRoot);
           wroteCompose = true;
           p.log.step("wrote docker/directus/compose.yaml");
-        } else if (!opts.yes && !directusComposeExists(projectRoot)) {
+        } else if (!opts.yes) {
           const want = await p.confirm({
             message: "Add a local Directus docker compose file?",
             initialValue: true,
           });
           cancelIf(want);
           if (want) {
+            fs.mkdirSync(projectRoot, { recursive: true });
             writeDirectusCompose(projectRoot);
             wroteCompose = true;
             p.log.step("wrote docker/directus/compose.yaml");
           }
         }
 
-        // —— Token gate ——
+        // Always wait for URL/token (same as before). --yes without flags → defer.
         let creds: { url: string; token: string } | null = null;
         try {
           creds = await promptCreds({
@@ -331,7 +309,7 @@ export function createCommand(): Command {
             token: opts.token,
             yes: opts.yes,
             afterCompose: wroteCompose,
-            projectRoot,
+            projectRoot: wroteCompose ? projectRoot : parentCwd,
           });
         } catch (e) {
           p.cancel(e instanceof Error ? e.message : String(e));
@@ -339,13 +317,8 @@ export function createCommand(): Command {
         }
 
         const deferSchema = !creds;
-        if (deferSchema) {
-          p.log.warn(
-            "No Directus token yet — writing frontend only. Later: dkit create --continue --url … --token …",
-          );
-        }
 
-        // —— Localization ——
+        // Localization
         let multilocale = false;
         let localeAdapter: LocaleAdapter = "none";
         let defaultLocale = "en-US";
@@ -366,7 +339,6 @@ export function createCommand(): Command {
           }
 
           if (multilocale) {
-            const detectedLocales = detectNextIntlLocales(projectRoot);
             let fromDirectus: string[] | null = null;
             if (creds) {
               const spinLang = p.spinner();
@@ -389,7 +361,6 @@ export function createCommand(): Command {
               defaultLocale =
                 opts.defaultLocale?.trim() ||
                 fromDirectus?.[0] ||
-                detectedLocales?.defaultLocale ||
                 "en-US";
               const fromFlag = parseLocalesList(opts.locales);
               locales = resolveProjectLocales({
@@ -398,7 +369,7 @@ export function createCommand(): Command {
                   ? fromFlag
                   : fromDirectus?.length
                     ? fromDirectus
-                    : detectedLocales?.locales ?? [defaultLocale],
+                    : [defaultLocale],
               });
             } else {
               const loc = await p.text({
@@ -406,7 +377,6 @@ export function createCommand(): Command {
                 initialValue:
                   opts.defaultLocale?.trim() ||
                   fromDirectus?.[0] ||
-                  detectedLocales?.defaultLocale ||
                   "en-US",
                 validate: (v) =>
                   !v?.trim() ? "Locale code is required" : undefined,
@@ -417,7 +387,6 @@ export function createCommand(): Command {
               const localesPrefill =
                 opts.locales?.trim() ||
                 fromDirectus?.join(", ") ||
-                detectedLocales?.locales?.join(", ") ||
                 defaultLocale;
               const localesAnswer = await p.text({
                 message: "Content locales (comma-separated)",
@@ -434,42 +403,9 @@ export function createCommand(): Command {
               });
             }
 
-            if (opts.localeAdapter === "next-intl") {
-              localeAdapter = "next-intl";
-            } else if (opts.localeAdapter === "i18next") {
-              localeAdapter = "i18next";
-            } else if (opts.localeAdapter === "custom") {
-              localeAdapter = "custom";
-            } else if (!opts.yes) {
-              const adapterPick = await p.select({
-                message: "Locale bridge",
-                options: [
-                  { value: "next-intl", label: "next-intl (recommended)" },
-                  { value: "none", label: "none" },
-                  { value: "custom", label: "custom stub" },
-                ],
-                initialValue: "next-intl",
-              });
-              cancelIf(adapterPick);
-              localeAdapter = adapterPick as LocaleAdapter;
-            } else {
-              localeAdapter = "next-intl";
-            }
-            if (localeAdapter === "next-intl" && canScaffoldNextIntl(projectRoot)) {
-              scaffoldLocale = !opts.yes
-                ? Boolean(
-                    await (async () => {
-                      const s = await p.confirm({
-                        message:
-                          "Scaffold next-intl? (middleware, i18n/, app/[locale])",
-                        initialValue: true,
-                      });
-                      cancelIf(s);
-                      return s;
-                    })(),
-                  )
-                : true;
-            }
+            // Recipes always use next-intl + App Router scaffold (no bridge prompt).
+            localeAdapter = "next-intl";
+            scaffoldLocale = true;
           }
         } else if (opts.multilocale) {
           p.cancel(
@@ -478,7 +414,6 @@ export function createCommand(): Command {
           process.exit(1);
         }
 
-        // Validate modules support multilocales when enabled
         if (multilocale) {
           for (const spec of recipe.manifest.modules) {
             const loaded = await loadItem(
@@ -504,6 +439,42 @@ export function createCommand(): Command {
           opts.prefix ?? "dkit_",
         );
 
+        // ═══════════════════════════════════════════
+        // Phase 2 — install (writes + network installs)
+        // ═══════════════════════════════════════════
+
+        p.log.step("Starting setup…");
+        if (!fs.existsSync(projectRoot)) {
+          fs.mkdirSync(projectRoot, { recursive: true });
+        }
+
+        if (deferSchema) {
+          p.log.warn(
+            "No Directus token yet — writing frontend only. Later: dkit create --continue --url … --token …",
+          );
+        }
+
+        p.log.step("Creating Next.js app…");
+        const pm = detectPackageManager(parentCwd);
+        const scaffold = scaffoldFrameworkApp(projectRoot, "next", pm);
+        if (!scaffold.ok) {
+          p.cancel(scaffold.error ?? "create-next-app failed");
+          process.exit(1);
+        }
+        p.log.success("Next.js project created");
+        if (patchNextConfigForDirectus(projectRoot)) {
+          p.log.step("next.config: disabled cacheComponents for Directus");
+        }
+
+        const sdkInstall = installDependency(projectRoot, "@directus/sdk");
+        if (sdkInstall.ok && !sdkInstall.skipped) {
+          p.log.step("installed @directus/sdk");
+        } else if (!sdkInstall.ok) {
+          p.log.warn(
+            `Could not install @directus/sdk — run: ${sdkInstall.command || "pnpm add @directus/sdk"}`,
+          );
+        }
+
         let config = DkitProjectConfigSchema.parse({
           framework: "next",
           uiAdapter: "shadcn",
@@ -517,7 +488,6 @@ export function createCommand(): Command {
           recipe: recipeId,
         });
 
-        // —— Init wiring ——
         if (creds) {
           upsertEnvLocal(projectRoot, {
             DIRECTUS_URL: creds.url,
