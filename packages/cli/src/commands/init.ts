@@ -88,6 +88,10 @@ export function initCommand(): Command {
       "Comma-separated content locales for languages + next-intl; with --yes",
     )
     .option("--yes", "Non-interactive: require --url and --token (CI)")
+    .option(
+      "--directus-compose",
+      "Write local Directus docker compose (docker/directus/compose.yaml)",
+    )
     .action(
       async (opts: {
         url?: string;
@@ -99,6 +103,7 @@ export function initCommand(): Command {
         defaultLocale?: string;
         locales?: string;
         yes?: boolean;
+        directusCompose?: boolean;
       }) => {
         p.intro(pc.bgCyan(pc.black(" dkit init ")));
 
@@ -124,6 +129,29 @@ export function initCommand(): Command {
           p.log.warn(
             "Install @directus/sdk: pnpm add @directus/sdk (or npm i @directus/sdk)",
           );
+        }
+
+        // —— Optional Directus compose (write only) ——
+        const {
+          directusComposeExists,
+          writeDirectusCompose,
+          directusComposeInstructions,
+        } = await import("../lib/write-directus-compose.js");
+        if (opts.directusCompose) {
+          writeDirectusCompose(projectRoot);
+          p.log.step("wrote docker/directus/compose.yaml");
+          p.note(directusComposeInstructions(), "Directus");
+        } else if (!opts.yes && !directusComposeExists(projectRoot)) {
+          const want = await p.confirm({
+            message: "Add a local Directus docker compose file?",
+            initialValue: false,
+          });
+          cancelIfAny(want);
+          if (want) {
+            writeDirectusCompose(projectRoot);
+            p.log.step("wrote docker/directus/compose.yaml");
+            p.note(directusComposeInstructions(), "Directus");
+          }
         }
 
         // —— Non-interactive CI path ——

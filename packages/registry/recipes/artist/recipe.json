@@ -1,0 +1,17 @@
+{
+  "type": "dkit:recipe",
+  "id": "artist",
+  "title": "Artist",
+  "description": "Portfolio / gallery — projects, testimonials, and contact",
+  "version": "0.1.0",
+  "multilocale": { "supported": true },
+  "access": { "tier": "free" },
+  "modules": [
+    { "id": "settings" },
+    { "id": "navigation" },
+    { "id": "pages", "basePath": "/pages" },
+    { "id": "projects", "basePath": "/work" },
+    { "id": "testimonials", "basePath": "/testimonials" },
+    { "id": "contact-form", "basePath": "/contact" }
+  ]
+}

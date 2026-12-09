@@ -1,0 +1,19 @@
+{
+  "type": "dkit:recipe",
+  "id": "business",
+  "title": "Business",
+  "description": "Company / local service site — services, team, FAQ, testimonials, contact",
+  "version": "0.1.0",
+  "multilocale": { "supported": true },
+  "access": { "tier": "free" },
+  "modules": [
+    { "id": "settings" },
+    { "id": "navigation" },
+    { "id": "pages", "basePath": "/pages" },
+    { "id": "services", "basePath": "/services" },
+    { "id": "team", "basePath": "/team" },
+    { "id": "faq", "basePath": "/faq" },
+    { "id": "testimonials", "basePath": "/testimonials" },
+    { "id": "contact-form", "basePath": "/contact" }
+  ]
+}

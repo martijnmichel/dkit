@@ -3,25 +3,35 @@
 CLI to install Directus modules (schema, permissions, flows) and **Next.js** UI blocks (`shadcn` | `minimal`) into your project.
 
 ```bash
+# Greenfield: new Next.js app + recipe modules + SEO-ready site overlay
+npx @kurbo/dkit create blog my-blog
+
+# Existing app
 npx @kurbo/dkit init
 npx @kurbo/dkit add blog --seed
 ```
 
-Premium modules (e.g. page-builder):
+## Recipes
+
+`dkit create <recipe> [directory]` scaffolds create-next-app, optionally writes a Directus docker compose file, then installs a curated module set and a Next + shadcn site shell (layout, home, sitemap, robots, JSON-LD).
+
+| Recipe | Tier | Modules |
+|---|---|---|
+| `blog` | free | settings, navigation, pages, blog, contact-form |
+| `business` | free | settings, navigation, pages, services, team, faq, testimonials, contact-form |
+| `artist` | free | settings, navigation, pages, projects, testimonials, contact-form |
+| `restaurant` | premium | settings, navigation, pages, menu, booking-form, faq, contact-form |
+| `influencer` | premium | settings, navigation, pages, blog, projects, testimonials, booking-form, contact-form |
+
+If you wrote compose but do not have a token yet, create defers schema and you finish with:
 
 ```bash
-dkit login
-dkit add page-builder --seed
+dkit create --continue --url http://localhost:8010 --token <token>
 ```
 
-Maintainers developing in this monorepo can bypass the private registry with
-`DKIT_ALLOW_LOCAL_PREMIUM=1` (uses `packages/registry-premium`). Consumers
-always need a license.
-
-Docs: [dkit.run](https://dkit.run) · Premium: [dkit.run/docs/premium](https://dkit.run/docs/premium/) · Privacy: [dkit.run/privacy](https://dkit.run/privacy/)
+Docs: [dkit.run](https://dkit.run) · Privacy: [dkit.run/privacy](https://dkit.run/privacy/)
 
 **Frameworks:** Next.js is supported. Nuxt is not offered in this release.
-**License:** MIT open core; some modules are commercial (private registry).
 
 ## Telemetry
 

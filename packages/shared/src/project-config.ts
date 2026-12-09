@@ -81,6 +81,19 @@ export const DkitProjectConfigSchema = z.object({
   collections: z.record(z.string()).default({}),
   /** Per-module install choices (basePath, etc.) */
   modules: z.record(ModuleInstallConfigSchema).default({}),
+  /**
+   * Set by `dkit create` when frontend was written but Directus schema
+   * was deferred (compose written, token not ready yet).
+   * Clear with `dkit create --continue`.
+   */
+  recipePending: z
+    .object({
+      id: z.string().min(1),
+      seed: z.boolean().default(true),
+    })
+    .optional(),
+  /** Last installed recipe id (informational) */
+  recipe: z.string().min(1).optional(),
 });
 
 export type DkitProjectConfig = z.infer<typeof DkitProjectConfigSchema>;

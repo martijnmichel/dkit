@@ -9,7 +9,7 @@ import { readProjectConfig } from "../lib/write-files.js";
 
 export function listCommand(): Command {
   return new Command("list")
-    .description("List available modules and blocks")
+    .description("List available recipes, modules, and blocks")
     .action(async () => {
       const projectRoot = findProjectRoot();
       const config = DkitProjectConfigSchema.parse(
@@ -18,8 +18,29 @@ export function listCommand(): Command {
       const { index, root } = await loadRegistryIndex(config.registry);
 
       console.log(pc.bold(`\n${index.name} registry\n`));
+      const recipes = index.items.filter((i) => i.type === "dkit:recipe");
       const modules = index.items.filter((i) => i.type === "dkit:module");
       const blocks = index.items.filter((i) => i.type === "dkit:block");
+
+      if (recipes.length) {
+        console.log(pc.cyan("Recipes"));
+        for (const r of recipes) {
+          const pro = isPremiumAccess(r.access)
+            ? pc.yellow(
+                r.access?.priceUsd != null
+                  ? ` Pro $${r.access.priceUsd}`
+                  : " Pro",
+              )
+            : "";
+          const mods = r.modules?.length
+            ? pc.dim(` · ${r.modules.join(", ")}`)
+            : "";
+          console.log(
+            `  ${pc.green(r.id.padEnd(18))} ${r.description}${pro}${mods} ${pc.dim(`v${r.version}`)}`,
+          );
+        }
+        console.log("");
+      }
 
       console.log(pc.cyan("Modules"));
       for (const m of modules) {
@@ -70,12 +91,17 @@ export function listCommand(): Command {
       }
       console.log(
         pc.dim(
-          "\nModule:     dkit add blog          (interactive component select)",
+          "\nRecipe:     dkit create blog my-site   (new Next.js project)",
         ),
       );
       console.log(
         pc.dim(
-          "Component:  dkit add blog-list-cards  (installs module if needed)",
+          "Module:     dkit add blog              (interactive component select)",
+        ),
+      );
+      console.log(
+        pc.dim(
+          "Component:  dkit add blog-list-cards    (installs module if needed)",
         ),
       );
       console.log(

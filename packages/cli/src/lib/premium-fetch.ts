@@ -32,16 +32,23 @@ export function localPremiumItemDir(id: string): string | null {
       const dir = path.join(root, kind, id);
       if (fs.existsSync(path.join(dir, "module.json"))) return dir;
     }
+    const recipeDir = path.join(root, "recipes", id);
+    if (fs.existsSync(path.join(recipeDir, "recipe.json"))) return recipeDir;
     // Also try registry.premium.json paths
     const indexFile = path.join(root, "registry.premium.json");
     if (fs.existsSync(indexFile)) {
       const index = JSON.parse(fs.readFileSync(indexFile, "utf8")) as {
-        items: Array<{ id: string; path?: string }>;
+        items: Array<{ id: string; path?: string; type?: string }>;
       };
       const item = index.items.find((i) => i.id === id);
       if (item?.path) {
         const dir = path.join(root, item.path);
-        if (fs.existsSync(path.join(dir, "module.json"))) return dir;
+        if (
+          fs.existsSync(path.join(dir, "module.json")) ||
+          fs.existsSync(path.join(dir, "recipe.json"))
+        ) {
+          return dir;
+        }
       }
     }
   }
@@ -155,7 +162,10 @@ export async function resolvePremiumItemDir(
     res.headers.get("x-dkit-item-version") || entry.version || "0.0.0";
   const cacheRoot = path.join(os.homedir(), ".cache", "dkit", "premium");
   const dest = path.join(cacheRoot, `${entry.id}@${version}`);
-  if (fs.existsSync(path.join(dest, "module.json"))) {
+  if (
+    fs.existsSync(path.join(dest, "module.json")) ||
+    fs.existsSync(path.join(dest, "recipe.json"))
+  ) {
     return dest;
   }
 

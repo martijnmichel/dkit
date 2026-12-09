@@ -11,7 +11,7 @@ import { CheckCircle2, PackagePlus, Rocket, Sparkles } from "lucide-react";
 
 const TITLE = "Getting started";
 const DESCRIPTION =
-  "Go from an empty folder (or an existing Next.js app) to a module running against your Directus project.";
+  "Create a stock Next.js site from a recipe, or wire dkit into an existing app and add modules.";
 const PATH = "/docs/getting-started/";
 
 export const metadata = pageMetadata({
@@ -39,6 +39,7 @@ export default function GettingStartedPage() {
         icon={Rocket}
       toc={[
         { id: "prereqs", label: "Prerequisites" },
+        { id: "create", label: "Create (recipes)" },
         { id: "init", label: "Init" },
         { id: "multilocale", label: "Multilocale" },
         { id: "add", label: "Add a module" },
@@ -58,12 +59,36 @@ export default function GettingStartedPage() {
         </ul>
       </DocsSection>
 
-      <DocsSection id="init" title="Init your app" icon={Sparkles}>
+      <DocsSection id="create" title="Create from a recipe" icon={PackagePlus}>
+        <p>
+          For a new project,{" "}
+          <code className="font-mono">dkit create</code> scaffolds Next.js,
+          optionally writes a local Directus compose file, installs a curated
+          module set, and overlays an SEO-ready shadcn site (layout, home,
+          sitemap, robots, JSON-LD). You own every file — edit seed content and
+          ship.
+        </p>
+        <CodeBlock>{`npx @kurbo/dkit create blog my-blog
+# optional: docker compose -f docker/directus/compose.yaml up -d
+# create a static token, then continue if schema was deferred:
+# dkit create --continue --url http://localhost:8010 --token <token>`}</CodeBlock>
+        <p>
+          Free recipes: <code className="font-mono">blog</code>,{" "}
+          <code className="font-mono">business</code>,{" "}
+          <code className="font-mono">artist</code>. Premium:{" "}
+          <code className="font-mono">restaurant</code>,{" "}
+          <code className="font-mono">influencer</code>. List them with{" "}
+          <code className="font-mono">dkit list</code>.
+        </p>
+      </DocsSection>
+
+      <DocsSection id="init" title="Init an existing app" icon={Sparkles}>
         <p>
           <code className="font-mono">dkit init</code> detects Next.js, or
           scaffolds one if the folder is empty. It writes{" "}
           <code className="font-mono">dkit.json</code> with your Directus URL,
-          framework, and preferred UI kit.
+          framework, and preferred UI kit. You can also add a Directus compose
+          file without creating a full recipe.
         </p>
         <CodeBlock>{`npx @kurbo/dkit init --url http://localhost:8010 --token <token>`}</CodeBlock>
       </DocsSection>

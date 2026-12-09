@@ -1,0 +1,490 @@
+import {
+  applyModule,
+  applyCollectionPrefixToAccess,
+  applyCollectionPrefixToFlows,
+  applyCollectionPrefixToRestSchema,
+  applyCollectionPrefixToSeed,
+  buildCollectionMap,
+  createTokenClient,
+  isRestSchema,
+  remapSeedTranslationLocales,
+  type ModulePayload,
+} from "@dkit/schema";
+import type {
+  DkitProjectConfig,
+  Framework,
+  RegistryIndex,
+} from "@dkit/shared";
+import { resolveProjectLocales } from "@dkit/shared";
+import { getDirectusCreds } from "./env.js";
+import { ensureLanguagesCollection } from "./ensure-languages.js";
+import {
+  loadItem,
+  resolveModuleArtifacts,
+  type LoadedBlock,
+} from "./registry.js";
+import {
+  groupBlockIdsBySlot,
+  mergeBlockIds,
+  pickDefaultSlotPrimary,
+  type TemplateOverrides,
+} from "./templates.js";
+import { writeDkitRuntimeConfig } from "./write-config.js";
+import {
+  blockNeedsInfiniteList,
+  writeBlockUi,
+  writeClient,
+  writeInfiniteList,
+  writeModuleLib,
+  writePathHelpers,
+  writeProjectConfig,
+  writeQueryHelpers,
+} from "./write-files.js";
+import { ensureShadcnComponents } from "./shadcn.js";
+import {
+  routeTargetsFromBlocks,
+  writeModuleFormRoute,
+  writeModuleIndexRoute,
+  writeModuleSlugRoute,
+} from "./write-routes.js";
+import { writeLocaleBridge } from "./write-locale.js";
+import { DKIT_PROSE_REL, writeSharedProse } from "./write-prose.js";
+import { DKIT_MINIMAL_REL, writeSharedMinimal } from "./write-minimal.js";
+import {
+  applyPageBuilderCompanions,
+  writePageBuilderPeers,
+} from "./page-builder-companions.js";
+import fs from "node:fs";
+
+export type InstallBatchLog = {
+  step?: (msg: string) => void;
+  info?: (msg: string) => void;
+  warn?: (msg: string) => void;
+};
+
+export type InstallModulesBatchOpts = {
+  projectRoot: string;
+  config: DkitProjectConfig;
+  plan: { modules: string[]; blocks: string[] };
+  moduleBasePaths: Record<string, string>;
+  collectionPrefix: string;
+  framework: Framework;
+  index: RegistryIndex;
+  registryRoot: string;
+  existingConfig?: DkitProjectConfig | null;
+  templateOverridesByModule?: Record<string, TemplateOverrides>;
+  /** When installing navigation, merge/replace seed from this file if present */
+  navigationSeedPath?: string | null;
+  yes?: boolean;
+  seed?: boolean;
+  uiOnly?: boolean;
+  schemaOnly?: boolean;
+  force?: boolean;
+  dryRun?: boolean;
+  url?: string;
+  token?: string;
+  log?: InstallBatchLog;
+};
+
+export type InstallModulesBatchResult = {
+  config: DkitProjectConfig;
+  warnings: string[];
+};
+
+function logStep(log: InstallBatchLog | undefined, msg: string) {
+  log?.step?.(msg);
+}
+function logInfo(log: InstallBatchLog | undefined, msg: string) {
+  log?.info?.(msg);
+}
+function logWarn(log: InstallBatchLog | undefined, msg: string) {
+  log?.warn?.(msg);
+}
+
+function resolveSlotPrimariesYes(opts: {
+  moduleId: string;
+  mergedBlocks: string[];
+  index: RegistryIndex;
+  registryRoot: string;
+  existingSlots?: Record<string, string>;
+  templateOverrides: TemplateOverrides;
+}): Record<string, string> {
+  const bySlot = groupBlockIdsBySlot(opts.mergedBlocks, opts.index);
+  const next: Record<string, string> = { ...(opts.existingSlots ?? {}) };
+  for (const [slot, candidates] of Object.entries(bySlot)) {
+    if (!candidates.length) continue;
+    next[slot] = pickDefaultSlotPrimary(slot, candidates, {
+      existing: next[slot],
+      templateOverrides: opts.templateOverrides,
+      moduleId: opts.moduleId,
+      index: opts.index,
+      registryRoot: opts.registryRoot,
+    });
+  }
+  for (const slot of Object.keys(next)) {
+    if (!bySlot[slot]?.length) delete next[slot];
+  }
+  return next;
+}
+
+/**
+ * Apply schema + write UI/routes/config for a pre-resolved multi-module plan.
+ * Throws on failure (caller handles UX / exit).
+ */
+export async function installModulesBatch(
+  opts: InstallModulesBatchOpts,
+): Promise<InstallModulesBatchResult> {
+  const log = opts.log;
+  const warnings: string[] = [];
+  let config = { ...opts.config, collectionPrefix: opts.collectionPrefix };
+  const projectLocales = resolveProjectLocales(config);
+  const overwriteUi = Boolean(opts.force);
+  const framework = opts.framework;
+
+  const creds = getDirectusCreds(opts.projectRoot);
+  const url = opts.url ?? creds.url;
+  const token = opts.token ?? creds.token;
+
+  const pendingBlocks: LoadedBlock[] = [];
+  if (!opts.schemaOnly) {
+    for (const blockId of opts.plan.blocks) {
+      const loaded = await loadItem(
+        blockId,
+        config.registry,
+        framework,
+        config.uiAdapter,
+        config,
+      );
+      if (loaded.kind === "block") pendingBlocks.push(loaded.item);
+    }
+
+    if (
+      !opts.dryRun &&
+      config.uiAdapter === "shadcn" &&
+      pendingBlocks.some((b) => b.uiKit === "shadcn")
+    ) {
+      const needed = [
+        ...new Set(
+          pendingBlocks
+            .filter((b) => b.uiKit === "shadcn")
+            .flatMap((b) => b.manifest.shadcnComponents ?? []),
+        ),
+      ];
+      if (needed.length) {
+        const shadcn = ensureShadcnComponents(
+          opts.projectRoot,
+          framework,
+          needed,
+          (msg) => logStep(log, msg),
+        );
+        if (!shadcn.ok) {
+          throw new Error(shadcn.error ?? "shadcn setup failed");
+        }
+      }
+    }
+  }
+
+  const needsSchema = !opts.uiOnly && opts.plan.modules.length > 0;
+  if (needsSchema && (!url || !token) && !opts.dryRun) {
+    throw new Error(
+      "Missing DIRECTUS_URL / DIRECTUS_TOKEN. Provide --url and --token, or finish Directus setup first.",
+    );
+  }
+
+  const client = url && token ? createTokenClient(url, token) : null;
+  const allLogicalCollections = new Set<string>();
+  let languagesEnsured = false;
+
+  for (const moduleId of opts.plan.modules) {
+    const loaded = await loadItem(
+      moduleId,
+      config.registry,
+      framework,
+      undefined,
+      config,
+    );
+    if (loaded.kind !== "module") continue;
+
+    const installedForCompanions = new Set([
+      ...Object.keys(opts.existingConfig?.modules ?? {}),
+      ...opts.plan.modules,
+    ]);
+    const { module: companionMod, unlocked } = applyPageBuilderCompanions(
+      loaded.item,
+      installedForCompanions,
+    );
+    if (unlocked.length) {
+      logStep(
+        log,
+        `page-builder companions unlocked: ${unlocked.join(", ")}`,
+      );
+    }
+
+    let mod = resolveModuleArtifacts(companionMod, config);
+
+    // Recipe nav seed overlay (replace navigation seed payload)
+    if (
+      moduleId === "navigation" &&
+      opts.navigationSeedPath &&
+      fs.existsSync(opts.navigationSeedPath)
+    ) {
+      const overlay = JSON.parse(
+        fs.readFileSync(opts.navigationSeedPath, "utf8"),
+      ) as { items?: unknown };
+      if (overlay.items && mod.seed && typeof mod.seed === "object") {
+        mod = {
+          ...mod,
+          seed: {
+            ...(mod.seed as object),
+            items: overlay.items,
+          },
+        };
+        logStep(log, "using recipe navigation seed overlay");
+      } else if (overlay.items) {
+        mod = {
+          ...mod,
+          seed: { items: overlay.items },
+        };
+        logStep(log, "using recipe navigation seed overlay");
+      }
+    }
+
+    for (const c of mod.resolvedCollections ?? mod.manifest.collections) {
+      allLogicalCollections.add(c);
+    }
+
+    if (!opts.uiOnly && client && url) {
+      if (config.multilocale && !languagesEnsured) {
+        await ensureLanguagesCollection(client, url, {
+          dryRun: opts.dryRun,
+          seed: opts.seed,
+          yes: opts.yes,
+          onLog: (m) => logStep(log, m),
+          config,
+          locales: projectLocales,
+        });
+        languagesEnsured = true;
+        allLogicalCollections.add("languages");
+      }
+
+      let snapshot = mod.snapshot as ModulePayload["snapshot"];
+      let access = mod.access as ModulePayload["access"];
+      let flows = mod.flows as ModulePayload["flows"];
+      let seed = mod.seed as ModulePayload["seed"];
+
+      if (snapshot && isRestSchema(snapshot)) {
+        snapshot = applyCollectionPrefixToRestSchema(
+          snapshot,
+          opts.collectionPrefix,
+        );
+      }
+      if (access) {
+        access = applyCollectionPrefixToAccess(access, opts.collectionPrefix);
+      }
+      if (flows) {
+        flows = applyCollectionPrefixToFlows(flows, opts.collectionPrefix);
+      }
+      if (seed) {
+        if (config.multilocale) {
+          seed = remapSeedTranslationLocales(
+            seed,
+            config.defaultLocale ?? "en-US",
+          );
+        }
+        seed = applyCollectionPrefixToSeed(seed, opts.collectionPrefix);
+      }
+
+      const logicalCollections =
+        mod.resolvedCollections ?? mod.manifest.collections;
+      const payload: ModulePayload = {
+        snapshot,
+        access,
+        flows,
+        seed,
+        collections: logicalCollections.map(
+          (c) => buildCollectionMap([c], opts.collectionPrefix)[c]!,
+        ),
+      };
+
+      const result = await applyModule(client, url, payload, {
+        dryRun: opts.dryRun,
+        seed: opts.seed,
+        confirmReducedSafety: opts.yes,
+        onLog: (m) => logStep(log, m),
+      });
+      if (opts.dryRun) {
+        for (const line of result.dryRunPlan) logInfo(log, line);
+      }
+      for (const w of result.warnings) {
+        warnings.push(w);
+        logWarn(log, w);
+      }
+    }
+
+    if (!opts.dryRun) {
+      const libs = writeModuleLib(opts.projectRoot, config, mod);
+      for (const t of libs) logStep(log, `wrote ${t}`);
+    }
+
+    // Persist basePath early
+    const basePath =
+      opts.moduleBasePaths[moduleId] ??
+      mod.manifest.defaultBasePath ??
+      config.modules?.[moduleId]?.basePath;
+    if (basePath) {
+      config = {
+        ...config,
+        modules: {
+          ...config.modules,
+          [moduleId]: {
+            ...config.modules?.[moduleId],
+            basePath,
+          },
+        },
+      };
+    }
+  }
+
+  if (!opts.schemaOnly) {
+    if (!opts.dryRun && pendingBlocks.length) {
+      const prose = writeSharedProse(opts.projectRoot, true);
+      if (prose.written) logStep(log, `wrote ${prose.written}`);
+      const minimal = writeSharedMinimal(opts.projectRoot, true);
+      if (minimal.written) logStep(log, `wrote ${minimal.written}`);
+      if (pendingBlocks.some((b) => blockNeedsInfiniteList(b.manifest.id))) {
+        logStep(
+          log,
+          `wrote ${writeInfiniteList(opts.projectRoot, config)}`,
+        );
+      }
+      for (const block of pendingBlocks) {
+        const { written, skipped } = writeBlockUi(
+          opts.projectRoot,
+          config,
+          block,
+          overwriteUi,
+        );
+        for (const f of written) logStep(log, `wrote ${f}`);
+        for (const f of skipped) logInfo(log, `skipped ${f}`);
+      }
+    }
+
+    for (const moduleId of opts.plan.modules) {
+      const forModule = opts.plan.blocks.filter((b) => {
+        const be = opts.index.items.find((i) => i.id === b);
+        return (be?.registryDependencies ?? []).includes(moduleId);
+      });
+      const mergedBlocks = mergeBlockIds(
+        config.modules?.[moduleId]?.blocks,
+        forModule,
+      );
+      const slots = resolveSlotPrimariesYes({
+        moduleId,
+        mergedBlocks,
+        index: opts.index,
+        registryRoot: opts.registryRoot,
+        existingSlots: config.modules?.[moduleId]?.slots,
+        templateOverrides: opts.templateOverridesByModule?.[moduleId] ?? {},
+      });
+      config = {
+        ...config,
+        modules: {
+          ...config.modules,
+          [moduleId]: {
+            ...config.modules?.[moduleId],
+            blocks: mergedBlocks,
+            slots,
+            basePath:
+              opts.moduleBasePaths[moduleId] ??
+              config.modules?.[moduleId]?.basePath,
+          },
+        },
+      };
+    }
+
+    if (!opts.dryRun && pendingBlocks.length) {
+      for (const moduleId of opts.plan.modules) {
+        const recorded = config.modules?.[moduleId]?.blocks ?? [];
+        const routeBlocks: LoadedBlock[] = [];
+        for (const blockId of recorded) {
+          const fromPending = pendingBlocks.find(
+            (b) => b.manifest.id === blockId,
+          );
+          if (fromPending) routeBlocks.push(fromPending);
+        }
+        if (!routeBlocks.length) continue;
+        const basePath =
+          opts.moduleBasePaths[moduleId] ??
+          config.modules?.[moduleId]?.basePath;
+        if (!basePath) continue;
+        const routeTargets = routeTargetsFromBlocks(routeBlocks, {
+          componentsAlias: config.aliases.components,
+          moduleId,
+          framework,
+          slotPrimaries: config.modules?.[moduleId]?.slots,
+        });
+        if (routeTargets.index) {
+          const r = writeModuleIndexRoute(
+            opts.projectRoot,
+            config,
+            moduleId,
+            basePath,
+            overwriteUi,
+            routeTargets.index,
+          );
+          if (r.written) logStep(log, `wrote ${r.written}`);
+        }
+        if (routeTargets.slug) {
+          const r = writeModuleSlugRoute(
+            opts.projectRoot,
+            config,
+            moduleId,
+            basePath,
+            overwriteUi,
+            routeTargets.slug,
+          );
+          if (r.written) logStep(log, `wrote ${r.written}`);
+        }
+        if (routeTargets.static) {
+          const r = writeModuleFormRoute(
+            opts.projectRoot,
+            config,
+            moduleId,
+            basePath,
+            overwriteUi,
+            routeTargets.static,
+          );
+          if (r.written) logStep(log, `wrote ${r.written}`);
+        }
+      }
+    }
+  }
+
+  if (!opts.dryRun) {
+    if (config.multilocale) {
+      allLogicalCollections.add("languages");
+      if (config.localeFolder === undefined) {
+        config = { ...config, localeFolder: "[locale]" };
+      }
+    }
+    const collectionMap = {
+      ...(config.collections ?? {}),
+      ...buildCollectionMap([...allLogicalCollections], opts.collectionPrefix),
+    };
+    config = { ...config, collections: collectionMap };
+    writeDkitRuntimeConfig(opts.projectRoot, config, collectionMap);
+    writeClient(opts.projectRoot, config, collectionMap);
+    writeQueryHelpers(opts.projectRoot, config);
+    writePathHelpers(opts.projectRoot, config);
+    writeLocaleBridge(opts.projectRoot, config);
+    writePageBuilderPeers(opts.projectRoot, config);
+    writeProjectConfig(opts.projectRoot, config);
+    logStep(log, "updated dkit.json + lib/dkit config");
+  }
+
+  // silence unused path constants in some builds
+  void DKIT_PROSE_REL;
+  void DKIT_MINIMAL_REL;
+
+  return { config, warnings };
+}

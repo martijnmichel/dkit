@@ -26,15 +26,15 @@ function copyDir(from, to) {
 }
 
 function assertNoPremiumLeak(root) {
-  const walk = (dir) => {
+  const walk = (dir, manifestName) => {
     if (!fs.existsSync(dir)) return;
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
       const p = path.join(dir, entry.name);
       if (entry.isDirectory()) {
-        walk(p);
+        walk(p, manifestName);
         continue;
       }
-      if (entry.name !== "module.json") continue;
+      if (entry.name !== manifestName) continue;
       const manifest = readJson(p);
       if (isPremiumAccess(manifest.access)) {
         throw new Error(
@@ -43,8 +43,9 @@ function assertNoPremiumLeak(root) {
       }
     }
   };
-  walk(path.join(root, "modules"));
-  walk(path.join(root, "blocks"));
+  walk(path.join(root, "modules"), "module.json");
+  walk(path.join(root, "blocks"), "module.json");
+  walk(path.join(root, "recipes"), "recipe.json");
 }
 
 const index = readJson(path.join(src, "registry.json"));
@@ -83,7 +84,7 @@ for (const name of fs.readdirSync(src)) {
     fs.copyFileSync(from, path.join(dest, name));
     continue;
   }
-  if (name === "modules" || name === "blocks") {
+  if (name === "modules" || name === "blocks" || name === "recipes") {
     fs.mkdirSync(path.join(dest, name), { recursive: true });
     continue;
   }

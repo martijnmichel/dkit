@@ -56,7 +56,12 @@ export const ModuleMultilocaleSchema = z.object({
 export type ModuleMultilocale = z.infer<typeof ModuleMultilocaleSchema>;
 
 /** Commercial gate for registry items (open-core). Omit or tier free = MIT/public. */
-export const AccessProductSchema = z.enum(["page-builder", "ui-pro"]);
+export const AccessProductSchema = z.enum([
+  "page-builder",
+  "ui-pro",
+  "recipe-restaurant",
+  "recipe-influencer",
+]);
 export type AccessProduct = z.infer<typeof AccessProductSchema>;
 
 export const ItemAccessSchema = z.object({
@@ -151,6 +156,42 @@ export const BlockManifestSchema = z.object({
 
 export type BlockManifest = z.infer<typeof BlockManifestSchema>;
 
+/** One module inside a multi-module recipe install plan. */
+export const RecipeModuleSpecSchema = z.object({
+  id: z.string().min(1),
+  /** Override module defaultBasePath */
+  basePath: z.string().optional(),
+  /** Explicit blocks (skips module template defaults when set) */
+  blocks: z.array(z.string()).optional(),
+  /** Slot overrides: list=blog-list-cards */
+  template: z.record(z.string()).optional(),
+});
+export type RecipeModuleSpec = z.infer<typeof RecipeModuleSpecSchema>;
+
+/**
+ * Multi-module site recipe (`dkit create <recipe>`).
+ * Does not include page-builder — buy/add that module separately.
+ */
+export const RecipeManifestSchema = z.object({
+  $schema: z.string().optional(),
+  type: z.literal("dkit:recipe"),
+  id: z.string().min(1),
+  title: z.string(),
+  description: z.string(),
+  version: z.string(),
+  modules: z.array(RecipeModuleSpecSchema).min(1),
+  /** When true, create asks / accepts --multilocale */
+  multilocale: z
+    .object({
+      supported: z.boolean().default(false),
+    })
+    .optional(),
+  access: ItemAccessSchema.optional(),
+  /** Relative site overlay under the recipe dir (default site/next/shadcn) */
+  sitePath: z.string().optional(),
+});
+export type RecipeManifest = z.infer<typeof RecipeManifestSchema>;
+
 /** Pick preferred kit if the block ships it; otherwise first available. */
 export function resolveUiKit(
   available: UiKit[] | undefined,
@@ -164,13 +205,14 @@ export function resolveUiKit(
 export const RegistryItemSchema = z.discriminatedUnion("type", [
   ModuleManifestSchema,
   BlockManifestSchema,
+  RecipeManifestSchema,
 ]);
 
 export type RegistryItem = z.infer<typeof RegistryItemSchema>;
 
 export const RegistryIndexItemSchema = z.object({
   id: z.string(),
-  type: z.enum(["dkit:module", "dkit:block"]),
+  type: z.enum(["dkit:module", "dkit:block", "dkit:recipe"]),
   title: z.string(),
   description: z.string(),
   version: z.string(),
@@ -196,6 +238,13 @@ export const RegistryIndexItemSchema = z.object({
   route: BlockRouteSchema.optional(),
   uiKits: z.array(UiKitSchema).optional(),
   frameworks: z.array(FrameworkSchema).optional(),
+  /** Recipe module ids (index summary) */
+  modules: z.array(z.string()).optional(),
+  multilocale: z
+    .object({
+      supported: z.boolean().optional(),
+    })
+    .optional(),
 });
 
 export type RegistryIndexItem = z.infer<typeof RegistryIndexItemSchema>;

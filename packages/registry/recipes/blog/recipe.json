@@ -1,0 +1,16 @@
+{
+  "type": "dkit:recipe",
+  "id": "blog",
+  "title": "Blog",
+  "description": "Editorial site — settings, nav, pages, blog, and contact",
+  "version": "0.1.0",
+  "multilocale": { "supported": true },
+  "access": { "tier": "free" },
+  "modules": [
+    { "id": "settings" },
+    { "id": "navigation" },
+    { "id": "pages", "basePath": "/pages" },
+    { "id": "blog", "basePath": "/blog" },
+    { "id": "contact-form", "basePath": "/contact" }
+  ]
+}
