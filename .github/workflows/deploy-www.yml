@@ -47,20 +47,20 @@ jobs:
         if: ${{ inputs.deploy_demos }}
         run: |
           set -euo pipefail
-          # One GHCR package + recipe tags (GITHUB_TOKEN already logged in above).
-          # Separate packages per recipe hit "denied" creating new package names.
-          OWNER="${{ github.repository_owner }}"
+          # Repo-scoped package so GITHUB_TOKEN can create/push tags.
+          # ghcr.io/<owner>/<repo>/demo:<recipe>
+          IMAGE="ghcr.io/${{ github.repository }}/demo"
           SHA="${{ github.sha }}"
           for recipe in blog artist business restaurant influencer; do
             echo "::group::demo-$recipe"
             docker build \
               -f docker/demo/Dockerfile \
               --build-arg "RECIPE=$recipe" \
-              -t "ghcr.io/${OWNER}/dkit-demo:${recipe}" \
-              -t "ghcr.io/${OWNER}/dkit-demo:${recipe}-${SHA}" \
+              -t "${IMAGE}:${recipe}" \
+              -t "${IMAGE}:${recipe}-${SHA}" \
               .
-            docker push "ghcr.io/${OWNER}/dkit-demo:${recipe}"
-            docker push "ghcr.io/${OWNER}/dkit-demo:${recipe}-${SHA}"
+            docker push "${IMAGE}:${recipe}"
+            docker push "${IMAGE}:${recipe}-${SHA}"
             echo "::endgroup::"
           done
 
@@ -69,7 +69,7 @@ jobs:
           echo "${{ secrets.GH_PAT }}" | docker login ghcr.io -u "${{ github.repository_owner }}" --password-stdin
           docker pull "ghcr.io/${{ github.repository_owner }}/dkit-www:${{ github.sha }}"
           if [ "${{ inputs.deploy_demos }}" = "true" ]; then
-            docker pull "ghcr.io/${{ github.repository_owner }}/dkit-demo:blog"
+            docker pull "ghcr.io/${{ github.repository }}/demo:blog"
           fi
           docker logout ghcr.io
 
