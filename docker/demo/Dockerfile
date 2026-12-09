@@ -11,19 +11,21 @@ RUN corepack enable && corepack prepare pnpm@9.15.0 --activate
 
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml .npmrc ./
 COPY tsconfig.base.json ./
+COPY scripts ./scripts
 COPY packages ./packages
 COPY bin ./bin
 
-RUN pnpm install --frozen-lockfile
-RUN pnpm --filter @kurbo/dkit build
-RUN pnpm --filter @dkit/shared build
+# Skip root prepare (git hooks); build workspace packages the CLI needs.
+RUN pnpm install --frozen-lockfile --ignore-scripts
+RUN pnpm --filter @dkit/shared build \
+  && pnpm --filter @dkit/schema build \
+  && pnpm --filter @kurbo/dkit build
 
 # Frontend-only recipe scaffold (schema applied later by sync against SQLite CMS).
 RUN node ./packages/cli/dist/bin.js create "$RECIPE" site --yes --force \
   && test -f /app/site/package.json
 
 WORKDIR /app/site
-# Public URL is injected at runtime; build with a placeholder so NEXT_PUBLIC_* can exist.
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV DIRECTUS_URL=http://127.0.0.1:8055
 ENV NEXT_PUBLIC_DIRECTUS_URL=http://127.0.0.1:8055
@@ -35,10 +37,10 @@ ENV NODE_ENV=production
 ENV PORT=3000
 ENV HOSTNAME=0.0.0.0
 ENV NEXT_TELEMETRY_DISABLED=1
+ENV DKIT_ALLOW_LOCAL_PREMIUM=1
 
 RUN corepack enable && corepack prepare pnpm@9.15.0 --activate
 COPY --from=build /app/site /app/site
-# CLI + registry for post-deploy schema/seed sync
 COPY --from=build /app/packages /app/packages
 COPY --from=build /app/node_modules /app/node_modules
 COPY --from=build /app/package.json /app/pnpm-workspace.yaml /app/pnpm-lock.yaml /app/.npmrc /app/
