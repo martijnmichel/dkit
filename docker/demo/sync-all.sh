@@ -73,13 +73,9 @@ for id in "${RECIPES[@]}"; do
   echo "=== sync $id ==="
   site="$DIST/$id/site"
   runtime="$DIST/$id/runtime"
-  if [[ ! -f "$site/dkit.json" ]]; then
-    echo "Missing $site/dkit.json — run pnpm demos:pack (and demos:push) first" >&2
-    exit 1
-  fi
-  if [[ ! -f "$runtime/server.js" ]]; then
-    echo "Missing $runtime/server.js — run pnpm demos:pack first" >&2
-    exit 1
+  if [[ ! -f "$site/dkit.json" || ! -f "$runtime/server.js" ]]; then
+    echo "skip $id (not packed — pnpm demos:pack --only $id)"
+    continue
   fi
 
   port="$(cms_port "$id")"

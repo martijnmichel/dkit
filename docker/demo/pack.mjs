@@ -1,27 +1,24 @@
 #!/usr/bin/env node
 /**
- * Pack recipe demos locally (Next standalone + sync site).
- *
- * Uses DKIT_ALLOW_LOCAL_PREMIUM so premium recipes (restaurant) resolve from
- * packages/registry-premium — no license key, nothing secret in the artifact.
+ * Pack recipe demo scaffolds here (no Next build).
+ * production host builds + deploys via `pnpm demos:push`.
  *
  *   pnpm demos:pack
  *   pnpm demos:pack --only blog,restaurant
  *
- * Output (gitignored):
- *   docker/demo/dist/<id>/runtime/  — Next standalone (compose bind-mount)
- *   docker/demo/dist/<id>/site/     — scaffold for `dkit create --continue`
- *   docker/demo/dist/<id>.tar.gz    — both, for rsync/scp
+ * Output (gitignored): docker/demo/dist/<id>/site/
  */
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const DEMO_DIR = path.join(ROOT, "docker/demo");
 const DIST = path.join(DEMO_DIR, "dist");
-const WORK = path.join(DEMO_DIR, ".work");
+/** Outside pnpm-workspace so create/install are not hoisted into the monorepo */
+const WORK = path.join(os.tmpdir(), "dkit-demo-pack");
 const CLI = path.join(ROOT, "packages/cli/dist/bin.js");
 const RECIPES_FILE = path.join(DEMO_DIR, "recipes.json");
 
@@ -34,12 +31,15 @@ function parseArgs(argv) {
   let only = [];
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
+    if (a === "--") continue;
     if (a === "--only" || a.startsWith("--only=")) {
       const raw = a.startsWith("--only=")
         ? a.slice("--only=".length)
         : argv[++i];
       if (!raw?.trim()) {
-        throw new Error("--only requires a comma-separated list (e.g. blog,restaurant)");
+        throw new Error(
+          "--only requires a comma-separated list (e.g. blog,restaurant)",
+        );
       }
       only = raw
         .split(",")
@@ -91,7 +91,6 @@ function patchNextConfigStandalone(siteRoot) {
   if (!file) throw new Error(`no next.config in ${siteRoot}`);
   let src = fs.readFileSync(file, "utf8");
   if (/\boutput\s*:/.test(src)) return;
-  // create-next-app: `const nextConfig: NextConfig = {`
   const next = src.replace(
     /(const\s+nextConfig(?:\s*:\s*[^=]+)?\s*=\s*\{)/,
     '$1\n  output: "standalone",',
@@ -115,12 +114,6 @@ function rmrf(p) {
   fs.rmSync(p, { recursive: true, force: true });
 }
 
-function copyDir(src, dest) {
-  fs.mkdirSync(dest, { recursive: true });
-  fs.cpSync(src, dest, { recursive: true });
-}
-
-/** Site tree for create --continue (no node_modules / .next). */
 function copySyncSite(from, to) {
   rmrf(to);
   fs.mkdirSync(to, { recursive: true });
@@ -137,71 +130,11 @@ function copySyncSite(from, to) {
   }
 }
 
-function assembleStandalone(siteRoot, runtimeOut) {
-  const standalone = path.join(siteRoot, ".next/standalone");
-  if (!fs.existsSync(standalone)) {
-    throw new Error(
-      `missing .next/standalone in ${siteRoot} — is output: "standalone" set?`,
-    );
-  }
-  rmrf(runtimeOut);
-  copyDir(standalone, runtimeOut);
-
-  // Next puts the app under standalone/<pkg-name> or standalone/ when no name nesting.
-  // create-next-app uses the folder name; our site lives at WORK/<id>/site → often "site".
-  const nested = ["site", path.basename(siteRoot)]
-    .map((n) => path.join(runtimeOut, n))
-    .find((p) => fs.existsSync(path.join(p, "server.js")));
-  const appRoot = nested ?? runtimeOut;
-  if (!fs.existsSync(path.join(appRoot, "server.js"))) {
-    // Flatten: find server.js
-    const found = findFile(runtimeOut, "server.js");
-    if (!found) throw new Error("standalone server.js not found");
-    if (path.dirname(found) !== runtimeOut) {
-      const tmp = `${runtimeOut}.flat`;
-      rmrf(tmp);
-      copyDir(path.dirname(found), tmp);
-      rmrf(runtimeOut);
-      fs.renameSync(tmp, runtimeOut);
-    }
-  }
-
-  const staticSrc = path.join(siteRoot, ".next/static");
-  const staticDest = path.join(runtimeOut, ".next/static");
-  if (fs.existsSync(staticSrc)) {
-    fs.mkdirSync(path.dirname(staticDest), { recursive: true });
-    copyDir(staticSrc, staticDest);
-  }
-  const publicSrc = path.join(siteRoot, "public");
-  if (fs.existsSync(publicSrc)) {
-    copyDir(publicSrc, path.join(runtimeOut, "public"));
-  }
-}
-
-function findFile(dir, name) {
-  for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
-    const p = path.join(dir, ent.name);
-    if (ent.isFile() && ent.name === name) return p;
-    if (ent.isDirectory()) {
-      const hit = findFile(p, name);
-      if (hit) return hit;
-    }
-  }
-  return null;
-}
-
-function tarRecipe(id) {
-  const dir = path.join(DIST, id);
-  const tar = path.join(DIST, `${id}.tar.gz`);
-  rmrf(tar);
-  run("tar", ["-czf", tar, "-C", DIST, id]);
-  return tar;
-}
-
 function packOne(id) {
   if (!ALL.includes(id)) {
     throw new Error(`Unknown recipe "${id}". Known: ${ALL.join(", ")}`);
   }
+  const t0 = Date.now();
   console.log(`\n=== pack ${id} ===`);
   const workSite = path.join(WORK, id);
   rmrf(workSite);
@@ -218,24 +151,14 @@ function packOne(id) {
   forceDynamic(workSite);
   patchNextConfigStandalone(workSite);
 
-  run("pnpm", ["install"], { cwd: workSite });
-  run("pnpm", ["exec", "next", "build"], {
-    cwd: workSite,
-    env: {
-      NEXT_TELEMETRY_DISABLED: "1",
-      DIRECTUS_URL: "http://127.0.0.1:8055",
-      NEXT_PUBLIC_DIRECTUS_URL: "http://127.0.0.1:8055",
-    },
-  });
-
   const out = path.join(DIST, id);
   rmrf(out);
   fs.mkdirSync(out, { recursive: true });
-  assembleStandalone(workSite, path.join(out, "runtime"));
   copySyncSite(workSite, path.join(out, "site"));
-  const tar = tarRecipe(id);
-  console.log(`[demos:pack] ${id} → ${out}`);
-  console.log(`[demos:pack] ${id} → ${tar}`);
+
+  console.log(
+    `[demos:pack] ${id} → ${out}/site (${((Date.now() - t0) / 1000).toFixed(1)}s)`,
+  );
 }
 
 function main() {
@@ -243,7 +166,7 @@ function main() {
   fs.mkdirSync(DIST, { recursive: true });
   for (const id of recipes) packOne(id);
   console.log(`\n[demos:pack] done (${recipes.join(", ")})`);
-  console.log("Next: pnpm demos:push   # rsync dist + remote compose/sync");
+  console.log("Next: pnpm demos:push  # build + compose + seed on production host");
 }
 
 main();
