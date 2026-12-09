@@ -6,6 +6,7 @@ import { NavFooter } from "@/components/dkit/navigation/nav-footer";
 import { NavHeader } from "@/components/dkit/navigation/nav-header";
 import { LocaleSwitcher } from "@/components/dkit/locale-switcher";
 
+/** Editorial masthead — sticky blur bar, brand left, nav + locale right. */
 export async function SiteShell({ children }: { children: ReactNode }) {
   return (
     <MaintenanceGate>

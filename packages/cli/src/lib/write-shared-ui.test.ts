@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { describe, it } from "node:test";
 import {
-  injectLocaleSwitcherIntoSiteShell,
+  stripLocaleSwitcherFromSiteShell,
   writeSharedUi,
 } from "./write-shared-ui.js";
 
@@ -55,34 +55,29 @@ describe("writeSharedUi", () => {
   });
 });
 
-describe("injectLocaleSwitcherIntoSiteShell", () => {
-  it("adds import and places switcher after NavHeader", () => {
+describe("stripLocaleSwitcherFromSiteShell", () => {
+  it("removes import and usage", () => {
     const input = `import type { ReactNode } from "react";
 import { NavHeader } from "@/components/dkit/navigation/nav-header";
+import { LocaleSwitcher } from "@/components/dkit/locale-switcher";
 
 export async function SiteShell({ children }: { children: ReactNode }) {
   return (
     <header>
-      <div className="flex min-w-0 flex-1 items-center justify-end">
-        <NavHeader />
-      </div>
+      <NavHeader />
+      <LocaleSwitcher />
     </header>
   );
 }
 `;
-    const out = injectLocaleSwitcherIntoSiteShell(input);
-    assert.match(
-      out,
-      /import \{ LocaleSwitcher \} from "@\/components\/dkit\/locale-switcher";/,
-    );
-    assert.match(out, /<NavHeader \/>\s*\n\s*<LocaleSwitcher \/>/);
+    const out = stripLocaleSwitcherFromSiteShell(input);
+    assert.doesNotMatch(out, /LocaleSwitcher/);
+    assert.doesNotMatch(out, /locale-switcher/);
+    assert.match(out, /NavHeader/);
   });
 
-  it("is idempotent", () => {
-    const once = injectLocaleSwitcherIntoSiteShell(
-      `import { NavHeader } from "@/components/dkit/navigation/nav-header";\n<NavHeader />\n`,
-    );
-    const twice = injectLocaleSwitcherIntoSiteShell(once);
-    assert.equal(twice, once);
+  it("is a no-op when absent", () => {
+    const input = `import { NavHeader } from "@/components/dkit/navigation/nav-header";\n<NavHeader />\n`;
+    assert.equal(stripLocaleSwitcherFromSiteShell(input), input);
   });
 });

@@ -6,25 +6,26 @@ import { NavFooter } from "@/components/dkit/navigation/nav-footer";
 import { NavHeader } from "@/components/dkit/navigation/nav-header";
 import { LocaleSwitcher } from "@/components/dkit/locale-switcher";
 
+/** Portfolio chrome — sparse top bar, roomy type; hairline footer with social. */
 export async function SiteShell({ children }: { children: ReactNode }) {
   return (
     <MaintenanceGate>
       <div className="flex min-h-screen flex-col">
-        <header className="sticky top-0 z-20 border-b bg-background/80 backdrop-blur-md">
-          <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-6">
-            <div className="flex shrink-0 items-center">
+        <header className="px-6 pt-8 pb-4 sm:px-10">
+          <div className="mx-auto flex max-w-5xl items-baseline justify-between gap-8">
+            <div className="flex items-baseline gap-4">
               <SiteBrand showTagline={false} homeHref="/" />
-            </div>
-            <div className="flex min-w-0 flex-1 items-center justify-end gap-3">
-              <NavHeader />
               <LocaleSwitcher />
             </div>
+            <nav className="min-w-0">
+              <NavHeader />
+            </nav>
           </div>
         </header>
         <div className="flex-1">{children}</div>
-        <footer className="border-t bg-muted/40">
-          <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-10">
-            <SiteBrand homeHref="/" showTagline />
+        <footer className="mt-auto border-t border-border/60">
+          <div className="mx-auto flex max-w-5xl flex-col gap-6 px-6 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-10">
+            <SiteBrand homeHref="/" showTagline={false} />
             <NavFooter />
             <SocialLinks />
           </div>

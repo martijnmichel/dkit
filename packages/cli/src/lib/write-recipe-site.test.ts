@@ -53,11 +53,13 @@ export default function Page() {
     path.join(recipeDir, "site/next/shadcn/components/site-shell.tsx"),
     `import type { ReactNode } from "react";
 import { NavHeader } from "@/components/dkit/navigation/nav-header";
+import { LocaleSwitcher } from "@/components/dkit/locale-switcher";
 
 export function SiteShell({ children }: { children: ReactNode }) {
   return (
     <header>
       <NavHeader />
+      <LocaleSwitcher />
       {children}
     </header>
   );
@@ -151,7 +153,7 @@ describe("writeRecipeSite", () => {
     assert.match(shell, /<LocaleSwitcher \/>/);
   });
 
-  it("does not inject LocaleSwitcher without localeFolder", () => {
+  it("strips LocaleSwitcher without localeFolder", () => {
     const root = tmpDir();
     const recipeDir = seedRecipe(root);
     const project = path.join(root, "app-project");
@@ -163,6 +165,7 @@ describe("writeRecipeSite", () => {
       "utf8",
     );
     assert.doesNotMatch(shell, /LocaleSwitcher/);
+    assert.match(shell, /NavHeader/);
   });
 
   it("makes [locale]/layout the root on Next ≥16.3 for root-params", () => {

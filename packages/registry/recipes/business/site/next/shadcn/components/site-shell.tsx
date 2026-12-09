@@ -6,27 +6,37 @@ import { NavFooter } from "@/components/dkit/navigation/nav-footer";
 import { NavHeader } from "@/components/dkit/navigation/nav-header";
 import { LocaleSwitcher } from "@/components/dkit/locale-switcher";
 
+/** Corporate chrome — solid top bar, centered nav, utility locale; column footer. */
 export async function SiteShell({ children }: { children: ReactNode }) {
   return (
     <MaintenanceGate>
       <div className="flex min-h-screen flex-col">
-        <header className="sticky top-0 z-20 border-b bg-background/80 backdrop-blur-md">
-          <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-6">
+        <header className="border-b bg-background">
+          <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-6">
             <div className="flex shrink-0 items-center">
               <SiteBrand showTagline={false} homeHref="/" />
             </div>
-            <div className="flex min-w-0 flex-1 items-center justify-end gap-3">
+            <div className="hidden min-w-0 flex-1 items-center justify-center md:flex">
               <NavHeader />
+            </div>
+            <div className="ml-auto flex shrink-0 items-center gap-3 md:ml-0">
+              <div className="md:hidden">
+                <NavHeader />
+              </div>
               <LocaleSwitcher />
             </div>
           </div>
         </header>
         <div className="flex-1">{children}</div>
-        <footer className="border-t bg-muted/40">
-          <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-10">
-            <SiteBrand homeHref="/" showTagline />
+        <footer className="border-t bg-muted">
+          <div className="mx-auto grid max-w-6xl gap-8 px-6 py-12 md:grid-cols-[1.2fr_1fr_auto]">
+            <div className="space-y-3">
+              <SiteBrand homeHref="/" showTagline />
+            </div>
             <NavFooter />
-            <SocialLinks />
+            <div className="md:justify-self-end">
+              <SocialLinks />
+            </div>
           </div>
         </footer>
       </div>

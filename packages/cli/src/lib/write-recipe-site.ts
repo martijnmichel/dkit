@@ -348,17 +348,18 @@ export function writeRecipeSite(
     copyDir(libFrom, path.join(projectRoot, "lib"), force, "lib", out);
   }
 
-  // Multilocale creates: inject shared LocaleSwitcher into recipe SiteShell.
-  if (opts.localeFolder) {
+  // Recipes compose LocaleSwitcher in SiteShell. Strip when multilocales is off
+  // so create does not import a missing shared file.
+  if (!opts.localeFolder) {
     const shellRel = "components/site-shell.tsx";
     const shellAbs = path.join(projectRoot, shellRel);
     if (fs.existsSync(shellAbs)) {
       const prev = fs.readFileSync(shellAbs, "utf8");
-      const next = injectLocaleSwitcherIntoSiteShell(prev);
+      const next = stripLocaleSwitcherFromSiteShell(prev);
       if (next !== prev) {
         fs.writeFileSync(shellAbs, next, "utf8");
         if (!out.written.includes(shellRel)) {
-          out.written.push(`${shellRel} (locale-switcher)`);
+          out.written.push(`${shellRel} (no locale-switcher)`);
         }
       }
     }
