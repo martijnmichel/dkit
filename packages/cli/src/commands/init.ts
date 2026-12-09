@@ -41,6 +41,7 @@ import {
 } from "../lib/write-files.js";
 import { writeLocaleBridge } from "../lib/write-locale.js";
 import { installDependency } from "../lib/install-dep.js";
+import { writeSharedUi } from "../lib/write-shared-ui.js";
 
 function cancelIf(value: unknown): asserts value is string {
   if (p.isCancel(value)) {
@@ -698,6 +699,13 @@ async function finishInit(args: {
         : runtime.notes[0] ?? "Locale package ready",
     );
     localeRuntimeNotes.push(...runtime.notes);
+
+    if (args.localeAdapter === "next-intl") {
+      const switcher = writeSharedUi(args.projectRoot, "locale-switcher", config);
+      localeRuntimeNotes.push(
+        `Shared UI: ${path.relative(args.projectRoot, switcher)}`,
+      );
+    }
   }
 
   const uiHint =

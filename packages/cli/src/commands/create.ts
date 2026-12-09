@@ -43,6 +43,7 @@ import { normalizeBasePath } from "../lib/routes.js";
 import { installDependency } from "../lib/install-dep.js";
 import { patchNextConfigForDirectus } from "../lib/patch-next-config.js";
 import { ensureProseCssImport } from "../lib/write-prose.js";
+import { writeSharedUi } from "../lib/write-shared-ui.js";
 import {
   canScaffoldNextIntl,
   ensureLocaleRuntime,
@@ -537,6 +538,12 @@ export function createCommand(): Command {
             scaffold: true,
           });
           for (const n of runtime.notes) p.log.info(n);
+        }
+        if (multilocale && localeAdapter === "next-intl") {
+          const switcher = writeSharedUi(projectRoot, "locale-switcher", config);
+          p.log.step(
+            `wrote ${path.relative(projectRoot, switcher)} (shared)`,
+          );
         }
         p.log.step("wrote dkit.json + lib/dkit helpers");
 

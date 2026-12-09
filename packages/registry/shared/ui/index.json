@@ -1,0 +1,12 @@
+{
+  "items": [
+    {
+      "id": "locale-switcher",
+      "title": "Locale switcher",
+      "frameworks": ["next"],
+      "uiKits": ["shadcn", "minimal"],
+      "dest": "locale-switcher.tsx",
+      "when": ["multilocale"]
+    }
+  ]
+}

@@ -4,6 +4,7 @@ import { SiteBrand } from "@/components/dkit/settings/site-brand";
 import { SocialLinks } from "@/components/dkit/settings/social-links";
 import { NavFooter } from "@/components/dkit/navigation/nav-footer";
 import { NavHeader } from "@/components/dkit/navigation/nav-header";
+import { LocaleSwitcher } from "@/components/dkit/locale-switcher";
 
 export async function SiteShell({ children }: { children: ReactNode }) {
   return (
@@ -14,8 +15,9 @@ export async function SiteShell({ children }: { children: ReactNode }) {
             <div className="flex shrink-0 items-center">
               <SiteBrand showTagline={false} homeHref="/" />
             </div>
-            <div className="flex min-w-0 flex-1 items-center justify-end">
+            <div className="flex min-w-0 flex-1 items-center justify-end gap-3">
               <NavHeader />
+              <LocaleSwitcher />
             </div>
           </div>
         </header>

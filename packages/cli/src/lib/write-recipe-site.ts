@@ -4,6 +4,7 @@ import {
   shouldEmitSetRequestLocale,
   usesNextRootParams,
 } from "./next-intl-compat.js";
+import { stripLocaleSwitcherFromSiteShell } from "./write-shared-ui.js";
 
 export type WriteRecipeSiteResult = {
   written: string[];
@@ -345,6 +346,22 @@ export function writeRecipeSite(
   }
   if (fs.existsSync(libFrom)) {
     copyDir(libFrom, path.join(projectRoot, "lib"), force, "lib", out);
+  }
+
+  // Multilocale creates: inject shared LocaleSwitcher into recipe SiteShell.
+  if (opts.localeFolder) {
+    const shellRel = "components/site-shell.tsx";
+    const shellAbs = path.join(projectRoot, shellRel);
+    if (fs.existsSync(shellAbs)) {
+      const prev = fs.readFileSync(shellAbs, "utf8");
+      const next = injectLocaleSwitcherIntoSiteShell(prev);
+      if (next !== prev) {
+        fs.writeFileSync(shellAbs, next, "utf8");
+        if (!out.written.includes(shellRel)) {
+          out.written.push(`${shellRel} (locale-switcher)`);
+        }
+      }
+    }
   }
 
   return out;

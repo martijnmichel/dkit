@@ -51,7 +51,18 @@ export default function Page() {
   });
   fs.writeFileSync(
     path.join(recipeDir, "site/next/shadcn/components/site-shell.tsx"),
-    `export function SiteShell({ children }: { children: React.ReactNode }) { return children; }\n`,
+    `import type { ReactNode } from "react";
+import { NavHeader } from "@/components/dkit/navigation/nav-header";
+
+export function SiteShell({ children }: { children: ReactNode }) {
+  return (
+    <header>
+      <NavHeader />
+      {children}
+    </header>
+  );
+}
+`,
   );
   return recipeDir;
 }
@@ -128,6 +139,30 @@ describe("writeRecipeSite", () => {
       "utf8",
     );
     assert.match(page, /@\/i18n\/navigation/);
+
+    const shell = fs.readFileSync(
+      path.join(project, "components/site-shell.tsx"),
+      "utf8",
+    );
+    assert.match(
+      shell,
+      /import \{ LocaleSwitcher \} from "@\/components\/dkit\/locale-switcher";/,
+    );
+    assert.match(shell, /<LocaleSwitcher \/>/);
+  });
+
+  it("does not inject LocaleSwitcher without localeFolder", () => {
+    const root = tmpDir();
+    const recipeDir = seedRecipe(root);
+    const project = path.join(root, "app-project");
+    fs.mkdirSync(path.join(project, "app"), { recursive: true });
+
+    writeRecipeSite(project, recipeDir, { force: true });
+    const shell = fs.readFileSync(
+      path.join(project, "components/site-shell.tsx"),
+      "utf8",
+    );
+    assert.doesNotMatch(shell, /LocaleSwitcher/);
   });
 
   it("makes [locale]/layout the root on Next ≥16.3 for root-params", () => {
