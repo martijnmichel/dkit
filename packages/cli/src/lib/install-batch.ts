@@ -49,7 +49,7 @@ import {
   writeModuleSlugRoute,
 } from "./write-routes.js";
 import { writeLocaleBridge } from "./write-locale.js";
-import { DKIT_PROSE_REL, writeSharedProse } from "./write-prose.js";
+import { writeSharedProse } from "./write-prose.js";
 import { DKIT_MINIMAL_REL, writeSharedMinimal } from "./write-minimal.js";
 import {
   applyPageBuilderCompanions,
