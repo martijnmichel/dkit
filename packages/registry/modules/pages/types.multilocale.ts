@@ -46,3 +46,8 @@ export type GetPageBySlugOptions = {
   status?: SitePage["status"] | null;
   locale?: string;
 };
+/** Logical collections → SDK schema shapes (no folder keys). */
+export type DirectusSchema = {
+  pages: SitePageRow[];
+  pages_translations: SitePageTranslation[];
+};

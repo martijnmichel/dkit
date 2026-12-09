@@ -31,3 +31,7 @@ export type GetServicesPageOptions = GetServicesOptions & {
 export type GetServiceBySlugOptions = {
   status?: Service["status"] | null;
 };
+/** Logical collections → SDK schema shapes (no folder keys). */
+export type DirectusSchema = {
+  services: Service[];
+};

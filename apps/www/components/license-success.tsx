@@ -1,6 +1,11 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import {
+  DKIT_NPX,
+  installCommandsForProduct,
+  recoverCommand,
+} from "@/lib/registry/install-commands";
 import { SITE } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 import { CheckIcon, CopyIcon } from "lucide-react";
@@ -8,10 +13,11 @@ import { useCallback, useEffect, useState } from "react";
 
 /**
  * On ?licensed=1&session_id=… after Stripe Checkout, fetch the license key
- * from the registry API and show install instructions.
+ * from the registry API and show install instructions for the product bought.
  */
 export function LicenseSuccessBanner() {
   const [key, setKey] = useState<string | null>(null);
+  const [purchasedProduct, setPurchasedProduct] = useState<string | undefined>();
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
@@ -33,12 +39,19 @@ export function LicenseSuccessBanner() {
         );
         const data = (await res.json()) as {
           licenseKey?: string;
+          purchasedProduct?: string;
+          products?: string[];
           error?: string;
         };
         if (!res.ok || !data.licenseKey) {
           throw new Error(data.error || `Could not load license (${res.status})`);
         }
-        if (!cancelled) setKey(data.licenseKey);
+        if (!cancelled) {
+          setKey(data.licenseKey);
+          setPurchasedProduct(
+            data.purchasedProduct ?? data.products?.[data.products.length - 1],
+          );
+        }
       } catch (e) {
         if (!cancelled) {
           setError(e instanceof Error ? e.message : String(e));
@@ -88,8 +101,8 @@ export function LicenseSuccessBanner() {
       <p className="font-medium text-foreground">Purchase complete</p>
       <p className="text-muted-foreground">
         We also email this key to the address from checkout. Save it, then run{" "}
-        <code className="font-mono text-xs">dkit login</code>. Lost it later?{" "}
-        <code className="font-mono text-xs">dkit license recover</code>
+        <code className="font-mono text-xs">{DKIT_NPX} login</code>. Lost it
+        later? <code className="font-mono text-xs">{recoverCommand()}</code>
       </p>
       <div className="relative overflow-hidden rounded-md border border-border bg-background">
         <pre className="m-0 overflow-x-auto px-3 py-2.5 pr-12 font-mono text-xs">
@@ -110,8 +123,7 @@ export function LicenseSuccessBanner() {
         </Button>
       </div>
       <pre className="overflow-x-auto rounded-md bg-background px-3 py-2 font-mono text-xs text-muted-foreground">
-        {`dkit login --key ${key}
-dkit add page-builder --seed`}
+        {installCommandsForProduct(purchasedProduct, key)}
       </pre>
     </div>
   );

@@ -19,8 +19,9 @@ export function isLocalMonorepoCli(): boolean {
   const here = path.dirname(fileURLToPath(import.meta.url));
   const roots = [
     path.resolve(here, ".."), // packages/cli (dist/)
-    path.resolve(here, "../.."), // packages/cli (src/lib via tsx)
-    path.resolve(here, "../../.."),
+    path.resolve(here, "../.."), // packages/ (dist) or packages/cli (src/lib)
+    path.resolve(here, "../../.."), // monorepo (dist) or packages/ (src/lib)
+    path.resolve(here, "../../../.."), // monorepo (src/lib)
   ];
   for (const root of roots) {
     if (

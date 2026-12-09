@@ -40,3 +40,8 @@ export type GetFaqItemsOptions = {
   sort?: Array<SortField<"sort" | "id" | "status">>;
   locale?: string;
 };
+/** Logical collections → SDK schema shapes (no folder keys). */
+export type DirectusSchema = {
+  faq_items: FaqItemRow[];
+  faq_items_translations: FaqItemTranslation[];
+};

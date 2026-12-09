@@ -1,265 +1,15 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { DkitProjectConfig } from "@dkit/shared";
+import { parseDirectusSchema } from "./parse-directus-schema.js";
 import { resolveAliasPath } from "./paths.js";
-
-/**
- * logical collection name → type binding for schema fields.
- * `wireTypeName` is the Directus response / query shape (junctions, translations).
- * Public flat types stay on `typeName` for services → UI.
- * `schemaWire: true` uses the wire type in Schema even without multilocale
- * (needed for M2M junction fields like posts.categories).
- */
-const COLLECTION_TYPES: Record<
-  string,
-  {
-    moduleId: string;
-    typeName: string;
-    /** Schema type when multilocale is on (or when schemaWire is set) */
-    wireTypeName?: string;
-    /** Prefer wireTypeName in schema without multilocale (relation / junction shape). */
-    schemaWire?: boolean;
-    singleton?: boolean;
-  }
-> = {
-  /* blog */
-  posts: {
-    moduleId: "blog",
-    typeName: "BlogPost",
-    wireTypeName: "BlogPostRow",
-    schemaWire: true,
-  },
-  authors: {
-    moduleId: "blog",
-    typeName: "BlogAuthor",
-    wireTypeName: "BlogAuthorRow",
-  },
-  categories: {
-    moduleId: "blog",
-    typeName: "BlogCategory",
-    wireTypeName: "BlogCategoryRow",
-  },
-  posts_categories: { moduleId: "blog", typeName: "PostsCategoriesRow" },
-  posts_translations: { moduleId: "blog", typeName: "BlogPostTranslation" },
-  categories_translations: {
-    moduleId: "blog",
-    typeName: "BlogCategoryTranslation",
-  },
-  authors_translations: {
-    moduleId: "blog",
-    typeName: "BlogAuthorTranslation",
-  },
-
-  /* pages */
-  pages: {
-    moduleId: "pages",
-    typeName: "SitePage",
-    wireTypeName: "SitePageRow",
-  },
-  pages_translations: { moduleId: "pages", typeName: "SitePageTranslation" },
-
-  /* page-builder */
-  builder_pages: {
-    moduleId: "page-builder",
-    typeName: "BuilderPage",
-    wireTypeName: "BuilderPageRow",
-  },
-  block_hero: {
-    moduleId: "page-builder",
-    typeName: "BlockHero",
-    wireTypeName: "BlockHeroRow",
-  },
-  block_richtext: {
-    moduleId: "page-builder",
-    typeName: "BlockRichtext",
-    wireTypeName: "BlockRichtextRow",
-  },
-  block_cta: {
-    moduleId: "page-builder",
-    typeName: "BlockCta",
-    wireTypeName: "BlockCtaRow",
-  },
-  block_faq: {
-    moduleId: "page-builder",
-    typeName: "BlockFaq",
-    wireTypeName: "BlockFaqRow",
-  },
-  block_faq_items: {
-    moduleId: "page-builder",
-    typeName: "BlockFaqItem",
-    wireTypeName: "BlockFaqItemRow",
-  },
-  block_card_grid: {
-    moduleId: "page-builder",
-    typeName: "BlockCardGrid",
-    wireTypeName: "BlockCardGridRow",
-  },
-  block_card_grid_cards: {
-    moduleId: "page-builder",
-    typeName: "BlockCardGridCard",
-    wireTypeName: "BlockCardGridCardRow",
-  },
-  block_carousel: {
-    moduleId: "page-builder",
-    typeName: "BlockCarousel",
-    wireTypeName: "BlockCarouselRow",
-  },
-  block_carousel_slides: {
-    moduleId: "page-builder",
-    typeName: "BlockCarouselSlide",
-    wireTypeName: "BlockCarouselSlideRow",
-  },
-  block_featured_blog: {
-    moduleId: "page-builder",
-    typeName: "BlockFeaturedBlog",
-  },
-  block_featured_blog_posts: {
-    moduleId: "page-builder",
-    typeName: "BlockFeaturedBlogPostsRow",
-  },
-  block_contact: { moduleId: "page-builder", typeName: "BlockContact" },
-  builder_pages_blocks: {
-    moduleId: "page-builder",
-    typeName: "BuilderPagesBlocksRow",
-  },
-  builder_pages_translations: {
-    moduleId: "page-builder",
-    typeName: "BuilderPageTranslation",
-  },
-  block_hero_translations: {
-    moduleId: "page-builder",
-    typeName: "BlockHeroTranslation",
-  },
-  block_richtext_translations: {
-    moduleId: "page-builder",
-    typeName: "BlockRichtextTranslation",
-  },
-  block_cta_translations: {
-    moduleId: "page-builder",
-    typeName: "BlockCtaTranslation",
-  },
-  block_faq_translations: {
-    moduleId: "page-builder",
-    typeName: "BlockFaqTranslation",
-  },
-  block_faq_items_translations: {
-    moduleId: "page-builder",
-    typeName: "BlockFaqItemTranslation",
-  },
-  block_card_grid_translations: {
-    moduleId: "page-builder",
-    typeName: "BlockCardGridTranslation",
-  },
-  block_card_grid_cards_translations: {
-    moduleId: "page-builder",
-    typeName: "BlockCardGridCardTranslation",
-  },
-  block_carousel_translations: {
-    moduleId: "page-builder",
-    typeName: "BlockCarouselTranslation",
-  },
-  block_carousel_slides_translations: {
-    moduleId: "page-builder",
-    typeName: "BlockCarouselSlideTranslation",
-  },
-
-  /* contact-form */
-  form_submissions: { moduleId: "contact-form", typeName: "FormSubmission" },
-
-  /* booking-form */
-  booking_requests: { moduleId: "booking-form", typeName: "BookingRequest" },
-
-  /* settings */
-  site_settings: {
-    moduleId: "settings",
-    typeName: "SiteSettings",
-    wireTypeName: "SiteSettingsRow",
-    singleton: true,
-  },
-  site_settings_translations: {
-    moduleId: "settings",
-    typeName: "SiteSettingsTranslation",
-  },
-
-  /* navigation */
-  nav_menus: {
-    moduleId: "navigation",
-    typeName: "NavMenu",
-    wireTypeName: "NavMenuRow",
-  },
-  nav_items: {
-    moduleId: "navigation",
-    typeName: "NavItem",
-    wireTypeName: "NavItemRow",
-  },
-  nav_menus_translations: {
-    moduleId: "navigation",
-    typeName: "NavMenuTranslation",
-  },
-  nav_items_translations: {
-    moduleId: "navigation",
-    typeName: "NavItemTranslation",
-  },
-
-  /* faq */
-  faq_items: {
-    moduleId: "faq",
-    typeName: "FaqItem",
-    wireTypeName: "FaqItemRow",
-  },
-  faq_items_translations: {
-    moduleId: "faq",
-    typeName: "FaqItemTranslation",
-  },
-
-  /* testimonials */
-  testimonials: {
-    moduleId: "testimonials",
-    typeName: "Testimonial",
-    wireTypeName: "TestimonialRow",
-  },
-  testimonials_translations: {
-    moduleId: "testimonials",
-    typeName: "TestimonialTranslation",
-  },
-
-  /* projects */
-  projects: {
-    moduleId: "projects",
-    typeName: "Project",
-    wireTypeName: "ProjectRow",
-  },
-  projects_translations: {
-    moduleId: "projects",
-    typeName: "ProjectTranslation",
-  },
-
-  /* services */
-  services: {
-    moduleId: "services",
-    typeName: "Service",
-    wireTypeName: "ServiceRow",
-  },
-  services_translations: {
-    moduleId: "services",
-    typeName: "ServiceTranslation",
-  },
-
-  /* team */
-  team_members: {
-    moduleId: "team",
-    typeName: "TeamMember",
-    wireTypeName: "TeamMemberRow",
-  },
-  team_members_translations: {
-    moduleId: "team",
-    typeName: "TeamMemberTranslation",
-  },
-};
 
 /**
  * Write lib/dkit/client.ts + schema.ts.
  * Schema keys use physical collection names so `readItems(collections.posts)` type-checks.
+ *
+ * Type bindings come from each installed module's `DirectusSchema` in
+ * `lib/dkit/<module>.types.ts` (copied from the registry) — not a CLI hand map.
  */
 export function writeClient(
   projectRoot: string,
@@ -269,32 +19,35 @@ export function writeClient(
   const libDir = resolveAliasPath(config.aliases.lib, projectRoot);
   fs.mkdirSync(libDir, { recursive: true });
 
-  const installed = new Set(Object.keys(config.modules ?? {}));
+  const installed = Object.keys(config.modules ?? {}).sort();
 
   const importsByModule = new Map<string, Set<string>>();
   const schemaFields: string[] = [];
+  const emittedPhysical = new Set<string>();
 
-  const useWire = Boolean(config.multilocale);
+  for (const moduleId of installed) {
+    const typesPath = path.join(libDir, `${moduleId}.types.ts`);
+    if (!fs.existsSync(typesPath)) continue;
 
-  for (const [logical, physical] of Object.entries(collectionMap)) {
-    const binding = COLLECTION_TYPES[logical];
-    if (!binding) continue;
-    if (!installed.has(binding.moduleId)) continue;
+    const fields = parseDirectusSchema(fs.readFileSync(typesPath, "utf8"));
+    for (const field of fields) {
+      const physical = collectionMap[field.logical];
+      if (!physical || emittedPhysical.has(physical)) continue;
+      emittedPhysical.add(physical);
 
-    const schemaType =
-      binding.wireTypeName && (useWire || binding.schemaWire)
-        ? binding.wireTypeName
-        : binding.typeName;
+      let set = importsByModule.get(moduleId);
+      if (!set) {
+        set = new Set();
+        importsByModule.set(moduleId, set);
+      }
+      set.add(field.typeName);
 
-    let set = importsByModule.get(binding.moduleId);
-    if (!set) {
-      set = new Set();
-      importsByModule.set(binding.moduleId, set);
+      // Regular collections must be arrays — bare objects are singletons in @directus/sdk
+      const typeExpr = field.singleton
+        ? field.typeName
+        : `${field.typeName}[]`;
+      schemaFields.push(`  ${JSON.stringify(physical)}: ${typeExpr};`);
     }
-    set.add(schemaType);
-    // Regular collections must be arrays — bare objects are singletons in @directus/sdk
-    const typeExpr = binding.singleton ? schemaType : `${schemaType}[]`;
-    schemaFields.push(`  ${JSON.stringify(physical)}: ${typeExpr};`);
   }
 
   const importLines = [...importsByModule.entries()]
@@ -308,7 +61,7 @@ export function writeClient(
   // add it to the schema so translation relations type-check.
   const languagesPhysical = collectionMap["languages"];
   let languageInlineType = "";
-  if (languagesPhysical) {
+  if (languagesPhysical && !emittedPhysical.has(languagesPhysical)) {
     languageInlineType = `export type Language = { code: string; name: string; direction?: string };\n`;
     schemaFields.push(
       `  ${JSON.stringify(languagesPhysical)}: Language[];`,
@@ -318,6 +71,7 @@ export function writeClient(
   const schemaFile = path.join(libDir, "schema.ts");
   const schemaContents = `/** Generated by dkit — Directus SDK schema for installed modules.
  * Collection values are arrays (regular collections). Singletons would be bare objects.
+ * Source of truth: each module's \`DirectusSchema\` in \`*.types.ts\`.
  */
 ${importLines.length ? `${importLines.join("\n")}\n` : ""}${languageInlineType}
 export type Schema = {

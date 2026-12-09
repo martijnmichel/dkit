@@ -24,7 +24,11 @@ import {
 } from "../lib/write-files.js";
 import { writeLocaleBridge } from "../lib/write-locale.js";
 import { writeDkitRuntimeConfig } from "../lib/write-config.js";
-import { loadRegistryIndex, loadItem } from "../lib/registry.js";
+import {
+  loadRegistryIndex,
+  loadItem,
+  type LoadedModule,
+} from "../lib/registry.js";
 import {
   expandRecipePlan,
   loadRecipe,
@@ -46,6 +50,10 @@ import { ensureProseCssImport } from "../lib/write-prose.js";
 import { writeSharedUi } from "../lib/write-shared-ui.js";
 import { ensureLocaleRuntime } from "../lib/locale-setup.js";
 import { fetchDirectusLanguageLocales } from "../lib/ensure-languages.js";
+import {
+  ensureCollectionHeadroom,
+  plannedTablesForModules,
+} from "../lib/directus-license.js";
 
 function cancelIf<T>(value: T | symbol): asserts value is T {
   if (p.isCancel(value)) {
@@ -173,6 +181,10 @@ export function createCommand(): Command {
       "Finish a pending recipe (schema/seed after Directus is ready)",
     )
     .option("--force", "Overwrite existing site/UI files")
+    .option(
+      "--directus-license-key <key>",
+      "Directus 12+ license key when Core collection limit is too low (or set DKIT_DIRECTUS_LICENSE_KEY)",
+    )
     .action(
       async (
         recipeArg: string | undefined,
@@ -190,6 +202,7 @@ export function createCommand(): Command {
           localeAdapter?: string;
           continue?: boolean;
           force?: boolean;
+          directusLicenseKey?: string;
         },
       ) => {
         p.intro(pc.bgCyan(pc.black(" dkit create ")));
@@ -206,6 +219,7 @@ export function createCommand(): Command {
             token: opts.token,
             yes: opts.yes,
             seed,
+            directusLicenseKey: opts.directusLicenseKey,
           });
           return;
         }
@@ -439,6 +453,61 @@ export function createCommand(): Command {
           opts.prefix ?? "dkit_",
         );
 
+        // Directus 12+ collection headroom (before scaffolding next-intl)
+        if (creds && !deferSchema) {
+          const recipeMods: LoadedModule[] = [];
+          for (const spec of recipe.manifest.modules) {
+            const loaded = await loadItem(
+              spec.id,
+              configStub.registry,
+              "next",
+              undefined,
+              configStub,
+            );
+            if (loaded.kind === "module") recipeMods.push(loaded.item);
+          }
+          const planned = plannedTablesForModules(
+            recipeMods,
+            DkitProjectConfigSchema.parse({
+              framework: "next",
+              uiAdapter: "shadcn" as UiAdapter,
+              multilocale,
+              defaultLocale,
+              locales,
+              collectionPrefix,
+            }),
+            collectionPrefix,
+          );
+          const headroom = await ensureCollectionHeadroom({
+            client: createTokenClient(creds.url, creds.token),
+            url: creds.url,
+            plannedTables: planned,
+            yes: opts.yes,
+            licenseKey: opts.directusLicenseKey,
+            allowDisableMultilocale: multilocale,
+            log: {
+              step: (m) => p.log.step(m),
+              info: (m) => p.log.info(m),
+              warn: (m) => p.log.warn(m),
+            },
+          });
+          if (headroom.disableMultilocale) {
+            multilocale = false;
+            localeAdapter = "none";
+            scaffoldLocale = false;
+            p.log.warn(
+              "Continuing without multilocales to fit Directus Core collection limit.",
+            );
+          } else if (!headroom.ok) {
+            p.cancel(
+              headroom.headroom
+                ? `Directus collections limit: need ${headroom.headroom.needed} new → ${headroom.headroom.projected}/${headroom.headroom.limit ?? 25}. Pass --directus-license-key or set DKIT_DIRECTUS_LICENSE_KEY (OIG: https://directus.com/oig).`
+                : "Directus collections limit exceeded.",
+            );
+            process.exit(1);
+          }
+        }
+
         // ═══════════════════════════════════════════
         // Phase 2 — install (writes + network installs)
         // ═══════════════════════════════════════════
@@ -616,6 +685,9 @@ export function createCommand(): Command {
             force: true,
             url: creds!.url,
             token: creds!.token,
+            directusLicenseKey: opts.directusLicenseKey,
+            // Already resolved in preflight (or flipped off)
+            allowDisableMultilocale: false,
             log: {
               step: (m) => p.log.step(m),
               info: (m) => p.log.info(m),
@@ -683,6 +755,7 @@ async function continuePending(args: {
   token?: string;
   yes?: boolean;
   seed: boolean;
+  directusLicenseKey?: string;
 }): Promise<void> {
   const existing = readProjectConfig(args.projectRoot);
   if (!existing?.recipePending?.id) {
@@ -749,11 +822,13 @@ async function continuePending(args: {
     existingConfig: existing,
     templateOverridesByModule: expanded.templateOverridesByModule,
     navigationSeedPath: recipe.navigationSeedPath,
-    yes: true,
+    yes: Boolean(args.yes),
     seed,
     force: false,
     url: creds.url,
     token: creds.token,
+    directusLicenseKey: args.directusLicenseKey,
+    allowDisableMultilocale: Boolean(existing.multilocale),
     log: {
       step: (m) => p.log.step(m),
       info: (m) => p.log.info(m),

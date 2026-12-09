@@ -2,7 +2,6 @@ import fs from "node:fs";
 import path from "node:path";
 import {
   getRegistry,
-  isPremiumItem,
   premiumRegistryRoot,
   registryRoot,
   type ItemAccess,
@@ -19,6 +18,11 @@ export type DemoRecipeMeta = {
   cmsHost: string;
 };
 
+/** Directus 12 Core tier user-collection cap (translations + junctions count). */
+export const DIRECTUS_CORE_COLLECTIONS_LIMIT = 25;
+
+export const DIRECTUS_OIG_URL = "https://directus.com/oig";
+
 export type RecipeDoc = {
   id: string;
   title: string;
@@ -30,8 +34,17 @@ export type RecipeDoc = {
   /** Live demo origin (prod host or local port). */
   demoUrl: string;
   cmsUrl: string;
+  /** Estimated Directus user tables without multilocales. */
+  collectionsMono: number;
+  /** Estimated Directus user tables with multilocales (+ languages). */
+  collectionsMultilocale: number;
+  /**
+   * Directus 12 Core collection headroom.
+   * - `required` — even without multilocales
+   * - `multilocale` — only the translations install exceeds Core
+   */
+  directusLicense: "required" | "multilocale" | null;
 };
-
 type RecipesFile = {
   domainSuffix: string;
   recipes: DemoRecipeMeta[];
@@ -105,6 +118,49 @@ function recipeManifest(
   };
 }
 
+function moduleSchemaDir(moduleId: string): string | null {
+  const free = path.join(registryRoot(), "modules", moduleId, "schema");
+  if (fs.existsSync(free)) return free;
+  const premRoot = premiumRegistryRoot();
+  if (!premRoot) return null;
+  const prem = path.join(premRoot, "modules", moduleId, "schema");
+  return fs.existsSync(prem) ? prem : null;
+}
+
+function countSchemaTables(snapshotPath: string): number {
+  if (!fs.existsSync(snapshotPath)) return 0;
+  try {
+    const snap = JSON.parse(fs.readFileSync(snapshotPath, "utf8")) as {
+      collections?: Array<{ schema?: unknown }>;
+    };
+    return (snap.collections ?? []).filter((c) => c.schema != null).length;
+  } catch {
+    return 0;
+  }
+}
+
+/** Estimate counted Directus user tables for a recipe (includes `languages`). */
+export function estimateRecipeCollections(moduleIds: string[]): {
+  mono: number;
+  multilocale: number;
+} {
+  let mono = 0;
+  let multi = 0;
+  for (const id of moduleIds) {
+    const dir = moduleSchemaDir(id);
+    if (!dir) continue;
+    const monoN = countSchemaTables(path.join(dir, "snapshot.json"));
+    const multiPath = path.join(dir, "snapshot.multilocale.json");
+    const multiN = fs.existsSync(multiPath)
+      ? countSchemaTables(multiPath)
+      : monoN;
+    mono += monoN;
+    multi += multiN;
+  }
+  // `languages` is created for multilocales and counts toward the Core limit
+  return { mono, multilocale: multi + 1 };
+}
+
 function demoOrigin(demo: DemoRecipeMeta): { demoUrl: string; cmsUrl: string } {
   const fromEnv = process.env.DKIT_DEMO_PUBLIC_ORIGIN?.replace(/\/$/, "");
   if (fromEnv === "local" || process.env.NODE_ENV === "development") {
@@ -144,6 +200,7 @@ export function listRecipes(): RecipeDoc[] {
     const origins = demo
       ? demoOrigin(demo)
       : { demoUrl: "", cmsUrl: "" };
+    const counts = estimateRecipeCollections(manifest.modules);
     out.push({
       id,
       title: manifest.title,
@@ -154,6 +211,14 @@ export function listRecipes(): RecipeDoc[] {
       demo,
       demoUrl: origins.demoUrl,
       cmsUrl: origins.cmsUrl,
+      collectionsMono: counts.mono,
+      collectionsMultilocale: counts.multilocale,
+      directusLicense:
+        counts.mono > DIRECTUS_CORE_COLLECTIONS_LIMIT
+          ? "required"
+          : counts.multilocale > DIRECTUS_CORE_COLLECTIONS_LIMIT
+            ? "multilocale"
+            : null,
     });
   }
 
@@ -174,16 +239,9 @@ export function getRecipe(id: string): RecipeDoc | null {
 }
 
 export function isPremiumRecipe(recipe: RecipeDoc): boolean {
-  if (recipe.access?.tier === "premium" || recipe.demo?.tier === "premium") {
-    return true;
-  }
-  return isPremiumItem({
-    id: recipe.id,
-    type: "dkit:recipe",
-    title: recipe.title,
-    description: recipe.description,
-    version: recipe.version,
-    access: recipe.access,
-    remote: true,
-  });
+  // Recipe manifests own access.tier — do not use isPremiumItem(..., remote: true);
+  // that flag is for private registry fetches and would mark every recipe as paid.
+  if (recipe.access?.tier === "premium") return true;
+  if (recipe.access?.tier === "free") return false;
+  return recipe.demo?.tier === "premium";
 }

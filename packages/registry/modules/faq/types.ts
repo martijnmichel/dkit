@@ -17,3 +17,7 @@ export type GetFaqItemsOptions = {
   category?: string;
   sort?: Array<SortField<"sort" | "id" | "status">>;
 };
+/** Logical collections → SDK schema shapes (no folder keys). */
+export type DirectusSchema = {
+  faq_items: FaqItem[];
+};

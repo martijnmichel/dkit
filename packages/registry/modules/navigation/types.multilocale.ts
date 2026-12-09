@@ -78,3 +78,10 @@ export type GetNavItemsOptions = {
   tree?: boolean;
   locale?: string;
 };
+/** Logical collections → SDK schema shapes (no folder keys). */
+export type DirectusSchema = {
+  nav_menus: NavMenuRow[];
+  nav_items: NavItemRow[];
+  nav_menus_translations: NavMenuTranslation[];
+  nav_items_translations: NavItemTranslation[];
+};

@@ -177,7 +177,7 @@ function mapItem(row: MenuItemRow): MenuItem {
     allergens: flattenAllergens(row.allergens),
     dietary: flattenDietary(row.dietary),
     variants: mapVariants(row.variants),
-  };
+  } as MenuItem;
 }
 
 function mapSection(row: MenuSectionRow): MenuSection {
@@ -192,7 +192,7 @@ function mapSection(row: MenuSectionRow): MenuSection {
     : row.items === null
       ? null
       : undefined;
-  return { ...row, items: items ?? row.items };
+  return { ...row, items } as MenuSection;
 }
 
 function mapMenu(row: MenuRow): Menu {
@@ -207,7 +207,7 @@ function mapMenu(row: MenuRow): Menu {
     : row.sections === null
       ? null
       : undefined;
-  return { ...row, sections: sections ?? row.sections };
+  return { ...row, sections } as Menu;
 }
 
 export function menuItemImageUrl(item: MenuItem): string | null {
@@ -313,12 +313,11 @@ export async function getMenuBySlug(
   if (!client) return null;
   if (!collections.menus) return null;
   const status = statusFilter(options.status);
-  const and = [{ slug: { _eq: slug } }];
-  if (status) and.push(status);
+  const bySlug = { slug: { _eq: slug } };
   try {
     const rows = await client.request(
       readItems(collections.menus, {
-        filter: { _and: and },
+        filter: status ? { _and: [status, bySlug] } : bySlug,
         fields: [...MENU_FIELDS],
         limit: 1,
       }),
@@ -357,12 +356,13 @@ export async function getMenuTree(
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
       slugOrId,
     );
-  const and = [isUuid ? { id: { _eq: slugOrId } } : { slug: { _eq: slugOrId } }];
-  if (status) and.push(status);
+  const idOrSlug = isUuid
+    ? { id: { _eq: slugOrId } }
+    : { slug: { _eq: slugOrId } };
   try {
     const rows = await client.request(
       readItems(collections.menus, {
-        filter: { _and: and },
+        filter: status ? { _and: [status, idOrSlug] } : idOrSlug,
         fields: [...TREE_FIELDS],
         limit: 1,
         deep: {
@@ -398,7 +398,7 @@ export async function getMenuSections(
     return [];
   }
   const status = statusFilter(options.status);
-  const and = [];
+  const and: object[] = [];
   if (status) and.push(status);
   if (options.menu) and.push({ menu: { slug: { _eq: options.menu } } });
   const filter = and.length ? { _and: and } : undefined;
@@ -406,7 +406,7 @@ export async function getMenuSections(
   try {
     const rows = await client.request(
       readItems(collections.menu_sections, {
-        filter,
+        filter: filter as never,
         fields: [...SECTION_FIELDS],
         sort: options.sort ?? ["sort", "title"],
         ...(limit !== undefined ? { limit } : {}),
@@ -430,13 +430,13 @@ export async function getMenuSectionBySlug(
   if (!client) return null;
   if (!collections.menu_sections) return null;
   const status = statusFilter(options.status);
-  const and = [{ slug: { _eq: slug } }];
+  const and: object[] = [{ slug: { _eq: slug } }];
   if (status) and.push(status);
   if (options.menu) and.push({ menu: { slug: { _eq: options.menu } } });
   try {
     const rows = await client.request(
       readItems(collections.menu_sections, {
-        filter: { _and: and },
+        filter: { _and: and } as never,
         fields: [...SECTION_FIELDS],
         limit: 1,
       }),
@@ -478,7 +478,7 @@ export async function getMenuItems(
     return [];
   }
   const status = statusFilter(options.status);
-  const and = [];
+  const and: object[] = [];
   if (status) and.push(status);
   if (options.menu) {
     and.push({ section: { menu: { slug: { _eq: options.menu } } } });
@@ -503,7 +503,7 @@ export async function getMenuItems(
   try {
     const rows = await client.request(
       readItems(collections.menu_items, {
-        filter,
+        filter: filter as never,
         fields: [...ITEM_FIELDS],
         sort: options.sort ?? ["sort", "title"],
         ...(limit !== undefined ? { limit } : {}),
@@ -528,12 +528,11 @@ export async function getMenuItemBySlug(
   if (!client) return null;
   if (!collections.menu_items) return null;
   const status = statusFilter(options.status);
-  const and = [{ slug: { _eq: slug } }];
-  if (status) and.push(status);
+  const bySlug = { slug: { _eq: slug } };
   try {
     const rows = await client.request(
       readItems(collections.menu_items, {
-        filter: { _and: and },
+        filter: status ? { _and: [status, bySlug] } : bySlug,
         fields: [...ITEM_FIELDS],
         limit: 1,
         deep: { variants: { _sort: ["sort"] } },

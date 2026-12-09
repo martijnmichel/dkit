@@ -71,14 +71,14 @@ export default function GettingStartedPage() {
         <CodeBlock>{`npx @kurbo/dkit create blog my-blog
 # optional: docker compose -f docker/directus/compose.yaml up -d
 # create a static token, then continue if schema was deferred:
-# dkit create --continue --url http://localhost:8010 --token <token>`}</CodeBlock>
+# npx @kurbo/dkit create --continue --url http://localhost:8010 --token <token>`}</CodeBlock>
         <p>
           Free recipes: <code className="font-mono">blog</code>,{" "}
           <code className="font-mono">business</code>,{" "}
-          <code className="font-mono">artist</code>. Premium:{" "}
-          <code className="font-mono">restaurant</code>,{" "}
-          <code className="font-mono">influencer</code>. List them with{" "}
-          <code className="font-mono">dkit list</code>.
+          <code className="font-mono">artist</code>,{" "}
+          <code className="font-mono">influencer</code>. Premium:{" "}
+          <code className="font-mono">restaurant</code>. List them with{" "}
+          <code className="font-mono">npx @kurbo/dkit list</code>.
         </p>
       </DocsSection>
 

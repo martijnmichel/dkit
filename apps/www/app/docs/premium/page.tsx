@@ -64,8 +64,8 @@ export default function PremiumDocsPage() {
             <code>page-renderer</code>. Buy on the{" "}
             <a href="/docs/modules/page-builder/">module page</a>, then:
           </p>
-          <CodeBlock>{`dkit login
-dkit add page-builder --seed`}</CodeBlock>
+          <CodeBlock>{`npx @kurbo/dkit login
+npx @kurbo/dkit add page-builder --seed`}</CodeBlock>
         </DocsSection>
 
         <DocsSection id="license" title="License key">
@@ -73,12 +73,12 @@ dkit add page-builder --seed`}</CodeBlock>
             After checkout, your key is shown on the success page and emailed to
             the address you used to pay. Save it, then:
           </p>
-          <CodeBlock>{`dkit login --key dkit_…`}</CodeBlock>
+          <CodeBlock>{`npx @kurbo/dkit login --key dkit_…`}</CodeBlock>
           <p>
             Lost the key? Recover it to that same email (the CLI never prints
             the key):
           </p>
-          <CodeBlock>{`dkit license recover`}</CodeBlock>
+          <CodeBlock>{`npx @kurbo/dkit license recover`}</CodeBlock>
         </DocsSection>
 
         <DocsSection id="ui-pro" title="Premium UI on free modules">

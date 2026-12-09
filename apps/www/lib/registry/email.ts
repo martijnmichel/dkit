@@ -2,8 +2,16 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Resend } from "resend";
+import {
+  installCommandsForProduct,
+  recoverCommand,
+} from "./install-commands";
 import type { LicenseRecord } from "./licenses";
-import { publicWwwUrl } from "./stripe";
+import {
+  isDkitStripeProduct,
+  publicWwwUrl,
+  STRIPE_PRODUCT_CATALOG,
+} from "./stripe";
 
 /** Stable asset host for links in the footer. */
 const EMAIL_ASSET_BASE = "https://dkit.run";
@@ -60,17 +68,34 @@ function readLogoPng(): Buffer | null {
 function licenseEmailHtml(
   license: LicenseRecord,
   kind: "purchase" | "recover",
+  purchasedProduct?: string,
 ): string {
   const www = publicWwwUrl();
-  const docsUrl = `${www}/docs/modules/page-builder/`;
+  const product =
+    purchasedProduct && isDkitStripeProduct(purchasedProduct)
+      ? purchasedProduct
+      : license.products.find((p) => isDkitStripeProduct(p));
+  const catalog =
+    product && isDkitStripeProduct(product)
+      ? STRIPE_PRODUCT_CATALOG[product]
+      : null;
+  const docsUrl = `${www}${catalog?.docsPath ?? "/docs/premium/"}`;
+  const docsCta = catalog
+    ? catalog.id === "recipe-restaurant"
+      ? "Open recipe docs →"
+      : "Open module docs →"
+    : "Open docs →";
   const key = escapeHtml(license.key);
   const products = escapeHtml(productsLine(license));
+  const install = escapeHtml(
+    installCommandsForProduct(product, license.key),
+  );
 
   const heading =
     kind === "purchase" ? "You're in" : "Here's your license key";
   const intro =
     kind === "purchase"
-      ? "Thanks for buying dkit Page Builder. Save this key — you'll need it once to unlock installs."
+      ? `Thanks for buying ${catalog?.title ?? "dkit Pro"}. Save this key — you'll need it once to unlock installs.`
       : "Someone requested a copy of the dkit license for this email. If that wasn't you, you can ignore this message.";
   const subjectLabel =
     kind === "purchase" ? "Purchase" : "Key recovery";
@@ -125,15 +150,14 @@ function licenseEmailHtml(
 
               <p style="margin:0 0 8px;font-size:12px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;color:${BRAND.muted};">Install</p>
               <div style="background:${BRAND.canvas};border:1px solid ${BRAND.line};border-radius:8px;padding:14px 16px;margin:0 0 24px;">
-                <pre style="margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:12px;line-height:1.55;color:${BRAND.ink};white-space:pre-wrap;">dkit login --key ${key}
-dkit add page-builder --seed</pre>
+                <pre style="margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:12px;line-height:1.55;color:${BRAND.ink};white-space:pre-wrap;">${install}</pre>
               </div>
 
               <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 8px;">
                 <tr>
                   <td style="border-radius:8px;background:${BRAND.mint};">
                     <a href="${docsUrl}" style="display:inline-block;padding:12px 18px;font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;font-size:14px;font-weight:600;color:${BRAND.mintDark};text-decoration:none;">
-                      Open module docs →
+                      ${docsCta}
                     </a>
                   </td>
                 </tr>
@@ -143,7 +167,7 @@ dkit add page-builder --seed</pre>
           <tr>
             <td style="padding:16px 28px 28px;font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;">
               <p style="margin:0;font-size:12px;line-height:1.55;color:#a1a1aa;">
-                Lost this later? Run <code style="font-size:11px;">dkit license recover</code>.
+                Lost this later? Run <code style="font-size:11px;">${escapeHtml(recoverCommand())}</code>.
                 Keep the key private — it unlocks premium installs for your projects.
               </p>
             </td>
@@ -179,6 +203,7 @@ export type SendLicenseEmailResult =
 export async function sendLicenseKeyEmail(
   license: LicenseRecord,
   kind: "purchase" | "recover" = "purchase",
+  opts?: { purchasedProduct?: string },
 ): Promise<SendLicenseEmailResult> {
   const to = license.email?.trim();
   if (!to || to.toLowerCase() === "unknown@buyer") {
@@ -213,7 +238,7 @@ export async function sendLicenseKeyEmail(
     from: licenseFromAddress(),
     to: [to],
     subject,
-    html: licenseEmailHtml(license, kind),
+    html: licenseEmailHtml(license, kind, opts?.purchasedProduct),
     attachments,
   });
 

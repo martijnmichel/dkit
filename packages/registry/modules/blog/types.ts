@@ -87,3 +87,10 @@ export type GetBlogCategoriesOptions = {
 export type GetBlogBySlugOptions = {
   status?: BlogPost["status"] | null;
 };
+/** Logical collections → SDK schema shapes (no folder keys). */
+export type DirectusSchema = {
+  posts: BlogPostRow[];
+  authors: BlogAuthor[];
+  categories: BlogCategory[];
+  posts_categories: PostsCategoriesRow[];
+};

@@ -22,3 +22,7 @@ export type GetTestimonialsOptions = {
   limit?: number;
   sort?: Array<SortField<"sort" | "id" | "status" | "author_name">>;
 };
+/** Logical collections → SDK schema shapes (no folder keys). */
+export type DirectusSchema = {
+  testimonials: Testimonial[];
+};

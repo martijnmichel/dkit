@@ -36,6 +36,8 @@ export async function GET(
       licenseKey: license.key,
       email: license.email,
       products: license.products,
+      /** Product entitlement from this Checkout session (not the full key). */
+      purchasedProduct: product,
       created,
       lifetime: true,
     });

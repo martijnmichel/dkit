@@ -78,6 +78,11 @@ import {
   applyPageBuilderCompanions,
   writePageBuilderPeers,
 } from "../lib/page-builder-companions.js";
+import { formatCollectionHeadroomError } from "@dkit/schema";
+import {
+  ensureCollectionHeadroom,
+  plannedTablesForModules,
+} from "../lib/directus-license.js";
 import {
   ensurePremiumAccess,
   ensurePremiumAccessForIds,
@@ -125,6 +130,10 @@ export function addCommand(): Command {
       "Non-interactive: use defaults / flags; also confirms Directus < 12.2 apply",
     )
     .option("--framework <name>", "UI framework adapter (next); default: dkit.json or auto-detect")
+    .option(
+      "--directus-license-key <key>",
+      "Directus 12+ license key when Core collection limit is too low (or set DKIT_DIRECTUS_LICENSE_KEY)",
+    )
     .action(
       async (
         id: string,
@@ -140,6 +149,7 @@ export function addCommand(): Command {
           force?: boolean;
           yes?: boolean;
           framework?: string;
+          directusLicenseKey?: string;
         },
       ) => {
         p.intro(pc.bgCyan(pc.black(" dkit add ")));
@@ -505,6 +515,47 @@ export function addCommand(): Command {
 
         const client =
           url && token ? createTokenClient(url, token) : null;
+
+        if (needsDirectus && client && url && !opts.dryRun) {
+          const modsForHeadroom = [];
+          for (const moduleId of modulesNeedingSchema) {
+            const loaded = await loadItem(
+              moduleId,
+              config.registry,
+              framework,
+              undefined,
+              config,
+            );
+            if (loaded.kind === "module") modsForHeadroom.push(loaded.item);
+          }
+          const planned = plannedTablesForModules(
+            modsForHeadroom,
+            config,
+            collectionPrefix,
+          );
+          const headroom = await ensureCollectionHeadroom({
+            client,
+            url,
+            plannedTables: planned,
+            yes: opts.yes,
+            licenseKey: opts.directusLicenseKey,
+            allowDisableMultilocale: Boolean(config.multilocale),
+            log: {
+              step: (m) => p.log.step(m),
+              info: (m) => p.log.info(m),
+              warn: (m) => p.log.warn(m),
+            },
+          });
+          if (headroom.disableMultilocale) {
+            config = { ...config, multilocale: false };
+            p.log.warn(
+              "Continuing without multilocales to fit Directus Core collection limit.",
+            );
+          } else if (!headroom.ok) {
+            p.cancel(formatCollectionHeadroomError(headroom.headroom));
+            process.exit(1);
+          }
+        }
 
         const allLogicalCollections = new Set<string>();
         let languagesEnsured = false;

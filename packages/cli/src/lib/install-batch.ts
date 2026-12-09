@@ -22,6 +22,7 @@ import {
   loadItem,
   resolveModuleArtifacts,
   type LoadedBlock,
+  type LoadedModule,
 } from "./registry.js";
 import {
   groupBlockIdsBySlot,
@@ -55,6 +56,11 @@ import {
   applyPageBuilderCompanions,
   writePageBuilderPeers,
 } from "./page-builder-companions.js";
+import {
+  ensureCollectionHeadroom,
+  plannedTablesForModules,
+  throwIfNoHeadroom,
+} from "./directus-license.js";
 import fs from "node:fs";
 
 export type InstallBatchLog = {
@@ -84,6 +90,10 @@ export type InstallModulesBatchOpts = {
   dryRun?: boolean;
   url?: string;
   token?: string;
+  /** Directus 12+ license key (--directus-license-key / DKIT_DIRECTUS_LICENSE_KEY). */
+  directusLicenseKey?: string | null;
+  /** Offer “continue without multilocales” when over Core collection limit. */
+  allowDisableMultilocale?: boolean;
   log?: InstallBatchLog;
 };
 
@@ -196,6 +206,7 @@ export async function installModulesBatch(
   const allLogicalCollections = new Set<string>();
   let languagesEnsured = false;
 
+  const loadedModules: LoadedModule[] = [];
   for (const moduleId of opts.plan.modules) {
     const loaded = await loadItem(
       moduleId,
@@ -204,14 +215,47 @@ export async function installModulesBatch(
       undefined,
       config,
     );
-    if (loaded.kind !== "module") continue;
+    if (loaded.kind === "module") loadedModules.push(loaded.item);
+  }
 
+  if (needsSchema && client && url && !opts.dryRun) {
+    const planned = plannedTablesForModules(
+      loadedModules,
+      config,
+      opts.collectionPrefix,
+    );
+    const licenseResult = await ensureCollectionHeadroom({
+      client,
+      url,
+      plannedTables: planned,
+      yes: opts.yes,
+      licenseKey: opts.directusLicenseKey,
+      allowDisableMultilocale:
+        opts.allowDisableMultilocale !== false && Boolean(config.multilocale),
+      log: {
+        step: (m) => logStep(log, m),
+        info: (m) => logInfo(log, m),
+        warn: (m) => logWarn(log, m),
+      },
+    });
+    if (licenseResult.disableMultilocale) {
+      config = { ...config, multilocale: false };
+      logWarn(
+        log,
+        "Continuing without multilocales to fit Directus Core collection limit.",
+      );
+    } else if (!licenseResult.ok) {
+      throwIfNoHeadroom(licenseResult.headroom);
+    }
+  }
+
+  for (const rawMod of loadedModules) {
     const installedForCompanions = new Set([
       ...Object.keys(opts.existingConfig?.modules ?? {}),
       ...opts.plan.modules,
     ]);
     const { module: companionMod, unlocked } = applyPageBuilderCompanions(
-      loaded.item,
+      rawMod,
       installedForCompanions,
     );
     if (unlocked.length) {
@@ -221,8 +265,8 @@ export async function installModulesBatch(
       );
     }
 
+    const moduleId = companionMod.manifest.id;
     let mod = resolveModuleArtifacts(companionMod, config);
-
     // Recipe nav seed overlay (replace navigation seed payload)
     if (
       moduleId === "navigation" &&

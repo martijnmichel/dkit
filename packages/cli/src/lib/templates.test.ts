@@ -50,6 +50,16 @@ describe("resolveDefaultBlocksFromTemplates", () => {
     const blocks = resolveDefaultBlocksFromTemplates("blog", index, root, {});
     assert.deepEqual(blocks, ["blog-list", "blog-detail"]);
   });
+
+  it("keeps non-slot defaultBlocks (menu-featured)", async () => {
+    const { index, root } = await loadRegistryIndex(registryRoot);
+    const blocks = resolveDefaultBlocksFromTemplates("menu", index, root, {});
+    assert.deepEqual(blocks, [
+      "menu-tabs",
+      "menu-item-detail",
+      "menu-featured",
+    ]);
+  });
 });
 
 describe("mergeBlockIds", () => {

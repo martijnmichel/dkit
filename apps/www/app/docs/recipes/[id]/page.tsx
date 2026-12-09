@@ -1,4 +1,5 @@
 import { BuyPremiumButton } from "@/components/buy-premium-button";
+import { CodeBlock } from "@/components/code-block";
 import { JsonLd } from "@/components/json-ld";
 import { LicenseSuccessBanner } from "@/components/license-success";
 import { Badge } from "@/components/ui/badge";
@@ -10,7 +11,13 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { getRecipe, isPremiumRecipe, listRecipes } from "@/lib/recipes";
+import { Notice } from "@/components/ui/notice";
+import {
+  DIRECTUS_OIG_URL,
+  getRecipe,
+  isPremiumRecipe,
+  listRecipes,
+} from "@/lib/recipes";
 import {
   breadcrumbJsonLd,
   pageMetadata,
@@ -79,13 +86,29 @@ export default async function RecipeDetailPage({
         {recipe.description}
       </p>
 
+      {recipe.directusLicense ? (
+        <Notice variant="warning" className="mt-4 max-w-2xl">
+          {recipe.directusLicense === "required"
+            ? "Needs a Directus license (Core 25-collection limit)."
+            : "Multilocale install needs a Directus license (Core 25-collection limit)."}{" "}
+          <a href={DIRECTUS_OIG_URL} rel="noopener noreferrer" target="_blank">
+            Request a free Open Innovation Grant
+          </a>
+          .
+        </Notice>
+      ) : null}
+
       {premium ? (
         <section id="pricing" className="mt-10 scroll-mt-24 space-y-4">
           <h2 className="text-lg font-semibold tracking-tight">Pricing</h2>
           <p className="max-w-2xl text-sm text-muted-foreground">
             ${recipe.access?.priceUsd ?? 79} one-time. After checkout you get a
-            license key — run <code className="font-mono">dkit login</code>, then{" "}
-            <code className="font-mono">dkit create {recipe.id}</code>.
+            license key — run{" "}
+            <code className="font-mono">npx @kurbo/dkit login</code>, then{" "}
+            <code className="font-mono">
+              npx @kurbo/dkit create {recipe.id} my-site
+            </code>
+            .
           </p>
           <BuyPremiumButton
             product={recipe.access?.product ?? "recipe-restaurant"}
@@ -97,12 +120,12 @@ export default async function RecipeDetailPage({
 
       <section className="mt-10">
         <h2 className="text-lg font-semibold tracking-tight">Install</h2>
-        <pre className="mt-3 overflow-x-auto rounded-lg border bg-muted/40 p-4 font-mono text-sm">
+        <CodeBlock className="mt-3">
           {premium
-            ? `dkit login
-npx @kurbo/dkit create ${recipe.id}`
-            : `npx @kurbo/dkit create ${recipe.id}`}
-        </pre>
+            ? `npx @kurbo/dkit login
+npx @kurbo/dkit create ${recipe.id} my-site`
+            : `npx @kurbo/dkit create ${recipe.id} my-site`}
+        </CodeBlock>
       </section>
 
       <section className="mt-10">

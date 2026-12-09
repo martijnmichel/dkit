@@ -53,3 +53,8 @@ export type GetProjectBySlugOptions = {
   status?: Project["status"] | null;
   locale?: string;
 };
+/** Logical collections → SDK schema shapes (no folder keys). */
+export type DirectusSchema = {
+  projects: ProjectRow[];
+  projects_translations: ProjectTranslation[];
+};

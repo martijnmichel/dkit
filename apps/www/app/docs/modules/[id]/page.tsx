@@ -147,12 +147,13 @@ export default async function ModulePage({
           <section id="install" className="scroll-mt-24 mt-10">
             {premium ? (
               <>
-                <CodeBlock className="mt-8">{`dkit login
-dkit add ${id} --seed`}</CodeBlock>
+                <CodeBlock className="mt-8">{`npx @kurbo/dkit login
+npx @kurbo/dkit add ${id} --seed`}</CodeBlock>
                 <p className="mt-3 text-[0.9375rem] text-muted-foreground">
-                  After checkout, run <code>dkit login</code> with your license
-                  key, then add the module. Schema only:{" "}
-                  <code>dkit add {id} --schema-only</code>
+                  After checkout, run{" "}
+                  <code>npx @kurbo/dkit login</code> with your license key, then
+                  add the module. Schema only:{" "}
+                  <code>npx @kurbo/dkit add {id} --schema-only</code>
                 </p>
               </>
             ) : (

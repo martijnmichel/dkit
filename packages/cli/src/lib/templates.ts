@@ -197,15 +197,23 @@ export function resolveDefaultBlocksFromTemplates(
   }
 
   const blocks: string[] = [];
+  const templateOptionIds = new Set<string>();
   for (const [slot, def] of Object.entries(templates)) {
     const chosen = overrides[slot] ?? def.default;
     const options = def.options?.length ? def.options : [def.default];
+    for (const id of options) templateOptionIds.add(id);
     if (!options.includes(chosen) && chosen !== def.default) {
       throw new Error(
         `Unknown template "${chosen}" for slot "${slot}" on ${moduleId}. Options: ${options.join(", ")}`,
       );
     }
     blocks.push(chosen);
+  }
+  // defaultBlocks that are not template alternatives (e.g. menu-featured) still install.
+  for (const id of meta.defaultBlocks ?? []) {
+    if (!blocks.includes(id) && !templateOptionIds.has(id)) {
+      blocks.push(id);
+    }
   }
   return blocks;
 }

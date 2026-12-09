@@ -268,3 +268,20 @@ export type GetMenuTreeOptions = {
   status?: Menu["status"] | null;
   locale?: string;
 };
+/** Logical collections → SDK schema shapes (no folder keys). */
+export type DirectusSchema = {
+  menus: MenuRow[];
+  menu_sections: MenuSectionRow[];
+  menu_items: MenuItemRow[];
+  menu_item_variants: MenuItemVariantRow[];
+  allergens: MenuAllergenRow[];
+  dietary: MenuDietaryRow[];
+  menu_items_allergens: MenuItemsAllergensRow[];
+  menu_items_dietary: MenuItemsDietaryRow[];
+  menus_translations: MenuTranslation[];
+  menu_sections_translations: MenuSectionTranslation[];
+  menu_items_translations: MenuItemTranslation[];
+  menu_item_variants_translations: MenuItemVariantTranslation[];
+  allergens_translations: AllergenTranslation[];
+  dietary_translations: DietaryTranslation[];
+};

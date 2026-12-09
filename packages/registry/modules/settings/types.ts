@@ -92,3 +92,7 @@ export type SiteMetadata = {
     | { index: boolean; follow: boolean }
     | undefined;
 };
+/** Logical collections → SDK schema shapes (no folder keys). */
+export type DirectusSchema = {
+  site_settings: SiteSettings;
+};

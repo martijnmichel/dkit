@@ -33,3 +33,7 @@ export type GetProjectsPageOptions = GetProjectsOptions & {
 export type GetProjectBySlugOptions = {
   status?: Project["status"] | null;
 };
+/** Logical collections → SDK schema shapes (no folder keys). */
+export type DirectusSchema = {
+  projects: Project[];
+};

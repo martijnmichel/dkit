@@ -44,3 +44,8 @@ export type GetNavItemsOptions = {
   /** When true, return a nested tree (default). Flat list when false. */
   tree?: boolean;
 };
+/** Logical collections → SDK schema shapes (no folder keys). */
+export type DirectusSchema = {
+  nav_menus: NavMenu[];
+  nav_items: NavItem[];
+};

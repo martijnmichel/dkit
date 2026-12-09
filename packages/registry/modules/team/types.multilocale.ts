@@ -44,3 +44,8 @@ export type GetTeamMemberBySlugOptions = {
   status?: TeamMember["status"] | null;
   locale?: string;
 };
+/** Logical collections → SDK schema shapes (no folder keys). */
+export type DirectusSchema = {
+  team_members: TeamMemberRow[];
+  team_members_translations: TeamMemberTranslation[];
+};

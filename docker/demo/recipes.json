@@ -40,7 +40,7 @@
     {
       "id": "influencer",
       "title": "Influencer",
-      "tier": "premium",
+      "tier": "free",
       "nextPort": 3098,
       "cmsPort": 3099,
       "host": "influencer.demo.dkit.run",

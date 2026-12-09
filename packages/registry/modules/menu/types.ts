@@ -186,3 +186,14 @@ export type GetMenuDietaryOptions = {
 export type GetMenuTreeOptions = {
   status?: Menu["status"] | null;
 };
+/** Logical collections → SDK schema shapes (no folder keys). */
+export type DirectusSchema = {
+  menus: MenuRow[];
+  menu_sections: MenuSectionRow[];
+  menu_items: MenuItemRow[];
+  menu_item_variants: MenuItemVariant[];
+  allergens: MenuAllergen[];
+  dietary: MenuDietary[];
+  menu_items_allergens: MenuItemsAllergensRow[];
+  menu_items_dietary: MenuItemsDietaryRow[];
+};

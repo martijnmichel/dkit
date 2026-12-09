@@ -44,15 +44,22 @@ export default function CliPage() {
         { id: "doctor", label: "doctor" },
       ]}
     >
-      <DocsSection id="init" title="dkit init" icon={Terminal}>
+      <p className="mb-8 text-sm text-muted-foreground">
+        Examples use{" "}
+        <code className="font-mono">npx @kurbo/dkit</code> so you do not need a
+        global install. After{" "}
+        <code className="font-mono">npm i -g @kurbo/dkit</code>, the short{" "}
+        <code className="font-mono">dkit</code> command works the same.
+      </p>
+      <DocsSection id="init" title="init" icon={Terminal}>
         <p>
           Detects Next.js (or scaffolds), stores Directus connection and UI
           kit preference in <code className="font-mono">dkit.json</code>.
         </p>
-        <CodeBlock>{`dkit init
-dkit init --url http://localhost:8010 --token <token>
-dkit init --yes --url … --token … --ui shadcn
-dkit init --multilocale --locale-adapter next-intl --yes --url … --token …`}</CodeBlock>
+        <CodeBlock>{`npx @kurbo/dkit init
+npx @kurbo/dkit init --url http://localhost:8010 --token <token>
+npx @kurbo/dkit init --yes --url … --token … --ui shadcn
+npx @kurbo/dkit init --multilocale --locale-adapter next-intl --yes --url … --token …`}</CodeBlock>
         <p>
           Interactive init can enable <code className="font-mono">multilocale</code>,
           set <code className="font-mono">defaultLocale</code>, and choose a
@@ -66,7 +73,7 @@ dkit init --multilocale --locale-adapter next-intl --yes --url … --token …`}
         </p>
       </DocsSection>
 
-      <DocsSection id="add" title="dkit add" icon={Plus}>
+      <DocsSection id="add" title="add" icon={Plus}>
         <p>
           Applies schema and access, installs TypeScript services as{" "}
           <code className="font-mono">lib/dkit/&lt;module&gt;.ts</code>, and
@@ -76,20 +83,20 @@ dkit init --multilocale --locale-adapter next-intl --yes --url … --token …`}
           kit comes from <code className="font-mono">uiAdapter</code>.
         </p>
         <CodeBlock>{`# Module — interactive multi-select (defaults pre-selected)
-dkit add blog
-dkit add blog --seed
+npx @kurbo/dkit add blog
+npx @kurbo/dkit add blog --seed
 
 # One component — installs the module first if needed
-dkit add blog-list-cards
-dkit add blog-detail
+npx @kurbo/dkit add blog-list-cards
+npx @kurbo/dkit add blog-detail
 
 # Non-interactive picks
-dkit add blog --with blog-list-cards,blog-detail
-dkit add blog --template list=blog-list-cards
-dkit add blog --yes --path /blog --prefix dkit_
+npx @kurbo/dkit add blog --with blog-list-cards,blog-detail
+npx @kurbo/dkit add blog --template list=blog-list-cards
+npx @kurbo/dkit add blog --yes --path /blog --prefix dkit_
 
-dkit add blog --schema-only
-dkit add blog --dry-run`}</CodeBlock>
+npx @kurbo/dkit add blog --schema-only
+npx @kurbo/dkit add blog --dry-run`}</CodeBlock>
         <p>
           Interactive module installs ask which components to copy (defaults
           checked), then collection prefix. Base path and page scaffolding run
@@ -102,34 +109,34 @@ dkit add blog --dry-run`}</CodeBlock>
         </p>
       </DocsSection>
 
-      <DocsSection id="list" title="dkit list" icon={List}>
+      <DocsSection id="list" title="list" icon={List}>
         <p>
           Prints registry modules, slots, and components. Premium items show a
           Pro badge.
         </p>
-        <CodeBlock>{`dkit list`}</CodeBlock>
+        <CodeBlock>{`npx @kurbo/dkit list`}</CodeBlock>
       </DocsSection>
 
-      <DocsSection id="login" title="dkit login" icon={Terminal}>
+      <DocsSection id="login" title="login" icon={Terminal}>
         <p>
           Saves a premium license key for private registry installs (
           <a href="/docs/premium/">Premium modules</a>). Also accepts{" "}
           <code className="font-mono">DKIT_LICENSE_KEY</code> /
           <code className="font-mono">DKIT_REGISTRY_API</code>.
         </p>
-        <CodeBlock>{`dkit login
-dkit login --key dkit_…
-dkit login --logout
-dkit license recover
-dkit add page-builder --seed`}</CodeBlock>
+        <CodeBlock>{`npx @kurbo/dkit login
+npx @kurbo/dkit login --key dkit_…
+npx @kurbo/dkit login --logout
+npx @kurbo/dkit license recover
+npx @kurbo/dkit add page-builder --seed`}</CodeBlock>
       </DocsSection>
 
-      <DocsSection id="doctor" title="dkit doctor" icon={Stethoscope}>
+      <DocsSection id="doctor" title="doctor" icon={Stethoscope}>
         <p>
           Checks project config and Directus connectivity before you apply
           modules.
         </p>
-        <CodeBlock>{`dkit doctor`}</CodeBlock>
+        <CodeBlock>{`npx @kurbo/dkit doctor`}</CodeBlock>
       </DocsSection>
     </DocsPage>
     </>

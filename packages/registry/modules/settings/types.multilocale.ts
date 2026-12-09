@@ -85,3 +85,8 @@ export type SiteMetadata = {
   };
   robots?: { index: boolean; follow: boolean } | undefined;
 };
+/** Logical collections → SDK schema shapes (no folder keys). */
+export type DirectusSchema = {
+  site_settings: SiteSettingsRow;
+  site_settings_translations: SiteSettingsTranslation[];
+};

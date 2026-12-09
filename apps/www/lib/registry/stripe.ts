@@ -8,6 +8,15 @@ export function getStripe(): Stripe {
   return new Stripe(key);
 }
 
+/** Price ids are public (Checkout embeds them). Only STRIPE_SECRET_KEY is secret. */
+function stripeLivemode(): boolean {
+  const key = process.env.STRIPE_SECRET_KEY ?? "";
+  if (key.startsWith("sk_live_") || key.startsWith("rk_live_")) return true;
+  if (key.startsWith("sk_test_") || key.startsWith("rk_test_")) return false;
+  // Sandbox / unknown — treat as test
+  return false;
+}
+
 export const PRODUCT_PAGE_BUILDER = "page-builder";
 export const PRODUCT_RECIPE_RESTAURANT = "recipe-restaurant";
 
@@ -20,11 +29,13 @@ type StripeProductCatalogEntry = {
   title: string;
   description: string;
   priceUsd: number;
-  /** Env var holding the Stripe Price id */
-  priceEnv: string;
   /** Docs path for Checkout success/cancel redirects */
   docsPath: string;
   includes: string[];
+  /** Kurbo sandbox / test mode */
+  testPriceId: string;
+  /** Kurbo live mode */
+  livePriceId: string;
 };
 
 export const STRIPE_PRODUCT_CATALOG: Record<
@@ -37,9 +48,10 @@ export const STRIPE_PRODUCT_CATALOG: Record<
     description:
       "Composable Directus pages with M2A blocks and the page-renderer UI.",
     priceUsd: 99,
-    priceEnv: "STRIPE_PRICE_PAGE_BUILDER",
     docsPath: "/docs/modules/page-builder/",
     includes: ["page-builder", "page-renderer"],
+    testPriceId: "price_1Uhmi72SDcqEFoN0eWBeUr12",
+    livePriceId: "price_1UhnK4E5Bfi1psJZmKPyA8vH",
   },
   [PRODUCT_RECIPE_RESTAURANT]: {
     id: PRODUCT_RECIPE_RESTAURANT,
@@ -47,9 +59,10 @@ export const STRIPE_PRODUCT_CATALOG: Record<
     description:
       "Restaurant / café / bar full-site starter — menu, booking, FAQ, and contact.",
     priceUsd: 79,
-    priceEnv: "STRIPE_PRICE_RECIPE_RESTAURANT",
     docsPath: "/docs/recipes/restaurant/",
     includes: ["restaurant"],
+    testPriceId: "price_1UkjO22SDcqEFoN0Yuskkeyf",
+    livePriceId: "price_1UkjO8E5Bfi1psJZ1dP9NPbI",
   },
 };
 
@@ -59,11 +72,7 @@ export function isDkitStripeProduct(id: string): id is DkitStripeProduct {
 
 export function priceIdForProduct(product: DkitStripeProduct): string {
   const entry = STRIPE_PRODUCT_CATALOG[product];
-  const id = process.env[entry.priceEnv];
-  if (!id) {
-    throw new Error(`${entry.priceEnv} is not set`);
-  }
-  return id;
+  return stripeLivemode() ? entry.livePriceId : entry.testPriceId;
 }
 
 /** @deprecated Prefer priceIdForProduct(PRODUCT_PAGE_BUILDER) */

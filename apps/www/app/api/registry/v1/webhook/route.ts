@@ -70,7 +70,9 @@ export async function POST(request: Request) {
 
       // Purchase email once per new key (upgrades can re-send if never emailed).
       if (created || !license.lastEmailedAt) {
-        const mailed = await sendLicenseKeyEmail(license, "purchase");
+        const mailed = await sendLicenseKeyEmail(license, "purchase", {
+          purchasedProduct: product,
+        });
         if (mailed.sent) {
           await touchLicenseEmailed(license.key);
           console.log(`License email sent to ${email} id=${mailed.id ?? "—"}`);

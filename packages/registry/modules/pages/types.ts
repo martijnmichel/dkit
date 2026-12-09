@@ -21,3 +21,7 @@ export type GetPagesOptions = {
 export type GetPageBySlugOptions = {
   status?: SitePage["status"] | null;
 };
+/** Logical collections → SDK schema shapes (no folder keys). */
+export type DirectusSchema = {
+  pages: SitePage[];
+};

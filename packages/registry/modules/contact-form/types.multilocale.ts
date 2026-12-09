@@ -19,3 +19,7 @@ export type ContactFormState = {
   ok: boolean;
   error?: string;
 };
+/** Logical collections → SDK schema shapes (no folder keys). */
+export type DirectusSchema = {
+  form_submissions: FormSubmission[];
+};

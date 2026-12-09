@@ -6,7 +6,12 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { isPremiumRecipe, listRecipes } from "@/lib/recipes";
+import { Notice } from "@/components/ui/notice";
+import {
+  DIRECTUS_OIG_URL,
+  isPremiumRecipe,
+  listRecipes,
+} from "@/lib/recipes";
 import {
   breadcrumbJsonLd,
   pageMetadata,
@@ -53,13 +58,15 @@ export default function RecipesPage() {
 
       <div className="mt-10 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {recipes.map((r) => (
-          <a
+          <Card
             key={r.id}
-            href={`/docs/recipes/${r.id}/`}
-            className="block no-underline hover:no-underline"
+            className="h-full transition-colors hover:border-primary/40"
           >
-            <Card className="h-full transition-colors hover:border-primary/40">
-              <CardHeader>
+            <CardHeader>
+              <a
+                href={`/docs/recipes/${r.id}/`}
+                className="block no-underline hover:no-underline"
+              >
                 <div className="flex items-center justify-between gap-2">
                   <CardTitle className="text-base">{r.title}</CardTitle>
                   <div className="flex shrink-0 items-center gap-1.5">
@@ -76,9 +83,24 @@ export default function RecipesPage() {
                     ? ` · $${r.access.priceUsd}`
                     : ""}
                 </p>
-              </CardHeader>
-            </Card>
-          </a>
+              </a>
+              {r.directusLicense ? (
+                <Notice variant="warning" size="sm" className="pt-2">
+                  {r.directusLicense === "required"
+                    ? "Needs Directus license"
+                    : "Multilocale needs Directus license"}
+                  {" · "}
+                  <a
+                    href={DIRECTUS_OIG_URL}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                  >
+                    Request free license
+                  </a>
+                </Notice>
+              ) : null}
+            </CardHeader>
+          </Card>
         ))}
       </div>
     </div>

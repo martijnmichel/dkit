@@ -9,6 +9,7 @@ import {
 } from "@dkit/shared";
 import {
   buyUrlForProduct,
+  isLocalMonorepoCli,
   resolveLicenseKey,
   resolveRegistryApi,
   verifyLicenseKey,
@@ -57,7 +58,10 @@ export function localPremiumItemDir(id: string): string | null {
 
 export function allowLocalPremium(): boolean {
   const v = process.env.DKIT_ALLOW_LOCAL_PREMIUM?.trim().toLowerCase();
-  return v === "1" || v === "true" || v === "yes";
+  if (v === "0" || v === "false" || v === "no") return false;
+  if (v === "1" || v === "true" || v === "yes") return true;
+  // Linked monorepo CLI: use packages/registry-premium source when present.
+  return isLocalMonorepoCli();
 }
 
 export function needsPremiumFetch(entry: RegistryIndexItem): boolean {
@@ -79,7 +83,7 @@ export async function ensurePremiumAccess(
     throw new Error(
       `"${entry.id}" is a premium module. Buy it at ${buyUrl} then run \`dkit login\`, or set DKIT_LICENSE_KEY.` +
         (localPremiumItemDir(entry.id)
-          ? ` (monorepo tip: DKIT_ALLOW_LOCAL_PREMIUM=1 to use packages/registry-premium)`
+          ? ` (monorepo: linked CLI should use packages/registry-premium automatically; or set DKIT_ALLOW_LOCAL_PREMIUM=1)`
           : ""),
     );
   }

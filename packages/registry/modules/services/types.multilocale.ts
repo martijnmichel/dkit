@@ -49,3 +49,8 @@ export type GetServiceBySlugOptions = {
   status?: Service["status"] | null;
   locale?: string;
 };
+/** Logical collections → SDK schema shapes (no folder keys). */
+export type DirectusSchema = {
+  services: ServiceRow[];
+  services_translations: ServiceTranslation[];
+};

@@ -130,3 +130,13 @@ export type GetBlogBySlugOptions = {
   status?: BlogPost["status"] | null;
   locale?: string;
 };
+/** Logical collections → SDK schema shapes (no folder keys). */
+export type DirectusSchema = {
+  posts: BlogPostRow[];
+  authors: BlogAuthorRow[];
+  categories: BlogCategoryRow[];
+  posts_categories: PostsCategoriesRow[];
+  posts_translations: BlogPostTranslation[];
+  authors_translations: BlogAuthorTranslation[];
+  categories_translations: BlogCategoryTranslation[];
+};
