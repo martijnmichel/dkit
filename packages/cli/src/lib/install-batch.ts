@@ -41,6 +41,7 @@ import {
   writeQueryHelpers,
 } from "./write-files.js";
 import { ensureShadcnComponents } from "./shadcn.js";
+import { normalizeNavSeedItems } from "./nav-seed.js";
 import {
   routeTargetsFromBlocks,
   writeModuleFormRoute,
@@ -230,20 +231,18 @@ export async function installModulesBatch(
     ) {
       const overlay = JSON.parse(
         fs.readFileSync(opts.navigationSeedPath, "utf8"),
-      ) as { items?: unknown };
-      if (overlay.items && mod.seed && typeof mod.seed === "object") {
+      ) as { items?: Record<string, Record<string, unknown>[]> };
+      if (overlay.items) {
+        const items = normalizeNavSeedItems(overlay.items, {
+          multilocale: Boolean(config.multilocale),
+          defaultLocale: config.defaultLocale ?? "en-US",
+        });
         mod = {
           ...mod,
           seed: {
-            ...(mod.seed as object),
-            items: overlay.items,
+            ...(typeof mod.seed === "object" && mod.seed ? mod.seed : {}),
+            items,
           },
-        };
-        logStep(log, "using recipe navigation seed overlay");
-      } else if (overlay.items) {
-        mod = {
-          ...mod,
-          seed: { items: overlay.items },
         };
         logStep(log, "using recipe navigation seed overlay");
       }

@@ -14,12 +14,11 @@ export default async function HomePage() {
           }}
         />
         <div className="relative mx-auto max-w-5xl px-6 py-24 md:py-32">
-          <p className="text-sm font-medium tracking-wide text-muted-foreground">Sample content</p>
           <h1 className="mt-3 max-w-3xl font-[family-name:var(--font-display)] text-4xl tracking-tight md:text-6xl">
             Selected work
           </h1>
           <p className="mt-5 max-w-xl text-lg text-muted-foreground">
-            Sample portfolio — swap projects and copy for your practice.
+            A curated look at recent commissions, studies, and exhibitions.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link

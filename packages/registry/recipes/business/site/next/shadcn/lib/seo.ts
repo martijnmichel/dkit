@@ -1,20 +1,13 @@
 import type { Graph } from "schema-dts";
 import { getSiteMetadata, getSettings } from "@/lib/dkit/settings";
-import { modules } from "@/lib/dkit/config";
 
 export async function siteMetadata(path = "/") {
-  if (!("settings" in modules)) {
-    return {
-      title: "Site",
-      description: "Built with dkit",
-    };
-  }
   return getSiteMetadata({ path });
 }
 
 /** Typed Schema.org JSON-LD (schema-dts — recommended in Next.js JSON-LD guide). */
 export async function buildJsonLd(): Promise<Graph> {
-  const settings = "settings" in modules ? await getSettings() : null;
+  const settings = await getSettings();
   const name = settings?.site_name?.trim() || "Site";
   const description = settings?.tagline?.trim() || undefined;
   const siteUrl =
@@ -45,5 +38,5 @@ export const RECIPE_STATIC_PATHS = [
   "/faq",
   "/testimonials",
   "/contact",
-  "/pages"
+  "/pages",
 ] as const;

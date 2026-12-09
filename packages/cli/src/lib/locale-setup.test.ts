@@ -62,6 +62,13 @@ describe("scaffoldNextIntl", () => {
       path.join(root, "next.config.ts"),
       `import type { NextConfig } from "next";\nconst nextConfig: NextConfig = {};\nexport default nextConfig;\n`,
     );
+    fs.writeFileSync(
+      path.join(root, "package.json"),
+      JSON.stringify({
+        name: "tmp",
+        dependencies: { next: "16.5.1" },
+      }),
+    );
 
     const result = scaffoldNextIntl(root, { defaultLocale: "en-US" });
     assert.ok(fs.existsSync(path.join(root, "i18n", "routing.ts")));
@@ -70,10 +77,18 @@ describe("scaffoldNextIntl", () => {
     assert.ok(fs.existsSync(path.join(app, "[locale]", "page.tsx")));
     assert.ok(fs.existsSync(path.join(app, "[locale]", "layout.tsx")));
     assert.ok(!fs.existsSync(path.join(app, "page.tsx")));
-    const rootLayout = fs.readFileSync(path.join(app, "layout.tsx"), "utf8");
-    assert.match(rootLayout, /return children/);
+    assert.ok(!fs.existsSync(path.join(app, "layout.tsx")));
     const nextConfig = fs.readFileSync(path.join(root, "next.config.ts"), "utf8");
     assert.match(nextConfig, /next-intl\/plugin/);
+    const request = fs.readFileSync(path.join(root, "i18n", "request.ts"), "utf8");
+    assert.match(request, /next\/root-params/);
+    assert.doesNotMatch(request, /requestLocale/);
+    const localeLayout = fs.readFileSync(
+      path.join(app, "[locale]", "layout.tsx"),
+      "utf8",
+    );
+    assert.doesNotMatch(localeLayout, /setRequestLocale/);
+    assert.match(localeLayout, /<html/);
     assert.ok(result.files.length > 0);
   });
 });

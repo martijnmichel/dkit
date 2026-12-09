@@ -12,6 +12,7 @@
     "shadcn",
     "minimal"
   ],
+  "shadcnComponents": ["button"],
   "slot": "detail",
   "route": { "kind": "slug" },
   "registryDependencies": [

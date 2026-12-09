@@ -20,6 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const jsonLd = await buildJsonLd();
+
   return (
     <html lang="en" className={cn(display.variable, sans.variable, "font-sans")}>
       <body

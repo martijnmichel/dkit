@@ -11,22 +11,12 @@ import {
   blockPrimaryUiRel,
   blockUiDestRel,
 } from "./block-paths.js";
-import { isNextAtLeast } from "./dep-version.js";
+import { shouldEmitSetRequestLocale } from "./next-intl-compat.js";
 import {
   appRouteFsSegments,
   basePathToFsSegments,
   resolveLocaleFolder,
 } from "./routes.js";
-
-/** Emit setRequestLocale when next-intl + Next < 16.3 (root-params era). */
-function useSetRequestLocale(
-  projectRoot: string,
-  localeAdapter?: string,
-): boolean {
-  return (
-    localeAdapter === "next-intl" && !isNextAtLeast(projectRoot, 16, 3)
-  );
-}
 
 /** Selected block ids that declare a `route` (need a module basePath). */
 export function blockIdsWithRoutes(
@@ -218,7 +208,7 @@ export default function Page() {
 ${
   heading != null
     ? `  return (
-    <main className="container py-16">
+    <main className="mx-auto w-full max-w-6xl px-6 py-16">
       <h1 className="mb-8 text-2xl font-semibold tracking-tight">${heading}</h1>
       <${exportName} />
     </main>
@@ -244,7 +234,7 @@ ${
     fs.mkdirSync(path.dirname(file), { recursive: true });
     const templateBody =
       heading != null
-        ? `  <main class="container py-16">
+        ? `  <main class="mx-auto w-full max-w-6xl px-6 py-16">
     <h1 class="mb-8 text-2xl font-semibold tracking-tight">${heading}</h1>
     <${exportName} />
   </main>`
@@ -271,7 +261,7 @@ ${templateBody}
   const pagesBody =
     heading != null
       ? `  return (
-    <main className="container py-16">
+    <main className="mx-auto w-full max-w-6xl px-6 py-16">
       <h1 className="mb-8 text-2xl font-semibold tracking-tight">${heading}</h1>
       <${exportName} />
     </main>
@@ -476,11 +466,14 @@ function nextLocaleIndexPage(opts: {
     heading,
     localeAdapter,
   } = opts;
-  const withSetLocale = useSetRequestLocale(projectRoot, localeAdapter);
+  const withSetLocale = shouldEmitSetRequestLocale(
+    projectRoot,
+    localeAdapter,
+  );
   const render =
     heading != null
       ? `  return (
-    <main className="container py-16">
+    <main className="mx-auto w-full max-w-6xl px-6 py-16">
       <h1 className="mb-8 text-2xl font-semibold tracking-tight">${heading}</h1>
       <${exportName} />
     </main>
@@ -514,7 +507,10 @@ function nextLocaleSlugPage(opts: {
     localeParam,
     localeAdapter,
   } = opts;
-  const withSetLocale = useSetRequestLocale(projectRoot, localeAdapter);
+  const withSetLocale = shouldEmitSetRequestLocale(
+    projectRoot,
+    localeAdapter,
+  );
 
   return `${withSetLocale ? `import { setRequestLocale } from "next-intl/server";\n` : ""}import { ${exportName} } from "${importPath}";
 

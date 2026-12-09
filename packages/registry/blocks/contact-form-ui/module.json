@@ -12,7 +12,7 @@
     "shadcn",
     "minimal"
   ],
-  "shadcnComponents": ["button", "input", "label", "textarea"],
+  "shadcnComponents": ["button", "card", "input", "label", "textarea"],
   "slot": "form",
   "route": { "kind": "static" },
   "registryDependencies": [

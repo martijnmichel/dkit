@@ -1,6 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { hasDependency, installDependency } from "./install-dep.js";
+import {
+  shouldEmitSetRequestLocale,
+  usesNextRootParams,
+} from "./next-intl-compat.js";
 
 const NEXT_CONFIG_NAMES = [
   "next.config.ts",
@@ -183,6 +187,7 @@ function moveAppRoutesUnderLocale(appDir: string): string[] {
 }
 
 function writeLocaleLayout(
+  projectRoot: string,
   appDir: string,
   globalsImport: string | null,
 ): void {
@@ -191,12 +196,19 @@ function writeLocaleLayout(
   const cssImport = globalsImport
     ? `import "${globalsImport}";\n`
     : "";
+  const emitSetLocale = shouldEmitSetRequestLocale(projectRoot, "next-intl");
+  const intlServerImport = emitSetLocale
+    ? `import { getMessages, setRequestLocale } from "next-intl/server";`
+    : `import { getMessages } from "next-intl/server";`;
+  const setLocaleLine = emitSetLocale
+    ? `\n  setRequestLocale(locale);`
+    : "";
   writeFile(
     file,
     `import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
-import { getMessages, setRequestLocale } from "next-intl/server";
+${intlServerImport}
 import { routing, type AppLocale } from "@/i18n/routing";
 ${cssImport}
 export function generateStaticParams() {
@@ -214,8 +226,7 @@ export default async function LocaleLayout({
   if (!routing.locales.includes(locale as AppLocale)) {
     notFound();
   }
-
-  setRequestLocale(locale);
+${setLocaleLine}
   const messages = await getMessages();
 
   return (
@@ -232,11 +243,23 @@ export default async function LocaleLayout({
   );
 }
 
-function replaceRootLayout(appDir: string): void {
+function replaceRootLayout(projectRoot: string, appDir: string): string[] {
+  const notes: string[] = [];
   const candidates = ["layout.tsx", "layout.jsx", "layout.js"];
   const existing = candidates
     .map((n) => path.join(appDir, n))
     .find((f) => fs.existsSync(f));
+
+  // Next ≥16.3: `[locale]/layout` must be the root layout for next/root-params.
+  if (usesNextRootParams(projectRoot)) {
+    if (existing) {
+      fs.unlinkSync(existing);
+      notes.push(
+        "Removed app/layout.tsx so [locale]/layout is the root (next/root-params)",
+      );
+    }
+    return notes;
+  }
 
   const passthrough = `import type { ReactNode } from "react";
 
@@ -248,17 +271,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 
   if (!existing) {
     writeFile(path.join(appDir, "layout.tsx"), passthrough);
-    return;
+    notes.push("Wrote passthrough app/layout.tsx");
+    return notes;
   }
 
-  const raw = fs.readFileSync(existing, "utf8");
-  if (raw.includes("<html")) {
-    const backup = existing.replace(/(\.\w+)$/, ".dkit-backup$1");
-    if (!fs.existsSync(backup)) {
-      fs.copyFileSync(existing, backup);
-    }
-  }
   fs.writeFileSync(existing, passthrough, "utf8");
+  notes.push("Root app/layout.tsx is a passthrough — locale chrome lives under [locale]");
+  return notes;
 }
 
 /** Write next-intl files + move App Router routes under `[locale]`. */
@@ -302,9 +321,30 @@ export type AppLocale = (typeof routing.locales)[number];
   files.push(path.relative(projectRoot, routingFile));
 
   const requestFile = path.join(i18nDir, "request.ts");
-  writeFile(
-    requestFile,
-    `import { getRequestConfig } from "next-intl/server";
+  const requestSource = usesNextRootParams(projectRoot)
+    ? `import * as rootParams from "next/root-params";
+import { notFound } from "next/navigation";
+import { hasLocale } from "next-intl";
+import { getRequestConfig } from "next-intl/server";
+import { routing } from "./routing";
+
+export default getRequestConfig(async ({ locale }) => {
+  if (!locale) {
+    const paramValue = await rootParams.locale();
+    if (hasLocale(routing.locales, paramValue)) {
+      locale = paramValue;
+    } else {
+      notFound();
+    }
+  }
+
+  return {
+    locale,
+    messages: (await import(\`../messages/\${locale}.json\`)).default,
+  };
+});
+`
+    : `import { getRequestConfig } from "next-intl/server";
 import { routing } from "./routing";
 
 export default getRequestConfig(async ({ requestLocale }) => {
@@ -321,8 +361,8 @@ export default getRequestConfig(async ({ requestLocale }) => {
     messages: (await import(\`../messages/\${locale}.json\`)).default,
   };
 });
-`,
-  );
+`;
+  writeFile(requestFile, requestSource);
   files.push(path.relative(projectRoot, requestFile));
 
   const navigationFile = path.join(i18nDir, "navigation.ts");
@@ -384,13 +424,12 @@ export const config = {
       ? "../global.css"
       : null;
 
-  writeLocaleLayout(appDir, globalsImport);
+  writeLocaleLayout(projectRoot, appDir, globalsImport);
   files.push(
     path.relative(projectRoot, path.join(appDir, "[locale]", "layout.tsx")),
   );
 
-  replaceRootLayout(appDir);
-  notes.push("Root app/layout.tsx is a passthrough (backup saved if it had <html>)");
+  notes.push(...replaceRootLayout(projectRoot, appDir));
 
   return { files, notes };
 }

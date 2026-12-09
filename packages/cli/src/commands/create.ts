@@ -41,6 +41,7 @@ import { writeRecipeSite } from "../lib/write-recipe-site.js";
 import { ensurePremiumAccess } from "../lib/premium-fetch.js";
 import { normalizeBasePath } from "../lib/routes.js";
 import { installDependency } from "../lib/install-dep.js";
+import { patchNextConfigForDirectus } from "../lib/patch-next-config.js";
 import {
   canScaffoldNextIntl,
   ensureLocaleRuntime,
@@ -288,6 +289,9 @@ export function createCommand(): Command {
           process.exit(1);
         }
         p.log.success("Next.js project created");
+        if (patchNextConfigForDirectus(projectRoot)) {
+          p.log.step("next.config: disabled cacheComponents for Directus");
+        }
 
         const sdkInstall = installDependency(projectRoot, "@directus/sdk");
         if (sdkInstall.ok && !sdkInstall.skipped) {
@@ -649,8 +653,10 @@ export function createCommand(): Command {
         }
 
         // —— Recipe site overlay ——
+        // After next-intl scaffold, pages must land under `[locale]` (not app/).
         const site = writeRecipeSite(projectRoot, recipe.dir, {
           force: opts.force !== false,
+          localeFolder: multilocale ? (config.localeFolder ?? "[locale]") : undefined,
         });
         for (const f of site.written) p.log.step(`wrote ${f}`);
         for (const f of site.skipped) p.log.info(`skipped ${f}`);

@@ -6,7 +6,7 @@
   "version": "0.1.0",
   "frameworks": ["next"],
   "uiKits": ["shadcn", "minimal"],
-  "shadcnComponents": ["card"],
+  "shadcnComponents": ["badge", "card"],
   "slot": "list",
   "route": { "kind": "index" },
   "registryDependencies": ["services"],
