@@ -21,7 +21,7 @@ npx @kurbo/dkit add blog --seed
 | `business` | free | settings, navigation, pages, services, team, faq, testimonials, contact-form |
 | `artist` | free | settings, navigation, pages, projects, testimonials, contact-form |
 | `restaurant` | premium | settings, navigation, pages, menu, booking-form, faq, contact-form |
-| `influencer` | premium | settings, navigation, pages, blog, projects, testimonials, booking-form, contact-form |
+| `influencer` | free | settings, navigation, pages, blog, projects, testimonials, booking-form, contact-form |
 
 If you wrote compose but do not have a token yet, create defers schema and you finish with:
 

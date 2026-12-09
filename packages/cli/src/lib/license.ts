@@ -103,6 +103,13 @@ export function resolveRegistryApi(
 export const BUY_PAGE_BUILDER_URL =
   "https://dkit.run/docs/modules/page-builder/";
 
+export function buyUrlForProduct(product?: string): string {
+  if (product === "recipe-restaurant") {
+    return "https://dkit.run/docs/recipes/restaurant/";
+  }
+  return BUY_PAGE_BUILDER_URL;
+}
+
 /**
  * Confirm a license key with the registry API. Throws on invalid / unreachable.
  */

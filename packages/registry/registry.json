@@ -1225,11 +1225,9 @@
       "title": "Influencer",
       "description": "Creator / personal brand — blog, collabs, testimonials, booking, contact",
       "version": "0.1.0",
-      "remote": true,
+      "path": "recipes/influencer",
       "access": {
-        "tier": "premium",
-        "product": "recipe-influencer",
-        "priceUsd": 79
+        "tier": "free"
       },
       "modules": [
         "settings",

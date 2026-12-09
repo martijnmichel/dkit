@@ -1,4 +1,6 @@
+import { BuyPremiumButton } from "@/components/buy-premium-button";
 import { JsonLd } from "@/components/json-ld";
+import { LicenseSuccessBanner } from "@/components/license-success";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -77,10 +79,29 @@ export default async function RecipeDetailPage({
         {recipe.description}
       </p>
 
+      {premium ? (
+        <section id="pricing" className="mt-10 scroll-mt-24 space-y-4">
+          <h2 className="text-lg font-semibold tracking-tight">Pricing</h2>
+          <p className="max-w-2xl text-sm text-muted-foreground">
+            ${recipe.access?.priceUsd ?? 79} one-time. After checkout you get a
+            license key — run <code className="font-mono">dkit login</code>, then{" "}
+            <code className="font-mono">dkit create {recipe.id}</code>.
+          </p>
+          <BuyPremiumButton
+            product={recipe.access?.product ?? "recipe-restaurant"}
+            priceUsd={recipe.access?.priceUsd ?? 79}
+          />
+          <LicenseSuccessBanner />
+        </section>
+      ) : null}
+
       <section className="mt-10">
         <h2 className="text-lg font-semibold tracking-tight">Install</h2>
         <pre className="mt-3 overflow-x-auto rounded-lg border bg-muted/40 p-4 font-mono text-sm">
-          {`npx @kurbo/dkit create ${recipe.id}`}
+          {premium
+            ? `dkit login
+npx @kurbo/dkit create ${recipe.id}`
+            : `npx @kurbo/dkit create ${recipe.id}`}
         </pre>
       </section>
 

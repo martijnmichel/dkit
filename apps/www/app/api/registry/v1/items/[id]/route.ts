@@ -6,26 +6,42 @@ import {
   findPremiumItem,
   tarballPathForItem,
 } from "@/lib/registry/premium-catalog";
+import {
+  isDkitStripeProduct,
+  publicWwwUrl,
+  STRIPE_PRODUCT_CATALOG,
+} from "@/lib/registry/stripe";
 
 export const runtime = "nodejs";
+
+function buyUrlForProduct(product?: string): string {
+  const www = publicWwwUrl();
+  if (product && isDkitStripeProduct(product)) {
+    return `${www}${STRIPE_PRODUCT_CATALOG[product].docsPath}`;
+  }
+  return `${www}/docs/modules/page-builder/`;
+}
 
 export async function GET(
   request: Request,
   context: { params: Promise<{ id: string }> },
 ) {
+  const { id } = await context.params;
+  const item = findPremiumItem(id);
+  const product = item?.access?.product;
+  const buyUrl = buyUrlForProduct(product);
+
   const license = await bearerLicense(request);
   if (!license) {
     return NextResponse.json(
       {
         error: "Invalid license key",
-        buyUrl: "https://dkit.run/docs/modules/page-builder/",
+        buyUrl,
       },
       { status: 401 },
     );
   }
 
-  const { id } = await context.params;
-  const item = findPremiumItem(id);
   if (!item) {
     return NextResponse.json(
       { error: `Unknown premium item "${id}"` },
@@ -33,12 +49,11 @@ export async function GET(
     );
   }
 
-  const product = item.access?.product;
   if (!product || !licenseHasProduct(license, product)) {
     return NextResponse.json(
       {
         error: `License does not include product "${product ?? "unknown"}"`,
-        buyUrl: "https://dkit.run/docs/modules/page-builder/",
+        buyUrl,
         requiredProduct: product,
       },
       { status: 403 },

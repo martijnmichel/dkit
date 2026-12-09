@@ -8,7 +8,7 @@ import {
   type RegistryIndexItem,
 } from "@dkit/shared";
 import {
-  BUY_PAGE_BUILDER_URL,
+  buyUrlForProduct,
   resolveLicenseKey,
   resolveRegistryApi,
   verifyLicenseKey,
@@ -73,9 +73,11 @@ export async function ensurePremiumAccess(
   if (allowLocalPremium() && localPremiumItemDir(entry.id)) return;
 
   const license = resolveLicenseKey(config);
+  const product = entry.access?.product;
+  const buyUrl = buyUrlForProduct(product);
   if (!license) {
     throw new Error(
-      `"${entry.id}" is a premium module. Buy it at ${BUY_PAGE_BUILDER_URL} then run \`dkit login\`, or set DKIT_LICENSE_KEY.` +
+      `"${entry.id}" is a premium module. Buy it at ${buyUrl} then run \`dkit login\`, or set DKIT_LICENSE_KEY.` +
         (localPremiumItemDir(entry.id)
           ? ` (monorepo tip: DKIT_ALLOW_LOCAL_PREMIUM=1 to use packages/registry-premium)`
           : ""),
@@ -83,10 +85,9 @@ export async function ensurePremiumAccess(
   }
 
   const me = await verifyLicenseKey(license, resolveRegistryApi(config));
-  const product = entry.access?.product;
   if (product && !me.products.includes(product)) {
     throw new Error(
-      `License does not include "${product}" (have: ${me.products.join(", ") || "none"}). Buy at ${BUY_PAGE_BUILDER_URL}`,
+      `License does not include "${product}" (have: ${me.products.join(", ") || "none"}). Buy at ${buyUrl}`,
     );
   }
 }
@@ -119,9 +120,10 @@ export async function resolvePremiumItemDir(
   }
 
   const license = resolveLicenseKey(config);
+  const buyUrl = buyUrlForProduct(entry.access?.product);
   if (!license) {
     throw new Error(
-      `"${entry.id}" is a premium module. Buy it at ${BUY_PAGE_BUILDER_URL} then run \`dkit login\`, or set DKIT_LICENSE_KEY.` +
+      `"${entry.id}" is a premium module. Buy it at ${buyUrl} then run \`dkit login\`, or set DKIT_LICENSE_KEY.` +
         (localPremiumItemDir(entry.id)
           ? ` (monorepo tip: DKIT_ALLOW_LOCAL_PREMIUM=1 to use packages/registry-premium)`
           : ""),
@@ -149,7 +151,7 @@ export async function resolvePremiumItemDir(
     throw new Error(
       body.error
         ? `${body.error}${body.buyUrl ? ` — ${body.buyUrl}` : ""}`
-        : `License rejected for "${entry.id}". Buy at ${BUY_PAGE_BUILDER_URL}`,
+        : `License rejected for "${entry.id}". Buy at ${buyUrl}`,
     );
   }
   if (!res.ok) {

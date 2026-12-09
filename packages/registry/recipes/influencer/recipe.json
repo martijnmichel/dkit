@@ -1,0 +1,19 @@
+{
+  "type": "dkit:recipe",
+  "id": "influencer",
+  "title": "Influencer",
+  "description": "Creator / personal brand — blog, collabs, testimonials, booking, contact",
+  "version": "0.1.0",
+  "multilocale": { "supported": true },
+  "access": { "tier": "free" },
+  "modules": [
+    { "id": "settings" },
+    { "id": "navigation" },
+    { "id": "pages", "basePath": "/pages" },
+    { "id": "blog", "basePath": "/blog" },
+    { "id": "projects", "basePath": "/collabs" },
+    { "id": "testimonials", "basePath": "/testimonials" },
+    { "id": "booking-form", "basePath": "/book" },
+    { "id": "contact-form", "basePath": "/contact" }
+  ]
+}

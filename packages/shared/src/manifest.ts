@@ -60,7 +60,6 @@ export const AccessProductSchema = z.enum([
   "page-builder",
   "ui-pro",
   "recipe-restaurant",
-  "recipe-influencer",
 ]);
 export type AccessProduct = z.infer<typeof AccessProductSchema>;
 

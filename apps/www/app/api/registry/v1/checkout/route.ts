@@ -2,8 +2,10 @@ import { NextResponse } from "next/server";
 import {
   PRODUCT_PAGE_BUILDER,
   getStripe,
-  pageBuilderPriceId,
+  isDkitStripeProduct,
+  priceIdForProduct,
   publicWwwUrl,
+  STRIPE_PRODUCT_CATALOG,
 } from "@/lib/registry/stripe";
 
 export const runtime = "nodejs";
@@ -14,26 +16,28 @@ export async function POST(request: Request) {
       email?: string;
       product?: string;
     };
-    const product = body.product ?? PRODUCT_PAGE_BUILDER;
-    if (product !== PRODUCT_PAGE_BUILDER) {
+    const productId = body.product ?? PRODUCT_PAGE_BUILDER;
+    if (!isDkitStripeProduct(productId)) {
       return NextResponse.json(
-        { error: `Unknown product "${product}"` },
+        { error: `Unknown product "${productId}"` },
         { status: 400 },
       );
     }
 
+    const catalog = STRIPE_PRODUCT_CATALOG[productId];
     const stripe = getStripe();
     const www = publicWwwUrl();
+    const docs = `${www}${catalog.docsPath}`;
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
       customer_email: body.email || undefined,
       customer_creation: "always",
       allow_promotion_codes: true,
-      line_items: [{ price: pageBuilderPriceId(), quantity: 1 }],
-      success_url: `${www}/docs/modules/page-builder/?licensed=1&session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${www}/docs/modules/page-builder/?canceled=1`,
+      line_items: [{ price: priceIdForProduct(productId), quantity: 1 }],
+      success_url: `${docs}?licensed=1&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${docs}?canceled=1`,
       metadata: {
-        dkit_product: PRODUCT_PAGE_BUILDER,
+        dkit_product: productId,
       },
     });
 
