@@ -162,18 +162,13 @@ export function estimateRecipeCollections(moduleIds: string[]): {
 }
 
 function demoOrigin(demo: DemoRecipeMeta): { demoUrl: string; cmsUrl: string } {
+  // Default: production host public demos (also on local www). Opt into localhost with
+  // DKIT_DEMO_PUBLIC_ORIGIN=local when running compose demos on this machine.
   const fromEnv = process.env.DKIT_DEMO_PUBLIC_ORIGIN?.replace(/\/$/, "");
-  if (fromEnv === "local" || process.env.NODE_ENV === "development") {
+  if (fromEnv === "local") {
     return {
       demoUrl: `http://localhost:${demo.nextPort}`,
       cmsUrl: `http://localhost:${demo.cmsPort}`,
-    };
-  }
-  // Production www always uses public demo hosts (wildcard *.dkit.run → production host).
-  if (process.env.PUBLIC_WWW_URL?.includes("dkit.run") || !fromEnv) {
-    return {
-      demoUrl: `https://${demo.host}`,
-      cmsUrl: `https://${demo.cmsHost}`,
     };
   }
   return {

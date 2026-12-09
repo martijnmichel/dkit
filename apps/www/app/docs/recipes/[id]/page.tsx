@@ -143,32 +143,19 @@ npx @kurbo/dkit create ${recipe.id} my-site`
 
       {recipe.demoUrl ? (
         <section className="mt-10">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h2 className="text-lg font-semibold tracking-tight">Live demo</h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Real Next.js app + Directus (seeded).{" "}
-                <a
-                  href={recipe.demoUrl}
-                  rel="noopener noreferrer"
-                  target="_blank"
-                  className="underline-offset-4 hover:underline"
-                >
-                  Open full site
-                </a>
-              </p>
-            </div>
-            {recipe.cmsUrl ? (
-              <Button asChild variant="ghost" size="sm">
-                <a
-                  href={recipe.cmsUrl}
-                  rel="noopener noreferrer"
-                  target="_blank"
-                >
-                  Directus
-                </a>
-              </Button>
-            ) : null}
+          <div>
+            <h2 className="text-lg font-semibold tracking-tight">Live demo</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Real Next.js app + Directus (seeded).{" "}
+              <a
+                href={recipe.demoUrl}
+                rel="noopener noreferrer"
+                target="_blank"
+                className="underline-offset-4 hover:underline"
+              >
+                Open full site
+              </a>
+            </p>
           </div>
           <Card className="mt-4 gap-0 overflow-hidden py-0">
             <CardHeader className="border-b py-3">
