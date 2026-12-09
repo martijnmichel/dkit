@@ -1,0 +1,201 @@
+# Recipe demos: SQLite Directus + Next per recipe.
+# Profile `demos` — not started on www-only deploys.
+# Included from deploy/compose.yaml and docker/www/compose.yaml.
+
+services:
+  demo-blog-cms:
+    profiles: ["demos"]
+    image: directus/directus:12.2
+    container_name: dkit-demo-blog-cms
+    restart: unless-stopped
+    ports:
+      - "${DKIT_DEMO_BLOG_CMS_PORT:-3091}:8055"
+    environment:
+      SECRET: ${DKIT_DEMO_SECRET:-dkit-demo-secret-change-me}
+      ADMIN_EMAIL: ${DKIT_DEMO_ADMIN_EMAIL:-admin@example.com}
+      ADMIN_PASSWORD: ${DKIT_DEMO_ADMIN_PASSWORD:-dkit-admin}
+      DB_CLIENT: sqlite3
+      DB_FILENAME: /directus/database/data.db
+      CACHE_ENABLED: "false"
+      WEBSOCKETS_ENABLED: "false"
+      DB_POOL_MIN: "0"
+      PUBLIC_URL: ${DKIT_DEMO_BLOG_CMS_PUBLIC_URL:-http://localhost:3091}
+    volumes:
+      - demo-blog-db:/directus/database
+      - demo-blog-uploads:/directus/uploads
+
+  demo-blog:
+    profiles: ["demos"]
+    image: ${DKIT_DEMO_BLOG_IMAGE:-ghcr.io/martijnmichel/dkit-demo-blog:latest}
+    container_name: dkit-demo-blog
+    restart: unless-stopped
+    ports:
+      - "${DKIT_DEMO_BLOG_PORT:-3090}:3000"
+    environment:
+      NODE_ENV: production
+      HOSTNAME: "0.0.0.0"
+      PORT: "3000"
+      DIRECTUS_URL: http://demo-blog-cms:8055
+      NEXT_PUBLIC_DIRECTUS_URL: ${DKIT_DEMO_BLOG_CMS_PUBLIC_URL:-http://localhost:3091}
+    depends_on:
+      - demo-blog-cms
+
+  demo-artist-cms:
+    profiles: ["demos"]
+    image: directus/directus:12.2
+    container_name: dkit-demo-artist-cms
+    restart: unless-stopped
+    ports:
+      - "${DKIT_DEMO_ARTIST_CMS_PORT:-3093}:8055"
+    environment:
+      SECRET: ${DKIT_DEMO_SECRET:-dkit-demo-secret-change-me}
+      ADMIN_EMAIL: ${DKIT_DEMO_ADMIN_EMAIL:-admin@example.com}
+      ADMIN_PASSWORD: ${DKIT_DEMO_ADMIN_PASSWORD:-dkit-admin}
+      DB_CLIENT: sqlite3
+      DB_FILENAME: /directus/database/data.db
+      CACHE_ENABLED: "false"
+      WEBSOCKETS_ENABLED: "false"
+      DB_POOL_MIN: "0"
+      PUBLIC_URL: ${DKIT_DEMO_ARTIST_CMS_PUBLIC_URL:-http://localhost:3093}
+    volumes:
+      - demo-artist-db:/directus/database
+      - demo-artist-uploads:/directus/uploads
+
+  demo-artist:
+    profiles: ["demos"]
+    image: ${DKIT_DEMO_ARTIST_IMAGE:-ghcr.io/martijnmichel/dkit-demo-artist:latest}
+    container_name: dkit-demo-artist
+    restart: unless-stopped
+    ports:
+      - "${DKIT_DEMO_ARTIST_PORT:-3092}:3000"
+    environment:
+      NODE_ENV: production
+      HOSTNAME: "0.0.0.0"
+      PORT: "3000"
+      DIRECTUS_URL: http://demo-artist-cms:8055
+      NEXT_PUBLIC_DIRECTUS_URL: ${DKIT_DEMO_ARTIST_CMS_PUBLIC_URL:-http://localhost:3093}
+    depends_on:
+      - demo-artist-cms
+
+  demo-business-cms:
+    profiles: ["demos"]
+    image: directus/directus:12.2
+    container_name: dkit-demo-business-cms
+    restart: unless-stopped
+    ports:
+      - "${DKIT_DEMO_BUSINESS_CMS_PORT:-3095}:8055"
+    environment:
+      SECRET: ${DKIT_DEMO_SECRET:-dkit-demo-secret-change-me}
+      ADMIN_EMAIL: ${DKIT_DEMO_ADMIN_EMAIL:-admin@example.com}
+      ADMIN_PASSWORD: ${DKIT_DEMO_ADMIN_PASSWORD:-dkit-admin}
+      DB_CLIENT: sqlite3
+      DB_FILENAME: /directus/database/data.db
+      CACHE_ENABLED: "false"
+      WEBSOCKETS_ENABLED: "false"
+      DB_POOL_MIN: "0"
+      PUBLIC_URL: ${DKIT_DEMO_BUSINESS_CMS_PUBLIC_URL:-http://localhost:3095}
+    volumes:
+      - demo-business-db:/directus/database
+      - demo-business-uploads:/directus/uploads
+
+  demo-business:
+    profiles: ["demos"]
+    image: ${DKIT_DEMO_BUSINESS_IMAGE:-ghcr.io/martijnmichel/dkit-demo-business:latest}
+    container_name: dkit-demo-business
+    restart: unless-stopped
+    ports:
+      - "${DKIT_DEMO_BUSINESS_PORT:-3094}:3000"
+    environment:
+      NODE_ENV: production
+      HOSTNAME: "0.0.0.0"
+      PORT: "3000"
+      DIRECTUS_URL: http://demo-business-cms:8055
+      NEXT_PUBLIC_DIRECTUS_URL: ${DKIT_DEMO_BUSINESS_CMS_PUBLIC_URL:-http://localhost:3095}
+    depends_on:
+      - demo-business-cms
+
+  demo-restaurant-cms:
+    profiles: ["demos"]
+    image: directus/directus:12.2
+    container_name: dkit-demo-restaurant-cms
+    restart: unless-stopped
+    ports:
+      - "${DKIT_DEMO_RESTAURANT_CMS_PORT:-3097}:8055"
+    environment:
+      SECRET: ${DKIT_DEMO_SECRET:-dkit-demo-secret-change-me}
+      ADMIN_EMAIL: ${DKIT_DEMO_ADMIN_EMAIL:-admin@example.com}
+      ADMIN_PASSWORD: ${DKIT_DEMO_ADMIN_PASSWORD:-dkit-admin}
+      DB_CLIENT: sqlite3
+      DB_FILENAME: /directus/database/data.db
+      CACHE_ENABLED: "false"
+      WEBSOCKETS_ENABLED: "false"
+      DB_POOL_MIN: "0"
+      PUBLIC_URL: ${DKIT_DEMO_RESTAURANT_CMS_PUBLIC_URL:-http://localhost:3097}
+    volumes:
+      - demo-restaurant-db:/directus/database
+      - demo-restaurant-uploads:/directus/uploads
+
+  demo-restaurant:
+    profiles: ["demos"]
+    image: ${DKIT_DEMO_RESTAURANT_IMAGE:-ghcr.io/martijnmichel/dkit-demo-restaurant:latest}
+    container_name: dkit-demo-restaurant
+    restart: unless-stopped
+    ports:
+      - "${DKIT_DEMO_RESTAURANT_PORT:-3096}:3000"
+    environment:
+      NODE_ENV: production
+      HOSTNAME: "0.0.0.0"
+      PORT: "3000"
+      DIRECTUS_URL: http://demo-restaurant-cms:8055
+      NEXT_PUBLIC_DIRECTUS_URL: ${DKIT_DEMO_RESTAURANT_CMS_PUBLIC_URL:-http://localhost:3097}
+    depends_on:
+      - demo-restaurant-cms
+
+  demo-influencer-cms:
+    profiles: ["demos"]
+    image: directus/directus:12.2
+    container_name: dkit-demo-influencer-cms
+    restart: unless-stopped
+    ports:
+      - "${DKIT_DEMO_INFLUENCER_CMS_PORT:-3099}:8055"
+    environment:
+      SECRET: ${DKIT_DEMO_SECRET:-dkit-demo-secret-change-me}
+      ADMIN_EMAIL: ${DKIT_DEMO_ADMIN_EMAIL:-admin@example.com}
+      ADMIN_PASSWORD: ${DKIT_DEMO_ADMIN_PASSWORD:-dkit-admin}
+      DB_CLIENT: sqlite3
+      DB_FILENAME: /directus/database/data.db
+      CACHE_ENABLED: "false"
+      WEBSOCKETS_ENABLED: "false"
+      DB_POOL_MIN: "0"
+      PUBLIC_URL: ${DKIT_DEMO_INFLUENCER_CMS_PUBLIC_URL:-http://localhost:3099}
+    volumes:
+      - demo-influencer-db:/directus/database
+      - demo-influencer-uploads:/directus/uploads
+
+  demo-influencer:
+    profiles: ["demos"]
+    image: ${DKIT_DEMO_INFLUENCER_IMAGE:-ghcr.io/martijnmichel/dkit-demo-influencer:latest}
+    container_name: dkit-demo-influencer
+    restart: unless-stopped
+    ports:
+      - "${DKIT_DEMO_INFLUENCER_PORT:-3098}:3000"
+    environment:
+      NODE_ENV: production
+      HOSTNAME: "0.0.0.0"
+      PORT: "3000"
+      DIRECTUS_URL: http://demo-influencer-cms:8055
+      NEXT_PUBLIC_DIRECTUS_URL: ${DKIT_DEMO_INFLUENCER_CMS_PUBLIC_URL:-http://localhost:3099}
+    depends_on:
+      - demo-influencer-cms
+
+volumes:
+  demo-blog-db:
+  demo-blog-uploads:
+  demo-artist-db:
+  demo-artist-uploads:
+  demo-business-db:
+  demo-business-uploads:
+  demo-restaurant-db:
+  demo-restaurant-uploads:
+  demo-influencer-db:
+  demo-influencer-uploads:

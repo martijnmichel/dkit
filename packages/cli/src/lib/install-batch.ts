@@ -50,7 +50,7 @@ import {
 } from "./write-routes.js";
 import { writeLocaleBridge } from "./write-locale.js";
 import { writeSharedProse } from "./write-prose.js";
-import { DKIT_MINIMAL_REL, writeSharedMinimal } from "./write-minimal.js";
+import { writeSharedMinimal } from "./write-minimal.js";
 import {
   applyPageBuilderCompanions,
   writePageBuilderPeers,
@@ -480,10 +480,6 @@ export async function installModulesBatch(
     writeProjectConfig(opts.projectRoot, config);
     logStep(log, "updated dkit.json + lib/dkit config");
   }
-
-  // silence unused path constants in some builds
-  void DKIT_PROSE_REL;
-  void DKIT_MINIMAL_REL;
 
   return { config, warnings };
 }

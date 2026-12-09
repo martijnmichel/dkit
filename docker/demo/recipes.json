@@ -1,0 +1,50 @@
+{
+  "domainSuffix": "demo.dkit.run",
+  "recipes": [
+    {
+      "id": "blog",
+      "title": "Blog",
+      "tier": "free",
+      "nextPort": 3090,
+      "cmsPort": 3091,
+      "host": "blog.demo.dkit.run",
+      "cmsHost": "cms-blog.demo.dkit.run"
+    },
+    {
+      "id": "artist",
+      "title": "Artist",
+      "tier": "free",
+      "nextPort": 3092,
+      "cmsPort": 3093,
+      "host": "artist.demo.dkit.run",
+      "cmsHost": "cms-artist.demo.dkit.run"
+    },
+    {
+      "id": "business",
+      "title": "Business",
+      "tier": "free",
+      "nextPort": 3094,
+      "cmsPort": 3095,
+      "host": "business.demo.dkit.run",
+      "cmsHost": "cms-business.demo.dkit.run"
+    },
+    {
+      "id": "restaurant",
+      "title": "Restaurant",
+      "tier": "premium",
+      "nextPort": 3096,
+      "cmsPort": 3097,
+      "host": "restaurant.demo.dkit.run",
+      "cmsHost": "cms-restaurant.demo.dkit.run"
+    },
+    {
+      "id": "influencer",
+      "title": "Influencer",
+      "tier": "premium",
+      "nextPort": 3098,
+      "cmsPort": 3099,
+      "host": "influencer.demo.dkit.run",
+      "cmsHost": "cms-influencer.demo.dkit.run"
+    }
+  ]
+}

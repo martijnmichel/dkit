@@ -359,6 +359,16 @@ function directusBaseUrl(): string | undefined {
   );
 }
 
+/** Browser-facing origin for /assets (may differ from server-side DIRECTUS_URL). */
+function directusPublicUrl(): string | undefined {
+  return (
+    process.env.NEXT_PUBLIC_DIRECTUS_URL ||
+    process.env.DIRECTUS_PUBLIC_URL ||
+    process.env.NUXT_PUBLIC_DIRECTUS_URL ||
+    directusBaseUrl()
+  );
+}
+
 function createClient(url: string) {
   return createDirectus<Schema>(url).with(rest());
 }
@@ -403,7 +413,7 @@ export function directusFileId(
 /** Public asset URL for a Directus file id. */
 export function directusAssetUrl(
   fileId: string,
-  baseUrl = directusBaseUrl(),
+  baseUrl = directusPublicUrl(),
 ): string | null {
   const base = baseUrl?.replace(/\\/$/, "");
   if (!base || !fileId) return null;
