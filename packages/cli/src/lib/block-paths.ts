@@ -27,6 +27,9 @@ export function blockModuleId(block: {
 /**
  * Short install filename for a block under components/dkit/{module}/.
  * blog-list → list, blog-list-cards → list-cards, contact-form-ui → ui
+ *
+ * Also strips a singular module stem when block ids use it
+ * (`projects` + `project-list` → `list`, `services` + `service-list` → `list`).
  */
 export function shortBlockFileBase(
   moduleId: string,
@@ -35,6 +38,14 @@ export function shortBlockFileBase(
   let name = blockId;
   if (name.startsWith(`${moduleId}-`)) {
     name = name.slice(moduleId.length + 1);
+  } else {
+    const singular =
+      moduleId.length > 1 && moduleId.endsWith("s") && !moduleId.endsWith("ss")
+        ? moduleId.slice(0, -1)
+        : null;
+    if (singular && name.startsWith(`${singular}-`)) {
+      name = name.slice(singular.length + 1);
+    }
   }
   if (name.endsWith("-ui") && name !== "ui") {
     name = name.slice(0, -3);

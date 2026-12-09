@@ -13,8 +13,24 @@ describe("shortBlockFileBase", () => {
     assert.equal(shortBlockFileBase("blog", "blog-list-cards"), "list-cards");
   });
 
+  it("strips singular stem for plural modules", () => {
+    assert.equal(shortBlockFileBase("projects", "project-list"), "list");
+    assert.equal(shortBlockFileBase("projects", "project-detail"), "detail");
+    assert.equal(shortBlockFileBase("services", "service-list"), "list");
+    assert.equal(shortBlockFileBase("pages", "page-detail"), "detail");
+  });
+
   it("keeps nav-header under navigation", () => {
     assert.equal(shortBlockFileBase("navigation", "nav-header"), "nav-header");
+  });
+});
+
+describe("blockUiDestRel projects", () => {
+  it("maps project-list to list.tsx under projects", () => {
+    assert.equal(
+      blockUiDestRel("projects", "project-list", "next", "project-list.tsx"),
+      "list.tsx",
+    );
   });
 });
 
