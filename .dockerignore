@@ -7,7 +7,9 @@
 **/dist
 **/coverage
 examples
-docker
+# Keep docker/demo in context (www recipes.json + demo Dockerfile/sync).
+docker/directus
+docker/www
 deploy
 .env
 .env.*
