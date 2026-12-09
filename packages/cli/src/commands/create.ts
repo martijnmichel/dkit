@@ -42,6 +42,7 @@ import { ensurePremiumAccess } from "../lib/premium-fetch.js";
 import { normalizeBasePath } from "../lib/routes.js";
 import { installDependency } from "../lib/install-dep.js";
 import { patchNextConfigForDirectus } from "../lib/patch-next-config.js";
+import { ensureProseCssImport } from "../lib/write-prose.js";
 import {
   canScaffoldNextIntl,
   ensureLocaleRuntime,
@@ -660,6 +661,11 @@ export function createCommand(): Command {
         });
         for (const f of site.written) p.log.step(`wrote ${f}`);
         for (const f of site.skipped) p.log.info(`skipped ${f}`);
+
+        const proseImport = ensureProseCssImport(projectRoot);
+        if (proseImport.patched) {
+          p.log.step(`imported prose.css in ${proseImport.patched}`);
+        }
 
         // schema-dts — typed JSON-LD (Next.js JSON-LD guide)
         const schemaDts = installDependency(projectRoot, "schema-dts", {
