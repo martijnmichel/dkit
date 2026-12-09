@@ -10,11 +10,13 @@ import {
   buildCollectionMap,
   createTokenClient,
   isRestSchema,
+  remapSeedTranslationLocales,
   type ModulePayload,
 } from "@dkit/schema";
 import {
   DkitProjectConfigSchema,
   normalizeCollectionPrefix,
+  resolveProjectLocales,
   type Framework,
 } from "@dkit/shared";
 import { findProjectRoot } from "../lib/paths.js";
@@ -162,6 +164,12 @@ export function addCommand(): Command {
           ...(existingConfig ?? {}),
           framework,
         });
+
+        // Persist resolved locales when missing (fallback = [defaultLocale]).
+        const projectLocales = resolveProjectLocales(config);
+        if (config.multilocale && !config.locales?.length) {
+          config = { ...config, locales: projectLocales };
+        }
 
         const { index, root } = await loadRegistryIndex(config.registry);
         const registryEntry = index.items.find((i) => i.id === id);
@@ -552,6 +560,8 @@ export function addCommand(): Command {
                   seed: opts.seed,
                   yes: opts.yes,
                   onLog: (m) => p.log.step(m),
+                  config,
+                  locales: projectLocales,
                 });
                 languagesEnsured = true;
                 allLogicalCollections.add("languages");
@@ -580,6 +590,12 @@ export function addCommand(): Command {
               flows = applyCollectionPrefixToFlows(flows, collectionPrefix);
             }
             if (seed) {
+              if (config.multilocale) {
+                seed = remapSeedTranslationLocales(
+                  seed,
+                  config.defaultLocale ?? "en-US",
+                );
+              }
               seed = applyCollectionPrefixToSeed(seed, collectionPrefix);
             }
 

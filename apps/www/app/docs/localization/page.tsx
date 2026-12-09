@@ -88,16 +88,26 @@ export default function LocalizationPage() {
             Choose multilocales during <code>dkit init</code>, or pass flags:
           </p>
           <CodeBlock>{`npx @kurbo/dkit init --multilocale --locale-adapter next-intl \\
+  --default-locale en --locales en,nl,de \\
   --yes --url https://cms.example.com --token <token>`}</CodeBlock>
           <p>
-            Your <code>dkit.json</code> will include:
+            Your <code>dkit.json</code> owns the content locale catalog:
           </p>
           <CodeBlock>{`{
   "multilocale": true,
-  "defaultLocale": "en-US",
+  "defaultLocale": "en",
+  "locales": ["en", "nl", "de"],
   "localeAdapter": "next-intl",
   "localeFolder": "[locale]"
 }`}</CodeBlock>
+          <p>
+            Init prefills <code>locales</code> from (in order):{" "}
+            <code>--locales</code>, existing Directus <code>languages</code>{" "}
+            rows, next-intl <code>i18n/routing.ts</code>, or the prompt /
+            <code>defaultLocale</code>. You can edit the codes before they are
+            written. Adapters only resolve the request locale at runtime — they
+            are not the language catalog.
+          </p>
           <p>
             <code>localeFolder</code> tells the CLI to scaffold pages under{" "}
             <code>app/[locale]/…</code> (override or set to{" "}
@@ -107,9 +117,12 @@ export default function LocalizationPage() {
           </p>
           <p>
             Then add modules as usual. The first install creates the{" "}
-            <code>languages</code> collection (with <code>en-US</code> and{" "}
-            <code>nl-NL</code> seeded) and translation-aware schema for each
-            module:
+            <code>languages</code> collection and seeds rows from{" "}
+            <code>dkit.json</code> <code>locales</code> when the table is empty
+            (or when you pass <code>--seed</code>). Module demo seed lands in{" "}
+            <code>defaultLocale</code> only — other locales stay empty until
+            editors translate. Missing translation ⇒ that locale hides the item
+            (no fallback copy under the wrong URL):
           </p>
           <CodeBlock>{`npx @kurbo/dkit add blog --seed`}</CodeBlock>
           <p>
@@ -222,10 +235,13 @@ const post = await getBlogPostBySlug("over-ons", { locale: "nl-NL" });`}</CodeBl
             blank.
           </p>
           <p>
-            Slugs are per language, so <code>/en-US/about-us</code> and{" "}
-            <code>/nl-NL/over-ons</code> can point at the same page. The{" "}
-            <code>languages</code> collection is not prefixed even if your other
-            collections use a prefix (for example <code>dkit_posts</code>).
+            Slugs are per language, so <code>/en/about-us</code> and{" "}
+            <code>/nl/over-ons</code> can point at the same page. Language rows
+            come from <code>dkit.json</code> <code>locales</code> — add codes
+            there (and re-run with <code>--seed</code> if needed) so editors can
+            translate into every locale. The <code>languages</code> collection is
+            not prefixed even if your other collections use a prefix (for
+            example <code>dkit_posts</code>).
           </p>
           <p>
             Content modules that support translations include blog, pages,
@@ -247,9 +263,10 @@ const post = await getBlogPostBySlug("over-ons", { locale: "nl-NL" });`}</CodeBl
         <DocsSection id="routing" title="Routing" icon={Link2}>
           <p>
             Use your i18n library for locale-prefixed routes (
-            <code>/en-US/…</code>, <code>/nl-NL/…</code>, and so on). Point the
-            locale adapter at that library so dkit services see the same code
-            Directus uses in <code>languages.code</code>.
+            <code>/en/…</code>, <code>/nl/…</code>, and so on — matching your{" "}
+            <code>locales</code>). Point the locale adapter at that library so
+            dkit services see the same code Directus uses in{" "}
+            <code>languages.code</code>.
           </p>
           <p>
             <code>dkit doctor</code> checks that multilocales is configured and

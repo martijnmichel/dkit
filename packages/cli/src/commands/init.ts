@@ -7,6 +7,8 @@ import {
   DEFAULT_PROJECT_CONFIG,
   DkitProjectConfigSchema,
   normalizeCollectionPrefix,
+  parseLocalesList,
+  resolveProjectLocales,
   type Framework,
   type LocaleAdapter,
   type UiAdapter,
@@ -20,7 +22,11 @@ import {
   isScaffoldableDir,
   NUXT_UNAVAILABLE,
 } from "../lib/framework.js";
-import { detectLocaleAdapters } from "../lib/locale-detect.js";
+import {
+  detectLocaleAdapters,
+  detectNextIntlLocales,
+} from "../lib/locale-detect.js";
+import { fetchDirectusLanguageLocales } from "../lib/ensure-languages.js";
 import {
   canScaffoldNextIntl,
   detectNextIntlSetup,
@@ -73,6 +79,14 @@ export function initCommand(): Command {
       "--locale-adapter <name>",
       "Locale bridge: none | next-intl | i18next | custom",
     )
+    .option(
+      "--default-locale <code>",
+      "Default content locale (languages.code); with --yes",
+    )
+    .option(
+      "--locales <list>",
+      "Comma-separated content locales for languages + next-intl; with --yes",
+    )
     .option("--yes", "Non-interactive: require --url and --token (CI)")
     .action(
       async (opts: {
@@ -82,6 +96,8 @@ export function initCommand(): Command {
         ui?: string;
         multilocale?: boolean;
         localeAdapter?: string;
+        defaultLocale?: string;
+        locales?: string;
         yes?: boolean;
       }) => {
         p.intro(pc.bgCyan(pc.black(" dkit init ")));
@@ -121,6 +137,29 @@ export function initCommand(): Command {
           const localeAdapter =
             parseLocaleAdapterFlag(opts.localeAdapter) ?? "none";
           const multilocale = Boolean(opts.multilocale);
+          const detectedLocales = detectNextIntlLocales(projectRoot);
+          const fromFlag = parseLocalesList(opts.locales);
+          let fromDirectus: string[] | null = null;
+          if (multilocale && !fromFlag.length) {
+            fromDirectus = await fetchDirectusLanguageLocales(
+              createTokenClient(url, token),
+            );
+          }
+          const defaultLocale =
+            opts.defaultLocale?.trim() ||
+            fromDirectus?.[0] ||
+            detectedLocales?.defaultLocale ||
+            "en-US";
+          const locales = multilocale
+            ? resolveProjectLocales({
+                defaultLocale,
+                locales: fromFlag.length
+                  ? fromFlag
+                  : (fromDirectus ??
+                    detectedLocales?.locales ??
+                    [defaultLocale]),
+              })
+            : [defaultLocale];
           await finishInit({
             projectRoot,
             url,
@@ -129,7 +168,8 @@ export function initCommand(): Command {
             uiAdapter: parseUiAdapterFlag(opts.ui) ?? "shadcn",
             collectionPrefix: "dkit_",
             multilocale,
-            defaultLocale: "en-US",
+            defaultLocale,
+            locales,
             localeAdapter,
             // Non-interactive: scaffold when possible; otherwise install-only.
             scaffoldLocale:
@@ -266,19 +306,58 @@ export function initCommand(): Command {
         const multilocale = Boolean(multilocalePick);
 
         let defaultLocale = "en-US";
+        let locales: string[] = [defaultLocale];
         let localeAdapter: LocaleAdapter =
           parseLocaleAdapterFlag(opts.localeAdapter) ?? "none";
         let scaffoldLocale = false;
 
         if (multilocale) {
+          const detectedLocales = detectNextIntlLocales(projectRoot);
+          let fromDirectus: string[] | null = null;
+          const spinLang = p.spinner();
+          spinLang.start("Checking Directus languages…");
+          fromDirectus = await fetchDirectusLanguageLocales(
+            createTokenClient(url.trim(), finalToken),
+          );
+          if (fromDirectus?.length) {
+            spinLang.stop(
+              `Found languages in Directus: ${fromDirectus.join(", ")}`,
+            );
+          } else {
+            spinLang.stop("No languages collection rows yet (or not readable)");
+          }
+
           const localeAnswer = await p.text({
             message: "Default content locale (languages.code)",
-            initialValue: "en-US",
+            initialValue:
+              opts.defaultLocale?.trim() ||
+              fromDirectus?.[0] ||
+              detectedLocales?.defaultLocale ||
+              "en-US",
             validate: (v) =>
               !v?.trim() ? "Locale code is required" : undefined,
           });
           cancelIf(localeAnswer);
           defaultLocale = localeAnswer.trim();
+
+          const localesPrefill =
+            opts.locales?.trim() ||
+            fromDirectus?.join(", ") ||
+            detectedLocales?.locales?.join(", ") ||
+            defaultLocale;
+          const localesAnswer = await p.text({
+            message: "Content locales (comma-separated)",
+            initialValue: localesPrefill,
+            validate: (v) =>
+              !parseLocalesList(v).length
+                ? "At least one locale is required"
+                : undefined,
+          });
+          cancelIf(localesAnswer);
+          locales = resolveProjectLocales({
+            defaultLocale,
+            locales: parseLocalesList(localesAnswer),
+          });
 
           if (!opts.localeAdapter) {
             const detected = detectLocaleAdapters(projectRoot);
@@ -349,6 +428,7 @@ export function initCommand(): Command {
           collectionPrefix: normalizeCollectionPrefix(prefixAnswer),
           multilocale,
           defaultLocale,
+          locales,
           localeAdapter,
           scaffoldLocale,
         });
@@ -500,6 +580,7 @@ async function finishInit(args: {
   collectionPrefix: string;
   multilocale: boolean;
   defaultLocale: string;
+  locales: string[];
   localeAdapter: LocaleAdapter;
   /** When true, scaffold next-intl App Router wiring if safe. */
   scaffoldLocale?: boolean;
@@ -534,6 +615,13 @@ async function finishInit(args: {
     DIRECTUS_TOKEN: args.token,
   });
 
+  const locales = args.multilocale
+    ? resolveProjectLocales({
+        defaultLocale: args.defaultLocale,
+        locales: args.locales,
+      })
+    : undefined;
+
   const config = DkitProjectConfigSchema.parse({
     ...DEFAULT_PROJECT_CONFIG,
     framework: args.framework,
@@ -541,6 +629,7 @@ async function finishInit(args: {
     collectionPrefix: args.collectionPrefix,
     multilocale: args.multilocale,
     defaultLocale: args.defaultLocale,
+    ...(locales ? { locales } : {}),
     localeAdapter: args.localeAdapter,
     ...(args.multilocale ? { localeFolder: "[locale]" } : {}),
     aliases:
@@ -570,6 +659,7 @@ async function finishInit(args: {
     const runtime = ensureLocaleRuntime(args.projectRoot, {
       adapter: args.localeAdapter,
       defaultLocale: args.defaultLocale,
+      locales,
       scaffold: Boolean(args.scaffoldLocale),
     });
     spinLocale.stop(
@@ -589,7 +679,7 @@ async function finishInit(args: {
 
   const localeLines = args.multilocale
     ? [
-        `Locales:   on (default ${args.defaultLocale}, adapter ${args.localeAdapter}, folder [locale])`,
+        `Locales:   on (${(locales ?? [args.defaultLocale]).join(", ")}; default ${args.defaultLocale}; adapter ${args.localeAdapter}; folder [locale])`,
         `Locale:    ${localeFile}`,
         ...localeRuntimeNotes.map((n) => `          ${n}`),
       ]

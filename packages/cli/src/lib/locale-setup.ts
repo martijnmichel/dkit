@@ -401,6 +401,8 @@ export function ensureLocaleRuntime(
   opts: {
     adapter: "next-intl" | "i18next" | "custom" | "none";
     defaultLocale: string;
+    /** Content locales for next-intl routing scaffold (defaultLocale first). */
+    locales?: string[];
     scaffold: boolean;
   },
 ): LocaleSetupResult {
@@ -433,6 +435,7 @@ export function ensureLocaleRuntime(
     if (opts.scaffold && canScaffoldNextIntl(projectRoot)) {
       const result = scaffoldNextIntl(projectRoot, {
         defaultLocale: opts.defaultLocale,
+        locales: opts.locales,
       });
       scaffolded = true;
       notes.push(`Scaffolded next-intl (${result.files.length} files)`);

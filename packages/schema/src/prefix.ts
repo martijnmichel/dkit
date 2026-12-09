@@ -177,3 +177,77 @@ export function buildCollectionMap(
   }
   return map;
 }
+
+/**
+ * Remap nested `languages_code` in a seed bundle to the project default locale.
+ * Registry multilocales seeds author `en-US` as a placeholder; at apply time we
+ * point every translation row at `defaultLocale` (one row per item — no clone).
+ * If an item has multiple translation rows, keep a single row (prefer one that
+ * already targeted `defaultLocale`, otherwise the first).
+ */
+export function remapSeedTranslationLocales(
+  seed: SeedBundle,
+  defaultLocale: string,
+): SeedBundle {
+  const locale = defaultLocale.trim() || "en-US";
+  const items: Record<string, Record<string, unknown>[]> = {};
+  for (const [collection, rows] of Object.entries(seed.items ?? {})) {
+    items[collection] = rows.map((row) =>
+      remapLanguagesCodeDeep(row, locale),
+    );
+  }
+  return {
+    files: seed.files,
+    items,
+  };
+}
+
+function remapLanguagesCodeDeep(
+  value: unknown,
+  locale: string,
+): Record<string, unknown> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return {};
+  }
+  const row = value as Record<string, unknown>;
+  const out: Record<string, unknown> = {};
+  for (const [key, v] of Object.entries(row)) {
+    if (key === "languages_code" && typeof v === "string") {
+      out[key] = locale;
+    } else if (Array.isArray(v)) {
+      const mapped = v.map((entry) =>
+        entry && typeof entry === "object" && !Array.isArray(entry)
+          ? remapLanguagesCodeDeep(entry, locale)
+          : entry,
+      );
+      if (
+        key === "translations" &&
+        mapped.length > 1 &&
+        mapped.every(
+          (entry) =>
+            entry &&
+            typeof entry === "object" &&
+            !Array.isArray(entry) &&
+            "languages_code" in entry,
+        )
+      ) {
+        const original = v as Record<string, unknown>[];
+        const preferredIdx = original.findIndex(
+          (entry) =>
+            entry &&
+            typeof entry === "object" &&
+            entry.languages_code === locale,
+        );
+        const idx = preferredIdx >= 0 ? preferredIdx : 0;
+        out[key] = [mapped[idx]!];
+      } else {
+        out[key] = mapped;
+      }
+    } else if (v && typeof v === "object") {
+      out[key] = remapLanguagesCodeDeep(v, locale);
+    } else {
+      out[key] = v;
+    }
+  }
+  return out;
+}

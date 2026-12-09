@@ -64,6 +64,11 @@ export const DkitProjectConfigSchema = z.object({
   multilocale: z.boolean().default(false),
   /** Default content locale code (matches `languages.code`). */
   defaultLocale: z.string().default("en-US"),
+  /**
+   * Content locale codes for Directus `languages` (and next-intl scaffold).
+   * Source of truth for which languages exist — not inferred from adapters on every add.
+   */
+  locales: z.array(z.string().min(1)).optional(),
   /** Bridge for `getRequestLocale()` in generated `lib/dkit/locale.ts`. */
   localeAdapter: LocaleAdapterSchema.default("none"),
   /**
@@ -96,6 +101,38 @@ export const DEFAULT_PROJECT_CONFIG: DkitProjectConfig = {
   collections: {},
   modules: {},
 };
+
+/**
+ * Unique content locales for the project, `defaultLocale` first.
+ * Falls back to `[defaultLocale]` when `locales` is missing/empty.
+ */
+export function resolveProjectLocales(
+  config: Pick<DkitProjectConfig, "defaultLocale" | "locales">,
+): string[] {
+  const defaultLocale = (config.defaultLocale ?? "en-US").trim() || "en-US";
+  const fromConfig = (config.locales ?? [])
+    .map((c) => c.trim())
+    .filter(Boolean);
+  const ordered: string[] = [];
+  const seen = new Set<string>();
+  const push = (code: string) => {
+    if (seen.has(code)) return;
+    seen.add(code);
+    ordered.push(code);
+  };
+  push(defaultLocale);
+  for (const code of fromConfig) push(code);
+  return ordered;
+}
+
+/** Parse a comma/space-separated locales string from CLI or prompts. */
+export function parseLocalesList(raw: string | undefined | null): string[] {
+  if (!raw?.trim()) return [];
+  return raw
+    .split(/[,;\s]+/)
+    .map((c) => c.trim())
+    .filter(Boolean);
+}
 
 /** Normalize to a dynamic segment name: `locale` → `[locale]`. */
 export function normalizeLocaleFolder(

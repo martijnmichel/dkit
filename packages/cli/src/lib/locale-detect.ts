@@ -26,3 +26,53 @@ export function detectLocaleAdapters(projectRoot: string): LocaleAdapter[] {
   }
   return found;
 }
+
+export type DetectedNextIntlLocales = {
+  locales: string[];
+  defaultLocale?: string;
+};
+
+/**
+ * Read locales / defaultLocale from next-intl `i18n/routing.ts` when present.
+ * Best-effort parse — used once at init to prefill dkit.json, not on every add.
+ */
+export function detectNextIntlLocales(
+  projectRoot: string,
+): DetectedNextIntlLocales | null {
+  const candidates = [
+    path.join(projectRoot, "i18n", "routing.ts"),
+    path.join(projectRoot, "i18n", "routing.js"),
+    path.join(projectRoot, "src", "i18n", "routing.ts"),
+    path.join(projectRoot, "src", "i18n", "routing.js"),
+  ];
+  const file = candidates.find((p) => fs.existsSync(p));
+  if (!file) return null;
+
+  let raw: string;
+  try {
+    raw = fs.readFileSync(file, "utf8");
+  } catch {
+    return null;
+  }
+
+  const localesMatch = raw.match(/locales\s*:\s*\[([^\]]*)\]/);
+  if (!localesMatch?.[1]) return null;
+
+  const locales = localesMatch[1]
+    .split(",")
+    .map((part) => {
+      const m = part.match(/['"]([^'"]+)['"]/);
+      return m?.[1]?.trim() ?? "";
+    })
+    .filter(Boolean);
+
+  if (!locales.length) return null;
+
+  const defaultMatch = raw.match(/defaultLocale\s*:\s*['"]([^'"]+)['"]/);
+  const defaultLocale = defaultMatch?.[1]?.trim();
+
+  return {
+    locales,
+    ...(defaultLocale ? { defaultLocale } : {}),
+  };
+}
