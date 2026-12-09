@@ -16,19 +16,43 @@ import {
 } from "./license.js";
 import type { DkitProjectConfig } from "@dkit/shared";
 
+function premiumRegistryRoots(): string[] {
+  const here = path.dirname(fileURLToPath(import.meta.url));
+  const roots = new Set<string>();
+
+  const monorepoEnv = process.env.DKIT_MONOREPO_ROOT?.trim();
+  if (monorepoEnv) {
+    roots.add(path.resolve(monorepoEnv, "packages/registry-premium"));
+  }
+
+  // Walk up from the bundled CLI (`dist/bin.js`) or source (`src/lib/*.ts`).
+  for (const start of [here, process.cwd()]) {
+    let dir = path.resolve(start);
+    for (let i = 0; i < 8; i++) {
+      const cliPkg = path.join(dir, "packages/cli/package.json");
+      const premium = path.join(dir, "packages/registry-premium");
+      if (fs.existsSync(cliPkg) && fs.existsSync(premium)) {
+        roots.add(premium);
+      }
+      // Also when cwd/start is already packages/cli or packages/
+      const sibling = path.join(dir, "registry-premium");
+      if (fs.existsSync(sibling)) roots.add(sibling);
+      const parent = path.dirname(dir);
+      if (parent === dir) break;
+      dir = parent;
+    }
+  }
+
+  roots.add(path.resolve(process.cwd(), "packages/registry-premium"));
+  return [...roots];
+}
+
 /**
  * Local submodule path for maintainers.
  * Only used when `DKIT_ALLOW_LOCAL_PREMIUM=1` — otherwise installs require a license.
  */
 export function localPremiumItemDir(id: string): string | null {
-  const here = path.dirname(fileURLToPath(import.meta.url));
-  const candidates = [
-    // Monorepo checkout (works even when cwd is a temp fixture)
-    path.resolve(here, "../../../registry-premium"),
-    path.resolve(process.cwd(), "packages/registry-premium"),
-    path.resolve(process.cwd(), "../../packages/registry-premium"),
-  ];
-  for (const root of candidates) {
+  for (const root of premiumRegistryRoots()) {
     for (const kind of ["modules", "blocks"] as const) {
       const dir = path.join(root, kind, id);
       if (fs.existsSync(path.join(dir, "module.json"))) return dir;

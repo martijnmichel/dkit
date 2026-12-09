@@ -23,6 +23,7 @@ RUN pnpm --filter @dkit/shared build \
   && pnpm --filter @kurbo/dkit build
 
 # Frontend-only recipe scaffold (schema applied later by sync against SQLite CMS).
+# --yes keeps multilocales off for every demo.
 RUN node ./packages/cli/dist/bin.js create "$RECIPE" site --yes --force \
   && test -f /app/site/package.json
 
@@ -30,6 +31,8 @@ WORKDIR /app/site
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV DIRECTUS_URL=http://127.0.0.1:8055
 ENV NEXT_PUBLIC_DIRECTUS_URL=http://127.0.0.1:8055
+# Seed runs after the image is up — never bake empty CMS responses into static pages.
+RUN node -e "const fs=require('fs');const p='app/layout.tsx';let s=fs.readFileSync(p,'utf8');if(!s.includes('force-dynamic')){fs.writeFileSync(p,\"export const dynamic = 'force-dynamic';\\n\"+s);} "
 RUN pnpm install && pnpm exec next build
 
 FROM node:22-alpine

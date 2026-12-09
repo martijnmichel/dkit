@@ -22,6 +22,7 @@ for id in "${RECIPES[@]}"; do
     -e DIRECTUS_ADMIN_PASSWORD="$ADMIN_PASSWORD" \
     -e DKIT_SITE_ROOT=/app/site \
     -e DKIT_MONOREPO_ROOT=/app \
+    -e DKIT_ALLOW_LOCAL_PREMIUM=1 \
     "demo-${id}" \
     node /app/demo-sync.mjs
 done
