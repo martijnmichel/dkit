@@ -18,10 +18,11 @@ export function hasDependency(projectRoot: string, pkg: string): boolean {
   }
 }
 
-/** Install a runtime dependency with the project's package manager. */
+/** Install a dependency with the project's package manager. */
 export function installDependency(
   projectRoot: string,
   pkg: string,
+  opts: { dev?: boolean } = {},
 ): { ok: boolean; skipped: boolean; command: string; status: number | null } {
   if (hasDependency(projectRoot, pkg)) {
     return { ok: true, skipped: true, command: "", status: 0 };
@@ -29,10 +30,16 @@ export function installDependency(
   const pm = detectPackageManager(projectRoot);
   const args =
     pm === "npm"
-      ? ["install", pkg]
+      ? opts.dev
+        ? ["install", "-D", pkg]
+        : ["install", pkg]
       : pm === "yarn"
-        ? ["add", pkg]
-        : ["add", pkg]; // pnpm, bun
+        ? opts.dev
+          ? ["add", "-D", pkg]
+          : ["add", pkg]
+        : opts.dev
+          ? ["add", "-D", pkg]
+          : ["add", pkg]; // pnpm, bun
   const command = `${pm} ${args.join(" ")}`;
   const res = spawnSync(pm, args, {
     cwd: projectRoot,
