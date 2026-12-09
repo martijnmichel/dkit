@@ -29,8 +29,8 @@ export function DocsSidebar({
   const sections: DocsNavSection[] = docsNavSections(modules, recipes);
 
   return (
-    <aside className="flex h-full flex-col">
-      <div className="px-4 py-4">
+    <aside className="flex h-full min-h-0 flex-col">
+      <div className="shrink-0 px-4 py-4">
         <Button
           asChild
           variant="ghost"
@@ -47,8 +47,8 @@ export function DocsSidebar({
           Guides and module reference
         </p>
       </div>
-      <Separator />
-      <ScrollArea className="flex-1">
+      <Separator className="shrink-0" />
+      <ScrollArea type="scroll" className="min-h-0 flex-1 overflow-hidden">
         <nav className="space-y-6 px-2 py-4" aria-label="Documentation">
           {sections.map((section) => (
             <div key={section.title}>
