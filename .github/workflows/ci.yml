@@ -18,5 +18,8 @@ jobs:
       - run: pnpm --filter @dkit/shared build
       - run: pnpm --filter @dkit/schema build
       - run: pnpm --filter @kurbo/dkit build
-      - run: pnpm --filter @kurbo/dkit test
+      - name: CLI unit + install tests
+        run: pnpm --filter @kurbo/dkit test
+      - name: Example apps install-all + next build
+        run: pnpm --filter @kurbo/dkit test:install-build
       - run: pnpm --filter @dkit/www build
