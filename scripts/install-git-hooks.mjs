@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * Point this clone at .githooks:
- * - commit-msg: strip AI co-authors; auto-commit registry-premium with same message
+ * - pre-commit: auto-commit registry-premium with same message + stage pointer
+ * - commit-msg: strip AI co-authors
  * - pre-push: block AI co-author trailers
  * Repo-local only — does not touch global git config.
  * No-op in Docker / pack installs (no .git).
@@ -19,7 +20,7 @@ if (!existsSync(join(root, ".git")) || !existsSync(hooks)) {
   process.exit(0);
 }
 
-for (const name of ["commit-msg", "pre-push"]) {
+for (const name of ["pre-commit", "commit-msg", "pre-push"]) {
   const p = join(hooks, name);
   if (existsSync(p)) chmodSync(p, 0o755);
 }

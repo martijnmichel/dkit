@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Auto-commit packages/registry-premium with the pending parent message, then
+# stage the submodule pointer so it is part of this parent commit.
+#
+# Must run in pre-commit (not commit-msg): index changes in commit-msg are
+# NOT included in the commit being created — they linger as staged leftovers.
+set -euo pipefail
+
+if [ "${DKIT_SKIP_PREMIUM_COMMIT:-}" = "1" ]; then
+  exit 0
+fi
+
+root="$(cd "$(dirname "$0")/.." && pwd)"
+prem="$root/packages/registry-premium"
+
+if [ ! -d "$prem" ]; then
+  exit 0
+fi
+if [ ! -e "$prem/.git" ] && [ ! -f "$root/.gitmodules" ]; then
+  exit 0
+fi
+
+git_dir="$(git -C "$root" rev-parse --git-dir)"
+msg_file="$git_dir/COMMIT_EDITMSG"
+
+# Commit dirty submodule worktree using the message GitHub Desktop / `git commit -m` already wrote.
+if [ -n "$(git -C "$prem" status --porcelain 2>/dev/null || true)" ]; then
+  if [ ! -f "$msg_file" ] || [ -z "$(tr -d '[:space:]' <"$msg_file")" ]; then
+    echo "error: packages/registry-premium has uncommitted changes, but no commit message is available yet." >&2
+    echo "Commit with a message (GUI or git commit -m), or run: git -C packages/registry-premium add -A && git -C packages/registry-premium commit" >&2
+    echo "Skip with DKIT_SKIP_PREMIUM_COMMIT=1" >&2
+    exit 1
+  fi
+  git -C "$prem" add -A
+  if ! git -C "$prem" diff --cached --quiet; then
+    git -C "$prem" commit -F "$msg_file"
+    echo "premium: committed submodule with the same message" >&2
+  fi
+fi
+
+# Stage pointer when submodule HEAD differs from parent HEAD or index.
+recorded="$(git -C "$root" ls-tree HEAD packages/registry-premium 2>/dev/null | awk '{print $3}' || true)"
+current="$(git -C "$prem" rev-parse HEAD 2>/dev/null || true)"
+staged="$(git -C "$root" rev-parse :packages/registry-premium 2>/dev/null || true)"
+
+if [ -n "$current" ] && {
+  [ -z "$recorded" ] || [ "$current" != "$recorded" ] || [ -z "$staged" ] || [ "$current" != "$staged" ]
+}; then
+  git -C "$root" add packages/registry-premium
+  echo "premium: staged submodule pointer $current" >&2
+fi
