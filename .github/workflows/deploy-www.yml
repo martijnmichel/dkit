@@ -47,10 +47,10 @@ jobs:
         if: ${{ inputs.deploy_demos }}
         run: |
           set -euo pipefail
-          # One GHCR package, recipe tags — avoids "denied" creating many new packages.
+          # One GHCR package + recipe tags (GITHUB_TOKEN already logged in above).
+          # Separate packages per recipe hit "denied" creating new package names.
           OWNER="${{ github.repository_owner }}"
           SHA="${{ github.sha }}"
-          echo "${{ secrets.GH_PAT }}" | docker login ghcr.io -u "$OWNER" --password-stdin
           for recipe in blog artist business restaurant influencer; do
             echo "::group::demo-$recipe"
             docker build \
