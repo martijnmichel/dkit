@@ -1,0 +1,15 @@
+{
+  "type": "dkit:block",
+  "id": "menu-tabs",
+  "title": "Menu tabs",
+  "description": "Tabbed menu view showing sections and items per menu",
+  "version": "0.1.0",
+  "frameworks": ["next"],
+  "uiKits": ["shadcn", "minimal"],
+  "shadcnComponents": ["tabs", "badge"],
+  "slot": "list",
+  "route": { "kind": "static" },
+  "registryDependencies": ["menu"],
+  "dependencies": ["@directus/sdk"],
+  "layers": ["ui"]
+}

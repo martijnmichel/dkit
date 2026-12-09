@@ -1,0 +1,31 @@
+{
+  "policies": [
+    {
+      "name": "dkit Menu Public Read",
+      "icon": "public",
+      "description": "Public read for restaurant menu collections incl. translation tables (flat rules — Core-compatible). UI filters published status.",
+      "admin_access": false,
+      "app_access": false
+    }
+  ],
+  "permissions": [
+    { "policy": "dkit Menu Public Read", "collection": "menus", "action": "read", "fields": ["*"] },
+    { "policy": "dkit Menu Public Read", "collection": "menus_translations", "action": "read", "fields": ["*"] },
+    { "policy": "dkit Menu Public Read", "collection": "menu_sections", "action": "read", "fields": ["*"] },
+    { "policy": "dkit Menu Public Read", "collection": "menu_sections_translations", "action": "read", "fields": ["*"] },
+    { "policy": "dkit Menu Public Read", "collection": "menu_items", "action": "read", "fields": ["*"] },
+    { "policy": "dkit Menu Public Read", "collection": "menu_items_translations", "action": "read", "fields": ["*"] },
+    { "policy": "dkit Menu Public Read", "collection": "menu_item_variants", "action": "read", "fields": ["*"] },
+    { "policy": "dkit Menu Public Read", "collection": "menu_item_variants_translations", "action": "read", "fields": ["*"] },
+    { "policy": "dkit Menu Public Read", "collection": "allergens", "action": "read", "fields": ["*"] },
+    { "policy": "dkit Menu Public Read", "collection": "allergens_translations", "action": "read", "fields": ["*"] },
+    { "policy": "dkit Menu Public Read", "collection": "dietary", "action": "read", "fields": ["*"] },
+    { "policy": "dkit Menu Public Read", "collection": "dietary_translations", "action": "read", "fields": ["*"] },
+    { "policy": "dkit Menu Public Read", "collection": "menu_items_allergens", "action": "read", "fields": ["*"] },
+    { "policy": "dkit Menu Public Read", "collection": "menu_items_dietary", "action": "read", "fields": ["*"] },
+    { "policy": "dkit Menu Public Read", "collection": "directus_files", "action": "read", "fields": ["*"] }
+  ],
+  "access": [
+    { "role": "$public", "policy": "dkit Menu Public Read" }
+  ]
+}

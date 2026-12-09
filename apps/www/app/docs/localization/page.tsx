@@ -245,8 +245,8 @@ const post = await getBlogPostBySlug("over-ons", { locale: "nl-NL" });`}</CodeBl
           </p>
           <p>
             Content modules that support translations include blog, pages,
-            page-builder, navigation, settings, faq, testimonials, projects,
-            services, and team.
+            page-builder, navigation, settings, faq, menu, testimonials,
+            projects, services, and team.
           </p>
         </DocsSection>
 

@@ -19,6 +19,7 @@ import {
   buildConfigMockSource,
   buildContactMockSource,
   buildFaqMockSource,
+  buildMenuMockSource,
   buildHelpersMockSource,
   buildNavigationMockSource,
   buildPageBuilderMockSource,
@@ -87,7 +88,8 @@ const BLOCK_META: Record<
       | "testimonials"
       | "team"
       | "booking-form"
-      | "faq";
+      | "faq"
+      | "menu";
     uiKits: PreviewUiKit[];
     nextFile?: string;
     nuxtFile?: string;
@@ -307,6 +309,52 @@ const BLOCK_META: Record<
     nextFile: "faq-list.tsx",
     exportName: "FaqList",
   },
+  "menu-page": {
+    module: "menu",
+    uiKits: ["shadcn", "minimal"],
+    nextFile: "menu-page.tsx",
+    exportName: "MenuPage",
+    props: { slug: '"dinner"' },
+  },
+  "menu-tabs": {
+    module: "menu",
+    uiKits: ["shadcn", "minimal"],
+    nextFile: "menu-tabs.tsx",
+    exportName: "MenuTabs",
+  },
+  "menu-accordion": {
+    module: "menu",
+    uiKits: ["shadcn", "minimal"],
+    nextFile: "menu-accordion.tsx",
+    exportName: "MenuAccordion",
+    props: { slug: '"dinner"' },
+  },
+  "menu-index": {
+    module: "menu",
+    uiKits: ["shadcn", "minimal"],
+    nextFile: "menu-index.tsx",
+    exportName: "MenuIndex",
+  },
+  "menu-section": {
+    module: "menu",
+    uiKits: ["shadcn", "minimal"],
+    nextFile: "menu-section.tsx",
+    exportName: "MenuSectionBlock",
+    props: { section: '"mains"', menu: '"dinner"' },
+  },
+  "menu-featured": {
+    module: "menu",
+    uiKits: ["shadcn", "minimal"],
+    nextFile: "menu-featured.tsx",
+    exportName: "MenuFeatured",
+  },
+  "menu-item-detail": {
+    module: "menu",
+    uiKits: ["shadcn", "minimal"],
+    nextFile: "menu-item-detail.tsx",
+    exportName: "MenuItemDetail",
+    props: { slug: '"grilled-fish"' },
+  },
 };
 
 function readUiFile(
@@ -402,6 +450,9 @@ function sharedLibFiles(
   }
   if (moduleId === "faq") {
     files[`${prefix}/dkit/faq.ts`] = buildFaqMockSource();
+  }
+  if (moduleId === "menu") {
+    files[`${prefix}/dkit/menu.ts`] = buildMenuMockSource();
   }
   return files;
 }

@@ -1,0 +1,15 @@
+{
+  "type": "dkit:block",
+  "id": "menu-accordion",
+  "title": "Menu accordion",
+  "description": "Collapsible accordion menu grouped by section",
+  "version": "0.1.0",
+  "frameworks": ["next"],
+  "uiKits": ["shadcn", "minimal"],
+  "shadcnComponents": ["accordion", "badge"],
+  "slot": "list",
+  "route": { "kind": "slug" },
+  "registryDependencies": ["menu"],
+  "dependencies": ["@directus/sdk"],
+  "layers": ["ui"]
+}

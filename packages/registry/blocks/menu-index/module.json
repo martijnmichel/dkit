@@ -1,0 +1,14 @@
+{
+  "type": "dkit:block",
+  "id": "menu-index",
+  "title": "Menu index",
+  "description": "Index of all menus with links to each menu page",
+  "version": "0.1.0",
+  "frameworks": ["next"],
+  "uiKits": ["shadcn", "minimal"],
+  "slot": "list",
+  "route": { "kind": "static" },
+  "registryDependencies": ["menu"],
+  "dependencies": ["@directus/sdk"],
+  "layers": ["ui"]
+}

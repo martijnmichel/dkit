@@ -1,0 +1,15 @@
+{
+  "type": "dkit:block",
+  "id": "menu-item-detail",
+  "title": "Menu item detail",
+  "description": "Single menu item page with image, price, description, and badges",
+  "version": "0.1.0",
+  "frameworks": ["next"],
+  "uiKits": ["shadcn", "minimal"],
+  "shadcnComponents": ["badge", "button"],
+  "slot": "detail",
+  "route": { "kind": "slug" },
+  "registryDependencies": ["menu"],
+  "dependencies": ["@directus/sdk"],
+  "layers": ["ui"]
+}

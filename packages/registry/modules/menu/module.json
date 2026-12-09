@@ -1,0 +1,57 @@
+{
+  "type": "dkit:module",
+  "id": "menu",
+  "title": "Restaurant Menu",
+  "description": "Menus, sections, and dishes with allergens, dietary labels, and price variants",
+  "version": "0.1.0",
+  "directus": {
+    "min": "11.0.0"
+  },
+  "dependencies": [
+    "@directus/sdk"
+  ],
+  "layers": [
+    "schema",
+    "access",
+    "services",
+    "types"
+  ],
+  "defaultBlocks": [
+    "menu-page",
+    "menu-tabs",
+    "menu-featured"
+  ],
+  "templates": {
+    "list": {
+      "default": "menu-tabs",
+      "options": [
+        "menu-tabs",
+        "menu-page",
+        "menu-accordion",
+        "menu-index"
+      ]
+    },
+    "detail": {
+      "default": "menu-item-detail",
+      "options": [
+        "menu-item-detail"
+      ]
+    }
+  },
+  "collections": [
+    "menu",
+    "menus",
+    "menu_sections",
+    "menu_items",
+    "menu_item_variants",
+    "allergens",
+    "dietary",
+    "menu_items_allergens",
+    "menu_items_dietary"
+  ],
+  "defaultBasePath": "/menu",
+  "multilocale": {
+    "supported": true,
+    "mode": "translations"
+  }
+}

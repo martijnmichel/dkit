@@ -965,6 +965,108 @@
         "shadcn",
         "minimal"
       ]
+    },
+    {
+      "id": "menu",
+      "type": "dkit:module",
+      "title": "Restaurant Menu",
+      "description": "Menus, sections, and dishes with allergens, dietary labels, and price variants",
+      "version": "0.1.0",
+      "path": "modules/menu",
+      "defaultBlocks": [
+        "menu-page",
+        "menu-tabs",
+        "menu-featured"
+      ]
+    },
+    {
+      "id": "menu-page",
+      "type": "dkit:block",
+      "title": "Menu page",
+      "description": "Full menu page with sticky section jump nav and item rows",
+      "version": "0.1.0",
+      "path": "blocks/menu-page",
+      "registryDependencies": ["menu"],
+      "slot": "list",
+      "route": { "kind": "slug" },
+      "frameworks": ["next"],
+      "uiKits": ["shadcn", "minimal"]
+    },
+    {
+      "id": "menu-tabs",
+      "type": "dkit:block",
+      "title": "Menu tabs",
+      "description": "Tabbed Lunch / Dinner / Wine switcher on one page",
+      "version": "0.1.0",
+      "path": "blocks/menu-tabs",
+      "registryDependencies": ["menu"],
+      "slot": "list",
+      "route": { "kind": "static" },
+      "frameworks": ["next"],
+      "uiKits": ["shadcn", "minimal"]
+    },
+    {
+      "id": "menu-accordion",
+      "type": "dkit:block",
+      "title": "Menu accordion",
+      "description": "Collapsible menu sections for a single menu",
+      "version": "0.1.0",
+      "path": "blocks/menu-accordion",
+      "registryDependencies": ["menu"],
+      "slot": "list",
+      "route": { "kind": "slug" },
+      "frameworks": ["next"],
+      "uiKits": ["shadcn", "minimal"]
+    },
+    {
+      "id": "menu-index",
+      "type": "dkit:block",
+      "title": "Menu index",
+      "description": "Hub linking to each published menu",
+      "version": "0.1.0",
+      "path": "blocks/menu-index",
+      "registryDependencies": ["menu"],
+      "slot": "list",
+      "route": { "kind": "static" },
+      "frameworks": ["next"],
+      "uiKits": ["shadcn", "minimal"]
+    },
+    {
+      "id": "menu-section",
+      "type": "dkit:block",
+      "title": "Menu section",
+      "description": "Single menu section embed",
+      "version": "0.1.0",
+      "path": "blocks/menu-section",
+      "registryDependencies": ["menu"],
+      "slot": "fragment",
+      "frameworks": ["next"],
+      "uiKits": ["shadcn", "minimal"]
+    },
+    {
+      "id": "menu-featured",
+      "type": "dkit:block",
+      "title": "Menu featured",
+      "description": "Featured dishes strip/grid",
+      "version": "0.1.0",
+      "path": "blocks/menu-featured",
+      "registryDependencies": ["menu"],
+      "slot": "fragment",
+      "frameworks": ["next"],
+      "uiKits": ["shadcn", "minimal"]
+    },
+    {
+      "id": "menu-item-detail",
+      "type": "dkit:block",
+      "title": "Menu item detail",
+      "description": "Dish detail page with price, variants, and badges",
+      "version": "0.1.0",
+      "path": "blocks/menu-item-detail",
+      "registryDependencies": ["menu"],
+      "slot": "detail",
+      "route": { "kind": "slug" },
+      "frameworks": ["next"],
+      "uiKits": ["shadcn", "minimal"]
     }
   ]
 }

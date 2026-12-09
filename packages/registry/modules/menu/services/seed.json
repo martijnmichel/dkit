@@ -1,0 +1,361 @@
+{
+  "items": {
+    "allergens": [
+      {
+        "id": "a1000001-0001-4001-8001-000000000001",
+        "title": "Gluten",
+        "slug": "gluten",
+        "code": "1",
+        "sort": 1
+      },
+      {
+        "id": "a1000001-0001-4001-8001-000000000002",
+        "title": "Crustaceans",
+        "slug": "crustaceans",
+        "code": "2",
+        "sort": 2
+      },
+      {
+        "id": "a1000001-0001-4001-8001-000000000003",
+        "title": "Eggs",
+        "slug": "eggs",
+        "code": "3",
+        "sort": 3
+      },
+      {
+        "id": "a1000001-0001-4001-8001-000000000004",
+        "title": "Fish",
+        "slug": "fish",
+        "code": "4",
+        "sort": 4
+      },
+      {
+        "id": "a1000001-0001-4001-8001-000000000005",
+        "title": "Peanuts",
+        "slug": "peanuts",
+        "code": "5",
+        "sort": 5
+      },
+      {
+        "id": "a1000001-0001-4001-8001-000000000006",
+        "title": "Soybeans",
+        "slug": "soybeans",
+        "code": "6",
+        "sort": 6
+      },
+      {
+        "id": "a1000001-0001-4001-8001-000000000007",
+        "title": "Milk",
+        "slug": "milk",
+        "code": "7",
+        "sort": 7
+      },
+      {
+        "id": "a1000001-0001-4001-8001-000000000008",
+        "title": "Nuts",
+        "slug": "nuts",
+        "code": "8",
+        "sort": 8
+      },
+      {
+        "id": "a1000001-0001-4001-8001-000000000009",
+        "title": "Celery",
+        "slug": "celery",
+        "code": "9",
+        "sort": 9
+      },
+      {
+        "id": "a1000001-0001-4001-8001-000000000010",
+        "title": "Mustard",
+        "slug": "mustard",
+        "code": "10",
+        "sort": 10
+      },
+      {
+        "id": "a1000001-0001-4001-8001-000000000011",
+        "title": "Sesame",
+        "slug": "sesame",
+        "code": "11",
+        "sort": 11
+      },
+      {
+        "id": "a1000001-0001-4001-8001-000000000012",
+        "title": "Sulphites",
+        "slug": "sulphites",
+        "code": "12",
+        "sort": 12
+      },
+      {
+        "id": "a1000001-0001-4001-8001-000000000013",
+        "title": "Lupin",
+        "slug": "lupin",
+        "code": "13",
+        "sort": 13
+      },
+      {
+        "id": "a1000001-0001-4001-8001-000000000014",
+        "title": "Molluscs",
+        "slug": "molluscs",
+        "code": "14",
+        "sort": 14
+      }
+    ],
+    "dietary": [
+      {
+        "id": "d2000002-0002-4002-8002-000000000001",
+        "title": "Vegetarian",
+        "slug": "vegetarian",
+        "sort": 1
+      },
+      {
+        "id": "d2000002-0002-4002-8002-000000000002",
+        "title": "Vegan",
+        "slug": "vegan",
+        "sort": 2
+      },
+      {
+        "id": "d2000002-0002-4002-8002-000000000003",
+        "title": "Gluten-free",
+        "slug": "gluten-free",
+        "sort": 3
+      },
+      {
+        "id": "d2000002-0002-4002-8002-000000000004",
+        "title": "Dairy-free",
+        "slug": "dairy-free",
+        "sort": 4
+      },
+      {
+        "id": "d2000002-0002-4002-8002-000000000005",
+        "title": "Spicy",
+        "slug": "spicy",
+        "sort": 5
+      }
+    ],
+    "menus": [
+      {
+        "id": "m3000003-0003-4003-8003-000000000001",
+        "status": "published",
+        "title": "Sample: Lunch",
+        "slug": "lunch",
+        "currency": "EUR",
+        "summary": "Sample lunch menu \u2014 replace with your daytime offerings.",
+        "sort": 1
+      },
+      {
+        "id": "m3000003-0003-4003-8003-000000000002",
+        "status": "published",
+        "title": "Sample: Dinner",
+        "slug": "dinner",
+        "currency": "EUR",
+        "summary": "Sample dinner menu \u2014 verify sections, prices, and badges after install.",
+        "sort": 2
+      },
+      {
+        "id": "m3000003-0003-4003-8003-000000000003",
+        "status": "published",
+        "title": "Sample: Wine",
+        "slug": "wine",
+        "currency": "EUR",
+        "summary": "Sample wine list \u2014 glass and bottle variants exercise price rows.",
+        "sort": 3
+      }
+    ],
+    "menu_sections": [
+      {
+        "id": "s4000004-0004-4004-8004-000000000001",
+        "status": "published",
+        "title": "Starters",
+        "slug": "starters",
+        "description": "Sample starters for the dinner menu.",
+        "menu": "m3000003-0003-4003-8003-000000000002",
+        "sort": 1
+      },
+      {
+        "id": "s4000004-0004-4004-8004-000000000002",
+        "status": "published",
+        "title": "Mains",
+        "slug": "mains",
+        "description": "Sample main courses.",
+        "menu": "m3000003-0003-4003-8003-000000000002",
+        "sort": 2
+      },
+      {
+        "id": "s4000004-0004-4004-8004-000000000003",
+        "status": "published",
+        "title": "Desserts",
+        "slug": "desserts",
+        "menu": "m3000003-0003-4003-8003-000000000002",
+        "sort": 3
+      },
+      {
+        "id": "s4000004-0004-4004-8004-000000000004",
+        "status": "published",
+        "title": "Plates",
+        "slug": "plates",
+        "description": "Sample lunch plates.",
+        "menu": "m3000003-0003-4003-8003-000000000001",
+        "sort": 1
+      },
+      {
+        "id": "s4000004-0004-4004-8004-000000000005",
+        "status": "published",
+        "title": "Red",
+        "slug": "red",
+        "menu": "m3000003-0003-4003-8003-000000000003",
+        "sort": 1
+      },
+      {
+        "id": "s4000004-0004-4004-8004-000000000006",
+        "status": "published",
+        "title": "White",
+        "slug": "white",
+        "menu": "m3000003-0003-4003-8003-000000000003",
+        "sort": 2
+      }
+    ],
+    "menu_items": [
+      {
+        "id": "i5000005-0005-4005-8005-000000000001",
+        "status": "published",
+        "title": "Sample: Tomato salad",
+        "slug": "tomato-salad",
+        "description": "Heirloom tomatoes, basil, olive oil. Sample starter \u2014 safe to edit or delete.",
+        "price": 12,
+        "featured": true,
+        "section": "s4000004-0004-4004-8004-000000000001",
+        "sort": 1
+      },
+      {
+        "id": "i5000005-0005-4005-8005-000000000002",
+        "status": "published",
+        "title": "Sample: Grilled fish",
+        "slug": "grilled-fish",
+        "description": "Catch of the day with lemon and herbs. Checks allergen + single price.",
+        "price": 28,
+        "featured": false,
+        "section": "s4000004-0004-4004-8004-000000000002",
+        "sort": 1
+      },
+      {
+        "id": "i5000005-0005-4005-8005-000000000003",
+        "status": "published",
+        "title": "Sample: Chocolate tart",
+        "slug": "chocolate-tart",
+        "description": "Dark chocolate, cr\u00e8me fra\u00eeche. Sample dessert with milk allergen.",
+        "price": 11,
+        "featured": false,
+        "section": "s4000004-0004-4004-8004-000000000003",
+        "sort": 1
+      },
+      {
+        "id": "i5000005-0005-4005-8005-000000000004",
+        "status": "published",
+        "title": "Sample: Lunch bowl",
+        "slug": "lunch-bowl",
+        "description": "Grains, greens, and roasted vegetables. Sample lunch plate.",
+        "price": 16,
+        "featured": true,
+        "section": "s4000004-0004-4004-8004-000000000004",
+        "sort": 1
+      },
+      {
+        "id": "i5000005-0005-4005-8005-000000000005",
+        "status": "published",
+        "title": "Sample: House red",
+        "slug": "house-red",
+        "description": "Sample wine with glass and bottle variants.",
+        "featured": false,
+        "section": "s4000004-0004-4004-8004-000000000005",
+        "sort": 1
+      },
+      {
+        "id": "i5000005-0005-4005-8005-000000000006",
+        "status": "published",
+        "title": "Sample: House white",
+        "slug": "house-white",
+        "description": "Crisp white \u2014 sulphites tagged for badge checks.",
+        "featured": false,
+        "section": "s4000004-0004-4004-8004-000000000006",
+        "sort": 1
+      },
+      {
+        "id": "i5000005-0005-4005-8005-000000000007",
+        "status": "published",
+        "title": "Sample: Market special",
+        "slug": "market-special",
+        "description": "Changes daily \u2014 uses a price label instead of a fixed amount.",
+        "price_label": "Market",
+        "featured": true,
+        "section": "s4000004-0004-4004-8004-000000000002",
+        "sort": 2
+      }
+    ],
+    "menu_item_variants": [
+      {
+        "id": "v6000006-0006-4006-8006-000000000001",
+        "item": "i5000005-0005-4005-8005-000000000005",
+        "label": "Glass",
+        "price": 8,
+        "sort": 1
+      },
+      {
+        "id": "v6000006-0006-4006-8006-000000000002",
+        "item": "i5000005-0005-4005-8005-000000000005",
+        "label": "Bottle",
+        "price": 32,
+        "sort": 2
+      },
+      {
+        "id": "v6000006-0006-4006-8006-000000000003",
+        "item": "i5000005-0005-4005-8005-000000000006",
+        "label": "Glass",
+        "price": 7,
+        "sort": 1
+      },
+      {
+        "id": "v6000006-0006-4006-8006-000000000004",
+        "item": "i5000005-0005-4005-8005-000000000006",
+        "label": "Bottle",
+        "price": 28,
+        "sort": 2
+      }
+    ],
+    "menu_items_allergens": [
+      {
+        "menu_items_id": "i5000005-0005-4005-8005-000000000002",
+        "allergens_id": "a1000001-0001-4001-8001-000000000004"
+      },
+      {
+        "menu_items_id": "i5000005-0005-4005-8005-000000000003",
+        "allergens_id": "a1000001-0001-4001-8001-000000000007"
+      },
+      {
+        "menu_items_id": "i5000005-0005-4005-8005-000000000003",
+        "allergens_id": "a1000001-0001-4001-8001-000000000001"
+      },
+      {
+        "menu_items_id": "i5000005-0005-4005-8005-000000000006",
+        "allergens_id": "a1000001-0001-4001-8001-000000000012"
+      }
+    ],
+    "menu_items_dietary": [
+      {
+        "menu_items_id": "i5000005-0005-4005-8005-000000000001",
+        "dietary_id": "d2000002-0002-4002-8002-000000000001"
+      },
+      {
+        "menu_items_id": "i5000005-0005-4005-8005-000000000001",
+        "dietary_id": "d2000002-0002-4002-8002-000000000002"
+      },
+      {
+        "menu_items_id": "i5000005-0005-4005-8005-000000000004",
+        "dietary_id": "d2000002-0002-4002-8002-000000000002"
+      },
+      {
+        "menu_items_id": "i5000005-0005-4005-8005-000000000007",
+        "dietary_id": "d2000002-0002-4002-8002-000000000005"
+      }
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "type": "dkit:block",
+  "id": "menu-section",
+  "title": "Menu section",
+  "description": "Single menu section with its items — embeddable fragment",
+  "version": "0.1.0",
+  "frameworks": ["next"],
+  "uiKits": ["shadcn", "minimal"],
+  "shadcnComponents": ["badge"],
+  "slot": "fragment",
+  "registryDependencies": ["menu"],
+  "dependencies": ["@directus/sdk"],
+  "layers": ["ui"]
+}

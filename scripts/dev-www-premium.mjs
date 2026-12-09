@@ -134,7 +134,13 @@ const webhookPath = "localhost:3000/api/registry/v1/webhook";
 log(`starting stripe listen → ${webhookPath}`);
 const stripe = spawn(
   "stripe",
-  ["listen", "--forward-to", webhookPath],
+  [
+    "listen",
+    "--events",
+    "checkout.session.completed",
+    "--forward-to",
+    webhookPath,
+  ],
   {
     cwd: root,
     env: process.env,

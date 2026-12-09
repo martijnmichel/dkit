@@ -650,6 +650,269 @@ export function getFaqItemById(id: string) {
 `;
 }
 
+export function buildMenuMockSource(): string {
+  const seed = loadModuleSeed("menu");
+  const json = JSON.stringify(seed ?? { items: {} });
+
+  return `const SEED = ${json} as const;
+
+function sortRows<T extends { sort?: number | null; title?: string }>(rows: T[]) {
+  return [...rows].sort(
+    (a, b) => (a.sort ?? 0) - (b.sort ?? 0) || String(a.title ?? "").localeCompare(String(b.title ?? "")),
+  );
+}
+
+function allergens() {
+  return [...(SEED.items?.allergens ?? [])] as any[];
+}
+function dietary() {
+  return [...(SEED.items?.dietary ?? [])] as any[];
+}
+function menus() {
+  return [...(SEED.items?.menus ?? [])] as any[];
+}
+function sections() {
+  return [...(SEED.items?.menu_sections ?? [])] as any[];
+}
+function items() {
+  return [...(SEED.items?.menu_items ?? [])] as any[];
+}
+function variants() {
+  return [...(SEED.items?.menu_item_variants ?? [])] as any[];
+}
+function itemAllergens() {
+  return [...(SEED.items?.menu_items_allergens ?? [])] as any[];
+}
+function itemDietary() {
+  return [...(SEED.items?.menu_items_dietary ?? [])] as any[];
+}
+
+function enrichItem(row: any) {
+  const allergenIds = itemAllergens()
+    .filter((j) => j.menu_items_id === row.id)
+    .map((j) => j.allergens_id);
+  const dietaryIds = itemDietary()
+    .filter((j) => j.menu_items_id === row.id)
+    .map((j) => j.dietary_id);
+  const section = sections().find((s) => s.id === row.section);
+  const menu = section
+    ? menus().find((m) => m.id === section.menu)
+    : null;
+  return {
+    ...row,
+    section: section
+      ? {
+          id: section.id,
+          title: section.title,
+          slug: section.slug,
+          menu: menu
+            ? {
+                id: menu.id,
+                title: menu.title,
+                slug: menu.slug,
+                currency: menu.currency,
+              }
+            : section.menu,
+        }
+      : row.section,
+    allergens: allergens().filter((a) => allergenIds.includes(a.id)),
+    dietary: dietary().filter((d) => dietaryIds.includes(d.id)),
+    variants: sortRows(variants().filter((v) => v.item === row.id).map((v) => ({
+      id: v.id,
+      label: v.label,
+      price: v.price,
+      price_label: v.price_label,
+      sort: v.sort,
+    }))),
+  };
+}
+
+function statusOk(row: any, status?: string | null) {
+  if (status === null) return true;
+  return row.status === (status ?? "published");
+}
+
+export function formatMenuMoney(amount: number, currency: string, locale?: string) {
+  const code = String(currency || "").trim().toUpperCase();
+  try {
+    return new Intl.NumberFormat(locale, { style: "currency", currency: code }).format(amount);
+  } catch {
+    return \`\${amount} \${code}\`;
+  }
+}
+
+export function menuCurrencyFromItem(item: any): string | null {
+  const menu = item?.section?.menu;
+  if (menu && typeof menu === "object") return menu.currency?.trim?.() || null;
+  return null;
+}
+
+export function formatMenuItemPrice(item: any, options: { currency?: string | null; locale?: string } = {}) {
+  const currency = options.currency?.trim?.() || menuCurrencyFromItem(item) || null;
+  const formatAmount = (n: number) =>
+    currency ? formatMenuMoney(n, currency, options.locale) : String(n);
+  const vars = item.variants ?? [];
+  if (vars.length > 0) {
+    return vars
+      .map((v: any) => {
+        if (v.price_label?.trim?.()) return \`\${v.label} \${v.price_label.trim()}\`;
+        if (v.price != null) return \`\${v.label} \${formatAmount(v.price)}\`;
+        return v.label;
+      })
+      .join(" · ");
+  }
+  if (item.price_label?.trim?.()) return item.price_label.trim();
+  if (item.price != null) return formatAmount(item.price);
+  return null;
+}
+
+export function menuItemImageUrl(_item: any): string | null {
+  return null;
+}
+
+export function getMenus(options: { status?: string | null; limit?: number } = {}) {
+  let list = menus().filter((r) => statusOk(r, options.status));
+  list = sortRows(list);
+  if (options.limit != null) list = list.slice(0, options.limit);
+  return list;
+}
+
+export function getMenuBySlug(slug: string, options: { status?: string | null } = {}) {
+  return getMenus(options).find((m) => m.slug === slug) ?? null;
+}
+
+export function getMenuById(id: string) {
+  return menus().find((m) => m.id === id) ?? null;
+}
+
+export function getMenuTree(slugOrId: string, options: { status?: string | null } = {}) {
+  const menu =
+    getMenuBySlug(slugOrId, options) ??
+    (statusOk(getMenuById(slugOrId) ?? {}, options.status)
+      ? getMenuById(slugOrId)
+      : null);
+  if (!menu) return null;
+  const secs = sortRows(
+    sections().filter((s) => s.menu === menu.id && statusOk(s, options.status)),
+  ).map((section) => ({
+    ...section,
+    items: sortRows(
+      items()
+        .filter((i) => i.section === section.id && statusOk(i, options.status))
+        .map(enrichItem),
+    ),
+  }));
+  return { ...menu, sections: secs };
+}
+
+export function getMenuSections(options: {
+  status?: string | null;
+  limit?: number;
+  menu?: string;
+} = {}) {
+  let list = sections().filter((s) => statusOk(s, options.status));
+  if (options.menu) {
+    const menu = getMenuBySlug(options.menu, { status: null });
+    list = list.filter((s) => s.menu === menu?.id);
+  }
+  list = sortRows(list);
+  if (options.limit != null) list = list.slice(0, options.limit);
+  return list;
+}
+
+export function getMenuSectionBySlug(
+  slug: string,
+  options: { status?: string | null; menu?: string } = {},
+) {
+  return (
+    getMenuSections(options).find((s) => s.slug === slug) ?? null
+  );
+}
+
+export function getMenuSectionById(id: string) {
+  return sections().find((s) => s.id === id) ?? null;
+}
+
+export function getMenuItems(options: {
+  status?: string | null;
+  limit?: number;
+  menu?: string;
+  section?: string;
+  featured?: boolean;
+  allergen?: string;
+  dietary?: string;
+} = {}) {
+  let list = items().filter((i) => statusOk(i, options.status)).map(enrichItem);
+  if (options.menu) {
+    const menu = getMenuBySlug(options.menu, { status: null });
+    const sectionIds = new Set(
+      sections().filter((s) => s.menu === menu?.id).map((s) => s.id),
+    );
+    list = list.filter((i) => sectionIds.has(i.section));
+  }
+  if (options.section) {
+    const section = getMenuSectionBySlug(options.section, {
+      status: null,
+      menu: options.menu,
+    });
+    list = list.filter((i) => i.section === section?.id);
+  }
+  if (options.featured === true) list = list.filter((i) => i.featured === true);
+  if (options.featured === false) list = list.filter((i) => !i.featured);
+  if (options.allergen) {
+    list = list.filter((i) =>
+      (i.allergens ?? []).some((a: any) => a.slug === options.allergen),
+    );
+  }
+  if (options.dietary) {
+    list = list.filter((i) =>
+      (i.dietary ?? []).some((d: any) => d.slug === options.dietary),
+    );
+  }
+  list = sortRows(list);
+  if (options.limit != null) list = list.slice(0, options.limit);
+  return list;
+}
+
+export function getMenuItemBySlug(slug: string, options: { status?: string | null } = {}) {
+  return getMenuItems(options).find((i) => i.slug === slug) ?? null;
+}
+
+export function getMenuItemById(id: string) {
+  const row = items().find((i) => i.id === id);
+  return row ? enrichItem(row) : null;
+}
+
+export function getMenuAllergens(options: { limit?: number } = {}) {
+  let list = sortRows(allergens());
+  if (options.limit != null) list = list.slice(0, options.limit);
+  return list;
+}
+
+export function getMenuAllergenBySlug(slug: string) {
+  return allergens().find((a) => a.slug === slug) ?? null;
+}
+
+export function getMenuAllergenById(id: string) {
+  return allergens().find((a) => a.id === id) ?? null;
+}
+
+export function getMenuDietary(options: { limit?: number } = {}) {
+  let list = sortRows(dietary());
+  if (options.limit != null) list = list.slice(0, options.limit);
+  return list;
+}
+
+export function getMenuDietaryBySlug(slug: string) {
+  return dietary().find((d) => d.slug === slug) ?? null;
+}
+
+export function getMenuDietaryById(id: string) {
+  return dietary().find((d) => d.id === id) ?? null;
+}
+`;
+}
+
 function loadPageBuilderCompanionSeed(peer: string): SeedBundle | null {
   const dir = itemSourceRoot("modules", "page-builder");
   if (!dir) return null;
@@ -973,6 +1236,14 @@ export function buildConfigMockSource(): string {
   team_members: "team_members",
   booking_requests: "booking_requests",
   faq_items: "faq_items",
+  menus: "menus",
+  menu_sections: "menu_sections",
+  menu_items: "menu_items",
+  menu_item_variants: "menu_item_variants",
+  allergens: "allergens",
+  dietary: "dietary",
+  menu_items_allergens: "menu_items_allergens",
+  menu_items_dietary: "menu_items_dietary",
   block_hero: "block_hero",
   block_richtext: "block_richtext",
   block_cta: "block_cta",
@@ -991,6 +1262,7 @@ export function moduleBasePath(moduleId: string, fallback = "/") {
   if (moduleId === "team") return "/team";
   if (moduleId === "booking-form") return "/booking";
   if (moduleId === "faq") return "/faq";
+  if (moduleId === "menu") return "/menu";
   if (moduleId === "testimonials") return "/testimonials";
   return fallback;
 }

@@ -1,0 +1,1850 @@
+{
+  "format": "dkit.rest",
+  "collections": [
+    {
+      "collection": "menu",
+      "schema": null,
+      "meta": {
+        "icon": "restaurant_menu",
+        "color": "#0F766E",
+        "collapse": "open",
+        "translations": [
+          {
+            "language": "en-US",
+            "translation": "Menu",
+            "singular": "Menu",
+            "plural": "Menu"
+          }
+        ],
+        "note": "Restaurant menus — dayparts, sections, dishes, allergens, and dietary labels"
+      }
+    },
+    {
+      "collection": "menus",
+      "schema": {},
+      "meta": {
+        "icon": "menu_book",
+        "color": "#0F766E",
+        "group": "menu",
+        "display_template": "{{translations.title}}",
+        "archive_field": "status",
+        "archive_value": "archived",
+        "unarchive_value": "draft",
+        "archive_app_filter": true,
+        "sort_field": "sort",
+        "sort": 1,
+        "translations": [
+          {
+            "language": "en-US",
+            "translation": "Menus",
+            "singular": "Menu",
+            "plural": "Menus"
+          }
+        ],
+        "note": "Top-level menus such as Lunch, Dinner, or Wine"
+      },
+      "fields": [
+        {
+          "field": "id",
+          "type": "uuid",
+          "meta": {
+            "hidden": true,
+            "readonly": true,
+            "interface": "input",
+            "special": ["uuid"],
+            "sort": 1,
+            "width": "full",
+            "translations": [{ "language": "en-US", "translation": "ID" }]
+          },
+          "schema": {
+            "is_primary_key": true,
+            "length": 36,
+            "has_auto_increment": false
+          }
+        },
+        {
+          "field": "status",
+          "type": "string",
+          "meta": {
+            "interface": "select-dropdown",
+            "display": "labels",
+            "width": "half",
+            "sort": 2,
+            "options": {
+              "choices": [
+                { "text": "Published", "value": "published" },
+                { "text": "Draft", "value": "draft" },
+                { "text": "Archived", "value": "archived" }
+              ]
+            },
+            "display_options": {
+              "choices": [
+                {
+                  "text": "Published",
+                  "value": "published",
+                  "foreground": "#FFFFFF",
+                  "background": "#0F766E"
+                },
+                {
+                  "text": "Draft",
+                  "value": "draft",
+                  "foreground": "#44403C",
+                  "background": "#E7E5E4"
+                },
+                {
+                  "text": "Archived",
+                  "value": "archived",
+                  "foreground": "#FFFFFF",
+                  "background": "#A8A29E"
+                }
+              ]
+            },
+            "translations": [{ "language": "en-US", "translation": "Status" }],
+            "note": "Only published items appear on the public site",
+            "validation": {
+              "_and": [
+                { "status": { "_in": ["published", "draft", "archived"] } }
+              ]
+            },
+            "validation_message": "Choose Published, Draft, or Archived."
+          },
+          "schema": { "default_value": "draft", "is_nullable": false }
+        },
+        {
+          "field": "sort",
+          "type": "integer",
+          "meta": {
+            "hidden": true,
+            "interface": "input",
+            "width": "half",
+            "sort": 3,
+            "translations": [{ "language": "en-US", "translation": "Sort" }]
+          },
+          "schema": {}
+        },
+        {
+          "field": "currency",
+          "type": "string",
+          "meta": {
+            "interface": "select-dropdown",
+            "required": true,
+            "width": "half",
+            "sort": 4,
+            "options": {
+              "choices": [
+                { "text": "EUR — Euro", "value": "EUR" },
+                { "text": "USD — US Dollar", "value": "USD" },
+                { "text": "GBP — British Pound", "value": "GBP" },
+                { "text": "CHF — Swiss Franc", "value": "CHF" },
+                { "text": "CAD — Canadian Dollar", "value": "CAD" },
+                { "text": "AUD — Australian Dollar", "value": "AUD" },
+                { "text": "SEK — Swedish Krona", "value": "SEK" },
+                { "text": "NOK — Norwegian Krone", "value": "NOK" },
+                { "text": "DKK — Danish Krone", "value": "DKK" },
+                { "text": "PLN — Polish Złoty", "value": "PLN" },
+                { "text": "JPY — Japanese Yen", "value": "JPY" },
+                { "text": "CNY — Chinese Yuan", "value": "CNY" }
+              ]
+            },
+            "translations": [{ "language": "en-US", "translation": "Currency" }],
+            "note": "ISO 4217 code used when formatting dish prices on the site",
+            "validation": {
+              "_and": [
+                {
+                  "currency": {
+                    "_in": [
+                      "EUR",
+                      "USD",
+                      "GBP",
+                      "CHF",
+                      "CAD",
+                      "AUD",
+                      "SEK",
+                      "NOK",
+                      "DKK",
+                      "PLN",
+                      "JPY",
+                      "CNY"
+                    ]
+                  }
+                }
+              ]
+            },
+            "validation_message": "Choose a supported currency code."
+          },
+          "schema": {
+            "default_value": "EUR",
+            "is_nullable": false,
+            "max_length": 3
+          }
+        },
+        {
+          "field": "sections",
+          "type": "alias",
+          "meta": {
+            "interface": "list-o2m",
+            "special": ["o2m"],
+            "width": "full",
+            "sort": 5,
+            "options": {
+              "template": "{{translations.title}}",
+              "enableCreate": true,
+              "enableSelect": false
+            },
+            "translations": [{ "language": "en-US", "translation": "Sections" }],
+            "note": "Courses or groupings within this menu"
+          }
+        },
+        {
+          "field": "translations",
+          "type": "alias",
+          "meta": {
+            "interface": "translations",
+            "special": ["translations"],
+            "width": "full",
+            "sort": 6,
+            "translations": [{ "language": "en-US", "translation": "Translations" }]
+          },
+          "schema": null
+        }
+      ]
+    },
+    {
+      "collection": "menus_translations",
+      "schema": {},
+      "meta": {
+        "hidden": true,
+        "icon": "translate",
+        "color": "#0F766E",
+        "group": "menu",
+        "translations": [
+          {
+            "language": "en-US",
+            "translation": "Menu translations",
+            "singular": "Menu translation",
+            "plural": "Menu translations"
+          }
+        ]
+      },
+      "fields": [
+        {
+          "field": "id",
+          "type": "integer",
+          "meta": {
+            "hidden": true,
+            "interface": "input",
+            "sort": 1,
+            "width": "full",
+            "translations": [{ "language": "en-US", "translation": "ID" }]
+          },
+          "schema": { "is_primary_key": true, "has_auto_increment": true }
+        },
+        {
+          "field": "menus_id",
+          "type": "uuid",
+          "meta": {
+            "hidden": true,
+            "sort": 2,
+            "width": "half",
+            "translations": [{ "language": "en-US", "translation": "Menu" }]
+          },
+          "schema": {}
+        },
+        {
+          "field": "languages_code",
+          "type": "string",
+          "meta": {
+            "hidden": true,
+            "sort": 3,
+            "width": "half",
+            "translations": [{ "language": "en-US", "translation": "Language" }]
+          },
+          "schema": {}
+        },
+        {
+          "field": "title",
+          "type": "string",
+          "meta": {
+            "interface": "input",
+            "required": true,
+            "width": "full",
+            "sort": 4,
+            "options": { "trim": true },
+            "translations": [{ "language": "en-US", "translation": "Title" }],
+            "validation": {
+              "_and": [{ "title": { "_regex": "^.{1,200}$" } }]
+            },
+            "validation_message": "Title is required (max 200 characters)."
+          },
+          "schema": { "is_nullable": false, "max_length": 200 }
+        },
+        {
+          "field": "slug",
+          "type": "string",
+          "meta": {
+            "interface": "input",
+            "required": true,
+            "width": "half",
+            "sort": 5,
+            "options": { "trim": true, "slug": true },
+            "translations": [{ "language": "en-US", "translation": "Slug" }],
+            "note": "URL-friendly identifier (unique per locale)",
+            "validation": {
+              "_and": [
+                { "slug": { "_regex": "^[a-z0-9]+(?:-[a-z0-9]+)*$" } }
+              ]
+            },
+            "validation_message": "Use lowercase letters, numbers, and hyphens only."
+          },
+          "schema": { "is_nullable": false, "is_unique": true, "max_length": 200 }
+        },
+        {
+          "field": "summary",
+          "type": "text",
+          "meta": {
+            "interface": "input-multiline",
+            "width": "full",
+            "sort": 6,
+            "translations": [{ "language": "en-US", "translation": "Summary" }],
+            "note": "Short intro shown above the menu",
+            "validation": {
+              "_and": [
+                {
+                  "_or": [
+                    { "summary": { "_null": true } },
+                    { "summary": { "_empty": true } },
+                    { "summary": { "_regex": "^[\\s\\S]{1,500}$" } }
+                  ]
+                }
+              ]
+            },
+            "validation_message": "Summary must be at most 500 characters."
+          },
+          "schema": {}
+        }
+      ]
+    },
+    {
+      "collection": "menu_sections",
+      "schema": {},
+      "meta": {
+        "icon": "view_agenda",
+        "color": "#0F766E",
+        "group": "menu",
+        "display_template": "{{translations.title}}",
+        "archive_field": "status",
+        "archive_value": "archived",
+        "unarchive_value": "draft",
+        "archive_app_filter": true,
+        "sort_field": "sort",
+        "sort": 2,
+        "translations": [
+          {
+            "language": "en-US",
+            "translation": "Menu sections",
+            "singular": "Menu section",
+            "plural": "Menu sections"
+          }
+        ],
+        "note": "Sections such as Starters, Mains, or Desserts"
+      },
+      "fields": [
+        {
+          "field": "id",
+          "type": "uuid",
+          "meta": {
+            "hidden": true,
+            "readonly": true,
+            "interface": "input",
+            "special": ["uuid"],
+            "sort": 1,
+            "width": "full",
+            "translations": [{ "language": "en-US", "translation": "ID" }]
+          },
+          "schema": {
+            "is_primary_key": true,
+            "length": 36,
+            "has_auto_increment": false
+          }
+        },
+        {
+          "field": "status",
+          "type": "string",
+          "meta": {
+            "interface": "select-dropdown",
+            "display": "labels",
+            "width": "half",
+            "sort": 2,
+            "options": {
+              "choices": [
+                { "text": "Published", "value": "published" },
+                { "text": "Draft", "value": "draft" },
+                { "text": "Archived", "value": "archived" }
+              ]
+            },
+            "display_options": {
+              "choices": [
+                {
+                  "text": "Published",
+                  "value": "published",
+                  "foreground": "#FFFFFF",
+                  "background": "#0F766E"
+                },
+                {
+                  "text": "Draft",
+                  "value": "draft",
+                  "foreground": "#44403C",
+                  "background": "#E7E5E4"
+                },
+                {
+                  "text": "Archived",
+                  "value": "archived",
+                  "foreground": "#FFFFFF",
+                  "background": "#A8A29E"
+                }
+              ]
+            },
+            "translations": [{ "language": "en-US", "translation": "Status" }],
+            "note": "Only published items appear on the public site",
+            "validation": {
+              "_and": [
+                { "status": { "_in": ["published", "draft", "archived"] } }
+              ]
+            },
+            "validation_message": "Choose Published, Draft, or Archived."
+          },
+          "schema": { "default_value": "draft", "is_nullable": false }
+        },
+        {
+          "field": "sort",
+          "type": "integer",
+          "meta": {
+            "hidden": true,
+            "interface": "input",
+            "width": "half",
+            "sort": 3,
+            "translations": [{ "language": "en-US", "translation": "Sort" }]
+          },
+          "schema": {}
+        },
+        {
+          "field": "menu",
+          "type": "uuid",
+          "meta": {
+            "interface": "select-dropdown-m2o",
+            "special": ["m2o"],
+            "display": "related-values",
+            "display_options": { "template": "{{translations.title}}" },
+            "required": true,
+            "width": "half",
+            "sort": 4,
+            "translations": [{ "language": "en-US", "translation": "Menu" }],
+            "note": "Parent menu this section belongs to"
+          },
+          "schema": { "is_nullable": false }
+        },
+        {
+          "field": "items",
+          "type": "alias",
+          "meta": {
+            "interface": "list-o2m",
+            "special": ["o2m"],
+            "width": "full",
+            "sort": 5,
+            "options": {
+              "template": "{{translations.title}}",
+              "enableCreate": true,
+              "enableSelect": false
+            },
+            "translations": [{ "language": "en-US", "translation": "Items" }],
+            "note": "Dishes or drinks in this section"
+          }
+        },
+        {
+          "field": "translations",
+          "type": "alias",
+          "meta": {
+            "interface": "translations",
+            "special": ["translations"],
+            "width": "full",
+            "sort": 6,
+            "translations": [{ "language": "en-US", "translation": "Translations" }]
+          },
+          "schema": null
+        }
+      ]
+    },
+    {
+      "collection": "menu_sections_translations",
+      "schema": {},
+      "meta": {
+        "hidden": true,
+        "icon": "translate",
+        "color": "#0F766E",
+        "group": "menu",
+        "translations": [
+          {
+            "language": "en-US",
+            "translation": "Menu section translations",
+            "singular": "Menu section translation",
+            "plural": "Menu section translations"
+          }
+        ]
+      },
+      "fields": [
+        {
+          "field": "id",
+          "type": "integer",
+          "meta": {
+            "hidden": true,
+            "interface": "input",
+            "sort": 1,
+            "width": "full",
+            "translations": [{ "language": "en-US", "translation": "ID" }]
+          },
+          "schema": { "is_primary_key": true, "has_auto_increment": true }
+        },
+        {
+          "field": "menu_sections_id",
+          "type": "uuid",
+          "meta": {
+            "hidden": true,
+            "sort": 2,
+            "width": "half",
+            "translations": [{ "language": "en-US", "translation": "Menu section" }]
+          },
+          "schema": {}
+        },
+        {
+          "field": "languages_code",
+          "type": "string",
+          "meta": {
+            "hidden": true,
+            "sort": 3,
+            "width": "half",
+            "translations": [{ "language": "en-US", "translation": "Language" }]
+          },
+          "schema": {}
+        },
+        {
+          "field": "title",
+          "type": "string",
+          "meta": {
+            "interface": "input",
+            "required": true,
+            "width": "full",
+            "sort": 4,
+            "options": { "trim": true },
+            "translations": [{ "language": "en-US", "translation": "Title" }],
+            "validation": {
+              "_and": [{ "title": { "_regex": "^.{1,200}$" } }]
+            },
+            "validation_message": "Title is required (max 200 characters)."
+          },
+          "schema": { "is_nullable": false, "max_length": 200 }
+        },
+        {
+          "field": "slug",
+          "type": "string",
+          "meta": {
+            "interface": "input",
+            "required": true,
+            "width": "half",
+            "sort": 5,
+            "options": { "trim": true, "slug": true },
+            "translations": [{ "language": "en-US", "translation": "Slug" }],
+            "note": "URL-friendly identifier (unique per locale)",
+            "validation": {
+              "_and": [
+                { "slug": { "_regex": "^[a-z0-9]+(?:-[a-z0-9]+)*$" } }
+              ]
+            },
+            "validation_message": "Use lowercase letters, numbers, and hyphens only."
+          },
+          "schema": { "is_nullable": false, "is_unique": true, "max_length": 200 }
+        },
+        {
+          "field": "description",
+          "type": "text",
+          "meta": {
+            "interface": "input-multiline",
+            "width": "full",
+            "sort": 6,
+            "translations": [{ "language": "en-US", "translation": "Description" }],
+            "note": "Optional section intro",
+            "validation": {
+              "_and": [
+                {
+                  "_or": [
+                    { "description": { "_null": true } },
+                    { "description": { "_empty": true } },
+                    { "description": { "_regex": "^[\\s\\S]{1,1000}$" } }
+                  ]
+                }
+              ]
+            },
+            "validation_message": "Description must be at most 1000 characters."
+          },
+          "schema": {}
+        }
+      ]
+    },
+    {
+      "collection": "menu_items",
+      "schema": {},
+      "meta": {
+        "icon": "lunch_dining",
+        "color": "#0F766E",
+        "group": "menu",
+        "display_template": "{{translations.title}}",
+        "archive_field": "status",
+        "archive_value": "archived",
+        "unarchive_value": "draft",
+        "archive_app_filter": true,
+        "sort_field": "sort",
+        "sort": 3,
+        "translations": [
+          {
+            "language": "en-US",
+            "translation": "Menu items",
+            "singular": "Menu item",
+            "plural": "Menu items"
+          }
+        ],
+        "note": "Dishes and drinks shown on the public menu"
+      },
+      "fields": [
+        {
+          "field": "id",
+          "type": "uuid",
+          "meta": {
+            "hidden": true,
+            "readonly": true,
+            "interface": "input",
+            "special": ["uuid"],
+            "sort": 1,
+            "width": "full",
+            "translations": [{ "language": "en-US", "translation": "ID" }]
+          },
+          "schema": {
+            "is_primary_key": true,
+            "length": 36,
+            "has_auto_increment": false
+          }
+        },
+        {
+          "field": "status",
+          "type": "string",
+          "meta": {
+            "interface": "select-dropdown",
+            "display": "labels",
+            "width": "half",
+            "sort": 2,
+            "options": {
+              "choices": [
+                { "text": "Published", "value": "published" },
+                { "text": "Draft", "value": "draft" },
+                { "text": "Archived", "value": "archived" }
+              ]
+            },
+            "display_options": {
+              "choices": [
+                {
+                  "text": "Published",
+                  "value": "published",
+                  "foreground": "#FFFFFF",
+                  "background": "#0F766E"
+                },
+                {
+                  "text": "Draft",
+                  "value": "draft",
+                  "foreground": "#44403C",
+                  "background": "#E7E5E4"
+                },
+                {
+                  "text": "Archived",
+                  "value": "archived",
+                  "foreground": "#FFFFFF",
+                  "background": "#A8A29E"
+                }
+              ]
+            },
+            "translations": [{ "language": "en-US", "translation": "Status" }],
+            "note": "Only published items appear on the public site",
+            "validation": {
+              "_and": [
+                { "status": { "_in": ["published", "draft", "archived"] } }
+              ]
+            },
+            "validation_message": "Choose Published, Draft, or Archived."
+          },
+          "schema": { "default_value": "draft", "is_nullable": false }
+        },
+        {
+          "field": "sort",
+          "type": "integer",
+          "meta": {
+            "hidden": true,
+            "interface": "input",
+            "width": "half",
+            "sort": 3,
+            "translations": [{ "language": "en-US", "translation": "Sort" }]
+          },
+          "schema": {}
+        },
+        {
+          "field": "section",
+          "type": "uuid",
+          "meta": {
+            "interface": "select-dropdown-m2o",
+            "special": ["m2o"],
+            "display": "related-values",
+            "display_options": { "template": "{{translations.title}}" },
+            "required": true,
+            "width": "half",
+            "sort": 4,
+            "translations": [{ "language": "en-US", "translation": "Section" }]
+          },
+          "schema": { "is_nullable": false }
+        },
+        {
+          "field": "featured",
+          "type": "boolean",
+          "meta": {
+            "interface": "boolean",
+            "width": "half",
+            "sort": 5,
+            "translations": [{ "language": "en-US", "translation": "Featured" }],
+            "note": "Highlight on featured menu blocks"
+          },
+          "schema": { "default_value": false }
+        },
+        {
+          "field": "price",
+          "type": "float",
+          "meta": {
+            "interface": "input",
+            "width": "half",
+            "sort": 6,
+            "translations": [{ "language": "en-US", "translation": "Price" }],
+            "note": "Base price when there are no variants. Leave empty if using variants or a price label only."
+          },
+          "schema": {}
+        },
+        {
+          "field": "image",
+          "type": "uuid",
+          "meta": {
+            "interface": "file-image",
+            "special": ["file"],
+            "display": "image",
+            "width": "half",
+            "sort": 7,
+            "translations": [{ "language": "en-US", "translation": "Image" }],
+            "note": "Optional dish photo"
+          },
+          "schema": {}
+        },
+        {
+          "field": "allergens",
+          "type": "alias",
+          "meta": {
+            "interface": "list-m2m",
+            "special": ["m2m"],
+            "width": "full",
+            "sort": 8,
+            "options": {
+              "enableCreate": true,
+              "enableSelect": true,
+              "template": "{{allergens_id.translations.title}}"
+            },
+            "translations": [{ "language": "en-US", "translation": "Allergens" }],
+            "note": "Allergens present in this dish"
+          },
+          "schema": null
+        },
+        {
+          "field": "dietary",
+          "type": "alias",
+          "meta": {
+            "interface": "list-m2m",
+            "special": ["m2m"],
+            "width": "full",
+            "sort": 9,
+            "options": {
+              "enableCreate": true,
+              "enableSelect": true,
+              "template": "{{dietary_id.translations.title}}"
+            },
+            "translations": [{ "language": "en-US", "translation": "Dietary" }],
+            "note": "Dietary labels such as vegetarian or spicy"
+          },
+          "schema": null
+        },
+        {
+          "field": "variants",
+          "type": "alias",
+          "meta": {
+            "interface": "list-o2m",
+            "special": ["o2m"],
+            "width": "full",
+            "sort": 10,
+            "options": {
+              "template": "{{translations.label}}",
+              "enableCreate": true,
+              "enableSelect": false
+            },
+            "translations": [{ "language": "en-US", "translation": "Variants" }],
+            "note": "Size or pour prices (Glass / Bottle, Small / Large). Prefer these over a single price when there are two or more."
+          }
+        },
+        {
+          "field": "translations",
+          "type": "alias",
+          "meta": {
+            "interface": "translations",
+            "special": ["translations"],
+            "width": "full",
+            "sort": 11,
+            "translations": [{ "language": "en-US", "translation": "Translations" }]
+          },
+          "schema": null
+        }
+      ]
+    },
+    {
+      "collection": "menu_items_translations",
+      "schema": {},
+      "meta": {
+        "hidden": true,
+        "icon": "translate",
+        "color": "#0F766E",
+        "group": "menu",
+        "translations": [
+          {
+            "language": "en-US",
+            "translation": "Menu item translations",
+            "singular": "Menu item translation",
+            "plural": "Menu item translations"
+          }
+        ]
+      },
+      "fields": [
+        {
+          "field": "id",
+          "type": "integer",
+          "meta": {
+            "hidden": true,
+            "interface": "input",
+            "sort": 1,
+            "width": "full",
+            "translations": [{ "language": "en-US", "translation": "ID" }]
+          },
+          "schema": { "is_primary_key": true, "has_auto_increment": true }
+        },
+        {
+          "field": "menu_items_id",
+          "type": "uuid",
+          "meta": {
+            "hidden": true,
+            "sort": 2,
+            "width": "half",
+            "translations": [{ "language": "en-US", "translation": "Menu item" }]
+          },
+          "schema": {}
+        },
+        {
+          "field": "languages_code",
+          "type": "string",
+          "meta": {
+            "hidden": true,
+            "sort": 3,
+            "width": "half",
+            "translations": [{ "language": "en-US", "translation": "Language" }]
+          },
+          "schema": {}
+        },
+        {
+          "field": "title",
+          "type": "string",
+          "meta": {
+            "interface": "input",
+            "required": true,
+            "width": "full",
+            "sort": 4,
+            "options": { "trim": true },
+            "translations": [{ "language": "en-US", "translation": "Title" }],
+            "validation": {
+              "_and": [{ "title": { "_regex": "^.{1,200}$" } }]
+            },
+            "validation_message": "Title is required (max 200 characters)."
+          },
+          "schema": { "is_nullable": false, "max_length": 200 }
+        },
+        {
+          "field": "slug",
+          "type": "string",
+          "meta": {
+            "interface": "input",
+            "required": true,
+            "width": "half",
+            "sort": 5,
+            "options": { "trim": true, "slug": true },
+            "translations": [{ "language": "en-US", "translation": "Slug" }],
+            "note": "URL-friendly identifier (unique per locale)",
+            "validation": {
+              "_and": [
+                { "slug": { "_regex": "^[a-z0-9]+(?:-[a-z0-9]+)*$" } }
+              ]
+            },
+            "validation_message": "Use lowercase letters, numbers, and hyphens only."
+          },
+          "schema": { "is_nullable": false, "is_unique": true, "max_length": 200 }
+        },
+        {
+          "field": "description",
+          "type": "text",
+          "meta": {
+            "interface": "input-multiline",
+            "width": "full",
+            "sort": 6,
+            "translations": [{ "language": "en-US", "translation": "Description" }],
+            "note": "Short dish description",
+            "validation": {
+              "_and": [
+                {
+                  "_or": [
+                    { "description": { "_null": true } },
+                    { "description": { "_empty": true } },
+                    { "description": { "_regex": "^[\\s\\S]{1,2000}$" } }
+                  ]
+                }
+              ]
+            },
+            "validation_message": "Description must be at most 2000 characters."
+          },
+          "schema": {}
+        },
+        {
+          "field": "price_label",
+          "type": "string",
+          "meta": {
+            "interface": "input",
+            "width": "half",
+            "sort": 7,
+            "options": { "trim": true },
+            "translations": [{ "language": "en-US", "translation": "Price label" }],
+            "note": "Use when there is no fixed number (e.g. Market or per person)",
+            "validation": {
+              "_and": [
+                {
+                  "_or": [
+                    { "price_label": { "_null": true } },
+                    { "price_label": { "_empty": true } },
+                    { "price_label": { "_regex": "^.{1,80}$" } }
+                  ]
+                }
+              ]
+            },
+            "validation_message": "Price label must be at most 80 characters."
+          },
+          "schema": { "max_length": 80 }
+        }
+      ]
+    },
+    {
+      "collection": "menu_item_variants",
+      "schema": {},
+      "meta": {
+        "hidden": true,
+        "icon": "straighten",
+        "color": "#0F766E",
+        "group": "menu",
+        "display_template": "{{translations.label}}",
+        "sort_field": "sort",
+        "sort": 4,
+        "translations": [
+          {
+            "language": "en-US",
+            "translation": "Menu item variants",
+            "singular": "Menu item variant",
+            "plural": "Menu item variants"
+          }
+        ],
+        "note": "Size or pour price rows for a menu item"
+      },
+      "fields": [
+        {
+          "field": "id",
+          "type": "uuid",
+          "meta": {
+            "hidden": true,
+            "readonly": true,
+            "interface": "input",
+            "special": ["uuid"],
+            "sort": 1,
+            "width": "full",
+            "translations": [{ "language": "en-US", "translation": "ID" }]
+          },
+          "schema": {
+            "is_primary_key": true,
+            "length": 36,
+            "has_auto_increment": false
+          }
+        },
+        {
+          "field": "sort",
+          "type": "integer",
+          "meta": {
+            "hidden": true,
+            "interface": "input",
+            "width": "half",
+            "sort": 2,
+            "translations": [{ "language": "en-US", "translation": "Sort" }]
+          },
+          "schema": {}
+        },
+        {
+          "field": "item",
+          "type": "uuid",
+          "meta": {
+            "interface": "select-dropdown-m2o",
+            "special": ["m2o"],
+            "display": "related-values",
+            "display_options": { "template": "{{translations.title}}" },
+            "required": true,
+            "width": "half",
+            "sort": 3,
+            "translations": [{ "language": "en-US", "translation": "Item" }]
+          },
+          "schema": { "is_nullable": false }
+        },
+        {
+          "field": "price",
+          "type": "float",
+          "meta": {
+            "interface": "input",
+            "width": "half",
+            "sort": 4,
+            "translations": [{ "language": "en-US", "translation": "Price" }],
+            "note": "Numeric price for this variant"
+          },
+          "schema": {}
+        },
+        {
+          "field": "translations",
+          "type": "alias",
+          "meta": {
+            "interface": "translations",
+            "special": ["translations"],
+            "width": "full",
+            "sort": 5,
+            "translations": [{ "language": "en-US", "translation": "Translations" }]
+          },
+          "schema": null
+        }
+      ]
+    },
+    {
+      "collection": "menu_item_variants_translations",
+      "schema": {},
+      "meta": {
+        "hidden": true,
+        "icon": "translate",
+        "color": "#0F766E",
+        "group": "menu",
+        "translations": [
+          {
+            "language": "en-US",
+            "translation": "Menu item variant translations",
+            "singular": "Menu item variant translation",
+            "plural": "Menu item variant translations"
+          }
+        ]
+      },
+      "fields": [
+        {
+          "field": "id",
+          "type": "integer",
+          "meta": {
+            "hidden": true,
+            "interface": "input",
+            "sort": 1,
+            "width": "full",
+            "translations": [{ "language": "en-US", "translation": "ID" }]
+          },
+          "schema": { "is_primary_key": true, "has_auto_increment": true }
+        },
+        {
+          "field": "menu_item_variants_id",
+          "type": "uuid",
+          "meta": {
+            "hidden": true,
+            "sort": 2,
+            "width": "half",
+            "translations": [{ "language": "en-US", "translation": "Variant" }]
+          },
+          "schema": {}
+        },
+        {
+          "field": "languages_code",
+          "type": "string",
+          "meta": {
+            "hidden": true,
+            "sort": 3,
+            "width": "half",
+            "translations": [{ "language": "en-US", "translation": "Language" }]
+          },
+          "schema": {}
+        },
+        {
+          "field": "label",
+          "type": "string",
+          "meta": {
+            "interface": "input",
+            "required": true,
+            "width": "half",
+            "sort": 4,
+            "options": { "trim": true },
+            "translations": [{ "language": "en-US", "translation": "Label" }],
+            "note": "e.g. Glass, Bottle, Small",
+            "validation": {
+              "_and": [{ "label": { "_regex": "^.{1,80}$" } }]
+            },
+            "validation_message": "Label is required (max 80 characters)."
+          },
+          "schema": { "is_nullable": false, "max_length": 80 }
+        },
+        {
+          "field": "price_label",
+          "type": "string",
+          "meta": {
+            "interface": "input",
+            "width": "half",
+            "sort": 5,
+            "options": { "trim": true },
+            "translations": [{ "language": "en-US", "translation": "Price label" }],
+            "note": "Optional text instead of or beside the numeric price",
+            "validation": {
+              "_and": [
+                {
+                  "_or": [
+                    { "price_label": { "_null": true } },
+                    { "price_label": { "_empty": true } },
+                    { "price_label": { "_regex": "^.{1,80}$" } }
+                  ]
+                }
+              ]
+            },
+            "validation_message": "Price label must be at most 80 characters."
+          },
+          "schema": { "max_length": 80 }
+        }
+      ]
+    },
+    {
+      "collection": "allergens",
+      "schema": {},
+      "meta": {
+        "icon": "warning_amber",
+        "color": "#0F766E",
+        "group": "menu",
+        "display_template": "{{translations.title}}",
+        "sort_field": "sort",
+        "sort": 5,
+        "translations": [
+          {
+            "language": "en-US",
+            "translation": "Allergens",
+            "singular": "Allergen",
+            "plural": "Allergens"
+          }
+        ],
+        "note": "Reusable allergen taxonomy for menu items"
+      },
+      "fields": [
+        {
+          "field": "id",
+          "type": "uuid",
+          "meta": {
+            "hidden": true,
+            "readonly": true,
+            "interface": "input",
+            "special": ["uuid"],
+            "sort": 1,
+            "width": "full",
+            "translations": [{ "language": "en-US", "translation": "ID" }]
+          },
+          "schema": {
+            "is_primary_key": true,
+            "length": 36,
+            "has_auto_increment": false
+          }
+        },
+        {
+          "field": "sort",
+          "type": "integer",
+          "meta": {
+            "hidden": true,
+            "interface": "input",
+            "width": "half",
+            "sort": 2,
+            "translations": [{ "language": "en-US", "translation": "Sort" }]
+          },
+          "schema": {}
+        },
+        {
+          "field": "slug",
+          "type": "string",
+          "meta": {
+            "interface": "input",
+            "required": true,
+            "width": "half",
+            "sort": 3,
+            "options": { "trim": true, "slug": true },
+            "translations": [{ "language": "en-US", "translation": "Slug" }],
+            "note": "URL-friendly identifier (unique)",
+            "validation": {
+              "_and": [
+                { "slug": { "_regex": "^[a-z0-9]+(?:-[a-z0-9]+)*$" } }
+              ]
+            },
+            "validation_message": "Use lowercase letters, numbers, and hyphens only."
+          },
+          "schema": { "is_nullable": false, "is_unique": true, "max_length": 120 }
+        },
+        {
+          "field": "code",
+          "type": "string",
+          "meta": {
+            "interface": "input",
+            "width": "half",
+            "sort": 4,
+            "options": { "trim": true },
+            "translations": [{ "language": "en-US", "translation": "Code" }],
+            "note": "Optional reference code (e.g. EU allergen index 1\u201314)",
+            "validation": {
+              "_and": [
+                {
+                  "_or": [
+                    { "code": { "_null": true } },
+                    { "code": { "_empty": true } },
+                    { "code": { "_regex": "^.{1,16}$" } }
+                  ]
+                }
+              ]
+            },
+            "validation_message": "Code must be at most 16 characters."
+          },
+          "schema": { "max_length": 16 }
+        },
+        {
+          "field": "translations",
+          "type": "alias",
+          "meta": {
+            "interface": "translations",
+            "special": ["translations"],
+            "width": "full",
+            "sort": 5,
+            "translations": [{ "language": "en-US", "translation": "Translations" }]
+          },
+          "schema": null
+        }
+      ]
+    },
+    {
+      "collection": "allergens_translations",
+      "schema": {},
+      "meta": {
+        "hidden": true,
+        "icon": "translate",
+        "color": "#0F766E",
+        "group": "menu",
+        "translations": [
+          {
+            "language": "en-US",
+            "translation": "Allergen translations",
+            "singular": "Allergen translation",
+            "plural": "Allergen translations"
+          }
+        ]
+      },
+      "fields": [
+        {
+          "field": "id",
+          "type": "integer",
+          "meta": {
+            "hidden": true,
+            "interface": "input",
+            "sort": 1,
+            "width": "full",
+            "translations": [{ "language": "en-US", "translation": "ID" }]
+          },
+          "schema": { "is_primary_key": true, "has_auto_increment": true }
+        },
+        {
+          "field": "allergens_id",
+          "type": "uuid",
+          "meta": {
+            "hidden": true,
+            "sort": 2,
+            "width": "half",
+            "translations": [{ "language": "en-US", "translation": "Allergen" }]
+          },
+          "schema": {}
+        },
+        {
+          "field": "languages_code",
+          "type": "string",
+          "meta": {
+            "hidden": true,
+            "sort": 3,
+            "width": "half",
+            "translations": [{ "language": "en-US", "translation": "Language" }]
+          },
+          "schema": {}
+        },
+        {
+          "field": "title",
+          "type": "string",
+          "meta": {
+            "interface": "input",
+            "required": true,
+            "width": "full",
+            "sort": 4,
+            "options": { "trim": true },
+            "translations": [{ "language": "en-US", "translation": "Title" }],
+            "validation": {
+              "_and": [{ "title": { "_regex": "^.{1,200}$" } }]
+            },
+            "validation_message": "Title is required (max 200 characters)."
+          },
+          "schema": { "is_nullable": false, "max_length": 200 }
+        }
+      ]
+    },
+    {
+      "collection": "dietary",
+      "schema": {},
+      "meta": {
+        "icon": "eco",
+        "color": "#0F766E",
+        "group": "menu",
+        "display_template": "{{translations.title}}",
+        "sort_field": "sort",
+        "sort": 6,
+        "translations": [
+          {
+            "language": "en-US",
+            "translation": "Dietary",
+            "singular": "Dietary label",
+            "plural": "Dietary labels"
+          }
+        ],
+        "note": "Reusable dietary labels such as vegetarian or spicy"
+      },
+      "fields": [
+        {
+          "field": "id",
+          "type": "uuid",
+          "meta": {
+            "hidden": true,
+            "readonly": true,
+            "interface": "input",
+            "special": ["uuid"],
+            "sort": 1,
+            "width": "full",
+            "translations": [{ "language": "en-US", "translation": "ID" }]
+          },
+          "schema": {
+            "is_primary_key": true,
+            "length": 36,
+            "has_auto_increment": false
+          }
+        },
+        {
+          "field": "sort",
+          "type": "integer",
+          "meta": {
+            "hidden": true,
+            "interface": "input",
+            "width": "half",
+            "sort": 2,
+            "translations": [{ "language": "en-US", "translation": "Sort" }]
+          },
+          "schema": {}
+        },
+        {
+          "field": "slug",
+          "type": "string",
+          "meta": {
+            "interface": "input",
+            "required": true,
+            "width": "half",
+            "sort": 3,
+            "options": { "trim": true, "slug": true },
+            "translations": [{ "language": "en-US", "translation": "Slug" }],
+            "note": "URL-friendly identifier (unique)",
+            "validation": {
+              "_and": [
+                { "slug": { "_regex": "^[a-z0-9]+(?:-[a-z0-9]+)*$" } }
+              ]
+            },
+            "validation_message": "Use lowercase letters, numbers, and hyphens only."
+          },
+          "schema": { "is_nullable": false, "is_unique": true, "max_length": 120 }
+        },
+        {
+          "field": "translations",
+          "type": "alias",
+          "meta": {
+            "interface": "translations",
+            "special": ["translations"],
+            "width": "full",
+            "sort": 4,
+            "translations": [{ "language": "en-US", "translation": "Translations" }]
+          },
+          "schema": null
+        }
+      ]
+    },
+    {
+      "collection": "dietary_translations",
+      "schema": {},
+      "meta": {
+        "hidden": true,
+        "icon": "translate",
+        "color": "#0F766E",
+        "group": "menu",
+        "translations": [
+          {
+            "language": "en-US",
+            "translation": "Dietary translations",
+            "singular": "Dietary translation",
+            "plural": "Dietary translations"
+          }
+        ]
+      },
+      "fields": [
+        {
+          "field": "id",
+          "type": "integer",
+          "meta": {
+            "hidden": true,
+            "interface": "input",
+            "sort": 1,
+            "width": "full",
+            "translations": [{ "language": "en-US", "translation": "ID" }]
+          },
+          "schema": { "is_primary_key": true, "has_auto_increment": true }
+        },
+        {
+          "field": "dietary_id",
+          "type": "uuid",
+          "meta": {
+            "hidden": true,
+            "sort": 2,
+            "width": "half",
+            "translations": [{ "language": "en-US", "translation": "Dietary" }]
+          },
+          "schema": {}
+        },
+        {
+          "field": "languages_code",
+          "type": "string",
+          "meta": {
+            "hidden": true,
+            "sort": 3,
+            "width": "half",
+            "translations": [{ "language": "en-US", "translation": "Language" }]
+          },
+          "schema": {}
+        },
+        {
+          "field": "title",
+          "type": "string",
+          "meta": {
+            "interface": "input",
+            "required": true,
+            "width": "full",
+            "sort": 4,
+            "options": { "trim": true },
+            "translations": [{ "language": "en-US", "translation": "Title" }],
+            "validation": {
+              "_and": [{ "title": { "_regex": "^.{1,200}$" } }]
+            },
+            "validation_message": "Title is required (max 200 characters)."
+          },
+          "schema": { "is_nullable": false, "max_length": 200 }
+        }
+      ]
+    },
+    {
+      "collection": "menu_items_allergens",
+      "schema": {},
+      "meta": {
+        "hidden": true,
+        "icon": "import_export",
+        "group": "menu",
+        "translations": [
+          {
+            "language": "en-US",
+            "translation": "Menu item \u2194 Allergen",
+            "singular": "Menu item allergen link",
+            "plural": "Menu item allergen links"
+          }
+        ]
+      },
+      "fields": [
+        {
+          "field": "id",
+          "type": "integer",
+          "meta": {
+            "hidden": true,
+            "interface": "input",
+            "sort": 1,
+            "width": "full",
+            "translations": [{ "language": "en-US", "translation": "ID" }]
+          },
+          "schema": { "is_primary_key": true, "has_auto_increment": true }
+        },
+        {
+          "field": "menu_items_id",
+          "type": "uuid",
+          "meta": {
+            "hidden": true,
+            "sort": 2,
+            "width": "half",
+            "translations": [{ "language": "en-US", "translation": "Menu item" }]
+          },
+          "schema": {}
+        },
+        {
+          "field": "allergens_id",
+          "type": "uuid",
+          "meta": {
+            "hidden": true,
+            "sort": 3,
+            "width": "half",
+            "translations": [{ "language": "en-US", "translation": "Allergen" }]
+          },
+          "schema": {}
+        }
+      ]
+    },
+    {
+      "collection": "menu_items_dietary",
+      "schema": {},
+      "meta": {
+        "hidden": true,
+        "icon": "import_export",
+        "group": "menu",
+        "translations": [
+          {
+            "language": "en-US",
+            "translation": "Menu item \u2194 Dietary",
+            "singular": "Menu item dietary link",
+            "plural": "Menu item dietary links"
+          }
+        ]
+      },
+      "fields": [
+        {
+          "field": "id",
+          "type": "integer",
+          "meta": {
+            "hidden": true,
+            "interface": "input",
+            "sort": 1,
+            "width": "full",
+            "translations": [{ "language": "en-US", "translation": "ID" }]
+          },
+          "schema": { "is_primary_key": true, "has_auto_increment": true }
+        },
+        {
+          "field": "menu_items_id",
+          "type": "uuid",
+          "meta": {
+            "hidden": true,
+            "sort": 2,
+            "width": "half",
+            "translations": [{ "language": "en-US", "translation": "Menu item" }]
+          },
+          "schema": {}
+        },
+        {
+          "field": "dietary_id",
+          "type": "uuid",
+          "meta": {
+            "hidden": true,
+            "sort": 3,
+            "width": "half",
+            "translations": [{ "language": "en-US", "translation": "Dietary" }]
+          },
+          "schema": {}
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "collection": "menu_sections",
+      "field": "menu",
+      "related_collection": "menus",
+      "meta": {
+        "many_collection": "menu_sections",
+        "many_field": "menu",
+        "one_collection": "menus",
+        "one_field": "sections",
+        "one_deselect_action": "delete"
+      },
+      "schema": { "on_delete": "CASCADE" }
+    },
+    {
+      "collection": "menu_items",
+      "field": "section",
+      "related_collection": "menu_sections",
+      "meta": {
+        "many_collection": "menu_items",
+        "many_field": "section",
+        "one_collection": "menu_sections",
+        "one_field": "items",
+        "one_deselect_action": "delete"
+      },
+      "schema": { "on_delete": "CASCADE" }
+    },
+    {
+      "collection": "menu_item_variants",
+      "field": "item",
+      "related_collection": "menu_items",
+      "meta": {
+        "many_collection": "menu_item_variants",
+        "many_field": "item",
+        "one_collection": "menu_items",
+        "one_field": "variants",
+        "one_deselect_action": "delete"
+      },
+      "schema": { "on_delete": "CASCADE" }
+    },
+    {
+      "collection": "menu_items",
+      "field": "image",
+      "related_collection": "directus_files",
+      "meta": {
+        "many_collection": "menu_items",
+        "many_field": "image",
+        "one_collection": "directus_files",
+        "one_field": null
+      },
+      "schema": { "on_delete": "SET NULL" }
+    },
+    {
+      "collection": "menu_items_allergens",
+      "field": "menu_items_id",
+      "related_collection": "menu_items",
+      "meta": {
+        "many_collection": "menu_items_allergens",
+        "many_field": "menu_items_id",
+        "one_collection": "menu_items",
+        "one_field": "allergens",
+        "junction_field": "allergens_id"
+      },
+      "schema": { "on_delete": "CASCADE" }
+    },
+    {
+      "collection": "menu_items_allergens",
+      "field": "allergens_id",
+      "related_collection": "allergens",
+      "meta": {
+        "many_collection": "menu_items_allergens",
+        "many_field": "allergens_id",
+        "one_collection": "allergens",
+        "one_field": null,
+        "junction_field": "menu_items_id"
+      },
+      "schema": { "on_delete": "CASCADE" }
+    },
+    {
+      "collection": "menu_items_dietary",
+      "field": "menu_items_id",
+      "related_collection": "menu_items",
+      "meta": {
+        "many_collection": "menu_items_dietary",
+        "many_field": "menu_items_id",
+        "one_collection": "menu_items",
+        "one_field": "dietary",
+        "junction_field": "dietary_id"
+      },
+      "schema": { "on_delete": "CASCADE" }
+    },
+    {
+      "collection": "menu_items_dietary",
+      "field": "dietary_id",
+      "related_collection": "dietary",
+      "meta": {
+        "many_collection": "menu_items_dietary",
+        "many_field": "dietary_id",
+        "one_collection": "dietary",
+        "one_field": null,
+        "junction_field": "menu_items_id"
+      },
+      "schema": { "on_delete": "CASCADE" }
+    },
+    {
+      "collection": "menus_translations",
+      "field": "menus_id",
+      "related_collection": "menus",
+      "meta": {
+        "many_collection": "menus_translations",
+        "many_field": "menus_id",
+        "one_collection": "menus",
+        "one_field": "translations",
+        "junction_field": "languages_code"
+      },
+      "schema": { "on_delete": "CASCADE" }
+    },
+    {
+      "collection": "menus_translations",
+      "field": "languages_code",
+      "related_collection": "languages",
+      "meta": {
+        "many_collection": "menus_translations",
+        "many_field": "languages_code",
+        "one_collection": "languages",
+        "one_field": null,
+        "junction_field": "menus_id"
+      },
+      "schema": { "on_delete": "CASCADE" }
+    },
+    {
+      "collection": "menu_sections_translations",
+      "field": "menu_sections_id",
+      "related_collection": "menu_sections",
+      "meta": {
+        "many_collection": "menu_sections_translations",
+        "many_field": "menu_sections_id",
+        "one_collection": "menu_sections",
+        "one_field": "translations",
+        "junction_field": "languages_code"
+      },
+      "schema": { "on_delete": "CASCADE" }
+    },
+    {
+      "collection": "menu_sections_translations",
+      "field": "languages_code",
+      "related_collection": "languages",
+      "meta": {
+        "many_collection": "menu_sections_translations",
+        "many_field": "languages_code",
+        "one_collection": "languages",
+        "one_field": null,
+        "junction_field": "menu_sections_id"
+      },
+      "schema": { "on_delete": "CASCADE" }
+    },
+    {
+      "collection": "menu_items_translations",
+      "field": "menu_items_id",
+      "related_collection": "menu_items",
+      "meta": {
+        "many_collection": "menu_items_translations",
+        "many_field": "menu_items_id",
+        "one_collection": "menu_items",
+        "one_field": "translations",
+        "junction_field": "languages_code"
+      },
+      "schema": { "on_delete": "CASCADE" }
+    },
+    {
+      "collection": "menu_items_translations",
+      "field": "languages_code",
+      "related_collection": "languages",
+      "meta": {
+        "many_collection": "menu_items_translations",
+        "many_field": "languages_code",
+        "one_collection": "languages",
+        "one_field": null,
+        "junction_field": "menu_items_id"
+      },
+      "schema": { "on_delete": "CASCADE" }
+    },
+    {
+      "collection": "menu_item_variants_translations",
+      "field": "menu_item_variants_id",
+      "related_collection": "menu_item_variants",
+      "meta": {
+        "many_collection": "menu_item_variants_translations",
+        "many_field": "menu_item_variants_id",
+        "one_collection": "menu_item_variants",
+        "one_field": "translations",
+        "junction_field": "languages_code"
+      },
+      "schema": { "on_delete": "CASCADE" }
+    },
+    {
+      "collection": "menu_item_variants_translations",
+      "field": "languages_code",
+      "related_collection": "languages",
+      "meta": {
+        "many_collection": "menu_item_variants_translations",
+        "many_field": "languages_code",
+        "one_collection": "languages",
+        "one_field": null,
+        "junction_field": "menu_item_variants_id"
+      },
+      "schema": { "on_delete": "CASCADE" }
+    },
+    {
+      "collection": "allergens_translations",
+      "field": "allergens_id",
+      "related_collection": "allergens",
+      "meta": {
+        "many_collection": "allergens_translations",
+        "many_field": "allergens_id",
+        "one_collection": "allergens",
+        "one_field": "translations",
+        "junction_field": "languages_code"
+      },
+      "schema": { "on_delete": "CASCADE" }
+    },
+    {
+      "collection": "allergens_translations",
+      "field": "languages_code",
+      "related_collection": "languages",
+      "meta": {
+        "many_collection": "allergens_translations",
+        "many_field": "languages_code",
+        "one_collection": "languages",
+        "one_field": null,
+        "junction_field": "allergens_id"
+      },
+      "schema": { "on_delete": "CASCADE" }
+    },
+    {
+      "collection": "dietary_translations",
+      "field": "dietary_id",
+      "related_collection": "dietary",
+      "meta": {
+        "many_collection": "dietary_translations",
+        "many_field": "dietary_id",
+        "one_collection": "dietary",
+        "one_field": "translations",
+        "junction_field": "languages_code"
+      },
+      "schema": { "on_delete": "CASCADE" }
+    },
+    {
+      "collection": "dietary_translations",
+      "field": "languages_code",
+      "related_collection": "languages",
+      "meta": {
+        "many_collection": "dietary_translations",
+        "many_field": "languages_code",
+        "one_collection": "languages",
+        "one_field": null,
+        "junction_field": "dietary_id"
+      },
+      "schema": { "on_delete": "CASCADE" }
+    }
+  ]
+}

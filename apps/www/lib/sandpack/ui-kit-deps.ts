@@ -29,7 +29,12 @@ export function sandpackDepsForFiles(
 
   const deps: Record<string, string> = { ...SHADCN_BASE };
   if (/@base-ui\/react/.test(joined)) {
-    deps["@base-ui/react"] = "^1.9.0";
+    // Sandpack/Nodebox cannot resolve package.json `imports` `#prehydration/*`
+    // (Base UI Tabs Indicator since 1.7). Pin 1.6 so previews keep the real
+    // `@base-ui/react/tabs` primitive; consumer apps still use ^1.9 via shadcn.
+    deps["@base-ui/react"] = /@base-ui\/react\/tabs/.test(joined)
+      ? "1.6.0"
+      : "^1.9.0";
   }
   if (/lucide-react/.test(joined)) {
     deps["lucide-react"] = "^0.511.0";
