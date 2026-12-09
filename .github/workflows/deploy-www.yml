@@ -47,18 +47,20 @@ jobs:
         if: ${{ inputs.deploy_demos }}
         run: |
           set -euo pipefail
+          # One GHCR package, recipe tags — avoids "denied" creating many new packages.
           OWNER="${{ github.repository_owner }}"
           SHA="${{ github.sha }}"
+          echo "${{ secrets.GH_PAT }}" | docker login ghcr.io -u "$OWNER" --password-stdin
           for recipe in blog artist business restaurant influencer; do
             echo "::group::demo-$recipe"
             docker build \
               -f docker/demo/Dockerfile \
               --build-arg "RECIPE=$recipe" \
-              -t "ghcr.io/${OWNER}/dkit-demo-${recipe}:latest" \
-              -t "ghcr.io/${OWNER}/dkit-demo-${recipe}:${SHA}" \
+              -t "ghcr.io/${OWNER}/dkit-demo:${recipe}" \
+              -t "ghcr.io/${OWNER}/dkit-demo:${recipe}-${SHA}" \
               .
-            docker push "ghcr.io/${OWNER}/dkit-demo-${recipe}:latest"
-            docker push "ghcr.io/${OWNER}/dkit-demo-${recipe}:${SHA}"
+            docker push "ghcr.io/${OWNER}/dkit-demo:${recipe}"
+            docker push "ghcr.io/${OWNER}/dkit-demo:${recipe}-${SHA}"
             echo "::endgroup::"
           done
 
@@ -67,7 +69,7 @@ jobs:
           echo "${{ secrets.GH_PAT }}" | docker login ghcr.io -u "${{ github.repository_owner }}" --password-stdin
           docker pull "ghcr.io/${{ github.repository_owner }}/dkit-www:${{ github.sha }}"
           if [ "${{ inputs.deploy_demos }}" = "true" ]; then
-            docker pull "ghcr.io/${{ github.repository_owner }}/dkit-demo-blog:${{ github.sha }}"
+            docker pull "ghcr.io/${{ github.repository_owner }}/dkit-demo:blog"
           fi
           docker logout ghcr.io
 

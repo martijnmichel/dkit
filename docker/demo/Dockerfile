@@ -1,11 +1,12 @@
 # Build a recipe demo Next app from the monorepo registry.
-#   docker build -f docker/demo/Dockerfile --build-arg RECIPE=blog -t dkit-demo-blog .
+#   docker build -f docker/demo/Dockerfile --build-arg RECIPE=blog -t ghcr.io/…/dkit-demo:blog .
 FROM node:22-alpine AS build
 WORKDIR /app
 ARG RECIPE=blog
 ENV RECIPE=$RECIPE
 ENV CI=1
 ENV DKIT_ALLOW_LOCAL_PREMIUM=1
+LABEL org.opencontainers.image.source="https://github.com/martijnmichel/dkit"
 
 RUN corepack enable && corepack prepare pnpm@9.15.0 --activate
 

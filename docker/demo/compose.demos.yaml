@@ -26,7 +26,7 @@ services:
 
   demo-blog:
     profiles: ["demos"]
-    image: ${DKIT_DEMO_BLOG_IMAGE:-ghcr.io/martijnmichel/dkit-demo-blog:latest}
+    image: ${DKIT_DEMO_BLOG_IMAGE:-ghcr.io/martijnmichel/dkit-demo:blog}
     container_name: dkit-demo-blog
     restart: unless-stopped
     ports:
@@ -63,7 +63,7 @@ services:
 
   demo-artist:
     profiles: ["demos"]
-    image: ${DKIT_DEMO_ARTIST_IMAGE:-ghcr.io/martijnmichel/dkit-demo-artist:latest}
+    image: ${DKIT_DEMO_ARTIST_IMAGE:-ghcr.io/martijnmichel/dkit-demo:artist}
     container_name: dkit-demo-artist
     restart: unless-stopped
     ports:
@@ -100,7 +100,7 @@ services:
 
   demo-business:
     profiles: ["demos"]
-    image: ${DKIT_DEMO_BUSINESS_IMAGE:-ghcr.io/martijnmichel/dkit-demo-business:latest}
+    image: ${DKIT_DEMO_BUSINESS_IMAGE:-ghcr.io/martijnmichel/dkit-demo:business}
     container_name: dkit-demo-business
     restart: unless-stopped
     ports:
@@ -137,7 +137,7 @@ services:
 
   demo-restaurant:
     profiles: ["demos"]
-    image: ${DKIT_DEMO_RESTAURANT_IMAGE:-ghcr.io/martijnmichel/dkit-demo-restaurant:latest}
+    image: ${DKIT_DEMO_RESTAURANT_IMAGE:-ghcr.io/martijnmichel/dkit-demo:restaurant}
     container_name: dkit-demo-restaurant
     restart: unless-stopped
     ports:
@@ -174,7 +174,7 @@ services:
 
   demo-influencer:
     profiles: ["demos"]
-    image: ${DKIT_DEMO_INFLUENCER_IMAGE:-ghcr.io/martijnmichel/dkit-demo-influencer:latest}
+    image: ${DKIT_DEMO_INFLUENCER_IMAGE:-ghcr.io/martijnmichel/dkit-demo:influencer}
     container_name: dkit-demo-influencer
     restart: unless-stopped
     ports:
