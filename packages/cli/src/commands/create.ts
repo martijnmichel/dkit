@@ -7,6 +7,8 @@ import { createTokenClient } from "@dkit/schema";
 import {
   DkitProjectConfigSchema,
   normalizeCollectionPrefix,
+  parseLocalesList,
+  resolveProjectLocales,
   type LocaleAdapter,
   type UiAdapter,
 } from "@dkit/shared";
@@ -14,7 +16,6 @@ import { getDirectusCreds, upsertEnvLocal } from "../lib/env.js";
 import { scaffoldFrameworkApp } from "../lib/scaffold.js";
 import { detectPackageManager } from "../lib/framework.js";
 import {
-  ensurePackageDependency,
   readProjectConfig,
   writeClient,
   writePathHelpers,
@@ -44,6 +45,8 @@ import {
   canScaffoldNextIntl,
   ensureLocaleRuntime,
 } from "../lib/locale-setup.js";
+import { detectNextIntlLocales } from "../lib/locale-detect.js";
+import { fetchDirectusLanguageLocales } from "../lib/ensure-languages.js";
 
 function cancelIf<T>(value: T | symbol): asserts value is T {
   if (p.isCancel(value)) {
@@ -155,6 +158,14 @@ export function createCommand(): Command {
     .option("--directus-compose", "Write local Directus docker compose")
     .option("--multilocale", "Enable content multilocales")
     .option(
+      "--default-locale <code>",
+      "Default content locale (languages.code); with --multilocale",
+    )
+    .option(
+      "--locales <list>",
+      "Comma-separated content locales; with --multilocale",
+    )
+    .option(
       "--locale-adapter <name>",
       "Locale bridge: none | next-intl | i18next | custom",
     )
@@ -175,6 +186,8 @@ export function createCommand(): Command {
           seed?: boolean;
           directusCompose?: boolean;
           multilocale?: boolean;
+          defaultLocale?: string;
+          locales?: string;
           localeAdapter?: string;
           continue?: boolean;
           force?: boolean;
@@ -276,7 +289,14 @@ export function createCommand(): Command {
         }
         p.log.success("Next.js project created");
 
-        ensurePackageDependency(projectRoot, "@directus/sdk");
+        const sdkInstall = installDependency(projectRoot, "@directus/sdk");
+        if (sdkInstall.ok && !sdkInstall.skipped) {
+          p.log.step("installed @directus/sdk");
+        } else if (!sdkInstall.ok) {
+          p.log.warn(
+            `Could not install @directus/sdk — run: ${sdkInstall.command || "pnpm add @directus/sdk"}`,
+          );
+        }
 
         // —— Compose ask ——
         let wroteCompose = false;
@@ -323,6 +343,7 @@ export function createCommand(): Command {
         let multilocale = false;
         let localeAdapter: LocaleAdapter = "none";
         let defaultLocale = "en-US";
+        let locales: string[] = [defaultLocale];
         let scaffoldLocale = false;
 
         if (recipeSupportsMultilocale(recipe.manifest)) {
@@ -339,14 +360,74 @@ export function createCommand(): Command {
           }
 
           if (multilocale) {
-            if (!opts.yes) {
+            const detectedLocales = detectNextIntlLocales(projectRoot);
+            let fromDirectus: string[] | null = null;
+            if (creds) {
+              const spinLang = p.spinner();
+              spinLang.start("Checking Directus languages…");
+              fromDirectus = await fetchDirectusLanguageLocales(
+                createTokenClient(creds.url, creds.token),
+              );
+              if (fromDirectus?.length) {
+                spinLang.stop(
+                  `Found languages in Directus: ${fromDirectus.join(", ")}`,
+                );
+              } else {
+                spinLang.stop(
+                  "No languages collection rows yet (or not readable)",
+                );
+              }
+            }
+
+            if (opts.yes) {
+              defaultLocale =
+                opts.defaultLocale?.trim() ||
+                fromDirectus?.[0] ||
+                detectedLocales?.defaultLocale ||
+                "en-US";
+              const fromFlag = parseLocalesList(opts.locales);
+              locales = resolveProjectLocales({
+                defaultLocale,
+                locales: fromFlag.length
+                  ? fromFlag
+                  : fromDirectus?.length
+                    ? fromDirectus
+                    : detectedLocales?.locales ?? [defaultLocale],
+              });
+            } else {
               const loc = await p.text({
                 message: "Default content locale (languages.code)",
-                initialValue: "en-US",
+                initialValue:
+                  opts.defaultLocale?.trim() ||
+                  fromDirectus?.[0] ||
+                  detectedLocales?.defaultLocale ||
+                  "en-US",
+                validate: (v) =>
+                  !v?.trim() ? "Locale code is required" : undefined,
               });
               cancelIf(loc);
               defaultLocale = loc.trim() || "en-US";
+
+              const localesPrefill =
+                opts.locales?.trim() ||
+                fromDirectus?.join(", ") ||
+                detectedLocales?.locales?.join(", ") ||
+                defaultLocale;
+              const localesAnswer = await p.text({
+                message: "Content locales (comma-separated)",
+                initialValue: localesPrefill,
+                validate: (v) =>
+                  !parseLocalesList(v).length
+                    ? "At least one locale is required"
+                    : undefined,
+              });
+              cancelIf(localesAnswer);
+              locales = resolveProjectLocales({
+                defaultLocale,
+                locales: parseLocalesList(localesAnswer),
+              });
             }
+
             if (opts.localeAdapter === "next-intl") {
               localeAdapter = "next-intl";
             } else if (opts.localeAdapter === "i18next") {
@@ -424,7 +505,9 @@ export function createCommand(): Command {
           multilocale,
           defaultLocale,
           localeAdapter,
-          ...(multilocale ? { localeFolder: "[locale]", locales: [defaultLocale] } : {}),
+          ...(multilocale
+            ? { localeFolder: "[locale]", locales }
+            : {}),
           recipe: recipeId,
         });
 
@@ -445,7 +528,7 @@ export function createCommand(): Command {
           const runtime = ensureLocaleRuntime(projectRoot, {
             adapter: "next-intl",
             defaultLocale,
-            locales: [defaultLocale],
+            locales,
             scaffold: true,
           });
           for (const n of runtime.notes) p.log.info(n);
@@ -458,15 +541,10 @@ export function createCommand(): Command {
           registryRoot,
         );
 
-        // Fill missing basePaths from module manifests
+        // Fill missing basePaths + collect npm deps from module manifests
         const moduleBasePaths = { ...expanded.moduleBasePaths };
+        const npmDeps = new Set<string>();
         for (const moduleId of expanded.modules) {
-          if (moduleBasePaths[moduleId]) {
-            moduleBasePaths[moduleId] = normalizeBasePath(
-              moduleBasePaths[moduleId]!,
-            );
-            continue;
-          }
           const loaded = await loadItem(
             moduleId,
             config.registry,
@@ -474,9 +552,29 @@ export function createCommand(): Command {
             undefined,
             config,
           );
-          if (loaded.kind === "module" && loaded.item.manifest.defaultBasePath) {
+          if (loaded.kind !== "module") continue;
+          for (const dep of loaded.item.manifest.dependencies ?? []) {
+            npmDeps.add(dep);
+          }
+          if (moduleBasePaths[moduleId]) {
+            moduleBasePaths[moduleId] = normalizeBasePath(
+              moduleBasePaths[moduleId]!,
+            );
+            continue;
+          }
+          if (loaded.item.manifest.defaultBasePath) {
             moduleBasePaths[moduleId] = normalizeBasePath(
               loaded.item.manifest.defaultBasePath,
+            );
+          }
+        }
+        for (const pkg of npmDeps) {
+          const inst = installDependency(projectRoot, pkg);
+          if (inst.ok && !inst.skipped) {
+            p.log.step(`installed ${pkg}`);
+          } else if (!inst.ok) {
+            p.log.warn(
+              `Could not install ${pkg} — run: ${inst.command || `pnpm add ${pkg}`}`,
             );
           }
         }

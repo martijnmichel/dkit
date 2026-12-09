@@ -34,13 +34,13 @@ import {
 } from "../lib/locale-setup.js";
 import { scaffoldFrameworkApp } from "../lib/scaffold.js";
 import {
-  ensurePackageDependency,
   writeClientHelper,
   writePathHelpers,
   writeQueryHelpers,
   writeProjectConfig,
 } from "../lib/write-files.js";
 import { writeLocaleBridge } from "../lib/write-locale.js";
+import { installDependency } from "../lib/install-dep.js";
 
 function cancelIf(value: unknown): asserts value is string {
   if (p.isCancel(value)) {
@@ -124,10 +124,12 @@ export function initCommand(): Command {
           process.exit(1);
         }
 
-        const hasSdk = ensurePackageDependency(projectRoot, "@directus/sdk");
-        if (!hasSdk) {
+        const sdkInstall = installDependency(projectRoot, "@directus/sdk");
+        if (sdkInstall.ok && !sdkInstall.skipped) {
+          p.log.step("installed @directus/sdk");
+        } else if (!sdkInstall.ok) {
           p.log.warn(
-            "Install @directus/sdk: pnpm add @directus/sdk (or npm i @directus/sdk)",
+            `Could not install @directus/sdk — run: ${sdkInstall.command || "pnpm add @directus/sdk"}`,
           );
         }
 

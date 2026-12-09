@@ -45,6 +45,8 @@ services:
       REDIS: "redis://cache:6379"
       ADMIN_EMAIL: "admin@example.com"
       ADMIN_PASSWORD: "dkit-admin"
+      # Pre-accept MSCL owner dialog on first boot.
+      PROJECT_OWNER: "admin@example.com"
       PUBLIC_URL: "http://localhost:8010"
       WEBSOCKETS_ENABLED: "true"
 
