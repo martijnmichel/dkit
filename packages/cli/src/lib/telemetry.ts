@@ -2,10 +2,12 @@
  * Anonymous CLI usage → telemetry.dkit.run (own ingest + dashboard).
  *
  * Opt out: DO_NOT_TRACK=1, DKIT_TELEMETRY=0, or --no-telemetry.
+ * Local monorepo / linked CLI never sends (same gate as registry API host).
  * Never sends paths, tokens, URLs, or other project contents.
  */
 
 import { arch, platform } from "node:os";
+import { isLocalMonorepoCli } from "./license.js";
 
 const DEFAULT_HOST = "https://telemetry.dkit.run";
 
@@ -31,6 +33,8 @@ export function setTelemetryDisabled(disabled: boolean): void {
 
 function envDisabled(): boolean {
   if (disabledByFlag) return true;
+  // Monorepo / `pnpm dkit` / demos:pack — only published @kurbo/dkit reports.
+  if (isLocalMonorepoCli()) return true;
   const dnt = process.env.DO_NOT_TRACK ?? process.env.DO_NOT_TRACK_DNT;
   if (dnt === "1" || dnt === "true" || dnt === "yes") return true;
   const flag = process.env.DKIT_TELEMETRY;
