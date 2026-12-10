@@ -1,4 +1,4 @@
-import { createHash, createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 
 const COOKIE = "dkit_telemetry_session";
@@ -16,32 +16,19 @@ function operatorEmail(): string {
   return (process.env.TELEMETRY_EMAIL || "").trim().toLowerCase();
 }
 
-function passwordHash(): string {
-  return (process.env.TELEMETRY_PASSWORD_HASH || "").trim();
+function operatorPassword(): string {
+  return process.env.TELEMETRY_PASSWORD?.trim() || "";
 }
 
-/** Format: scrypt$N$r$p$saltB64$hashB64 */
-export function hashPassword(password: string): string {
-  const N = 16384;
-  const r = 8;
-  const p = 1;
-  const salt = randomBytes(16);
-  const hash = scryptSync(password, salt, 32, { N, r, p });
-  return `scrypt$${N}$${r}$${p}$${salt.toString("base64")}$${hash.toString("base64")}`;
-}
-
-export function verifyPassword(password: string, stored: string): boolean {
-  const parts = stored.split("$");
-  if (parts.length !== 6 || parts[0] !== "scrypt") return false;
-  const N = Number(parts[1]);
-  const r = Number(parts[2]);
-  const p = Number(parts[3]);
-  const salt = Buffer.from(parts[4]!, "base64");
-  const expected = Buffer.from(parts[5]!, "base64");
-  if (!Number.isFinite(N) || !Number.isFinite(r) || !Number.isFinite(p)) return false;
-  const actual = scryptSync(password, salt, expected.length, { N, r, p });
-  if (actual.length !== expected.length) return false;
-  return timingSafeEqual(actual, expected);
+function safeEqualString(a: string, b: string): boolean {
+  const ab = Buffer.from(a);
+  const bb = Buffer.from(b);
+  if (ab.length !== bb.length) {
+    // Burn a compare so length leaks less
+    timingSafeEqual(ab, ab);
+    return false;
+  }
+  return timingSafeEqual(ab, bb);
 }
 
 function sign(payloadB64: string): string {
@@ -81,14 +68,14 @@ export function readSessionToken(token: string): { email: string } | null {
 
 export async function login(email: string, password: string): Promise<boolean> {
   const expectedEmail = operatorEmail();
-  const hash = passwordHash();
-  if (!expectedEmail || !hash) return false;
-  if (email.trim().toLowerCase() !== expectedEmail) {
-    // Burn time roughly like a hash verify
-    verifyPassword(password, hashPassword("dummy-password-for-timing"));
-    return false;
-  }
-  return verifyPassword(password, hash);
+  const expectedPassword = operatorPassword();
+  if (!expectedEmail || !expectedPassword) return false;
+  const emailOk = safeEqualString(
+    email.trim().toLowerCase(),
+    expectedEmail,
+  );
+  const passOk = safeEqualString(password, expectedPassword);
+  return emailOk && passOk;
 }
 
 export async function setSessionCookie(email: string): Promise<void> {
