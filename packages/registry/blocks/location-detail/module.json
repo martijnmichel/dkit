@@ -1,0 +1,15 @@
+{
+  "type": "dkit:block",
+  "id": "location-detail",
+  "title": "Location detail",
+  "description": "Location page with address, hours, map link, and description",
+  "version": "0.1.0",
+  "frameworks": ["next"],
+  "uiKits": ["shadcn", "minimal"],
+  "shadcnComponents": ["button"],
+  "slot": "detail",
+  "route": { "kind": "slug" },
+  "registryDependencies": ["locations"],
+  "dependencies": ["@directus/sdk"],
+  "layers": ["ui"]
+}

@@ -1,0 +1,615 @@
+{
+  "format": "dkit.rest",
+  "collections": [
+    {
+      "collection": "places",
+      "schema": null,
+      "meta": {
+        "icon": "store",
+        "color": "#0F766E",
+        "collapse": "open",
+        "translations": [
+          {
+            "language": "en-US",
+            "translation": "Places",
+            "singular": "Places",
+            "plural": "Places"
+          }
+        ]
+      }
+    },
+    {
+      "collection": "locations",
+      "schema": {},
+      "meta": {
+        "icon": "location_on",
+        "color": "#0F766E",
+        "group": "places",
+        "display_template": "{{name}}",
+        "archive_field": "status",
+        "archive_value": "archived",
+        "unarchive_value": "draft",
+        "archive_app_filter": true,
+        "singleton": false,
+        "sort": 1,
+        "translations": [
+          {
+            "language": "en-US",
+            "translation": "Locations",
+            "singular": "Location",
+            "plural": "Locations"
+          }
+        ],
+        "note": "Office and branch locations displayed on the public site"
+      },
+      "fields": [
+        {
+          "field": "id",
+          "type": "uuid",
+          "meta": {
+            "hidden": true,
+            "readonly": true,
+            "interface": "input",
+            "special": ["uuid"],
+            "sort": 1,
+            "width": "full",
+            "translations": [
+              { "language": "en-US", "translation": "ID" }
+            ]
+          },
+          "schema": {
+            "is_primary_key": true,
+            "length": 36,
+            "has_auto_increment": false
+          }
+        },
+        {
+          "field": "status",
+          "type": "string",
+          "meta": {
+            "interface": "select-dropdown",
+            "display": "labels",
+            "width": "half",
+            "sort": 2,
+            "options": {
+              "choices": [
+                { "text": "Published", "value": "published" },
+                { "text": "Draft", "value": "draft" },
+                { "text": "Archived", "value": "archived" }
+              ]
+            },
+            "display_options": {
+              "choices": [
+                {
+                  "text": "Published",
+                  "value": "published",
+                  "foreground": "#FFFFFF",
+                  "background": "#0F766E"
+                },
+                {
+                  "text": "Draft",
+                  "value": "draft",
+                  "foreground": "#44403C",
+                  "background": "#E7E5E4"
+                },
+                {
+                  "text": "Archived",
+                  "value": "archived",
+                  "foreground": "#FFFFFF",
+                  "background": "#A8A29E"
+                }
+              ]
+            },
+            "translations": [
+              { "language": "en-US", "translation": "Status" }
+            ],
+            "note": "Only published locations appear on the public site",
+            "validation": {
+              "_and": [
+                {
+                  "status": {
+                    "_in": ["published", "draft", "archived"]
+                  }
+                }
+              ]
+            },
+            "validation_message": "Choose Published, Draft, or Archived."
+          },
+          "schema": { "default_value": "draft", "is_nullable": false }
+        },
+        {
+          "field": "name",
+          "type": "string",
+          "meta": {
+            "interface": "input",
+            "required": true,
+            "width": "half",
+            "sort": 3,
+            "options": { "trim": true },
+            "translations": [
+              { "language": "en-US", "translation": "Name" }
+            ],
+            "note": "Display name for this location",
+            "validation": {
+              "_and": [{ "name": { "_regex": "^.{1,120}$" } }]
+            },
+            "validation_message": "Name is required (max 120 characters)."
+          },
+          "schema": { "is_nullable": false, "max_length": 120 }
+        },
+        {
+          "field": "slug",
+          "type": "string",
+          "meta": {
+            "interface": "input",
+            "required": true,
+            "width": "half",
+            "sort": 4,
+            "options": { "trim": true, "slug": true },
+            "translations": [
+              { "language": "en-US", "translation": "Slug" }
+            ],
+            "note": "URL-friendly identifier (unique per locale)",
+            "validation": {
+              "_and": [
+                {
+                  "slug": {
+                    "_regex": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                  }
+                }
+              ]
+            },
+            "validation_message": "Use lowercase letters, numbers, and hyphens only."
+          },
+          "schema": { "is_nullable": false, "max_length": 120, "is_unique": true }
+        },
+        {
+          "field": "address_line",
+          "type": "string",
+          "meta": {
+            "interface": "input",
+            "width": "half",
+            "sort": 5,
+            "options": { "trim": true },
+            "translations": [
+              { "language": "en-US", "translation": "Address line" }
+            ],
+            "note": "Street address (optional)",
+            "validation": {
+              "_and": [
+                {
+                  "_or": [
+                    { "address_line": { "_null": true } },
+                    { "address_line": { "_empty": true } },
+                    { "address_line": { "_regex": "^.{1,200}$" } }
+                  ]
+                }
+              ]
+            },
+            "validation_message": "Address line must be at most 200 characters."
+          },
+          "schema": { "max_length": 200 }
+        },
+        {
+          "field": "address_line_2",
+          "type": "string",
+          "meta": {
+            "interface": "input",
+            "width": "half",
+            "sort": 6,
+            "options": { "trim": true },
+            "translations": [
+              { "language": "en-US", "translation": "Address line 2" }
+            ],
+            "note": "Suite, unit, floor (optional)",
+            "validation": {
+              "_and": [
+                {
+                  "_or": [
+                    { "address_line_2": { "_null": true } },
+                    { "address_line_2": { "_empty": true } },
+                    { "address_line_2": { "_regex": "^.{1,200}$" } }
+                  ]
+                }
+              ]
+            },
+            "validation_message": "Address line 2 must be at most 200 characters."
+          },
+          "schema": { "max_length": 200 }
+        },
+        {
+          "field": "city",
+          "type": "string",
+          "meta": {
+            "interface": "input",
+            "width": "half",
+            "sort": 7,
+            "options": { "trim": true },
+            "translations": [
+              { "language": "en-US", "translation": "City" }
+            ],
+            "note": "City or town (optional)",
+            "validation": {
+              "_and": [
+                {
+                  "_or": [
+                    { "city": { "_null": true } },
+                    { "city": { "_empty": true } },
+                    { "city": { "_regex": "^.{1,120}$" } }
+                  ]
+                }
+              ]
+            },
+            "validation_message": "City must be at most 120 characters."
+          },
+          "schema": { "max_length": 120 }
+        },
+        {
+          "field": "region",
+          "type": "string",
+          "meta": {
+            "interface": "input",
+            "width": "half",
+            "sort": 8,
+            "options": { "trim": true },
+            "translations": [
+              { "language": "en-US", "translation": "Region" }
+            ],
+            "note": "State, province, or region (optional)",
+            "validation": {
+              "_and": [
+                {
+                  "_or": [
+                    { "region": { "_null": true } },
+                    { "region": { "_empty": true } },
+                    { "region": { "_regex": "^.{1,120}$" } }
+                  ]
+                }
+              ]
+            },
+            "validation_message": "Region must be at most 120 characters."
+          },
+          "schema": { "max_length": 120 }
+        },
+        {
+          "field": "postal_code",
+          "type": "string",
+          "meta": {
+            "interface": "input",
+            "width": "half",
+            "sort": 9,
+            "options": { "trim": true },
+            "translations": [
+              { "language": "en-US", "translation": "Postal code" }
+            ],
+            "note": "ZIP / postal code (optional)",
+            "validation": {
+              "_and": [
+                {
+                  "_or": [
+                    { "postal_code": { "_null": true } },
+                    { "postal_code": { "_empty": true } },
+                    { "postal_code": { "_regex": "^.{1,40}$" } }
+                  ]
+                }
+              ]
+            },
+            "validation_message": "Postal code must be at most 40 characters."
+          },
+          "schema": { "max_length": 40 }
+        },
+        {
+          "field": "country",
+          "type": "string",
+          "meta": {
+            "interface": "input",
+            "width": "half",
+            "sort": 10,
+            "options": { "trim": true },
+            "translations": [
+              { "language": "en-US", "translation": "Country" }
+            ],
+            "note": "Country name (optional)",
+            "validation": {
+              "_and": [
+                {
+                  "_or": [
+                    { "country": { "_null": true } },
+                    { "country": { "_empty": true } },
+                    { "country": { "_regex": "^.{1,120}$" } }
+                  ]
+                }
+              ]
+            },
+            "validation_message": "Country must be at most 120 characters."
+          },
+          "schema": { "max_length": 120 }
+        },
+        {
+          "field": "phone",
+          "type": "string",
+          "meta": {
+            "interface": "input",
+            "width": "half",
+            "sort": 11,
+            "options": { "trim": true },
+            "translations": [
+              { "language": "en-US", "translation": "Phone" }
+            ],
+            "note": "Contact phone number (optional)",
+            "validation": {
+              "_and": [
+                {
+                  "_or": [
+                    { "phone": { "_null": true } },
+                    { "phone": { "_empty": true } },
+                    { "phone": { "_regex": "^\\+?[0-9\\s\\-().]{1,40}$" } }
+                  ]
+                }
+              ]
+            },
+            "validation_message": "Enter a valid phone number."
+          },
+          "schema": { "max_length": 40 }
+        },
+        {
+          "field": "email",
+          "type": "string",
+          "meta": {
+            "interface": "input",
+            "width": "half",
+            "sort": 12,
+            "options": { "trim": true },
+            "translations": [
+              { "language": "en-US", "translation": "Email" }
+            ],
+            "note": "Contact email address (optional)",
+            "validation": {
+              "_and": [
+                {
+                  "_or": [
+                    { "email": { "_null": true } },
+                    { "email": { "_empty": true } },
+                    { "email": { "_regex": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$" } }
+                  ]
+                }
+              ]
+            },
+            "validation_message": "Enter a valid email address."
+          },
+          "schema": { "max_length": 200 }
+        },
+        {
+          "field": "map_url",
+          "type": "string",
+          "meta": {
+            "interface": "input",
+            "width": "full",
+            "sort": 13,
+            "options": { "trim": true },
+            "translations": [
+              { "language": "en-US", "translation": "Map URL" }
+            ],
+            "note": "Link to Google Maps or similar (optional, absolute https or relative path)",
+            "validation": {
+              "_and": [
+                {
+                  "_or": [
+                    { "map_url": { "_null": true } },
+                    { "map_url": { "_empty": true } },
+                    { "map_url": { "_regex": "^(https?://|/)[^\\s]*$" } }
+                  ]
+                }
+              ]
+            },
+            "validation_message": "Enter a valid URL (https://… or /…)."
+          },
+          "schema": { "max_length": 2000 }
+        },
+        {
+          "field": "latitude",
+          "type": "float",
+          "meta": {
+            "interface": "input",
+            "width": "half",
+            "sort": 14,
+            "translations": [
+              { "language": "en-US", "translation": "Latitude" }
+            ],
+            "note": "Decimal latitude (optional)"
+          },
+          "schema": {}
+        },
+        {
+          "field": "longitude",
+          "type": "float",
+          "meta": {
+            "interface": "input",
+            "width": "half",
+            "sort": 15,
+            "translations": [
+              { "language": "en-US", "translation": "Longitude" }
+            ],
+            "note": "Decimal longitude (optional)"
+          },
+          "schema": {}
+        },
+        {
+          "field": "sort",
+          "type": "integer",
+          "meta": {
+            "interface": "input",
+            "hidden": true,
+            "width": "full",
+            "sort": 16,
+            "translations": [
+              { "language": "en-US", "translation": "Sort" }
+            ]
+          },
+          "schema": {}
+        },
+        {
+          "field": "translations",
+          "type": "alias",
+          "meta": {
+            "interface": "translations",
+            "special": ["translations"],
+            "width": "full",
+            "sort": 17,
+            "translations": [
+              { "language": "en-US", "translation": "Translations" }
+            ]
+          },
+          "schema": null
+        }
+      ]
+    },
+    {
+      "collection": "locations_translations",
+      "schema": {},
+      "meta": {
+        "hidden": true,
+        "icon": "translate",
+        "color": "#0F766E",
+        "group": "places",
+        "translations": [
+          {
+            "language": "en-US",
+            "translation": "Location translations",
+            "singular": "Location translation",
+            "plural": "Location translations"
+          }
+        ]
+      },
+      "fields": [
+        {
+          "field": "id",
+          "type": "integer",
+          "meta": {
+            "hidden": true,
+            "interface": "input",
+            "sort": 1,
+            "width": "full",
+            "translations": [
+              { "language": "en-US", "translation": "ID" }
+            ]
+          },
+          "schema": {
+            "is_primary_key": true,
+            "has_auto_increment": true
+          }
+        },
+        {
+          "field": "locations_id",
+          "type": "uuid",
+          "meta": {
+            "hidden": true,
+            "sort": 2,
+            "width": "half",
+            "translations": [
+              { "language": "en-US", "translation": "Location" }
+            ]
+          },
+          "schema": {}
+        },
+        {
+          "field": "languages_code",
+          "type": "string",
+          "meta": {
+            "hidden": true,
+            "sort": 3,
+            "width": "half",
+            "translations": [
+              { "language": "en-US", "translation": "Language" }
+            ]
+          },
+          "schema": {}
+        },
+        {
+          "field": "description",
+          "type": "text",
+          "meta": {
+            "interface": "input-multiline",
+            "width": "full",
+            "sort": 4,
+            "translations": [
+              { "language": "en-US", "translation": "Description" }
+            ],
+            "note": "About this location (optional)",
+            "validation": {
+              "_and": [
+                {
+                  "_or": [
+                    { "description": { "_null": true } },
+                    { "description": { "_empty": true } },
+                    { "description": { "_regex": "^[\\s\\S]{1,2000}$" } }
+                  ]
+                }
+              ]
+            },
+            "validation_message": "Description must be at most 2000 characters."
+          },
+          "schema": {}
+        },
+        {
+          "field": "hours",
+          "type": "text",
+          "meta": {
+            "interface": "input-multiline",
+            "width": "full",
+            "sort": 5,
+            "translations": [
+              { "language": "en-US", "translation": "Hours" }
+            ],
+            "note": "Opening hours or availability (optional)",
+            "validation": {
+              "_and": [
+                {
+                  "_or": [
+                    { "hours": { "_null": true } },
+                    { "hours": { "_empty": true } },
+                    { "hours": { "_regex": "^[\\s\\S]{1,1000}$" } }
+                  ]
+                }
+              ]
+            },
+            "validation_message": "Hours must be at most 1000 characters."
+          },
+          "schema": {}
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "collection": "locations_translations",
+      "field": "locations_id",
+      "related_collection": "locations",
+      "meta": {
+        "many_collection": "locations_translations",
+        "many_field": "locations_id",
+        "one_collection": "locations",
+        "one_field": "translations",
+        "junction_field": "languages_code"
+      },
+      "schema": {
+        "on_delete": "CASCADE"
+      }
+    },
+    {
+      "collection": "locations_translations",
+      "field": "languages_code",
+      "related_collection": "languages",
+      "meta": {
+        "many_collection": "locations_translations",
+        "many_field": "languages_code",
+        "one_collection": "languages",
+        "one_field": null,
+        "junction_field": "locations_id"
+      },
+      "schema": {
+        "on_delete": "CASCADE"
+      }
+    }
+  ]
+}

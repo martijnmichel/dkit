@@ -1,0 +1,60 @@
+{
+  "items": {
+    "locations": [
+      {
+        "id": "b1b1b1b1-b1b1-4b1b-8b1b-b1b1b1b1b1b1",
+        "status": "published",
+        "name": "Sample: Amsterdam HQ",
+        "slug": "amsterdam-hq",
+        "address_line": "Keizersgracht 100",
+        "city": "Amsterdam",
+        "region": "North Holland",
+        "postal_code": "1015 AA",
+        "country": "Netherlands",
+        "phone": "+31 20 123 4567",
+        "email": "amsterdam@example.com",
+        "map_url": "https://maps.google.com/?q=Keizersgracht+100+Amsterdam",
+        "latitude": 52.3676,
+        "longitude": 4.9041,
+        "sort": 1,
+        "translations": [
+          {
+            "languages_code": "en-US",
+            "description": "Sample: Main office and headquarters. Replace with your own location before launch.",
+            "hours": "Mon–Fri: 09:00–18:00\nSat: 10:00–16:00\nSun: Closed"
+          },
+          {
+            "languages_code": "nl-NL",
+            "description": "Voorbeeld: Hoofdkantoor. Vervang door uw eigen locatie voor livegang.",
+            "hours": "Ma–Vr: 09:00–18:00\nZa: 10:00–16:00\nZo: Gesloten"
+          }
+        ]
+      },
+      {
+        "id": "c2c2c2c2-c2c2-4c2c-8c2c-c2c2c2c2c2c2",
+        "status": "published",
+        "name": "Sample: Rotterdam Satellite",
+        "slug": "rotterdam-satellite",
+        "address_line": "Coolsingel 50",
+        "address_line_2": "Floor 3",
+        "city": "Rotterdam",
+        "postal_code": "3011 AD",
+        "country": "Netherlands",
+        "phone": "+31 10 987 6543",
+        "sort": 2,
+        "translations": [
+          {
+            "languages_code": "en-US",
+            "description": "Sample: Satellite office. Verifies translation fallback and optional fields.",
+            "hours": "Mon–Fri: 10:00–17:00"
+          },
+          {
+            "languages_code": "nl-NL",
+            "description": "Voorbeeld: Satellietkantoor. Controleert vertaalfallback en optionele velden.",
+            "hours": "Ma–Vr: 10:00–17:00"
+          }
+        ]
+      }
+    ]
+  }
+}

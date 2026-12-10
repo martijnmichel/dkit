@@ -1,0 +1,53 @@
+{
+  "items": {
+    "locations": [
+      {
+        "id": "b1b1b1b1-b1b1-4b1b-8b1b-b1b1b1b1b1b1",
+        "status": "published",
+        "name": "Sample: Amsterdam HQ",
+        "slug": "amsterdam-hq",
+        "address_line": "Keizersgracht 100",
+        "city": "Amsterdam",
+        "region": "North Holland",
+        "postal_code": "1015 AA",
+        "country": "Netherlands",
+        "phone": "+31 20 123 4567",
+        "email": "amsterdam@example.com",
+        "hours": "Mon–Fri: 09:00–18:00\nSat: 10:00–16:00\nSun: Closed",
+        "map_url": "https://maps.google.com/?q=Keizersgracht+100+Amsterdam",
+        "latitude": 52.3676,
+        "longitude": 4.9041,
+        "description": "Sample: Main office and headquarters. This location verifies address fields, hours, map link, and coordinates render correctly. Replace with your own locations before launch.",
+        "sort": 1
+      },
+      {
+        "id": "c2c2c2c2-c2c2-4c2c-8c2c-c2c2c2c2c2c2",
+        "status": "published",
+        "name": "Sample: Rotterdam Satellite",
+        "slug": "rotterdam-satellite",
+        "address_line": "Coolsingel 50",
+        "address_line_2": "Floor 3",
+        "city": "Rotterdam",
+        "postal_code": "3011 AD",
+        "country": "Netherlands",
+        "phone": "+31 10 987 6543",
+        "hours": "Mon–Fri: 10:00–17:00",
+        "description": "Sample: A second location confirms list layout, sort order, and optional-field fallbacks (no email, no coordinates). Safe to delete once verified.",
+        "sort": 2
+      },
+      {
+        "id": "d3d3d3d3-d3d3-4d3d-8d3d-d3d3d3d3d3d3",
+        "status": "published",
+        "name": "Sample: Berlin Office",
+        "slug": "berlin-office",
+        "address_line": "Friedrichstraße 200",
+        "city": "Berlin",
+        "postal_code": "10117",
+        "country": "Germany",
+        "email": "berlin@example.com",
+        "description": "Sample: Third location exercises the list with minimal fields — no phone, no hours, no map link. Check card spacing and empty-state handling.",
+        "sort": 3
+      }
+    ]
+  }
+}

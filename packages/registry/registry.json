@@ -901,6 +901,99 @@
       ]
     },
     {
+      "id": "locations",
+      "type": "dkit:module",
+      "title": "Locations",
+      "description": "Offices / branches with address and contact fields",
+      "version": "0.1.0",
+      "path": "modules/locations",
+      "defaultBlocks": [
+        "location-list",
+        "location-detail"
+      ],
+      "templates": {
+        "list": {
+          "default": "location-list",
+          "options": [
+            "location-list",
+            "location-list-cards"
+          ]
+        },
+        "detail": {
+          "default": "location-detail",
+          "options": [
+            "location-detail"
+          ]
+        }
+      }
+    },
+    {
+      "id": "location-list",
+      "type": "dkit:block",
+      "title": "Location list",
+      "description": "Stacked location list with name, city, address, and phone",
+      "version": "0.1.0",
+      "path": "blocks/location-list",
+      "registryDependencies": [
+        "locations"
+      ],
+      "slot": "list",
+      "route": {
+        "kind": "index"
+      },
+      "frameworks": [
+        "next"
+      ],
+      "uiKits": [
+        "shadcn",
+        "minimal"
+      ]
+    },
+    {
+      "id": "location-list-cards",
+      "type": "dkit:block",
+      "title": "Location list (cards)",
+      "description": "Card grid of locations with address, phone, and city",
+      "version": "0.1.0",
+      "path": "blocks/location-list-cards",
+      "registryDependencies": [
+        "locations"
+      ],
+      "slot": "list",
+      "route": {
+        "kind": "index"
+      },
+      "frameworks": [
+        "next"
+      ],
+      "uiKits": [
+        "shadcn",
+        "minimal"
+      ]
+    },
+    {
+      "id": "location-detail",
+      "type": "dkit:block",
+      "title": "Location detail",
+      "description": "Location page with address, hours, map link, and description",
+      "version": "0.1.0",
+      "path": "blocks/location-detail",
+      "registryDependencies": [
+        "locations"
+      ],
+      "slot": "detail",
+      "route": {
+        "kind": "slug"
+      },
+      "frameworks": [
+        "next"
+      ],
+      "uiKits": [
+        "shadcn",
+        "minimal"
+      ]
+    },
+    {
       "id": "booking-form",
       "type": "dkit:module",
       "title": "Booking request",
@@ -1152,7 +1245,7 @@
       "id": "business",
       "type": "dkit:recipe",
       "title": "Business",
-      "description": "Company / local service site — services, team, FAQ, testimonials, contact",
+      "description": "Company / local service site — services, team, locations, FAQ, testimonials, contact",
       "version": "0.1.0",
       "path": "recipes/business",
       "access": {
@@ -1164,6 +1257,7 @@
         "pages",
         "services",
         "team",
+        "locations",
         "faq",
         "testimonials",
         "contact-form"

@@ -1,0 +1,14 @@
+{
+  "type": "dkit:block",
+  "id": "location-list",
+  "title": "Location list",
+  "description": "Stacked location list with name, city, address, and phone",
+  "version": "0.1.0",
+  "frameworks": ["next"],
+  "uiKits": ["shadcn", "minimal"],
+  "slot": "list",
+  "route": { "kind": "index" },
+  "registryDependencies": ["locations"],
+  "dependencies": ["@directus/sdk"],
+  "layers": ["ui"]
+}

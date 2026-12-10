@@ -1,0 +1,15 @@
+{
+  "type": "dkit:block",
+  "id": "location-list-cards",
+  "title": "Location list (cards)",
+  "description": "Card grid of locations with address, phone, and city",
+  "version": "0.1.0",
+  "frameworks": ["next"],
+  "uiKits": ["shadcn", "minimal"],
+  "shadcnComponents": ["card"],
+  "slot": "list",
+  "route": { "kind": "index" },
+  "registryDependencies": ["locations"],
+  "dependencies": ["@directus/sdk"],
+  "layers": ["ui"]
+}

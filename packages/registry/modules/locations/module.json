@@ -1,0 +1,47 @@
+{
+  "type": "dkit:module",
+  "id": "locations",
+  "title": "Locations",
+  "description": "Offices / branches with address and contact fields",
+  "version": "0.1.0",
+  "directus": {
+    "min": "11.0.0"
+  },
+  "dependencies": [
+    "@directus/sdk"
+  ],
+  "layers": [
+    "schema",
+    "access",
+    "services",
+    "types"
+  ],
+  "defaultBlocks": [
+    "location-list",
+    "location-detail"
+  ],
+  "templates": {
+    "list": {
+      "default": "location-list",
+      "options": [
+        "location-list",
+        "location-list-cards"
+      ]
+    },
+    "detail": {
+      "default": "location-detail",
+      "options": [
+        "location-detail"
+      ]
+    }
+  },
+  "defaultBasePath": "/locations",
+  "collections": [
+    "places",
+    "locations"
+  ],
+  "multilocale": {
+    "supported": true,
+    "mode": "translations"
+  }
+}
