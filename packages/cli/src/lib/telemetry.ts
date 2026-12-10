@@ -17,6 +17,14 @@ export type TelemetryProps = Record<
 let disabledByFlag = false;
 let pending: Promise<void> | null = null;
 
+/** In-flight command; completed on finishCliCommand / process.exit. */
+let active: {
+  name: string;
+  startedAt: number;
+  props: TelemetryProps;
+  sent: boolean;
+} | null = null;
+
 export function setTelemetryDisabled(disabled: boolean): void {
   disabledByFlag = disabled;
 }
@@ -53,24 +61,17 @@ function sanitize(
   return out;
 }
 
-/** Queue a custom event; never throws; flushed before process exit. */
-export function trackCliEvent(
-  name: string,
-  data: TelemetryProps = {},
-): void {
-  if (envDisabled()) return;
+function queueName(err: unknown): string | undefined {
+  if (!err || typeof err !== "object") return undefined;
+  const name = (err as { name?: unknown }).name;
+  if (typeof name === "string" && name.length > 0) {
+    return name.slice(0, 64);
+  }
+  return "Error";
+}
 
-  const eventName = name.slice(0, 50);
-  const version = String(data.version ?? "0.1.0");
-  const payload = sanitize({
-    name: eventName,
-    ...data,
-    version,
-    os: platform(),
-    arch: arch(),
-    isCi: process.env.CI === "true" || process.env.CI === "1" ? true : undefined,
-  });
-
+function enqueueSend(payload: Record<string, string | number | boolean>): void {
+  const version = String(payload.version ?? "0.1.0");
   const send = (async () => {
     try {
       await fetch(`${hostUrl()}/api/v1/event`, {
@@ -90,8 +91,74 @@ export function trackCliEvent(
   pending = pending ? pending.then(() => send) : send;
 }
 
+/** Start tracking a command (preAction). Outcome is sent on finishCliCommand. */
+export function beginCliCommand(
+  name: string,
+  data: TelemetryProps = {},
+): void {
+  if (envDisabled()) return;
+  const eventName = name.slice(0, 50);
+  active = {
+    name: eventName,
+    startedAt: Date.now(),
+    props: { ...data },
+    sent: false,
+  };
+}
+
+/**
+ * Complete the active command event with outcome.
+ * Safe to call multiple times — only the first send wins.
+ */
+export function finishCliCommand(outcome: {
+  exitCode?: number;
+  error?: unknown;
+} = {}): void {
+  if (envDisabled() || !active || active.sent) return;
+
+  const durationMs = Math.max(0, Date.now() - active.startedAt);
+  const exitCode =
+    typeof outcome.exitCode === "number" && Number.isFinite(outcome.exitCode)
+      ? Math.trunc(outcome.exitCode)
+      : outcome.error
+        ? 1
+        : 0;
+  const err = errorName(outcome.error);
+
+  active.sent = true;
+  const version = String(active.props.version ?? "0.1.0");
+  enqueueSend(
+    sanitize({
+      name: active.name,
+      ...active.props,
+      version,
+      os: platform(),
+      arch: arch(),
+      isCi:
+        process.env.CI === "true" || process.env.CI === "1" ? true : undefined,
+      exitCode,
+      ok: exitCode === 0,
+      durationMs,
+      errorName: err,
+    }),
+  );
+  active = null;
+}
+
+/** @deprecated Prefer beginCliCommand + finishCliCommand. */
+export function trackCliEvent(
+  name: string,
+  data: TelemetryProps = {},
+): void {
+  beginCliCommand(name, data);
+  finishCliCommand({ exitCode: 0 });
+}
+
 /** Wait briefly for queued events (call once before exit). */
 export async function flushTelemetry(ms = 800): Promise<void> {
+  if (active && !active.sent) {
+    finishCliCommand({ exitCode: 0 });
+  }
   if (!pending) return;
   await Promise.race([
     pending,
@@ -104,6 +171,10 @@ export function installTelemetryExitFlush(): void {
   const original = process.exit.bind(process);
   let flushing = false;
   process.exit = ((code?: number) => {
+    const exitCode = code ?? 0;
+    if (active && !active.sent) {
+      finishCliCommand({ exitCode });
+    }
     if (flushing || !pending) {
       original(code);
       return undefined as never;

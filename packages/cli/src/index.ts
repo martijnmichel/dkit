@@ -8,10 +8,11 @@ import { loginCommand } from "./commands/login.js";
 import { licenseCommand } from "./commands/license.js";
 import { doctorCommand } from "./commands/doctor.js";
 import {
+  beginCliCommand,
+  finishCliCommand,
   flushTelemetry,
   installTelemetryExitFlush,
   setTelemetryDisabled,
-  trackCliEvent,
 } from "./lib/telemetry.js";
 import { createRequire } from "node:module";
 
@@ -56,7 +57,7 @@ export async function run(argv: string[]): Promise<void> {
     const opts = actionCommand.opts() as Record<string, unknown>;
     const args = actionCommand.args as string[];
 
-    trackCliEvent("cli-command", {
+    beginCliCommand("cli-command", {
       command: name,
       version,
       id: typeof args[0] === "string" ? args[0] : undefined,
@@ -70,8 +71,16 @@ export async function run(argv: string[]): Promise<void> {
     });
   });
 
+  program.hook("postAction", () => {
+    finishCliCommand({ exitCode: 0 });
+  });
+
   try {
     await program.parseAsync(argv);
+    finishCliCommand({ exitCode: 0 });
+  } catch (err) {
+    finishCliCommand({ exitCode: 1, error: err });
+    throw err;
   } finally {
     await flushTelemetry();
   }

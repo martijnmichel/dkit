@@ -27,8 +27,14 @@ model CliEvent {
   dryRun     Boolean? @map("dry_run")
   yes        Boolean?
 
+  exitCode   Int?     @map("exit_code")
+  ok         Boolean?
+  durationMs Int?     @map("duration_ms")
+  errorName  String?  @map("error_name")
+
   @@index([createdAt])
   @@index([command])
   @@index([name])
+  @@index([ok])
   @@map("cli_events")
 }

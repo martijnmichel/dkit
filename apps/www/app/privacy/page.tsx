@@ -84,14 +84,15 @@ export default function PrivacyPage() {
 
         <DocsSection id="cli" title="CLI (@kurbo/dkit)">
           <p>
-            By default the CLI sends anonymous usage events (command name, flag
-            names, CLI version, OS/arch, and similar structural fields) to{" "}
-            <code className="font-mono">telemetry.dkit.run</code>.
+            By default the CLI sends anonymous usage events to{" "}
+            <code className="font-mono">telemetry.dkit.run</code>: command name,
+            structural flags, CLI version, OS/arch, duration, exit code, and
+            (on failure) the error class name only.
           </p>
           <p>
             Telemetry never includes tokens, URLs you pass for Directus, local
-            paths, or file contents. Failed network sends are ignored so analytics
-            cannot break installs.
+            paths, error messages/stacks, or file contents. Failed network sends
+            are ignored so analytics cannot break installs.
           </p>
         </DocsSection>
 

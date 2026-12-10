@@ -15,6 +15,10 @@ export type IngestBody = {
   seed?: unknown;
   dryRun?: unknown;
   yes?: unknown;
+  exitCode?: unknown;
+  ok?: unknown;
+  durationMs?: unknown;
+  errorName?: unknown;
 };
 
 function asShortString(v: unknown): string | undefined {
@@ -27,6 +31,14 @@ function asShortString(v: unknown): string | undefined {
 function asBool(v: unknown): boolean | undefined {
   if (typeof v === "boolean") return v;
   return undefined;
+}
+
+function asInt(v: unknown, opts?: { min?: number; max?: number }): number | undefined {
+  if (typeof v !== "number" || !Number.isFinite(v)) return undefined;
+  let n = Math.trunc(v);
+  if (opts?.min !== undefined && n < opts.min) n = opts.min;
+  if (opts?.max !== undefined && n > opts.max) n = opts.max;
+  return n;
 }
 
 export type SanitizedEvent = {
@@ -43,12 +55,23 @@ export type SanitizedEvent = {
   seed?: boolean;
   dryRun?: boolean;
   yes?: boolean;
+  exitCode?: number;
+  ok?: boolean;
+  durationMs?: number;
+  errorName?: string;
 };
 
 export function sanitizeIngestBody(body: IngestBody): SanitizedEvent | null {
   const nameRaw = asShortString(body.name);
   if (!nameRaw) return null;
   const name = nameRaw.slice(0, MAX_NAME);
+
+  const exitCode = asInt(body.exitCode, { min: 0, max: 255 });
+  const durationMs = asInt(body.durationMs, { min: 0, max: 86_400_000 });
+  let ok = asBool(body.ok);
+  if (ok === undefined && exitCode !== undefined) {
+    ok = exitCode === 0;
+  }
 
   return {
     name,
@@ -64,5 +87,9 @@ export function sanitizeIngestBody(body: IngestBody): SanitizedEvent | null {
     seed: asBool(body.seed),
     dryRun: asBool(body.dryRun),
     yes: asBool(body.yes),
+    exitCode,
+    ok,
+    durationMs,
+    errorName: asShortString(body.errorName),
   };
 }

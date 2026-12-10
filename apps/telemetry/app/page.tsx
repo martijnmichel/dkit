@@ -41,10 +41,24 @@ export default async function DashboardPage() {
         <LogoutButton />
       </header>
 
-      <section className="grid gap-4 sm:grid-cols-3">
-        <StatCard title="Total events" value={stats.total} />
-        <StatCard title="Last 7 days" value={stats.last7d} />
-        <StatCard title="Last 30 days" value={stats.last30d} />
+      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <StatCard title="Total events" value={String(stats.total)} />
+        <StatCard title="Last 7 days" value={String(stats.last7d)} />
+        <StatCard title="Last 30 days" value={String(stats.last30d)} />
+        <StatCard
+          title="Success rate (7d)"
+          value={
+            stats.successRate7d == null ? "—" : `${stats.successRate7d}%`
+          }
+        />
+        <StatCard
+          title="Avg duration (7d)"
+          value={
+            stats.avgDurationMs7d == null
+              ? "—"
+              : `${stats.avgDurationMs7d} ms`
+          }
+        />
       </section>
 
       <section className="grid gap-4 lg:grid-cols-2">
@@ -64,6 +78,17 @@ export default async function DashboardPage() {
         </Card>
         <Card>
           <CardHeader>
+            <CardTitle>Error names (30d)</CardTitle>
+            <CardDescription>
+              Exception class only — no messages or stacks
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <CountTable rows={stats.byError} />
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
             <CardTitle>Versions</CardTitle>
             <CardDescription>CLI versions seen</CardDescription>
           </CardHeader>
@@ -76,7 +101,7 @@ export default async function DashboardPage() {
             />
           </CardContent>
         </Card>
-        <Card className="lg:col-span-2">
+        <Card>
           <CardHeader>
             <CardTitle>OS / arch</CardTitle>
             <CardDescription>Platforms reporting events</CardDescription>
@@ -103,16 +128,17 @@ export default async function DashboardPage() {
               <TableRow>
                 <TableHead>When</TableHead>
                 <TableHead>Command</TableHead>
+                <TableHead>Result</TableHead>
+                <TableHead>Duration</TableHead>
                 <TableHead>Version</TableHead>
                 <TableHead>Module</TableHead>
                 <TableHead>Platform</TableHead>
-                <TableHead>CI</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {stats.recent.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={6} className="text-muted-foreground">
+                  <TableCell colSpan={7} className="text-muted-foreground">
                     No events yet.
                   </TableCell>
                 </TableRow>
@@ -123,12 +149,30 @@ export default async function DashboardPage() {
                       {ev.createdAt.toISOString().replace("T", " ").slice(0, 19)}
                     </TableCell>
                     <TableCell>
-                      <span className="font-medium">{ev.command ?? ev.name}</span>
+                      <span className="font-medium">
+                        {ev.command ?? ev.name}
+                      </span>
                       {ev.framework ? (
                         <Badge variant="secondary" className="ml-2">
                           {ev.framework}
                         </Badge>
                       ) : null}
+                    </TableCell>
+                    <TableCell>
+                      {ev.ok == null ? (
+                        "—"
+                      ) : ev.ok ? (
+                        <Badge variant="secondary">ok</Badge>
+                      ) : (
+                        <Badge variant="destructive">
+                          fail
+                          {ev.exitCode != null ? ` · ${ev.exitCode}` : ""}
+                          {ev.errorName ? ` · ${ev.errorName}` : ""}
+                        </Badge>
+                      )}
+                    </TableCell>
+                    <TableCell className="font-mono text-xs tabular-nums">
+                      {ev.durationMs == null ? "—" : `${ev.durationMs} ms`}
                     </TableCell>
                     <TableCell className="font-mono text-xs">
                       {ev.version ?? "—"}
@@ -138,8 +182,8 @@ export default async function DashboardPage() {
                     </TableCell>
                     <TableCell className="font-mono text-xs">
                       {[ev.os, ev.arch].filter(Boolean).join(" / ") || "—"}
+                      {ev.isCi ? " · ci" : ""}
                     </TableCell>
-                    <TableCell>{ev.isCi ? "yes" : "—"}</TableCell>
                   </TableRow>
                 ))
               )}
@@ -151,7 +195,7 @@ export default async function DashboardPage() {
   );
 }
 
-function StatCard({ title, value }: { title: string; value: number }) {
+function StatCard({ title, value }: { title: string; value: string }) {
   return (
     <Card>
       <CardHeader className="pb-2">
