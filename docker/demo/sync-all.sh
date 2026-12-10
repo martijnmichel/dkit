@@ -1,11 +1,8 @@
 #!/usr/bin/env bash
-# Apply schema/seed for every recipe CMS using the **host** CLI + local premium.
-# Runtime Next apps are bind-mounted from docker/demo/dist/<id>/runtime;
-# continue uses docker/demo/dist/<id>/site (no license key on the server).
+# Apply schema/seed for recipe CMS using host CLI + local premium.
 #
-#   pnpm demos:pack && pnpm demos:push
-#   # or on the server after dist is present:
-#   cd <app-root>/deploy && ../docker/demo/sync-all.sh
+#   DKIT_DEMO_SYNC_IDS="blog artist"  — optional subset (default: all packed)
+#   pnpm demos:seed / demos:push (when fingerprint changes)
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -16,9 +13,14 @@ ADMIN_EMAIL="${DKIT_DEMO_ADMIN_EMAIL:-admin@example.com}"
 ADMIN_PASSWORD="${DKIT_DEMO_ADMIN_PASSWORD:-dkit-admin}"
 CLI="${ROOT}/packages/cli/dist/bin.js"
 
-RECIPES=(blog artist business restaurant influencer)
+DEFAULT_RECIPES=(blog artist business restaurant influencer)
+if [[ -n "${DKIT_DEMO_SYNC_IDS:-}" ]]; then
+  # shellcheck disable=SC2206
+  RECIPES=(${DKIT_DEMO_SYNC_IDS})
+else
+  RECIPES=("${DEFAULT_RECIPES[@]}")
+fi
 
-# Host ports published by compose.demos.yaml (CMS)
 cms_port() {
   case "$1" in
     blog) echo "${DKIT_DEMO_BLOG_CMS_PORT:-3091}" ;;
@@ -42,7 +44,6 @@ wait_cms() {
     if curl -sf "$url/server/health" >/dev/null 2>&1; then
       return 0
     fi
-    # login probe for older Directus
     if curl -sf -o /dev/null -w '' "$url/server/info" >/dev/null 2>&1; then
       return 0
     fi
@@ -73,8 +74,8 @@ for id in "${RECIPES[@]}"; do
   echo "=== sync $id ==="
   site="$DIST/$id/site"
   runtime="$DIST/$id/runtime"
-  if [[ ! -f "$site/dkit.json" || ! -f "$runtime/server.js" ]]; then
-    echo "skip $id (not packed — pnpm demos:pack --only $id)"
+  if [[ ! -f "$site/dkit.json" ]]; then
+    echo "skip $id (missing site — pnpm demos:pack --only $id)"
     continue
   fi
 
@@ -91,6 +92,11 @@ for id in "${RECIPES[@]}"; do
     DIRECTUS_TOKEN="$TOKEN" \
     node "$CLI" create --continue --yes --url "$url" --token "$TOKEN" --seed
   )
+
+  if [[ -f "$DIST/$id/sync.fingerprint" ]]; then
+    cp "$DIST/$id/sync.fingerprint" "$DIST/$id/.synced-fingerprint"
+    echo "[sync] $id marked synced"
+  fi
 done
 
-echo "=== all demos synced ==="
+echo "=== demos synced ==="

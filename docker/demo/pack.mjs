@@ -13,6 +13,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { writeSyncFingerprint } from "./sync-fingerprint.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const DEMO_DIR = path.join(ROOT, "docker/demo");
@@ -156,8 +157,10 @@ function packOne(id) {
   fs.mkdirSync(out, { recursive: true });
   copySyncSite(workSite, path.join(out, "site"));
 
+  // Schema/seed fingerprint — demos:push only syncs Directus when this changes.
+  const fp = writeSyncFingerprint(out, id);
   console.log(
-    `[demos:pack] ${id} → ${out}/site (${((Date.now() - t0) / 1000).toFixed(1)}s)`,
+    `[demos:pack] ${id} → ${out}/site (${((Date.now() - t0) / 1000).toFixed(1)}s) sync=${fp.slice(0, 12)}…`,
   );
 }
 
@@ -166,7 +169,9 @@ function main() {
   fs.mkdirSync(DIST, { recursive: true });
   for (const id of recipes) packOne(id);
   console.log(`\n[demos:pack] done (${recipes.join(", ")})`);
-  console.log("Next: pnpm demos:push  # build + compose + seed on production host");
+  console.log(
+    "Next: pnpm demos:push  # build + compose; Directus sync only if schema/seed changed",
+  );
 }
 
 main();

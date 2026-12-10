@@ -1,62 +1,45 @@
 #!/usr/bin/env node
 /**
- * Deploy packed demo sites to production host: rsync → native next build → compose → seed.
+ * Deploy packed demos to production host: rsync → next build → compose.
+ * Directus schema/seed runs only when sync.fingerprint changed (or --seed).
  *
- * Local:  pnpm demos:pack [--only blog,…]
- * Remote: pnpm demos:push
- *
- * Env from deploy/.env.local (gitignored):
- *   DEPLOY_HOST, DEPLOY_USER, optional DEPLOY_SSH_KEY, DKIT_REMOTE_ROOT
+ *   pnpm demos:push
+ *   pnpm demos:push --only blog
+ *   pnpm demos:push --seed          # force schema+seed
+ *   pnpm demos:push --no-seed       # never touch Directus
  */
-import { spawnSync } from "node:child_process";
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import {
+  ALL,
+  DIST,
+  ROOT,
+  packedRecipes,
+  parseOnlyAndFlags,
+  run,
+  sshBash,
+  sshConfig,
+} from "./remote-env.mjs";
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const DIST = path.join(ROOT, "docker/demo/dist");
 const ASSEMBLE_LOCAL = path.join(ROOT, "docker/demo/assemble-standalone.mjs");
-const DEPLOY_ENV_LOCAL = path.join(ROOT, "deploy/.env.local");
-const ALL = ["blog", "artist", "business", "restaurant", "influencer"];
 
-function loadEnvFile(file) {
-  if (!fs.existsSync(file)) return;
-  for (const line of fs.readFileSync(file, "utf8").split("\n")) {
-    const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)$/);
-    if (!m) continue;
-    if (process.env[m[1]] !== undefined) continue;
-    let v = m[2].trim();
-    if (
-      (v.startsWith('"') && v.endsWith('"')) ||
-      (v.startsWith("'") && v.endsWith("'"))
-    ) {
-      v = v.slice(1, -1);
-    }
-    process.env[m[1]] = v;
-  }
+let only;
+let flags;
+try {
+  ({ only, flags } = parseOnlyAndFlags(process.argv.slice(2), [
+    "--seed",
+    "--no-seed",
+  ]));
+} catch (e) {
+  console.error(e instanceof Error ? e.message : e);
+  process.exit(1);
 }
-
-loadEnvFile(DEPLOY_ENV_LOCAL);
-
-const host = process.env.DEPLOY_HOST;
-const user = process.env.DEPLOY_USER;
-const remoteRoot = process.env.DKIT_REMOTE_ROOT || "<app-root>";
-let key = process.env.DEPLOY_SSH_KEY;
-if (key?.startsWith("~/")) {
-  key = path.join(os.homedir(), key.slice(2));
-}
-
-if (!host || !user) {
-  console.error(
-    "Missing DEPLOY_HOST / DEPLOY_USER — create deploy/.env.local (gitignored)",
-  );
+if (flags.has("--seed") && flags.has("--no-seed")) {
+  console.error("Use either --seed or --no-seed, not both");
   process.exit(1);
 }
 
-const packed = ALL.filter((id) =>
-  fs.existsSync(path.join(DIST, id, "site", "dkit.json")),
-);
+const packed = packedRecipes(only);
 if (!packed.length) {
   console.error("No docker/demo/dist/*/site — run pnpm demos:pack first");
   process.exit(1);
@@ -66,20 +49,34 @@ if (!fs.existsSync(ASSEMBLE_LOCAL)) {
   process.exit(1);
 }
 
-function run(cmd, args) {
-  const res = spawnSync(cmd, args, { stdio: "inherit" });
-  if (res.status !== 0) process.exit(res.status ?? 1);
+let cfg;
+try {
+  cfg = sshConfig();
+} catch (e) {
+  console.error(e instanceof Error ? e.message : e);
+  process.exit(1);
 }
 
-const sshBase = ["-o", "StrictHostKeyChecking=accept-new"];
-if (key) sshBase.push("-i", key);
-
-const remote = `${user}@${host}`;
+const { sshBase, remote, remoteRoot } = cfg;
 const remoteDist = `${remoteRoot}/docker/demo/dist`;
 const remoteAssemble = `${remoteRoot}/docker/demo/assemble-standalone.mjs`;
+const idsList = packed.map((id) => `'${id}'`).join(" ");
 
-console.log(`[demos:push] rsync ${packed.join(", ")} → ${remote}:${remoteDist}`);
-run("ssh", [...sshBase, remote, `mkdir -p ${remoteDist} ${remoteRoot}/docker/demo`]);
+/** @type {"auto"|"force"|"never"} */
+const seedMode = flags.has("--seed")
+  ? "force"
+  : flags.has("--no-seed")
+    ? "never"
+    : "auto";
+
+console.log(
+  `[demos:push] rsync ${packed.join(", ")} → ${remote}:${remoteDist} (directus=${seedMode})`,
+);
+run("ssh", [
+  ...sshBase,
+  remote,
+  `mkdir -p ${remoteDist} ${remoteRoot}/docker/demo`,
+]);
 run("rsync", [
   "-az",
   "--delete",
@@ -103,8 +100,6 @@ run("rsync", [
   `${remote}:${remoteRoot}/docker/demo/sync-all.sh`,
 ]);
 
-const idsList = packed.map((id) => `'${id}'`).join(" ");
-
 const remoteScript = `
 set -euo pipefail
 export NVM_DIR="\$HOME/.nvm"
@@ -125,7 +120,6 @@ fi
 
 DIST=${remoteDist}
 ASSEMBLE=${remoteAssemble}
-# Build outside the monorepo so pnpm does not attach to the workspace
 BUILD_ROOT=/tmp/dkit-demo-build
 rm -rf "\$BUILD_ROOT"
 mkdir -p "\$BUILD_ROOT"
@@ -156,15 +150,37 @@ for id in ${idsList}; do
   SERVICES+=("demo-\$id-cms" "demo-\$id")
 done
 docker compose --profile demos up -d --force-recreate --no-deps "\${SERVICES[@]}"
-bash ${remoteRoot}/docker/demo/sync-all.sh
+
+SEED_MODE=${seedMode}
+SYNC_IDS=()
+for id in ${idsList}; do
+  fp="\$DIST/\$id/sync.fingerprint"
+  synced="\$DIST/\$id/.synced-fingerprint"
+  case "\$SEED_MODE" in
+    never) ;;
+    force) SYNC_IDS+=("\$id") ;;
+    auto)
+      if [ ! -f "\$fp" ]; then
+        echo "[demos:push] \$id: no sync.fingerprint — sync"
+        SYNC_IDS+=("\$id")
+      elif [ ! -f "\$synced" ] || ! cmp -s "\$fp" "\$synced"; then
+        echo "[demos:push] \$id: schema/seed fingerprint changed — sync"
+        SYNC_IDS+=("\$id")
+      else
+        echo "[demos:push] \$id: Directus unchanged — skip sync"
+      fi
+      ;;
+  esac
+done
+
+if [ "\${#SYNC_IDS[@]}" -gt 0 ]; then
+  export DKIT_DEMO_SYNC_IDS="\${SYNC_IDS[*]}"
+  bash ${remoteRoot}/docker/demo/sync-all.sh
+else
+  echo "[demos:push] no Directus sync needed"
+fi
 `;
 
-console.log("[demos:push] remote build + compose + sync");
-{
-  const res = spawnSync("ssh", [...sshBase, remote, "bash", "-s"], {
-    stdio: ["pipe", "inherit", "inherit"],
-    input: remoteScript,
-  });
-  if (res.status !== 0) process.exit(res.status ?? 1);
-}
+console.log("[demos:push] remote build + compose");
+sshBash(sshBase, remote, remoteScript);
 console.log("[demos:push] done");

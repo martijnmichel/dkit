@@ -22,6 +22,7 @@
     "premium:pack": "pnpm --dir packages/registry-premium pack:items",
     "demos:pack": "node ./docker/demo/pack.mjs",
     "demos:push": "node ./docker/demo/push.mjs",
+    "demos:seed": "node ./docker/demo/seed.mjs",
 
     "seed:bulk": "node ./scripts/seed-bulk.mjs",
     "dev:www": "node ./scripts/dev-www-premium.mjs",
