@@ -169,8 +169,11 @@ function main() {
   fs.mkdirSync(DIST, { recursive: true });
   for (const id of recipes) packOne(id);
   console.log(`\n[demos:pack] done (${recipes.join(", ")})`);
+  const pushOnly = selected.length
+    ? ` --only ${selected.join(",")}`
+    : "";
   console.log(
-    "Next: pnpm demos:push  # build + compose; Directus sync only if schema/seed changed",
+    `Next: pnpm demos:push${pushOnly}  # build + compose; Directus sync only if schema/seed changed`,
   );
 }
 

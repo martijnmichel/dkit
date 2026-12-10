@@ -4,7 +4,7 @@
  * Directus schema/seed runs only when sync.fingerprint changed (or --seed).
  *
  *   pnpm demos:push
- *   pnpm demos:push --only blog
+ *   pnpm demos:push --only blog,business
  *   pnpm demos:push --seed          # force schema+seed
  *   pnpm demos:push --no-seed       # never touch Directus
  */
@@ -77,14 +77,28 @@ run("ssh", [
   remote,
   `mkdir -p ${remoteDist} ${remoteRoot}/docker/demo`,
 ]);
-run("rsync", [
-  "-az",
-  "--delete",
-  "-e",
-  `ssh ${sshBase.join(" ")}`,
-  `${DIST}/`,
-  `${remote}:${remoteDist}/`,
-]);
+// With --only, sync just those recipe dirs so siblings on the remote stay put.
+if (only.length) {
+  for (const id of packed) {
+    run("rsync", [
+      "-az",
+      "--delete",
+      "-e",
+      `ssh ${sshBase.join(" ")}`,
+      `${path.join(DIST, id)}/`,
+      `${remote}:${remoteDist}/${id}/`,
+    ]);
+  }
+} else {
+  run("rsync", [
+    "-az",
+    "--delete",
+    "-e",
+    `ssh ${sshBase.join(" ")}`,
+    `${DIST}/`,
+    `${remote}:${remoteDist}/`,
+  ]);
+}
 run("rsync", [
   "-az",
   "-e",
