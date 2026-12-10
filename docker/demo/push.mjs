@@ -17,6 +17,8 @@ import {
   packedRecipes,
   parseOnlyAndFlags,
   run,
+  rsyncPackedSites,
+  rsyncRegistryForSync,
   sshBash,
   sshConfig,
 } from "./remote-env.mjs";
@@ -77,28 +79,8 @@ run("ssh", [
   remote,
   `mkdir -p ${remoteDist} ${remoteRoot}/docker/demo`,
 ]);
-// With --only, sync just those recipe dirs so siblings on the remote stay put.
-if (only.length) {
-  for (const id of packed) {
-    run("rsync", [
-      "-az",
-      "--delete",
-      "-e",
-      `ssh ${sshBase.join(" ")}`,
-      `${path.join(DIST, id)}/`,
-      `${remote}:${remoteDist}/${id}/`,
-    ]);
-  }
-} else {
-  run("rsync", [
-    "-az",
-    "--delete",
-    "-e",
-    `ssh ${sshBase.join(" ")}`,
-    `${DIST}/`,
-    `${remote}:${remoteDist}/`,
-  ]);
-}
+// site/ + fingerprint only — never delete remote runtime/
+rsyncPackedSites(sshBase, remote, remoteDist, packed);
 run("rsync", [
   "-az",
   "-e",
@@ -113,6 +95,7 @@ run("rsync", [
   path.join(ROOT, "docker/demo/sync-all.sh"),
   `${remote}:${remoteRoot}/docker/demo/sync-all.sh`,
 ]);
+rsyncRegistryForSync(sshBase, remote, remoteRoot);
 
 const remoteScript = `
 set -euo pipefail

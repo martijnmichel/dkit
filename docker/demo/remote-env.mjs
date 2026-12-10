@@ -106,6 +106,67 @@ export function run(cmd, args) {
   if (res.status !== 0) process.exit(res.status ?? 1);
 }
 
+/**
+ * Remote `create --continue` reads schema/seed from the host monorepo.
+ * Keep registry + CLI in sync with local (git pull alone can lag).
+ * Local machine is the source of truth — no separate git-maintained copy needed.
+ */
+export function rsyncRegistryForSync(sshBase, remote, remoteRoot) {
+  const ssh = `ssh ${sshBase.join(" ")}`;
+  for (const rel of [
+    "packages/registry",
+    "packages/registry-premium",
+    "packages/cli/dist",
+    "packages/cli/vendor",
+  ]) {
+    const local = path.join(ROOT, rel);
+    if (!fs.existsSync(local)) continue;
+    run("ssh", [...sshBase, remote, `mkdir -p ${remoteRoot}/${rel}`]);
+    // Preserve remote .git (submodules); local is content source of truth.
+    run("rsync", [
+      "-az",
+      "--delete",
+      "--exclude",
+      ".git",
+      "-e",
+      ssh,
+      `${local}/`,
+      `${remote}:${remoteRoot}/${rel}/`,
+    ]);
+  }
+}
+
+/**
+ * Upload packed `site/` + sync fingerprint only.
+ * Never `--delete` the recipe dir — that would wipe remote `runtime/`
+ * (assembled by demos:push; not present in local pack).
+ */
+export function rsyncPackedSites(sshBase, remote, remoteDist, ids) {
+  const ssh = `ssh ${sshBase.join(" ")}`;
+  for (const id of ids) {
+    const localSite = path.join(DIST, id, "site");
+    const localFp = path.join(DIST, id, "sync.fingerprint");
+    run("ssh", [...sshBase, remote, `mkdir -p ${remoteDist}/${id}`]);
+    run("rsync", [
+      "-az",
+      "--delete",
+      "-e",
+      ssh,
+      `${localSite}/`,
+      `${remote}:${remoteDist}/${id}/site/`,
+    ]);
+    if (fs.existsSync(localFp)) {
+      run("rsync", [
+        "-az",
+        "-e",
+        ssh,
+        localFp,
+        `${remote}:${remoteDist}/${id}/sync.fingerprint`,
+      ]);
+    }
+  }
+}
+
 export function sshBash(sshBase, remote, script) {
   const res = spawnSync("ssh", [...sshBase, remote, "bash", "-s"], {
     stdio: ["pipe", "inherit", "inherit"],

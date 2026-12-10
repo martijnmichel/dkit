@@ -12,6 +12,8 @@ import {
   packedRecipes,
   parseOnlyAndFlags,
   run,
+  rsyncPackedSites,
+  rsyncRegistryForSync,
   sshBash,
   sshConfig,
 } from "./remote-env.mjs";
@@ -50,42 +52,10 @@ run("rsync", [
   path.join(ROOT, "docker/demo/sync-all.sh"),
   `${remote}:${remoteRoot}/docker/demo/sync-all.sh`,
 ]);
-// Ensure fingerprints from local pack are on the server for .synced write.
-// With --only, sync just those recipe dirs so siblings on the remote stay put.
-if (only.length) {
-  for (const id of packed) {
-    run("rsync", [
-      "-az",
-      "--delete",
-      "-e",
-      `ssh ${sshBase.join(" ")}`,
-      `${path.join(DIST, id)}/`,
-      `${remote}:${remoteDist}/${id}/`,
-    ]);
-  }
-} else {
-  run("rsync", [
-    "-az",
-    "-e",
-    `ssh ${sshBase.join(" ")}`,
-    `${DIST}/`,
-    `${remote}:${remoteDist}/`,
-  ]);
-}
-// Recipe seed overlays + CLI (remote create reads monorepo registry)
-for (const rel of [
-  "packages/registry/recipes",
-  "packages/registry-premium/recipes",
-  "packages/cli/dist",
-]) {
-  run("rsync", [
-    "-az",
-    "-e",
-    `ssh ${sshBase.join(" ")}`,
-    `${path.join(ROOT, rel)}/`,
-    `${remote}:${remoteRoot}/${rel}/`,
-  ]);
-}
+// site/ + fingerprint only — never wipe remote runtime/ (assembled by push)
+rsyncPackedSites(sshBase, remote, remoteDist, packed);
+// Modules/schema/seed + CLI (remote create reads monorepo registry)
+rsyncRegistryForSync(sshBase, remote, remoteRoot);
 
 const remoteScript = `
 set -euo pipefail
