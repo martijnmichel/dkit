@@ -40,6 +40,7 @@ export default function GettingStartedPage() {
       toc={[
         { id: "prereqs", label: "Prerequisites" },
         { id: "create", label: "Create (recipes)" },
+        { id: "setup", label: "Setup Directus" },
         { id: "init", label: "Init" },
         { id: "multilocale", label: "Multilocale" },
         { id: "add", label: "Add a module" },
@@ -54,7 +55,8 @@ export default function GettingStartedPage() {
             merge)
           </li>
           <li>
-            A <strong>static admin token</strong> from Directus (User → Token)
+            A <strong>static admin token</strong> — created for you on Railway
+            setup, or from Directus (User → Token) for local / existing instances
           </li>
         </ul>
       </DocsSection>
@@ -62,18 +64,36 @@ export default function GettingStartedPage() {
       <DocsSection id="create" title="Create from a recipe" icon={PackagePlus}>
         <p>
           For a new project,{" "}
-          <code className="font-mono">dkit create</code> scaffolds Next.js,
-          asks how to run Directus (local Docker Compose, Railway, or an
-          existing URL), installs a curated module set, and overlays an
-          SEO-ready shadcn site (layout, home, sitemap, robots, JSON-LD). You
-          own every file — edit seed content and ship. Use{" "}
-          <code className="font-mono">dkit setup</code> when you only need
-          Directus.
+          <code className="font-mono">dkit create</code> scaffolds Next.js
+          first, then asks how to run Directus (local Docker Compose, Railway, or
+          an existing URL), installs a curated module set, and overlays an
+          SEO-ready shadcn site. You own every file.
         </p>
+        <ul className="mb-4 list-disc space-y-2 pl-5">
+          <li>
+            <strong>Local</strong> — writes{" "}
+            <code className="font-mono">docker/directus/compose.yaml</code>, then
+            waits for your Directus URL + static token (boot compose first).
+          </li>
+          <li>
+            <strong>Railway</strong> — installs the Railway CLI if needed,{" "}
+            <code className="font-mono">railway login</code>, provisions Directus,
+            creates admin + static token, writes{" "}
+            <code className="font-mono">.env.local</code>. If the project name
+            already exists, the CLI re-asks (or auto-suffixes{" "}
+            <code className="font-mono">-1</code>,{" "}
+            <code className="font-mono">-2</code>, … with{" "}
+            <code className="font-mono">--yes</code>).
+          </li>
+          <li>
+            <strong>Existing URL</strong> — paste URL + token and continue.
+          </li>
+        </ul>
         <CodeBlock>{`npx @kurbo/dkit create blog my-blog
+npx @kurbo/dkit create blog my-blog --railway
+npx @kurbo/dkit create blog my-blog --directus-compose
 # local: docker compose -f docker/directus/compose.yaml up -d
-# railway: pass --railway (auto-installs CLI + railway login)
-# if schema was deferred:
+# if schema was deferred (no token yet):
 # npx @kurbo/dkit create --continue --url http://localhost:8010 --token <token>`}</CodeBlock>
         <p>
           Free recipes: <code className="font-mono">blog</code>,{" "}
@@ -85,13 +105,32 @@ export default function GettingStartedPage() {
         </p>
       </DocsSection>
 
+      <DocsSection id="setup" title="Setup Directus in a repo" icon={Sparkles}>
+        <p>
+          Already have a Next.js app?{" "}
+          <code className="font-mono">dkit setup</code> runs the same Directus
+          provisioning as create (local Compose or Railway) inside the current
+          directory — no recipe scaffold. Railway writes{" "}
+          <code className="font-mono">DIRECTUS_URL</code> /{" "}
+          <code className="font-mono">DIRECTUS_TOKEN</code> to{" "}
+          <code className="font-mono">.env.local</code>. Then{" "}
+          <code className="font-mono">dkit init</code> /{" "}
+          <code className="font-mono">dkit add</code> as usual.
+        </p>
+        <CodeBlock>{`npx @kurbo/dkit setup
+npx @kurbo/dkit setup --local
+npx @kurbo/dkit setup --railway
+npx @kurbo/dkit setup --railway --yes --name my-cms`}</CodeBlock>
+      </DocsSection>
+
       <DocsSection id="init" title="Init an existing app" icon={Sparkles}>
         <p>
           <code className="font-mono">dkit init</code> detects Next.js, or
           scaffolds one if the folder is empty. It writes{" "}
           <code className="font-mono">dkit.json</code> with your Directus URL,
-          framework, and preferred UI kit. You can also add a Directus compose
-          file without creating a full recipe.
+          framework, and preferred UI kit. Use{" "}
+          <code className="font-mono">dkit setup</code> first when you still need
+          a Directus instance.
         </p>
         <CodeBlock>{`npx @kurbo/dkit init --url http://localhost:8010 --token <token>`}</CodeBlock>
       </DocsSection>

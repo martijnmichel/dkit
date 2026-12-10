@@ -17,7 +17,7 @@ npx @kurbo/dkit add blog --seed
 
 ## Recipes
 
-`dkit create <recipe> [directory]` asks how to run Directus first: local Docker Compose, hosted Railway (Railway CLI + `railway login`), or an existing URL. Local compose is written immediately so you can boot it; Railway provisions, bootstraps a static token, and writes `.env.local` before scaffolding Next and installing modules + site shell.
+`dkit create <recipe> [directory]` scaffolds Next.js into an empty folder, then asks how to run Directus: local Docker Compose, hosted Railway (Railway CLI + `railway login`), or an existing URL. Local writes compose and waits for URL + token; Railway provisions, bootstraps a static token, and writes `.env.local`, then installs modules + site shell. Use `dkit setup` for the same Directus flow inside an existing repo.
 
 | Recipe | Tier | Modules |
 |---|---|---|

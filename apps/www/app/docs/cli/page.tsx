@@ -55,9 +55,12 @@ export default function CliPage() {
       </p>
       <DocsSection id="create" title="create" icon={Terminal}>
         <p>
-          Greenfield Next.js app from a recipe. Interactive create asks how to
-          run Directus: local Docker Compose, hosted Railway, or an existing
-          URL.
+          Greenfield Next.js app from a recipe. Scaffolds Next first (empty
+          directory), then provisions Directus the same way as{" "}
+          <code className="font-mono">setup</code>: local Compose, Railway, or an
+          existing URL. Local still prompts for URL + static token after writing
+          compose; Railway bootstraps admin credentials and writes{" "}
+          <code className="font-mono">.env.local</code>.
         </p>
         <CodeBlock>{`npx @kurbo/dkit create blog my-blog
 npx @kurbo/dkit create blog my-blog --directus-compose
@@ -66,27 +69,41 @@ npx @kurbo/dkit create --continue --url … --token …`}</CodeBlock>
       </DocsSection>
       <DocsSection id="setup" title="setup" icon={Terminal}>
         <p>
-          Provision Directus without scaffolding a site. Local mode writes{" "}
-          <code className="font-mono">docker/directus/compose.yaml</code>.
-          Railway mode installs the{" "}
-          <a href="https://docs.railway.com/guides/cli">Railway CLI</a> if
-          needed, runs <code className="font-mono">railway login</code> when
-          needed, then uses the CLI only (
-          <code className="font-mono">railway init</code>,{" "}
-          <code className="font-mono">deploy</code>,{" "}
-          <code className="font-mono">domain</code>) — no Railway API token.
-          It bootstraps a Directus static admin token and writes{" "}
-          <code className="font-mono">DIRECTUS_URL</code> /{" "}
-          <code className="font-mono">DIRECTUS_TOKEN</code> to{" "}
-          <code className="font-mono">.env.local</code>. For{" "}
-          <code className="font-mono">--yes</code>, run{" "}
-          <code className="font-mono">railway login</code> first.
+          Same Directus provisioning as create, but for an{" "}
+          <strong>existing repo</strong> (current directory) — no Next/recipe
+          scaffold.
         </p>
+        <ul className="mb-4 list-disc space-y-2 pl-5">
+          <li>
+            <strong>Local</strong> — writes{" "}
+            <code className="font-mono">docker/directus/compose.yaml</code>. Boot
+            it yourself, then use the printed URL with a static admin token in{" "}
+            <code className="font-mono">init</code> /{" "}
+            <code className="font-mono">add</code>.
+          </li>
+          <li>
+            <strong>Railway</strong> — installs the{" "}
+            <a href="https://docs.railway.com/guides/cli">Railway CLI</a> if
+            needed, runs <code className="font-mono">railway login</code>, then
+            CLI-only provision (
+            <code className="font-mono">init</code> /{" "}
+            <code className="font-mono">deploy</code> /{" "}
+            <code className="font-mono">domain</code>) — no Railway API token.
+            Sets admin email/password from the project name, a random static
+            token, and writes{" "}
+            <code className="font-mono">DIRECTUS_URL</code> /{" "}
+            <code className="font-mono">DIRECTUS_TOKEN</code> to{" "}
+            <code className="font-mono">.env.local</code>. Duplicate project
+            names re-prompt interactively, or auto-suffix{" "}
+            <code className="font-mono">-1</code>,{" "}
+            <code className="font-mono">-2</code>, … with{" "}
+            <code className="font-mono">--yes</code>.
+          </li>
+        </ul>
         <CodeBlock>{`npx @kurbo/dkit setup
 npx @kurbo/dkit setup --local
 npx @kurbo/dkit setup --railway
-# non-interactive: railway login once, then:
-# npx @kurbo/dkit setup --railway --yes --name my-cms`}</CodeBlock>
+npx @kurbo/dkit setup --railway --yes --name my-cms`}</CodeBlock>
       </DocsSection>
       <DocsSection id="init" title="init" icon={Terminal}>
         <p>
