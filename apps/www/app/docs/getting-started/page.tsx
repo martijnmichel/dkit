@@ -126,13 +126,16 @@ npx @kurbo/dkit setup --railway --yes --name my-cms`}</CodeBlock>
       <DocsSection id="init" title="Init an existing app" icon={Sparkles}>
         <p>
           <code className="font-mono">dkit init</code> detects Next.js, or
-          scaffolds one if the folder is empty. It writes{" "}
-          <code className="font-mono">dkit.json</code> with your Directus URL,
-          framework, and preferred UI kit. Use{" "}
-          <code className="font-mono">dkit setup</code> first when you still need
-          a Directus instance.
+          scaffolds one if the folder is empty. It asks how to run Directus
+          (local Compose, Railway, or existing URL) — same as create/setup —
+          then writes <code className="font-mono">dkit.json</code> with your
+          connection and UI kit. Or pass{" "}
+          <code className="font-mono">--url</code> /{" "}
+          <code className="font-mono">--token</code> when you already have them.
         </p>
-        <CodeBlock>{`npx @kurbo/dkit init --url http://localhost:8010 --token <token>`}</CodeBlock>
+        <CodeBlock>{`npx @kurbo/dkit init
+npx @kurbo/dkit init --railway
+npx @kurbo/dkit init --url http://localhost:8010 --token <token>`}</CodeBlock>
       </DocsSection>
 
       <DocsSection id="multilocale" title="Multilocale (optional)" icon={Sparkles}>

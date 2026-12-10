@@ -109,8 +109,15 @@ npx @kurbo/dkit setup --railway --yes --name my-cms`}</CodeBlock>
         <p>
           Detects Next.js (or scaffolds), stores Directus connection and UI
           kit preference in <code className="font-mono">dkit.json</code>.
+          Interactive init asks how to run Directus (local Compose, Railway, or
+          existing URL) — same choices as{" "}
+          <code className="font-mono">create</code> /{" "}
+          <code className="font-mono">setup</code>. Railway writes{" "}
+          <code className="font-mono">.env.local</code>; local still waits for
+          URL + static token after compose.
         </p>
         <CodeBlock>{`npx @kurbo/dkit init
+npx @kurbo/dkit init --railway
 npx @kurbo/dkit init --url http://localhost:8010 --token <token>
 npx @kurbo/dkit init --yes --url … --token … --ui shadcn
 npx @kurbo/dkit init --multilocale --locale-adapter next-intl --yes --url … --token …`}</CodeBlock>

@@ -42,6 +42,11 @@ import {
 import { writeLocaleBridge } from "../lib/write-locale.js";
 import { installDependency } from "../lib/install-dep.js";
 import { writeSharedUi } from "../lib/write-shared-ui.js";
+import {
+  railwaySetupNote,
+  setupDirectus,
+  type DirectusSetupMode,
+} from "../lib/setup-directus.js";
 
 function cancelIf(value: unknown): asserts value is string {
   if (p.isCancel(value)) {
@@ -88,10 +93,17 @@ export function initCommand(): Command {
       "--locales <list>",
       "Comma-separated content locales for languages + next-intl; with --yes",
     )
-    .option("--yes", "Non-interactive: require --url and --token (CI)")
+    .option(
+      "--yes",
+      "Non-interactive: require --url/--token, or --local / --railway",
+    )
     .option(
       "--directus-compose",
       "Write local Directus docker compose (docker/directus/compose.yaml)",
+    )
+    .option(
+      "--railway",
+      "Provision Directus on Railway before init (same as dkit setup --railway)",
     )
     .action(
       async (opts: {
@@ -105,6 +117,7 @@ export function initCommand(): Command {
         locales?: string;
         yes?: boolean;
         directusCompose?: boolean;
+        railway?: boolean;
       }) => {
         p.intro(pc.bgCyan(pc.black(" dkit init ")));
 
@@ -134,35 +147,91 @@ export function initCommand(): Command {
           );
         }
 
-        // —— Optional Directus compose (write only) ——
-        const {
-          directusComposeExists,
-          writeDirectusCompose,
-          directusComposeInstructions,
-        } = await import("../lib/write-directus-compose.js");
-        if (opts.directusCompose) {
-          writeDirectusCompose(projectRoot);
-          p.log.step("wrote docker/directus/compose.yaml");
-          p.note(directusComposeInstructions(), "Directus");
-        } else if (!opts.yes && !directusComposeExists(projectRoot)) {
-          const want = await p.confirm({
-            message: "Add a local Directus docker compose file?",
-            initialValue: false,
+        // —— Directus source (same choices as create / setup) ——
+        if (opts.directusCompose && opts.railway) {
+          p.cancel("Pass only one of --directus-compose or --railway");
+          process.exit(1);
+        }
+
+        let setupMode: DirectusSetupMode | null = null;
+        if (opts.directusCompose) setupMode = "local";
+        else if (opts.railway) setupMode = "railway";
+        else if (opts.url && opts.token) setupMode = "existing";
+        else if (opts.yes && (existing.url || existing.token)) {
+          setupMode = "existing";
+        } else if (!opts.yes) {
+          const hasCreds = Boolean(existing.url && existing.token);
+          const pick = await p.select({
+            message: "Directus for this project?",
+            options: [
+              {
+                value: "local" as const,
+                label: "Local Docker Compose",
+                hint: "writes docker/directus/compose.yaml",
+              },
+              {
+                value: "railway" as const,
+                label: "Setup me up an instance (Railway)",
+                hint: "railway login · pay-as-you-go",
+              },
+              {
+                value: "existing" as const,
+                label: hasCreds
+                  ? "Use existing URL / token"
+                  : "I already have a Directus URL",
+                hint: hasCreds
+                  ? "from .env.local / flags"
+                  : "paste URL + static admin token",
+              },
+            ],
+            initialValue: hasCreds ? "existing" : "local",
           });
-          cancelIfAny(want);
-          if (want) {
-            writeDirectusCompose(projectRoot);
-            p.log.step("wrote docker/directus/compose.yaml");
-            p.note(directusComposeInstructions(), "Directus");
+          cancelIfAny(pick);
+          setupMode = pick as DirectusSetupMode;
+        }
+
+        let provisionedUrl: string | undefined;
+        let provisionedToken: string | undefined;
+        let wroteCompose = false;
+        try {
+          if (setupMode === "local") {
+            const local = await setupDirectus({
+              projectRoot,
+              mode: "local",
+            });
+            if (local.mode !== "local") {
+              throw new Error("Expected local Directus setup");
+            }
+            wroteCompose = true;
+            p.log.step(`wrote ${local.composePath}`);
+            p.note(local.instructions, "Directus");
+          } else if (setupMode === "railway") {
+            const hosted = await setupDirectus({
+              projectRoot,
+              mode: "railway",
+              yes: opts.yes,
+              writeEnv: true,
+            });
+            if (hosted.mode !== "railway") {
+              throw new Error("Expected Railway Directus setup");
+            }
+            p.note(railwaySetupNote(hosted), "Directus (Railway)");
+            provisionedUrl = hosted.url;
+            provisionedToken = hosted.token;
           }
+        } catch (e) {
+          p.cancel(e instanceof Error ? e.message : String(e));
+          process.exit(1);
         }
 
         // —— Non-interactive CI path ——
         if (opts.yes) {
-          const url = opts.url ?? existing.url;
-          const token = opts.token ?? existing.token;
+          const url = provisionedUrl ?? opts.url ?? existing.url;
+          const token = provisionedToken ?? opts.token ?? existing.token;
           if (!url || !token) {
-            p.cancel("Non-interactive init needs --url and --token (or env).");
+            p.cancel(
+              "Non-interactive init needs --url and --token, or --railway (or env).",
+            );
             process.exit(1);
           }
           const localeAdapter =
@@ -211,83 +280,98 @@ export function initCommand(): Command {
           return;
         }
 
-        // —— Interactive wizard ——
-        const url = await p.text({
-          message: "Directus URL",
-          placeholder: "http://localhost:8010",
-          initialValue:
-            opts.url ?? existing.url ?? "http://localhost:8010",
-          validate: (v) => (!v?.trim() ? "URL is required" : undefined),
-        });
-        cancelIf(url);
+        // —— Interactive wizard (URL / token) ——
+        let url: string;
+        let finalToken: string;
 
-        const method = await p.select({
-          message: "How do you want to authenticate for installs?",
-          options: [
-            {
-              value: "token",
-              label: "Static admin token",
-              hint: "recommended",
-            },
-            {
-              value: "password",
-              label: "Email + password",
-              hint: "then paste a static token",
-            },
-          ],
-          initialValue: "token",
-        });
-        cancelIf(method);
-
-        if (method === "password") {
-          const email = await p.text({
-            message: "Admin email",
-            initialValue: "admin@example.com",
-            validate: (v) => (!v?.trim() ? "Required" : undefined),
-          });
-          cancelIf(email);
-          const password = await p.password({
-            message: "Admin password",
-            validate: (v) => (!v ? "Required" : undefined),
-          });
-          cancelIf(password);
-
-          const spin = p.spinner();
-          spin.start("Logging in…");
-          try {
-            const client = createAuthClient(url.trim());
-            await (
-              client as { login: (e: string, pw: string) => Promise<unknown> }
-            ).login(email.trim(), password);
-            spin.stop("Login OK");
+        if (provisionedUrl && provisionedToken) {
+          url = provisionedUrl;
+          finalToken = provisionedToken;
+        } else {
+          if (wroteCompose) {
             p.log.info(
-              "Create a static token in Directus (User → Token) and paste it next — needed for CI and re-runs.",
+              "Start Directus, then paste URL + static token (User → Token).",
             );
-          } catch (e) {
-            spin.stop("Login failed");
-            p.cancel(e instanceof Error ? e.message : String(e));
-            process.exit(1);
           }
-        }
+          const urlEntered = await p.text({
+            message: "Directus URL",
+            placeholder: "http://localhost:8010",
+            initialValue:
+              opts.url ?? existing.url ?? "http://localhost:8010",
+            validate: (v) => (!v?.trim() ? "URL is required" : undefined),
+          });
+          cancelIf(urlEntered);
+          url = urlEntered;
 
-        let finalToken: string | undefined;
-        const knownToken = opts.token ?? existing.token;
-        if (knownToken) {
-          const reuse = await p.confirm({
-            message: opts.token
-              ? "Use the token from --token?"
-              : "Use existing DIRECTUS_TOKEN from env / .env.local?",
-            initialValue: true,
+          const method = await p.select({
+            message: "How do you want to authenticate for installs?",
+            options: [
+              {
+                value: "token",
+                label: "Static admin token",
+                hint: "recommended",
+              },
+              {
+                value: "password",
+                label: "Email + password",
+                hint: "then paste a static token",
+              },
+            ],
+            initialValue: "token",
           });
-          cancelIfAny(reuse);
-          if (reuse) finalToken = knownToken;
-        }
-        if (!finalToken) {
-          const token = await p.password({
-            message: "Static admin token",
-            validate: (v) => (!v ? "Token is required" : undefined),
-          });
-          cancelIf(token);
+          cancelIf(method);
+
+          if (method === "password") {
+            const email = await p.text({
+              message: "Admin email",
+              initialValue: "admin@example.com",
+              validate: (v) => (!v?.trim() ? "Required" : undefined),
+            });
+            cancelIf(email);
+            const password = await p.password({
+              message: "Admin password",
+              validate: (v) => (!v ? "Required" : undefined),
+            });
+            cancelIf(password);
+
+            const spin = p.spinner();
+            spin.start("Logging in…");
+            try {
+              const client = createAuthClient(url.trim());
+              await (
+                client as { login: (e: string, pw: string) => Promise<unknown> }
+              ).login(email.trim(), password);
+              spin.stop("Login OK");
+              p.log.info(
+                "Create a static token in Directus (User → Token) and paste it next — needed for CI and re-runs.",
+              );
+            } catch (e) {
+              spin.stop("Login failed");
+              p.cancel(e instanceof Error ? e.message : String(e));
+              process.exit(1);
+            }
+          }
+
+          let token: string | undefined;
+          const knownToken = opts.token ?? existing.token;
+          if (knownToken) {
+            const reuse = await p.confirm({
+              message: opts.token
+                ? "Use the token from --token?"
+                : "Use existing DIRECTUS_TOKEN from env / .env.local?",
+              initialValue: true,
+            });
+            cancelIfAny(reuse);
+            if (reuse) token = knownToken;
+          }
+          if (!token) {
+            const entered = await p.password({
+              message: "Static admin token",
+              validate: (v) => (!v ? "Token is required" : undefined),
+            });
+            cancelIf(entered);
+            token = entered;
+          }
           finalToken = token;
         }
 
