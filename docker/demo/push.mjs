@@ -134,9 +134,16 @@ fi
 
 DIST=${remoteDist}
 ASSEMBLE=${remoteAssemble}
-BUILD_ROOT=/tmp/dkit-demo-build
-rm -rf "\$BUILD_ROOT"
-mkdir -p "\$BUILD_ROOT"
+# Unique dir + flock: a second demos:push must not rm -rf this tree mid-build
+# (that surfaces as mass TS6053 "file not found" during next typecheck).
+LOCK=/tmp/dkit-demo-push.lock
+exec 9>"\$LOCK"
+if ! flock -n 9; then
+  echo "[demos:push] another push is running on this host (lock \$LOCK)" >&2
+  exit 1
+fi
+BUILD_ROOT=\$(mktemp -d /tmp/dkit-demo-build.XXXXXX)
+trap 'rm -rf "\$BUILD_ROOT"' EXIT
 
 for id in ${idsList}; do
   site="\$DIST/\$id/site"
@@ -147,9 +154,12 @@ for id in ${idsList}; do
   rm -rf "\$build"
   cp -a "\$site" "\$build"
   cd "\$build"
+  # Drop any incremental cache from a prior tree; avoid stale file lists.
+  rm -f tsconfig.tsbuildinfo
   pnpm install
   pnpm exec next build
   node "\$ASSEMBLE" "\$build" "\$runtime"
+  rm -rf "\$build"
   echo "[demos:push] \$id built in \$(( \$(date +%s) - t0 ))s"
 done
 
