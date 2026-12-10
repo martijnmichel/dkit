@@ -1,0 +1,34 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// Anonymous CLI usage events (no paths, tokens, IPs, or URLs).
+model CliEvent {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now()) @map("created_at")
+
+  name      String
+  command   String?
+  version   String?
+  moduleId  String?  @map("module_id")
+  framework String?
+  os        String?
+  arch      String?
+  isCi      Boolean? @map("is_ci")
+
+  schemaOnly Boolean? @map("schema_only")
+  uiOnly     Boolean? @map("ui_only")
+  seed       Boolean?
+  dryRun     Boolean? @map("dry_run")
+  yes        Boolean?
+
+  @@index([createdAt])
+  @@index([command])
+  @@index([name])
+  @@map("cli_events")
+}

@@ -30,7 +30,7 @@ export async function run(argv: string[]): Promise<void> {
     .version(version)
     .option(
       "--no-telemetry",
-      "Disable anonymous usage analytics (Umami)",
+      "Disable anonymous usage analytics",
     );
 
   program.addCommand(initCommand());

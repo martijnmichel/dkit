@@ -1,12 +1,13 @@
 /**
- * Anonymous CLI usage → Umami (same host as www).
+ * Anonymous CLI usage → telemetry.dkit.run (own ingest + dashboard).
  *
  * Opt out: DO_NOT_TRACK=1, DKIT_TELEMETRY=0, or --no-telemetry.
  * Never sends paths, tokens, URLs, or other project contents.
  */
 
-const DEFAULT_HOST = "https://analytics.kurbo.dev";
-const DEFAULT_WEBSITE_ID = "5c426473-3bf1-49eb-abab-f5f0c7e57a25";
+import { arch, platform } from "node:os";
+
+const DEFAULT_HOST = "https://telemetry.dkit.run";
 
 export type TelemetryProps = Record<
   string,
@@ -32,13 +33,9 @@ function envDisabled(): boolean {
 
 function hostUrl(): string {
   return (
-    process.env.DKIT_UMAMI_URL?.replace(/\/$/, "") ||
+    process.env.DKIT_TELEMETRY_URL?.replace(/\/$/, "") ||
     DEFAULT_HOST
   );
-}
-
-function websiteId(): string {
-  return process.env.DKIT_UMAMI_WEBSITE_ID || DEFAULT_WEBSITE_ID;
 }
 
 function sanitize(
@@ -62,33 +59,25 @@ export function trackCliEvent(
   data: TelemetryProps = {},
 ): void {
   if (envDisabled()) return;
-  if (!websiteId()) return;
 
   const eventName = name.slice(0, 50);
   const version = String(data.version ?? "0.1.0");
-  const payload = {
-    type: "event",
-    payload: {
-      website: websiteId(),
-      hostname: "cli.dkit.run",
-      language: Intl.DateTimeFormat().resolvedOptions().locale || "en-US",
-      url: `/cli/${eventName}`,
-      title: `dkit ${eventName}`,
-      name: eventName,
-      data: sanitize({ ...data, version }),
-    },
-  };
+  const payload = sanitize({
+    name: eventName,
+    ...data,
+    version,
+    os: platform(),
+    arch: arch(),
+    isCi: process.env.CI === "true" || process.env.CI === "1" ? true : undefined,
+  });
 
   const send = (async () => {
     try {
-      // Umami (and/or the edge in front of analytics.kurbo.dev) ignores
-      // non-browser User-Agents with a fake 200 {"beep":"boop"}. Keep a
-      // Mozilla UA and identify the CLI in the product token.
-      await fetch(`${hostUrl()}/api/send`, {
+      await fetch(`${hostUrl()}/api/v1/event`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "User-Agent": `Mozilla/5.0 (compatible; dkit-cli/${version})`,
+          "User-Agent": `dkit-cli/${version}`,
         },
         body: JSON.stringify(payload),
         signal: AbortSignal.timeout(1500),

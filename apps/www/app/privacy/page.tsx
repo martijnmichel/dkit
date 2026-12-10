@@ -59,8 +59,12 @@ export default function PrivacyPage() {
               source code, or project contents.
             </li>
             <li>
-              Analytics run on{" "}
+              Website analytics run on{" "}
               <code className="font-mono">analytics.kurbo.dev</code> (Umami).
+            </li>
+            <li>
+              CLI telemetry goes to{" "}
+              <code className="font-mono">telemetry.dkit.run</code> (first-party).
             </li>
             <li>You can turn CLI telemetry off at any time.</li>
           </ul>
@@ -80,9 +84,9 @@ export default function PrivacyPage() {
 
         <DocsSection id="cli" title="CLI (@kurbo/dkit)">
           <p>
-            By default the CLI sends anonymous usage events (command name, flags,
-            and CLI version) to the same Umami host. Events are labeled under a
-            synthetic hostname for the CLI — not your machine name.
+            By default the CLI sends anonymous usage events (command name, flag
+            names, CLI version, OS/arch, and similar structural fields) to{" "}
+            <code className="font-mono">telemetry.dkit.run</code>.
           </p>
           <p>
             Telemetry never includes tokens, URLs you pass for Directus, local
@@ -106,8 +110,10 @@ dkit --no-telemetry …`}</CodeBlock>
 
         <DocsSection id="storage" title="Storage and processors">
           <p>
-            Analytics are processed by Umami on infrastructure operated for Kurbo
-            (<code className="font-mono">analytics.kurbo.dev</code>). We keep data
+            Website analytics are processed by Umami on infrastructure operated
+            for Kurbo (<code className="font-mono">analytics.kurbo.dev</code>).
+            CLI telemetry is stored on first-party infrastructure for dkit
+            (<code className="font-mono">telemetry.dkit.run</code>). We keep data
             only as long as it is useful for improving dkit, then delete or
             aggregate it.
           </p>

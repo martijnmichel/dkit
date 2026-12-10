@@ -39,4 +39,4 @@ Docs: [dkit.run](https://dkit.run) · Privacy: [dkit.run/privacy](https://dkit.r
 
 ## Telemetry
 
-Anonymous command usage is sent to Umami (command name, flags, CLI version — never paths, tokens, or project files). Disable with `DKIT_TELEMETRY=0`, `DO_NOT_TRACK=1`, or `dkit --no-telemetry …`.
+Anonymous command usage is sent to `telemetry.dkit.run` (command name, flags, CLI version — never paths, tokens, or project files). Disable with `DKIT_TELEMETRY=0`, `DO_NOT_TRACK=1`, or `dkit --no-telemetry …`.

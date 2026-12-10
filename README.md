@@ -37,7 +37,7 @@ Interactive `dkit add` **always asks** for:
 
 Generated `lib/dkit/config.ts` exposes `collections` and `moduleBasePath()` for UI blocks.
 
-Anonymous CLI usage (command name, flags, version — no paths/tokens) goes to Umami. Opt out: `DKIT_TELEMETRY=0`, `DO_NOT_TRACK=1`, or `dkit --no-telemetry …`. Privacy: [dkit.run/privacy](https://dkit.run/privacy/).
+Anonymous CLI usage (command name, flags, version — no paths/tokens) goes to `telemetry.dkit.run`. Opt out: `DKIT_TELEMETRY=0`, `DO_NOT_TRACK=1`, or `dkit --no-telemetry …`. Privacy: [dkit.run/privacy](https://dkit.run/privacy/).
 
 ## Auth
 

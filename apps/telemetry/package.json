@@ -1,0 +1,38 @@
+{
+  "name": "@dkit/telemetry",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --port 3083",
+    "build": "prisma generate && next build",
+    "start": "next start --port 3000",
+    "postinstall": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:push": "prisma db push",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "echo 'ok'"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.16.1",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.81.0",
+    "next": "^15.1.0",
+    "radix-ui": "^1.8.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tailwind-merge": "^3.7.1",
+    "tw-animate-css": "^1.4.0",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^22.10.2",
+    "@types/react": "^19.0.2",
+    "@types/react-dom": "^19.0.2",
+    "postcss": "^8.5.33",
+    "prisma": "^6.16.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.7.2"
+  }
+}
