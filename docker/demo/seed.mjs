@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Force Directus schema + seed for packed demos on production host (no Next rebuild).
+ * Force Directus schema + seed for packed demos on the remote host (no Next rebuild).
  *
  *   pnpm demos:seed
  *   pnpm demos:seed --only blog,restaurant

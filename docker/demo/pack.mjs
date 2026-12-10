@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Pack recipe demo scaffolds here (no Next build).
- * production host builds + deploys via `pnpm demos:push`.
+ * Remote host builds + deploys via `pnpm demos:push`.
  *
  *   pnpm demos:pack
  *   pnpm demos:pack --only blog,restaurant

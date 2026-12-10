@@ -80,14 +80,14 @@ export function sshConfig() {
   loadEnvLocal();
   const host = process.env.DEPLOY_HOST;
   const user = process.env.DEPLOY_USER;
-  const remoteRoot = process.env.DKIT_REMOTE_ROOT || "<app-root>";
+  const remoteRoot = process.env.DKIT_REMOTE_ROOT;
   let key = process.env.DEPLOY_SSH_KEY;
   if (key?.startsWith("~/")) {
     key = path.join(os.homedir(), key.slice(2));
   }
-  if (!host || !user) {
+  if (!host || !user || !remoteRoot) {
     throw new Error(
-      "Missing DEPLOY_HOST / DEPLOY_USER — create deploy/.env.local (gitignored)",
+      "Missing DEPLOY_HOST / DEPLOY_USER / DKIT_REMOTE_ROOT — create deploy/.env.local (gitignored)",
     );
   }
   const sshBase = ["-o", "StrictHostKeyChecking=accept-new"];

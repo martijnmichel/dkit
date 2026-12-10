@@ -1,16 +1,15 @@
-# Production deploy for https://dkit.run (production host: <app-root>)
+# Production compose for https://dkit.run (+ telemetry).
 #
-# Secrets live outside git:
-#   <secrets>/dkit.env
-# Compose project `.env` in this directory points at it:
-#   DKIT_ENV_FILE=<secrets>/dkit.env
+# Keep app secrets outside git. Point at them from deploy/.env:
+#   DKIT_ENV_FILE=...
+#   DKIT_TELEMETRY_ENV_FILE=...
 #
-#   cd <app-root>/deploy && ./up.sh
+#   ./up.sh
 #
 # Recipe demos (profile `demos`): local only — pnpm demos:pack && pnpm demos:push
 #
-# CI: Actions workflow "Deploy www image" builds GHCR then SSHs here
-# (secrets DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY). www only — no demos.
+# CI: Actions "Deploy www image" builds GHCR then SSHs to the deploy host
+# (secrets DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY, DEPLOY_APP_ROOT).
 
 name: dkit-www
 
@@ -25,7 +24,7 @@ services:
     ports:
       - "${DKIT_WWW_PORT:-3082}:3000"
     env_file:
-      - ${DKIT_ENV_FILE:-<secrets>/dkit.env}
+      - ${DKIT_ENV_FILE:?Set DKIT_ENV_FILE in deploy/.env}
     environment:
       NODE_ENV: production
       HOSTNAME: "0.0.0.0"
@@ -54,7 +53,7 @@ services:
     ports:
       - "${DKIT_TELEMETRY_PORT:-3083}:3000"
     env_file:
-      - ${DKIT_TELEMETRY_ENV_FILE:-<secrets>/dkit-telemetry.env}
+      - ${DKIT_TELEMETRY_ENV_FILE:?Set DKIT_TELEMETRY_ENV_FILE in deploy/.env}
     environment:
       NODE_ENV: production
       HOSTNAME: "0.0.0.0"

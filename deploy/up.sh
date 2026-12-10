@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Pull latest GHCR image(s) and recreate.
-#   cd <app-root>/deploy && ./up.sh
+#   ./up.sh
 # Demos too:
 #   DEPLOY_DEMOS=1 ./up.sh
 set -euo pipefail
@@ -12,4 +12,4 @@ else
   docker compose up -d --force-recreate --no-deps www
 fi
 docker compose ps
-curl -sf "http://127.0.0.1:${DKIT_WWW_PORT:-3082}/api/health" && echo || true
+docker compose exec -T www wget -qO- http://127.0.0.1:3000/api/health && echo || true

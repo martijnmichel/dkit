@@ -2,7 +2,7 @@
 # Optional recipe demos: --profile demos
 #
 # Secrets: optional env file (defaults to apps/www/.env.local for local).
-# On production host production use deploy/compose.yaml + <secrets>/dkit.env.
+# Production: use deploy/compose.yaml with DKIT_ENV_FILE pointing at host secrets.
 #
 # From repo root:
 #   docker compose -f docker/www/compose.yaml up --build

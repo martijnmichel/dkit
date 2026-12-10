@@ -44,21 +44,26 @@ jobs:
           docker pull "ghcr.io/${{ github.repository_owner }}/dkit-www:${{ github.sha }}"
           docker logout ghcr.io
 
-      - name: Pull & recreate on production host
+      - name: Pull & recreate on deploy host
         uses: appleboy/ssh-action@v1.2.0
         with:
           host: ${{ secrets.DEPLOY_HOST }}
           username: ${{ secrets.DEPLOY_USER }}
           key: ${{ secrets.DEPLOY_SSH_KEY }}
           # Image is private (contains premium tarballs). Login only for pull, then logout
-          # so the PAT is not left in /root/.docker/config.json on the server.
+          # so the PAT is not left in the host Docker config.
           script: |
             set -euo pipefail
-            cd <app-root>
+            APP_ROOT="${{ secrets.DEPLOY_APP_ROOT }}"
+            if [ -z "$APP_ROOT" ]; then
+              echo "DEPLOY_APP_ROOT secret is required" >&2
+              exit 1
+            fi
+            cd "$APP_ROOT"
             git fetch --depth 1 origin "${{ github.sha }}"
             git reset --hard "${{ github.sha }}"
             git submodule update --init --recursive || true
-            cd <app-root>/deploy
+            cd "$APP_ROOT/deploy"
             test -f .env || cp .env.example .env
             cleanup() { docker logout ghcr.io >/dev/null 2>&1 || true; }
             trap cleanup EXIT
@@ -66,9 +71,8 @@ jobs:
             docker compose pull www
             docker compose up -d --force-recreate --no-deps www
             docker compose ps
-            # Next needs a moment after recreate; curl 56 = connection reset while booting
             for i in $(seq 1 30); do
-              if curl -sf "http://127.0.0.1:3082/api/health"; then
+              if docker compose exec -T www wget -qO- http://127.0.0.1:3000/api/health; then
                 echo
                 break
               fi

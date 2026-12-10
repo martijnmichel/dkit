@@ -101,17 +101,7 @@ docker compose -f docker/www/compose.yaml up --build
 pnpm www:down
 ```
 
-Production (production host): secrets in `<secrets>/dkit.env`, compose pointer in `deploy/.env`:
-
-```bash
-# once
-sudo cp deploy/dkit.env.example <secrets>/dkit.env   # fill Stripe/Resend
-cp deploy/.env.example deploy/.env                       # DKIT_ENV_FILE=<secrets>/dkit.env
-
-cd <app-root>/deploy && docker compose up -d
-```
-
-Dockerfile: `apps/www/Dockerfile` (build context = repo root).
+Production self-host uses [`deploy/compose.yaml`](deploy/compose.yaml): point `DKIT_ENV_FILE` / `DKIT_TELEMETRY_ENV_FILE` at secret files **outside** git, then `./up.sh`. Dockerfile: `apps/www/Dockerfile` (build context = repo root).
 
 ### Local Directus
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Deploy packed demos to production host: rsync → next build → compose.
+ * Deploy packed demos to the remote host: rsync → next build → compose.
  * Directus schema/seed runs only when sync.fingerprint changed (or --seed).
  *
  *   pnpm demos:push
