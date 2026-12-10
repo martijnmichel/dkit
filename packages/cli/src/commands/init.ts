@@ -193,8 +193,8 @@ export function initCommand(): Command {
         let provisionedUrl: string | undefined;
         let provisionedToken: string | undefined;
         let wroteCompose = false;
-        try {
-          if (setupMode === "local") {
+        if (setupMode === "local") {
+          try {
             const local = await setupDirectus({
               projectRoot,
               mode: "local",
@@ -205,7 +205,12 @@ export function initCommand(): Command {
             wroteCompose = true;
             p.log.step(`wrote ${local.composePath}`);
             p.note(local.instructions, "Directus");
-          } else if (setupMode === "railway") {
+          } catch (e) {
+            p.cancel(e instanceof Error ? e.message : String(e));
+            process.exit(1);
+          }
+        } else if (setupMode === "railway") {
+          try {
             const hosted = await setupDirectus({
               projectRoot,
               mode: "railway",
@@ -218,10 +223,12 @@ export function initCommand(): Command {
             p.note(railwaySetupNote(hosted), "Directus (Railway)");
             provisionedUrl = hosted.url;
             provisionedToken = hosted.token;
+          } catch (e) {
+            p.log.warn(e instanceof Error ? e.message : String(e));
+            p.log.info(
+              "Railway provisioning failed — enter an existing Directus URL and token instead.",
+            );
           }
-        } catch (e) {
-          p.cancel(e instanceof Error ? e.message : String(e));
-          process.exit(1);
         }
 
         // —— Non-interactive CI path ——

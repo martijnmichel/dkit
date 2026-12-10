@@ -458,8 +458,8 @@ export function createCommand(): Command {
 
         let wroteCompose = false;
         let creds: { url: string; token: string } | null = null;
-        try {
-          if (setupMode === "local") {
+        if (setupMode === "local") {
+          try {
             const local = await setupDirectus({
               projectRoot,
               mode: "local",
@@ -469,7 +469,13 @@ export function createCommand(): Command {
             }
             wroteCompose = true;
             p.log.step(`wrote ${local.composePath}`);
-          } else if (setupMode === "railway") {
+          } catch (e) {
+            p.cancel(e instanceof Error ? e.message : String(e));
+            process.exit(1);
+            return;
+          }
+        } else if (setupMode === "railway") {
+          try {
             const hosted = await setupDirectus({
               projectRoot,
               mode: "railway",
@@ -482,9 +488,16 @@ export function createCommand(): Command {
             }
             p.note(railwaySetupNote(hosted), "Directus (Railway)");
             creds = { url: hosted.url, token: hosted.token };
+          } catch (e) {
+            p.log.warn(e instanceof Error ? e.message : String(e));
+            p.log.info(
+              "Railway provisioning failed — enter an existing Directus URL and token instead.",
+            );
           }
+        }
 
-          if (!creds) {
+        if (!creds) {
+          try {
             creds = await promptCreds({
               url: opts.url,
               token: opts.token,
@@ -492,11 +505,11 @@ export function createCommand(): Command {
               afterCompose: wroteCompose,
               projectRoot,
             });
+          } catch (e) {
+            p.cancel(e instanceof Error ? e.message : String(e));
+            process.exit(1);
+            return;
           }
-        } catch (e) {
-          p.cancel(e instanceof Error ? e.message : String(e));
-          process.exit(1);
-          return;
         }
 
         const deferSchema = !creds;

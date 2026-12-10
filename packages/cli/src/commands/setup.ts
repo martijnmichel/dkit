@@ -1,6 +1,7 @@
 import { Command } from "commander";
 import * as p from "@clack/prompts";
 import pc from "picocolors";
+import { upsertEnvLocal } from "../lib/env.js";
 import {
   railwaySetupNote,
   setupDirectus,
@@ -12,6 +13,25 @@ function cancelIf<T>(value: T | symbol): asserts value is T {
     p.cancel("Cancelled");
     process.exit(0);
   }
+}
+
+async function promptExistingDirectus(): Promise<{
+  url: string;
+  token: string;
+}> {
+  const url = await p.text({
+    message: "Directus URL",
+    placeholder: "http://localhost:8010",
+    initialValue: "http://localhost:8010",
+    validate: (v) => (!v?.trim() ? "URL is required" : undefined),
+  });
+  cancelIf(url);
+  const token = await p.password({
+    message: "Static admin token",
+    validate: (v) => (!v ? "Token is required" : undefined),
+  });
+  cancelIf(token);
+  return { url: url.trim(), token };
 }
 
 export function setupCommand(): Command {
@@ -97,8 +117,21 @@ export function setupCommand(): Command {
           p.note(railwaySetupNote(result), "Directus (Railway)");
           p.outro(pc.green(`Hosted Directus ready → ${result.url}`));
         } catch (e) {
-          p.cancel(e instanceof Error ? e.message : String(e));
-          process.exit(1);
+          if (mode !== "railway" || opts.yes) {
+            p.cancel(e instanceof Error ? e.message : String(e));
+            process.exit(1);
+          }
+          p.log.warn(e instanceof Error ? e.message : String(e));
+          p.log.info(
+            "Railway provisioning failed — enter an existing Directus URL and token instead.",
+          );
+          const creds = await promptExistingDirectus();
+          upsertEnvLocal(projectRoot, {
+            DIRECTUS_URL: creds.url,
+            DIRECTUS_TOKEN: creds.token,
+            NEXT_PUBLIC_DIRECTUS_URL: creds.url,
+          });
+          p.outro(pc.green(`Wrote Directus credentials → ${creds.url}`));
         }
       },
     );

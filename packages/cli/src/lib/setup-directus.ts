@@ -170,6 +170,12 @@ async function setupRailway(
       adminPassword: creds.adminPassword,
       staticToken: creds.staticToken,
       onProgress: (ev) => {
+        if (ev.url) {
+          spin.stop(ev.message);
+          p.log.info(ev.url);
+          spin.start("Provisioning Directus on Railway…");
+          return;
+        }
         spin.message(ev.message);
       },
     });

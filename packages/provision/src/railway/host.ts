@@ -113,6 +113,13 @@ async function provisionRailwayDirectus(
     throw new Error("railway init did not return a project id");
   }
 
+  const dashboardUrl = `https://railway.com/project/${projectId}`;
+  report({
+    step: "project",
+    message: "Railway project created — open to watch deploy progress",
+    url: dashboardUrl,
+  });
+
   report({
     step: "deploy",
     message: `Deploying template "${templateCode}"…`,
@@ -199,7 +206,7 @@ async function provisionRailwayDirectus(
     projectId,
     environmentId,
     serviceId,
-    dashboardUrl: `https://railway.com/project/${projectId}`,
+    dashboardUrl,
   };
 }
 

@@ -11,6 +11,8 @@ export type ProvisionProgressStep =
 export type ProvisionProgress = {
   step: ProvisionProgressStep;
   message: string;
+  /** Optional link (e.g. Railway project dashboard) for the CLI to print once. */
+  url?: string;
 };
 
 export type ProgressReporter = (event: ProvisionProgress) => void;
