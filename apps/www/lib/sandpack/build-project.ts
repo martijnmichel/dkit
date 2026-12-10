@@ -32,6 +32,8 @@ import {
   buildSettingsMockSource,
   buildTeamMockSource,
   buildTestimonialsMockSource,
+  buildLocationsMockSource,
+  buildCareersMockSource,
 } from "@/lib/sandpack/mocks";
 import { rewriteAsChildToRender } from "@/lib/sandpack/rewrite-aschild-to-render";
 import { rewriteAtImports } from "@/lib/sandpack/rewrite-at-imports";
@@ -87,6 +89,8 @@ const BLOCK_META: Record<
       | "services"
       | "testimonials"
       | "team"
+      | "locations"
+      | "careers"
       | "booking-form"
       | "faq"
       | "menu";
@@ -297,6 +301,51 @@ const BLOCK_META: Record<
     exportName: "TeamDetail",
     props: { slug: '"taylor-kim"' },
   },
+  "location-list": {
+    module: "locations",
+    uiKits: ["shadcn", "minimal"],
+    nextFile: "location-list.tsx",
+    exportName: "LocationList",
+  },
+  "location-list-cards": {
+    module: "locations",
+    uiKits: ["shadcn", "minimal"],
+    nextFile: "location-list-cards.tsx",
+    exportName: "LocationListCards",
+  },
+  "location-detail": {
+    module: "locations",
+    uiKits: ["shadcn", "minimal"],
+    nextFile: "location-detail.tsx",
+    exportName: "LocationDetail",
+    props: { slug: '"amsterdam-hq"' },
+  },
+  "job-list": {
+    module: "careers",
+    uiKits: ["shadcn", "minimal"],
+    nextFile: "job-list.tsx",
+    exportName: "JobList",
+  },
+  "job-list-cards": {
+    module: "careers",
+    uiKits: ["shadcn", "minimal"],
+    nextFile: "job-list-cards.tsx",
+    exportName: "JobListCards",
+  },
+  "job-detail": {
+    module: "careers",
+    uiKits: ["shadcn", "minimal"],
+    nextFile: "job-detail.tsx",
+    exportName: "JobDetail",
+    props: { slug: '"sample-senior-full-stack-developer"' },
+  },
+  "careers-apply-form": {
+    module: "careers",
+    uiKits: ["shadcn", "minimal"],
+    nextFile: "careers-apply-form.tsx",
+    exportName: "CareersApplyForm",
+    props: { jobId: '"e1e1e1e1-e1e1-4e1e-8e1e-e1e1e1e1e1e1"' },
+  },
   "booking-form-ui": {
     module: "booking-form",
     uiKits: ["shadcn", "minimal"],
@@ -445,6 +494,12 @@ function sharedLibFiles(
   if (moduleId === "team") {
     files[`${prefix}/dkit/team.ts`] = buildTeamMockSource();
   }
+  if (moduleId === "locations") {
+    files[`${prefix}/dkit/locations.ts`] = buildLocationsMockSource();
+  }
+  if (moduleId === "careers") {
+    files[`${prefix}/dkit/careers.ts`] = buildCareersMockSource();
+  }
   if (moduleId === "booking-form") {
     files[`${prefix}/dkit/booking-form.ts`] = buildBookingMockSource();
   }
@@ -501,7 +556,9 @@ function buildNextProject(
   const propsJsx = propEntries.map(([k, v]) => `${k}={${v}}`).join(" ");
   const propsObj = propEntries.map(([k, v]) => `${k}: ${v}`).join(", ");
   const isClientOnly =
-    blockId === "contact-form-ui" || blockId === "booking-form-ui";
+    blockId === "contact-form-ui" ||
+    blockId === "booking-form-ui" ||
+    blockId === "careers-apply-form";
 
   const isMinimal = kit === "minimal";
   const padClass = isMinimal ? "dkit-preview-pad" : "px-6 py-12";
@@ -662,6 +719,21 @@ export default function App() {
       const dest = "/components/dkit/contact-form.tsx";
       siblingSources.push(contactRaw);
       siblingFiles[dest] = rewriteImports(contactRaw, dest, { baseUi });
+    }
+  }
+
+  /** job-detail composes the separate careers apply form block. */
+  if (blockId === "job-detail") {
+    const applyRaw = readUiFile(
+      "careers-apply-form",
+      kit,
+      "next",
+      "careers-apply-form.tsx",
+    );
+    if (applyRaw) {
+      const dest = "/components/dkit/careers/apply-form.tsx";
+      siblingSources.push(applyRaw);
+      siblingFiles[dest] = rewriteImports(applyRaw, dest, { baseUi });
     }
   }
 

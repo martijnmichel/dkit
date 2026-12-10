@@ -123,7 +123,7 @@ export function finishCliCommand(outcome: {
       : outcome.error
         ? 1
         : 0;
-  const err = errorName(outcome.error);
+  const err = queueName(outcome.error);
 
   active.sent = true;
   const version = String(active.props.version ?? "0.1.0");

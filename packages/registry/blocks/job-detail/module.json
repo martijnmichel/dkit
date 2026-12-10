@@ -1,0 +1,15 @@
+{
+  "type": "dkit:block",
+  "id": "job-detail",
+  "title": "Job detail",
+  "description": "Job page with meta, rich text, and apply form",
+  "version": "0.1.0",
+  "frameworks": ["next"],
+  "uiKits": ["shadcn", "minimal"],
+  "shadcnComponents": ["badge", "button"],
+  "slot": "detail",
+  "route": { "kind": "slug" },
+  "registryDependencies": ["careers", "careers-apply-form"],
+  "dependencies": ["@directus/sdk"],
+  "layers": ["ui"]
+}

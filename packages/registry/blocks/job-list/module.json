@@ -1,0 +1,15 @@
+{
+  "type": "dkit:block",
+  "id": "job-list",
+  "title": "Job list",
+  "description": "Stacked job list with employment type, location, and summary",
+  "version": "0.1.0",
+  "frameworks": ["next"],
+  "uiKits": ["shadcn", "minimal"],
+  "shadcnComponents": ["badge"],
+  "slot": "list",
+  "route": { "kind": "index" },
+  "registryDependencies": ["careers"],
+  "dependencies": ["@directus/sdk"],
+  "layers": ["ui"]
+}

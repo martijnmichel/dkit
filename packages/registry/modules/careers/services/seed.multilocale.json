@@ -1,0 +1,56 @@
+{
+  "items": {
+    "jobs": [
+      {
+        "id": "e1e1e1e1-e1e1-4e1e-8e1e-e1e1e1e1e1e1",
+        "status": "published",
+        "employment_type": "full-time",
+        "published_at": "2026-11-01T09:00:00Z",
+        "sort": 1,
+        "translations": [
+          {
+            "languages_code": "en-US",
+            "title": "Sample: Senior Full-Stack Developer",
+            "slug": "sample-senior-full-stack-developer",
+            "location_label": "Amsterdam · Hybrid",
+            "summary": "Sample job — build and ship features across the entire stack. Replace with real openings.",
+            "body": "<p>Sample seed data from the careers module. Replace before launch.</p><h2>Responsibilities</h2><ul><li>Design and implement APIs and UI components</li><li>Collaborate with product and design teams</li></ul>"
+          },
+          {
+            "languages_code": "nl-NL",
+            "title": "Voorbeeld: Senior Full-Stack Developer",
+            "slug": "voorbeeld-senior-full-stack-developer",
+            "location_label": "Amsterdam · Hybride",
+            "summary": "Voorbeeldvacature — bouw en lever functionaliteiten over de hele stack. Vervang door eigen vacatures.",
+            "body": "<p>Voorbeeld seed-data van de careers-module. Vervang voor livegang.</p><h2>Verantwoordelijkheden</h2><ul><li>API's en UI-componenten ontwerpen en implementeren</li><li>Samenwerken met product- en designteams</li></ul>"
+          }
+        ]
+      },
+      {
+        "id": "f2f2f2f2-f2f2-4f2f-8f2f-f2f2f2f2f2f2",
+        "status": "published",
+        "employment_type": "internship",
+        "published_at": "2026-11-15T09:00:00Z",
+        "sort": 2,
+        "translations": [
+          {
+            "languages_code": "en-US",
+            "title": "Sample: Product Design Intern",
+            "slug": "sample-product-design-intern",
+            "location_label": "Remote",
+            "summary": "Sample job — exercises list layout and employment-type badge.",
+            "body": "<p>Second sample job. Replace before launch.</p>"
+          },
+          {
+            "languages_code": "nl-NL",
+            "title": "Voorbeeld: Stagiair Productontwerp",
+            "slug": "voorbeeld-stagiair-productontwerp",
+            "location_label": "Op afstand",
+            "summary": "Voorbeeldvacature — test lijstweergave en badge voor dienstverband.",
+            "body": "<p>Tweede voorbeeldvacature. Vervang voor livegang.</p>"
+          }
+        ]
+      }
+    ]
+  }
+}

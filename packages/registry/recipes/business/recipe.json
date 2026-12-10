@@ -2,7 +2,7 @@
   "type": "dkit:recipe",
   "id": "business",
   "title": "Business",
-  "description": "Company / local service site — services, team, locations, FAQ, testimonials, contact",
+  "description": "Company / local service site — services, team, locations, careers, FAQ, testimonials, contact",
   "version": "0.1.0",
   "multilocale": { "supported": true },
   "access": { "tier": "free" },
@@ -13,6 +13,7 @@
     { "id": "services", "basePath": "/services" },
     { "id": "team", "basePath": "/team" },
     { "id": "locations", "basePath": "/locations" },
+    { "id": "careers", "basePath": "/careers" },
     { "id": "faq", "basePath": "/faq" },
     { "id": "testimonials", "basePath": "/testimonials" },
     { "id": "contact-form", "basePath": "/contact" }

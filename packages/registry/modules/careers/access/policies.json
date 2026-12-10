@@ -1,0 +1,42 @@
+{
+  "policies": [
+    {
+      "name": "dkit Careers Public Read",
+      "icon": "public",
+      "description": "Public read for jobs (flat rules — Core-compatible). UI filters published status.",
+      "admin_access": false,
+      "app_access": false
+    },
+    {
+      "name": "dkit Careers Application Public Create",
+      "icon": "edit",
+      "description": "Public can create job applications (flat fields — Core-compatible)",
+      "admin_access": false,
+      "app_access": false
+    }
+  ],
+  "permissions": [
+    {
+      "policy": "dkit Careers Public Read",
+      "collection": "jobs",
+      "action": "read",
+      "fields": ["*"]
+    },
+    {
+      "policy": "dkit Careers Application Public Create",
+      "collection": "job_applications",
+      "action": "create",
+      "fields": ["*"]
+    }
+  ],
+  "access": [
+    {
+      "role": "$public",
+      "policy": "dkit Careers Public Read"
+    },
+    {
+      "role": "$public",
+      "policy": "dkit Careers Application Public Create"
+    }
+  ]
+}

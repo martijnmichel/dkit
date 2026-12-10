@@ -1,0 +1,56 @@
+{
+  "type": "dkit:module",
+  "id": "careers",
+  "title": "Careers",
+  "description": "Job openings with public apply → Directus inbox; optional email if Directus mail is configured",
+  "version": "0.1.0",
+  "directus": {
+    "min": "11.0.0"
+  },
+  "dependencies": [
+    "@directus/sdk",
+    "zod"
+  ],
+  "layers": [
+    "schema",
+    "access",
+    "services",
+    "types"
+  ],
+  "defaultBlocks": [
+    "job-list",
+    "job-detail",
+    "careers-apply-form"
+  ],
+  "templates": {
+    "list": {
+      "default": "job-list",
+      "options": [
+        "job-list",
+        "job-list-cards"
+      ]
+    },
+    "detail": {
+      "default": "job-detail",
+      "options": [
+        "job-detail"
+      ]
+    },
+    "form": {
+      "default": "careers-apply-form",
+      "options": [
+        "careers-apply-form"
+      ]
+    }
+  },
+  "collections": [
+    "careers",
+    "jobs",
+    "job_applications"
+  ],
+  "defaultBasePath": "/careers",
+  "multilocale": {
+    "supported": true,
+    "mode": "translations"
+  }
+}

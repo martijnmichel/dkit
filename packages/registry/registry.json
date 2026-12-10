@@ -994,6 +994,129 @@
       ]
     },
     {
+      "id": "careers",
+      "type": "dkit:module",
+      "title": "Careers",
+      "description": "Job openings with public apply → Directus inbox; optional email if Directus mail is configured",
+      "version": "0.1.0",
+      "path": "modules/careers",
+      "defaultBlocks": [
+        "job-list",
+        "job-detail",
+        "careers-apply-form"
+      ],
+      "templates": {
+        "list": {
+          "default": "job-list",
+          "options": [
+            "job-list",
+            "job-list-cards"
+          ]
+        },
+        "detail": {
+          "default": "job-detail",
+          "options": [
+            "job-detail"
+          ]
+        },
+        "form": {
+          "default": "careers-apply-form",
+          "options": [
+            "careers-apply-form"
+          ]
+        }
+      }
+    },
+    {
+      "id": "job-list",
+      "type": "dkit:block",
+      "title": "Job list",
+      "description": "Stacked job list with employment type, location, and summary",
+      "version": "0.1.0",
+      "path": "blocks/job-list",
+      "registryDependencies": [
+        "careers"
+      ],
+      "slot": "list",
+      "route": {
+        "kind": "index"
+      },
+      "frameworks": [
+        "next"
+      ],
+      "uiKits": [
+        "shadcn",
+        "minimal"
+      ]
+    },
+    {
+      "id": "job-list-cards",
+      "type": "dkit:block",
+      "title": "Job list (cards)",
+      "description": "Card grid of job openings with employment type, location, and summary",
+      "version": "0.1.0",
+      "path": "blocks/job-list-cards",
+      "registryDependencies": [
+        "careers"
+      ],
+      "slot": "list",
+      "route": {
+        "kind": "index"
+      },
+      "frameworks": [
+        "next"
+      ],
+      "uiKits": [
+        "shadcn",
+        "minimal"
+      ]
+    },
+    {
+      "id": "job-detail",
+      "type": "dkit:block",
+      "title": "Job detail",
+      "description": "Job page with meta, rich text, and apply form",
+      "version": "0.1.0",
+      "path": "blocks/job-detail",
+      "registryDependencies": [
+        "careers",
+        "careers-apply-form"
+      ],
+      "slot": "detail",
+      "route": {
+        "kind": "slug"
+      },
+      "frameworks": [
+        "next"
+      ],
+      "uiKits": [
+        "shadcn",
+        "minimal"
+      ]
+    },
+    {
+      "id": "careers-apply-form",
+      "type": "dkit:block",
+      "title": "Careers apply form",
+      "description": "Validated job application form (Next Server Action)",
+      "version": "0.1.0",
+      "path": "blocks/careers-apply-form",
+      "registryDependencies": [
+        "careers"
+      ],
+      "slot": "form",
+      "route": {
+        "kind": "static"
+      },
+      "frameworks": [
+        "next"
+      ],
+      "uiKits": [
+        "shadcn",
+        "minimal"
+      ]
+    },
+    {
       "id": "booking-form",
       "type": "dkit:module",
       "title": "Booking request",
@@ -1245,7 +1368,7 @@
       "id": "business",
       "type": "dkit:recipe",
       "title": "Business",
-      "description": "Company / local service site — services, team, locations, FAQ, testimonials, contact",
+      "description": "Company / local service site — services, team, locations, careers, FAQ, testimonials, contact",
       "version": "0.1.0",
       "path": "recipes/business",
       "access": {
@@ -1258,6 +1381,7 @@
         "services",
         "team",
         "locations",
+        "careers",
         "faq",
         "testimonials",
         "contact-form"

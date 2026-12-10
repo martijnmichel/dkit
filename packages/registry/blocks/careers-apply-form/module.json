@@ -1,0 +1,15 @@
+{
+  "type": "dkit:block",
+  "id": "careers-apply-form",
+  "title": "Careers apply form",
+  "description": "Validated job application form (Next Server Action)",
+  "version": "0.1.0",
+  "frameworks": ["next"],
+  "uiKits": ["shadcn", "minimal"],
+  "shadcnComponents": ["button", "card", "input", "label", "textarea"],
+  "slot": "form",
+  "route": { "kind": "static" },
+  "registryDependencies": ["careers"],
+  "dependencies": ["@directus/sdk", "zod"],
+  "layers": ["ui"]
+}

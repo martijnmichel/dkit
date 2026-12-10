@@ -1,0 +1,30 @@
+{
+  "items": {
+    "jobs": [
+      {
+        "id": "e1e1e1e1-e1e1-4e1e-8e1e-e1e1e1e1e1e1",
+        "status": "published",
+        "title": "Sample: Senior Full-Stack Developer",
+        "slug": "sample-senior-full-stack-developer",
+        "employment_type": "full-time",
+        "location_label": "Amsterdam · Hybrid",
+        "summary": "Sample job — build and ship features across the entire stack. This seed verifies the jobs list, detail view, rich-text body, and apply form.",
+        "published_at": "2026-11-01T09:00:00Z",
+        "sort": 1,
+        "body": "<p>This is <strong>sample seed data</strong> from the careers module. Replace or delete it once your own job openings are ready.</p><h2>What to verify</h2><p>Use this job to confirm the public list, detail view, employment-type badge, location label, and rich-text rendering in your app.</p><blockquote><p>Sample HTML includes headings, quotes, and lists so you can judge layout and <code>.dkit-prose</code> immediately after install.</p></blockquote><h3>Responsibilities</h3><ul><li>Design and implement APIs and UI components</li><li>Collaborate with product and design teams</li><li>Write tests and maintain documentation</li><li>Review pull requests and mentor junior developers</li></ul><h3>Requirements</h3><ol><li>3+ years professional experience with TypeScript and React</li><li>Familiarity with relational databases and REST/GraphQL APIs</li><li>Strong communication skills</li></ol><p>Safe to delete after verifying the install.</p>"
+      },
+      {
+        "id": "f2f2f2f2-f2f2-4f2f-8f2f-f2f2f2f2f2f2",
+        "status": "published",
+        "title": "Sample: Product Design Intern",
+        "slug": "sample-product-design-intern",
+        "employment_type": "internship",
+        "location_label": "Remote",
+        "summary": "Sample job — a second opening exercises the list layout, employment-type badge, and optional-field handling.",
+        "published_at": "2026-11-15T09:00:00Z",
+        "sort": 2,
+        "body": "<p>A second sample job lets you test card layout, sort order, and the apply form with a pre-selected job.</p><h2>What you will do</h2><ul><li>Assist with wireframes and prototypes</li><li>Conduct user research interviews</li><li>Contribute to the design system</li></ul><h3>Who we are looking for</h3><ul><li>Currently enrolled in a design programme</li><li>Portfolio or case studies to share</li><li>Curiosity and initiative</li></ul><blockquote><p>After install, open this job in your app and confirm list + detail layouts look right before you replace the sample content.</p></blockquote><p>Safe to delete once you have verified the install.</p>"
+      }
+    ]
+  }
+}

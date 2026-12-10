@@ -603,6 +603,93 @@ export function getTeamMemberById(id: string) {
 `;
 }
 
+export function buildLocationsMockSource(): string {
+  const seed = loadModuleSeed("locations");
+  const json = JSON.stringify(seed ?? { items: {} });
+
+  return `const SEED = ${json} as const;
+
+function rows() {
+  return [...(SEED.items?.locations ?? [])] as any[];
+}
+
+export function getLocations(options: { status?: string | null; limit?: number } = {}) {
+  const status = options.status === null ? null : (options.status ?? "published");
+  let list = rows();
+  if (status !== null) list = list.filter((r) => r.status === status);
+  list.sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0) || String(a.name ?? "").localeCompare(String(b.name ?? "")));
+  if (options.limit != null) list = list.slice(0, options.limit);
+  return list;
+}
+
+export function getLocationBySlug(slug: string, options: { status?: string | null } = {}) {
+  const status = options.status === null ? null : (options.status ?? "published");
+  return rows().find((r) => {
+    if (r.slug !== slug) return false;
+    if (status === null) return true;
+    return r.status === status;
+  }) ?? null;
+}
+
+export function getLocationById(id: string) {
+  return rows().find((r) => String(r.id) === id) ?? null;
+}
+`;
+}
+
+export function buildCareersMockSource(): string {
+  const seed = loadModuleSeed("careers");
+  const json = JSON.stringify(seed ?? { items: {} });
+
+  return `const SEED = ${json} as const;
+
+function rows() {
+  return [...(SEED.items?.jobs ?? [])] as any[];
+}
+
+export function getCareersJobs(options: { status?: string | null; limit?: number } = {}) {
+  const status = options.status === null ? null : (options.status ?? "published");
+  let list = rows();
+  if (status !== null) list = list.filter((r) => r.status === status);
+  list.sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0) || String(b.published_at ?? "").localeCompare(String(a.published_at ?? "")));
+  if (options.limit != null) list = list.slice(0, options.limit);
+  return list;
+}
+
+export function getCareersJobBySlug(slug: string, options: { status?: string | null } = {}) {
+  const status = options.status === null ? null : (options.status ?? "published");
+  return rows().find((r) => {
+    if (r.slug !== slug) return false;
+    if (status === null) return true;
+    return r.status === status;
+  }) ?? null;
+}
+
+export function getCareersJobById(id: string) {
+  return rows().find((r) => String(r.id) === id) ?? null;
+}
+
+export const getJobs = getCareersJobs;
+export const getJobBySlug = getCareersJobBySlug;
+export const getJobById = getCareersJobById;
+
+export type CareersApplicationFormState = { ok: boolean; error?: string };
+
+export async function createCareersApplication(_input?: Record<string, unknown>) {
+  await new Promise((r) => setTimeout(r, 400));
+  return { ok: true as const, id: "preview" };
+}
+
+export async function submitCareersApplication(
+  _prev: CareersApplicationFormState,
+  _formData: FormData,
+): Promise<CareersApplicationFormState> {
+  await new Promise((r) => setTimeout(r, 400));
+  return { ok: true };
+}
+`;
+}
+
 export function buildBookingMockSource(): string {
   return `export type BookingFormState = { ok: boolean; error?: string };
 
@@ -1234,6 +1321,9 @@ export function buildConfigMockSource(): string {
   services: "services",
   testimonials: "testimonials",
   team_members: "team_members",
+  locations: "locations",
+  jobs: "jobs",
+  job_applications: "job_applications",
   booking_requests: "booking_requests",
   faq_items: "faq_items",
   menus: "menus",
@@ -1260,6 +1350,8 @@ export function moduleBasePath(moduleId: string, fallback = "/") {
   if (moduleId === "projects") return "/projects";
   if (moduleId === "services") return "/services";
   if (moduleId === "team") return "/team";
+  if (moduleId === "locations") return "/locations";
+  if (moduleId === "careers") return "/careers";
   if (moduleId === "booking-form") return "/booking";
   if (moduleId === "faq") return "/faq";
   if (moduleId === "menu") return "/menu";

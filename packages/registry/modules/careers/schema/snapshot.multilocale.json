@@ -1,0 +1,772 @@
+{
+  "format": "dkit.rest",
+  "collections": [
+    {
+      "collection": "careers",
+      "schema": null,
+      "meta": {
+        "icon": "work",
+        "color": "#0F766E",
+        "collapse": "open",
+        "translations": [
+          {
+            "language": "en-US",
+            "translation": "Careers",
+            "singular": "Careers",
+            "plural": "Careers"
+          }
+        ]
+      }
+    },
+    {
+      "collection": "jobs",
+      "schema": {},
+      "meta": {
+        "icon": "work_outline",
+        "color": "#0F766E",
+        "group": "careers",
+        "display_template": "{{translations.title}}",
+        "archive_field": "status",
+        "archive_value": "archived",
+        "unarchive_value": "draft",
+        "archive_app_filter": true,
+        "sort_field": "sort",
+        "sort": 1,
+        "translations": [
+          {
+            "language": "en-US",
+            "translation": "Jobs",
+            "singular": "Job",
+            "plural": "Jobs"
+          }
+        ],
+        "note": "Job openings published to the site"
+      },
+      "fields": [
+        {
+          "field": "id",
+          "type": "uuid",
+          "meta": {
+            "hidden": true,
+            "readonly": true,
+            "interface": "input",
+            "special": ["uuid"],
+            "sort": 1,
+            "width": "full",
+            "translations": [
+              { "language": "en-US", "translation": "ID" }
+            ]
+          },
+          "schema": {
+            "is_primary_key": true,
+            "length": 36,
+            "has_auto_increment": false
+          }
+        },
+        {
+          "field": "status",
+          "type": "string",
+          "meta": {
+            "interface": "select-dropdown",
+            "display": "labels",
+            "width": "half",
+            "sort": 2,
+            "options": {
+              "choices": [
+                { "text": "Published", "value": "published" },
+                { "text": "Draft", "value": "draft" },
+                { "text": "Archived", "value": "archived" }
+              ]
+            },
+            "display_options": {
+              "choices": [
+                {
+                  "text": "Published",
+                  "value": "published",
+                  "foreground": "#FFFFFF",
+                  "background": "#0F766E"
+                },
+                {
+                  "text": "Draft",
+                  "value": "draft",
+                  "foreground": "#44403C",
+                  "background": "#E7E5E4"
+                },
+                {
+                  "text": "Archived",
+                  "value": "archived",
+                  "foreground": "#FFFFFF",
+                  "background": "#A8A29E"
+                }
+              ]
+            },
+            "translations": [
+              { "language": "en-US", "translation": "Status" }
+            ],
+            "note": "Only published items appear on the public site",
+            "validation": {
+              "_and": [
+                {
+                  "status": {
+                    "_in": ["published", "draft", "archived"]
+                  }
+                }
+              ]
+            },
+            "validation_message": "Choose Published, Draft, Archived."
+          },
+          "schema": {
+            "default_value": "draft",
+            "is_nullable": false
+          }
+        },
+        {
+          "field": "sort",
+          "type": "integer",
+          "meta": {
+            "interface": "input",
+            "hidden": true,
+            "width": "full",
+            "sort": 3,
+            "translations": [
+              { "language": "en-US", "translation": "Sort" }
+            ]
+          },
+          "schema": {}
+        },
+        {
+          "field": "employment_type",
+          "type": "string",
+          "meta": {
+            "interface": "select-dropdown",
+            "display": "labels",
+            "width": "half",
+            "sort": 4,
+            "options": {
+              "choices": [
+                { "text": "Full-time", "value": "full-time" },
+                { "text": "Part-time", "value": "part-time" },
+                { "text": "Contract", "value": "contract" },
+                { "text": "Internship", "value": "internship" }
+              ]
+            },
+            "display_options": {
+              "choices": [
+                {
+                  "text": "Full-time",
+                  "value": "full-time",
+                  "foreground": "#FFFFFF",
+                  "background": "#0F766E"
+                },
+                {
+                  "text": "Part-time",
+                  "value": "part-time",
+                  "foreground": "#44403C",
+                  "background": "#E7E5E4"
+                },
+                {
+                  "text": "Contract",
+                  "value": "contract",
+                  "foreground": "#44403C",
+                  "background": "#E7E5E4"
+                },
+                {
+                  "text": "Internship",
+                  "value": "internship",
+                  "foreground": "#44403C",
+                  "background": "#E7E5E4"
+                }
+              ]
+            },
+            "translations": [
+              { "language": "en-US", "translation": "Employment type" }
+            ],
+            "note": "Full-time, part-time, contract, or internship (optional)",
+            "validation": {
+              "_and": [
+                {
+                  "_or": [
+                    { "employment_type": { "_null": true } },
+                    { "employment_type": { "_empty": true } },
+                    {
+                      "employment_type": {
+                        "_in": ["full-time", "part-time", "contract", "internship"]
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "validation_message": "Choose Full-time, Part-time, Contract, or Internship."
+          },
+          "schema": { "max_length": 40 }
+        },
+        {
+          "field": "published_at",
+          "type": "timestamp",
+          "meta": {
+            "interface": "datetime",
+            "display": "datetime",
+            "width": "half",
+            "sort": 5,
+            "translations": [
+              { "language": "en-US", "translation": "Published at" }
+            ],
+            "note": "Publication date (required when published)",
+            "conditions": [
+              {
+                "name": "Required when published",
+                "rule": {
+                  "_and": [{ "status": { "_eq": "published" } }]
+                },
+                "required": true
+              }
+            ]
+          },
+          "schema": {}
+        },
+        {
+          "field": "translations",
+          "type": "alias",
+          "meta": {
+            "interface": "translations",
+            "special": ["translations"],
+            "width": "full",
+            "sort": 6,
+            "translations": [
+              { "language": "en-US", "translation": "Translations" }
+            ]
+          },
+          "schema": null
+        }
+      ]
+    },
+    {
+      "collection": "jobs_translations",
+      "schema": {},
+      "meta": {
+        "hidden": true,
+        "icon": "translate",
+        "color": "#0F766E",
+        "group": "careers",
+        "translations": [
+          {
+            "language": "en-US",
+            "translation": "Job translations",
+            "singular": "Job translation",
+            "plural": "Job translations"
+          }
+        ]
+      },
+      "fields": [
+        {
+          "field": "id",
+          "type": "integer",
+          "meta": {
+            "hidden": true,
+            "interface": "input",
+            "sort": 1,
+            "width": "full",
+            "translations": [
+              { "language": "en-US", "translation": "ID" }
+            ]
+          },
+          "schema": {
+            "is_primary_key": true,
+            "has_auto_increment": true
+          }
+        },
+        {
+          "field": "jobs_id",
+          "type": "uuid",
+          "meta": {
+            "hidden": true,
+            "sort": 2,
+            "width": "half",
+            "translations": [
+              { "language": "en-US", "translation": "Job" }
+            ]
+          },
+          "schema": {}
+        },
+        {
+          "field": "languages_code",
+          "type": "string",
+          "meta": {
+            "hidden": true,
+            "sort": 3,
+            "width": "half",
+            "translations": [
+              { "language": "en-US", "translation": "Language" }
+            ]
+          },
+          "schema": {}
+        },
+        {
+          "field": "title",
+          "type": "string",
+          "meta": {
+            "interface": "input",
+            "width": "full",
+            "sort": 4,
+            "required": true,
+            "options": { "trim": true },
+            "translations": [
+              { "language": "en-US", "translation": "Title" }
+            ],
+            "validation": {
+              "_and": [
+                { "title": { "_regex": "^.{1,200}$" } }
+              ]
+            },
+            "validation_message": "Title is required (max 200 characters)."
+          },
+          "schema": {
+            "is_nullable": false,
+            "max_length": 200
+          }
+        },
+        {
+          "field": "slug",
+          "type": "string",
+          "meta": {
+            "interface": "input",
+            "width": "half",
+            "sort": 5,
+            "required": true,
+            "options": { "trim": true, "slug": true },
+            "translations": [
+              { "language": "en-US", "translation": "Slug" }
+            ],
+            "note": "URL-friendly identifier (unique per locale)",
+            "validation": {
+              "_and": [
+                {
+                  "slug": {
+                    "_regex": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                  }
+                }
+              ]
+            },
+            "validation_message": "Use lowercase letters, numbers, and hyphens only."
+          },
+          "schema": {
+            "is_nullable": false,
+            "max_length": 200,
+            "is_unique": true
+          }
+        },
+        {
+          "field": "location_label",
+          "type": "string",
+          "meta": {
+            "interface": "input",
+            "width": "half",
+            "sort": 6,
+            "options": { "trim": true },
+            "translations": [
+              { "language": "en-US", "translation": "Location label" }
+            ],
+            "note": "Short location text shown publicly (e.g. \"Amsterdam · Hybrid\")",
+            "validation": {
+              "_and": [
+                {
+                  "_or": [
+                    { "location_label": { "_null": true } },
+                    { "location_label": { "_empty": true } },
+                    { "location_label": { "_regex": "^.{1,120}$" } }
+                  ]
+                }
+              ]
+            },
+            "validation_message": "Location label must be at most 120 characters."
+          },
+          "schema": { "max_length": 120 }
+        },
+        {
+          "field": "summary",
+          "type": "text",
+          "meta": {
+            "interface": "input-multiline",
+            "width": "full",
+            "sort": 7,
+            "translations": [
+              { "language": "en-US", "translation": "Summary" }
+            ],
+            "note": "Short description shown on listing pages",
+            "validation": {
+              "_and": [
+                {
+                  "_or": [
+                    { "summary": { "_null": true } },
+                    { "summary": { "_empty": true } },
+                    { "summary": { "_regex": "^[\\s\\S]{1,500}$" } }
+                  ]
+                }
+              ]
+            },
+            "validation_message": "Summary must be at most 500 characters."
+          },
+          "schema": {}
+        },
+        {
+          "field": "body",
+          "type": "text",
+          "meta": {
+            "interface": "input-rich-text-html",
+            "width": "fill",
+            "sort": 8,
+            "options": {
+              "toolbar": [
+                "bold",
+                "italic",
+                "underline",
+                "h2",
+                "h3",
+                "numlist",
+                "bullist",
+                "blockquote",
+                "link",
+                "code",
+                "empty"
+              ]
+            },
+            "translations": [
+              { "language": "en-US", "translation": "Body" }
+            ],
+            "note": "Full job description"
+          },
+          "schema": {}
+        }
+      ]
+    },
+    {
+      "collection": "job_applications",
+      "schema": {},
+      "meta": {
+        "icon": "inbox",
+        "color": "#0F766E",
+        "group": "careers",
+        "display_template": "{{name}} — {{email}}",
+        "archive_field": "status",
+        "archive_value": "archived",
+        "unarchive_value": "new",
+        "archive_app_filter": true,
+        "sort": 2,
+        "translations": [
+          {
+            "language": "en-US",
+            "translation": "Job applications",
+            "singular": "Job application",
+            "plural": "Job applications"
+          }
+        ],
+        "note": "Stored in Directus as an inbox. Wire the optional notify flow only if email is configured."
+      },
+      "fields": [
+        {
+          "field": "id",
+          "type": "uuid",
+          "meta": {
+            "hidden": true,
+            "readonly": true,
+            "interface": "input",
+            "special": ["uuid"],
+            "sort": 1,
+            "width": "full",
+            "translations": [
+              { "language": "en-US", "translation": "ID" }
+            ]
+          },
+          "schema": {
+            "is_primary_key": true,
+            "length": 36,
+            "has_auto_increment": false
+          }
+        },
+        {
+          "field": "status",
+          "type": "string",
+          "meta": {
+            "interface": "select-dropdown",
+            "display": "labels",
+            "width": "half",
+            "sort": 2,
+            "options": {
+              "choices": [
+                { "text": "New", "value": "new" },
+                { "text": "Read", "value": "read" },
+                { "text": "Archived", "value": "archived" }
+              ]
+            },
+            "display_options": {
+              "choices": [
+                {
+                  "text": "New",
+                  "value": "new",
+                  "foreground": "#FFFFFF",
+                  "background": "#0F766E"
+                },
+                {
+                  "text": "Read",
+                  "value": "read",
+                  "foreground": "#44403C",
+                  "background": "#E7E5E4"
+                },
+                {
+                  "text": "Archived",
+                  "value": "archived",
+                  "foreground": "#FFFFFF",
+                  "background": "#A8A29E"
+                }
+              ]
+            },
+            "translations": [
+              { "language": "en-US", "translation": "Status" }
+            ],
+            "note": "Inbox triage in the Directus dashboard",
+            "validation": {
+              "_and": [{ "status": { "_in": ["new", "read", "archived"] } }]
+            },
+            "validation_message": "Choose New, Read, or Archived."
+          },
+          "schema": { "default_value": "new", "is_nullable": false }
+        },
+        {
+          "field": "created_at",
+          "type": "timestamp",
+          "meta": {
+            "interface": "datetime",
+            "display": "datetime",
+            "special": ["date-created"],
+            "readonly": true,
+            "width": "half",
+            "sort": 3,
+            "translations": [
+              { "language": "en-US", "translation": "Received at" }
+            ],
+            "note": "Set automatically when the application is created"
+          },
+          "schema": {}
+        },
+        {
+          "field": "name",
+          "type": "string",
+          "meta": {
+            "interface": "input",
+            "required": true,
+            "width": "half",
+            "sort": 4,
+            "options": { "trim": true },
+            "translations": [
+              { "language": "en-US", "translation": "Name" }
+            ],
+            "validation": {
+              "_and": [{ "name": { "_regex": "^.{1,120}$" } }]
+            },
+            "validation_message": "Name is required (max 120 characters)."
+          },
+          "schema": { "is_nullable": false, "max_length": 120 }
+        },
+        {
+          "field": "email",
+          "type": "string",
+          "meta": {
+            "interface": "input",
+            "required": true,
+            "width": "half",
+            "sort": 5,
+            "options": {
+              "trim": true,
+              "placeholder": "name@example.com",
+              "iconLeft": "email"
+            },
+            "translations": [
+              { "language": "en-US", "translation": "Email" }
+            ],
+            "note": "Reply-to address",
+            "validation": {
+              "_and": [
+                {
+                  "email": {
+                    "_regex": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+                  }
+                }
+              ]
+            },
+            "validation_message": "Enter a valid email address."
+          },
+          "schema": { "is_nullable": false, "max_length": 200 }
+        },
+        {
+          "field": "phone",
+          "type": "string",
+          "meta": {
+            "interface": "input",
+            "width": "half",
+            "sort": 6,
+            "options": {
+              "trim": true,
+              "placeholder": "+1 555 123 4567",
+              "iconLeft": "phone"
+            },
+            "translations": [
+              { "language": "en-US", "translation": "Phone" }
+            ],
+            "note": "Optional contact number",
+            "validation": {
+              "_and": [
+                {
+                  "_or": [
+                    { "phone": { "_null": true } },
+                    { "phone": { "_empty": true } },
+                    { "phone": { "_regex": "^[\\+\\d\\s\\-\\(\\)]{3,40}$" } }
+                  ]
+                }
+              ]
+            },
+            "validation_message": "Enter a valid phone number (max 40 characters)."
+          },
+          "schema": { "max_length": 40 }
+        },
+        {
+          "field": "linkedin_url",
+          "type": "string",
+          "meta": {
+            "interface": "input",
+            "width": "half",
+            "sort": 7,
+            "options": {
+              "trim": true,
+              "placeholder": "https://linkedin.com/in/…",
+              "iconLeft": "link"
+            },
+            "translations": [
+              { "language": "en-US", "translation": "LinkedIn URL" }
+            ],
+            "note": "Link to LinkedIn profile (optional)",
+            "validation": {
+              "_and": [
+                {
+                  "_or": [
+                    { "linkedin_url": { "_null": true } },
+                    { "linkedin_url": { "_empty": true } },
+                    { "linkedin_url": { "_regex": "^https?://[^\\s]*$" } }
+                  ]
+                }
+              ]
+            },
+            "validation_message": "Enter a valid URL (https://…)."
+          },
+          "schema": { "max_length": 2000 }
+        },
+        {
+          "field": "message",
+          "type": "text",
+          "meta": {
+            "interface": "input-multiline",
+            "width": "full",
+            "sort": 8,
+            "options": { "trim": true },
+            "translations": [
+              { "language": "en-US", "translation": "Message" }
+            ],
+            "note": "Cover letter or additional details (optional)",
+            "validation": {
+              "_and": [
+                {
+                  "_or": [
+                    { "message": { "_null": true } },
+                    { "message": { "_empty": true } },
+                    { "message": { "_regex": "^[\\s\\S]{1,5000}$" } }
+                  ]
+                }
+              ]
+            },
+            "validation_message": "Message must be at most 5000 characters."
+          },
+          "schema": {}
+        },
+        {
+          "field": "job",
+          "type": "uuid",
+          "meta": {
+            "interface": "select-dropdown-m2o",
+            "display": "related-values",
+            "width": "half",
+            "sort": 9,
+            "display_options": {
+              "template": "{{title}}"
+            },
+            "translations": [
+              { "language": "en-US", "translation": "Job" }
+            ],
+            "note": "Related job opening (optional — allows open applications)"
+          },
+          "schema": {}
+        },
+        {
+          "field": "locale",
+          "type": "string",
+          "meta": {
+            "interface": "input",
+            "width": "half",
+            "sort": 10,
+            "options": { "trim": true },
+            "translations": [
+              { "language": "en-US", "translation": "Locale" }
+            ],
+            "note": "BCP 47 locale of the submission (e.g. en-US)"
+          },
+          "schema": { "max_length": 15 }
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "collection": "job_applications",
+      "field": "job",
+      "related_collection": "jobs",
+      "meta": {
+        "many_collection": "job_applications",
+        "many_field": "job",
+        "one_collection": "jobs",
+        "one_field": null
+      },
+      "schema": {
+        "on_delete": "SET NULL"
+      }
+    },
+    {
+      "collection": "jobs_translations",
+      "field": "jobs_id",
+      "related_collection": "jobs",
+      "meta": {
+        "many_collection": "jobs_translations",
+        "many_field": "jobs_id",
+        "one_collection": "jobs",
+        "one_field": "translations",
+        "junction_field": "languages_code"
+      },
+      "schema": {
+        "on_delete": "CASCADE"
+      }
+    },
+    {
+      "collection": "jobs_translations",
+      "field": "languages_code",
+      "related_collection": "languages",
+      "meta": {
+        "many_collection": "jobs_translations",
+        "many_field": "languages_code",
+        "one_collection": "languages",
+        "one_field": null,
+        "junction_field": "jobs_id"
+      },
+      "schema": {
+        "on_delete": "CASCADE"
+      }
+    }
+  ]
+}
