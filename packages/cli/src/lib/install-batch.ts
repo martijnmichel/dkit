@@ -504,7 +504,9 @@ export async function installModulesBatch(
           );
           if (r.written) logStep(log, `wrote ${r.written}`);
         }
-        if (routeTargets.static) {
+        // Form-only modules claim basePath via `static`. When a list `index`
+        // also exists (e.g. careers), keep the list — form UI is embedded in detail.
+        if (routeTargets.static && !routeTargets.index) {
           const r = writeModuleFormRoute(
             opts.projectRoot,
             config,

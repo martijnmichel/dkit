@@ -1,0 +1,39 @@
+{
+  "items": {
+    "locations": [
+      {
+        "id": "b1b1b1b1-b1b1-4b1b-8b1b-b1b1b1b1b101",
+        "status": "published",
+        "name": "Amsterdam studio",
+        "slug": "amsterdam",
+        "address_line": "Keizersgracht 241",
+        "city": "Amsterdam",
+        "region": "North Holland",
+        "postal_code": "1016 EA",
+        "country": "Netherlands",
+        "phone": "+31 20 555 0142",
+        "email": "amsterdam@northline.example",
+        "hours": "Mon–Fri: 09:00–18:00",
+        "map_url": "https://maps.google.com/?q=Keizersgracht+241+Amsterdam",
+        "latitude": 52.3708,
+        "longitude": 4.8855,
+        "description": "Our main studio — strategy workshops, design critiques, and client days.",
+        "sort": 1
+      },
+      {
+        "id": "b1b1b1b1-b1b1-4b1b-8b1b-b1b1b1b1b102",
+        "status": "published",
+        "name": "Berlin workspace",
+        "slug": "berlin",
+        "address_line": "Torstraße 109",
+        "city": "Berlin",
+        "postal_code": "10119",
+        "country": "Germany",
+        "email": "berlin@northline.example",
+        "hours": "Mon–Thu: 10:00–17:00",
+        "description": "A smaller workspace for EU projects and research sprints.",
+        "sort": 2
+      }
+    ]
+  }
+}

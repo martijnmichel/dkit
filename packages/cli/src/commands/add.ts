@@ -893,7 +893,9 @@ export function addCommand(): Command {
                 ),
               );
             }
-            if (routeTargets.static) {
+            // Form-only modules claim basePath via `static`. When a list `index`
+            // also exists (e.g. careers), keep the list — form UI is embedded in detail.
+            if (routeTargets.static && !routeTargets.index) {
               logRoute(
                 writeModuleFormRoute(
                   projectRoot,

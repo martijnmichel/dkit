@@ -50,8 +50,8 @@
         "translations": [
           {
             "languages_code": "en-US",
-            "label": "Team",
-            "href": "/team"
+            "label": "Locations",
+            "href": "/locations"
           }
         ]
       },
@@ -64,8 +64,8 @@
         "translations": [
           {
             "languages_code": "en-US",
-            "label": "FAQ",
-            "href": "/faq"
+            "label": "Careers",
+            "href": "/careers"
           }
         ]
       },
@@ -75,6 +75,20 @@
         "menu": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbb0001",
         "open_in_new_tab": false,
         "sort": 4,
+        "translations": [
+          {
+            "languages_code": "en-US",
+            "label": "Team",
+            "href": "/team"
+          }
+        ]
+      },
+      {
+        "id": "cccccccc-cccc-4ccc-8ccc-cccccccc0005",
+        "status": "published",
+        "menu": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbb0001",
+        "open_in_new_tab": false,
+        "sort": 5,
         "translations": [
           {
             "languages_code": "en-US",
@@ -103,6 +117,34 @@
         "menu": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbb0002",
         "open_in_new_tab": false,
         "sort": 2,
+        "translations": [
+          {
+            "languages_code": "en-US",
+            "label": "Locations",
+            "href": "/locations"
+          }
+        ]
+      },
+      {
+        "id": "cccccccc-cccc-4ccc-8ccc-cccccccc0008",
+        "status": "published",
+        "menu": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbb0002",
+        "open_in_new_tab": false,
+        "sort": 3,
+        "translations": [
+          {
+            "languages_code": "en-US",
+            "label": "Careers",
+            "href": "/careers"
+          }
+        ]
+      },
+      {
+        "id": "cccccccc-cccc-4ccc-8ccc-cccccccc0009",
+        "status": "published",
+        "menu": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbb0002",
+        "open_in_new_tab": false,
+        "sort": 4,
         "translations": [
           {
             "languages_code": "en-US",

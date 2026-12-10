@@ -8,7 +8,6 @@
   "uiKits": ["shadcn", "minimal"],
   "shadcnComponents": ["button", "card", "input", "label", "textarea"],
   "slot": "form",
-  "route": { "kind": "static" },
   "registryDependencies": ["careers"],
   "dependencies": ["@directus/sdk", "zod"],
   "layers": ["ui"]
