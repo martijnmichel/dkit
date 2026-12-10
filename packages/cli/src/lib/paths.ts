@@ -31,8 +31,8 @@ export function getBundledRegistryRoot(): string {
   const candidates = [
     path.resolve(here, "../vendor/registry"), // dist/ → packages/cli/vendor/registry
     path.resolve(here, "../../vendor/registry"), // src/lib → packages/cli/vendor/registry (tsx)
-    path.resolve(here, "../../../registry"), // src/lib → packages/registry
-    path.resolve(here, "../../../../packages/registry"),
+    path.resolve(here, "../../registry"), // dist/ → packages/registry (monorepo)
+    path.resolve(here, "../../../registry"), // src/lib → packages/registry (tsx)
     path.resolve(process.cwd(), "packages/registry"),
     path.resolve(process.cwd(), "packages/cli/vendor/registry"),
   ];

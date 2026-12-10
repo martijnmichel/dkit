@@ -37,6 +37,8 @@ export default function CliPage() {
         description={DESCRIPTION}
         icon={Terminal}
       toc={[
+        { id: "create", label: "create" },
+        { id: "setup", label: "setup" },
         { id: "init", label: "init" },
         { id: "add", label: "add" },
         { id: "list", label: "list" },
@@ -51,6 +53,41 @@ export default function CliPage() {
         <code className="font-mono">npm i -g @kurbo/dkit</code>, the short{" "}
         <code className="font-mono">dkit</code> command works the same.
       </p>
+      <DocsSection id="create" title="create" icon={Terminal}>
+        <p>
+          Greenfield Next.js app from a recipe. Interactive create asks how to
+          run Directus: local Docker Compose, hosted Railway, or an existing
+          URL.
+        </p>
+        <CodeBlock>{`npx @kurbo/dkit create blog my-blog
+npx @kurbo/dkit create blog my-blog --directus-compose
+npx @kurbo/dkit create blog my-blog --railway
+npx @kurbo/dkit create --continue --url … --token …`}</CodeBlock>
+      </DocsSection>
+      <DocsSection id="setup" title="setup" icon={Terminal}>
+        <p>
+          Provision Directus without scaffolding a site. Local mode writes{" "}
+          <code className="font-mono">docker/directus/compose.yaml</code>.
+          Railway mode installs the{" "}
+          <a href="https://docs.railway.com/guides/cli">Railway CLI</a> if
+          needed, runs <code className="font-mono">railway login</code> when
+          needed, then uses the CLI only (
+          <code className="font-mono">railway init</code>,{" "}
+          <code className="font-mono">deploy</code>,{" "}
+          <code className="font-mono">domain</code>) — no Railway API token.
+          It bootstraps a Directus static admin token and writes{" "}
+          <code className="font-mono">DIRECTUS_URL</code> /{" "}
+          <code className="font-mono">DIRECTUS_TOKEN</code> to{" "}
+          <code className="font-mono">.env.local</code>. For{" "}
+          <code className="font-mono">--yes</code>, run{" "}
+          <code className="font-mono">railway login</code> first.
+        </p>
+        <CodeBlock>{`npx @kurbo/dkit setup
+npx @kurbo/dkit setup --local
+npx @kurbo/dkit setup --railway
+# non-interactive: railway login once, then:
+# npx @kurbo/dkit setup --railway --yes --name my-cms`}</CodeBlock>
+      </DocsSection>
       <DocsSection id="init" title="init" icon={Terminal}>
         <p>
           Detects Next.js (or scaffolds), stores Directus connection and UI

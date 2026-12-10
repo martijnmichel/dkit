@@ -53,15 +53,26 @@ export function scaffoldFrameworkApp(
     const command = `npx ${args.join(" ")}`;
     const res = spawnSync("npx", args, {
       cwd,
-      stdio: "inherit",
+      stdio: ["ignore", "pipe", "pipe"],
       shell: false,
-      env: process.env,
+      encoding: "utf8",
+      env: {
+        ...process.env,
+        // Keep create-next-app / package managers quiet when possible
+        npm_config_loglevel: "error",
+        NPM_CONFIG_UPDATE_NOTIFIER: "false",
+      },
     });
     if (res.status !== 0) {
       return {
         ok: false,
         command,
-        error: `create-next-app exited with code ${res.status ?? "unknown"}`,
+        error: scaffoldFailure(
+          "create-next-app",
+          res.status,
+          res.stderr,
+          res.stdout,
+        ),
       };
     }
     return { ok: true, command };
@@ -81,15 +92,16 @@ export function scaffoldFrameworkApp(
     const command = `npx ${args.join(" ")}`;
     const res = spawnSync("npx", args, {
       cwd,
-      stdio: "inherit",
+      stdio: ["ignore", "pipe", "pipe"],
       shell: false,
+      encoding: "utf8",
       env: process.env,
     });
     if (res.status !== 0) {
       return {
         ok: false,
         command,
-        error: `nuxi init exited with code ${res.status ?? "unknown"}`,
+        error: scaffoldFailure("nuxi init", res.status, res.stderr, res.stdout),
       };
     }
     return { ok: true, command };
@@ -100,4 +112,20 @@ export function scaffoldFrameworkApp(
     command: "",
     error: `Scaffolding for "${framework}" is not supported yet`,
   };
+}
+
+function scaffoldFailure(
+  label: string,
+  status: number | null,
+  stderr?: string | null,
+  stdout?: string | null,
+): string {
+  const detail = [stderr, stdout]
+    .filter((s): s is string => Boolean(s?.trim()))
+    .join("\n")
+    .trim()
+    .slice(-800);
+  return detail
+    ? `${label} failed:\n${detail}`
+    : `${label} exited with code ${status ?? "unknown"}`;
 }

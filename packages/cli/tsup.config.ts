@@ -11,5 +11,5 @@ export default defineConfig({
     js: "#!/usr/bin/env node",
   },
   external: ["@directus/sdk", "@clack/prompts", "commander", "picocolors", "zod"],
-  noExternal: ["@dkit/shared", "@dkit/schema"],
+  noExternal: ["@dkit/shared", "@dkit/schema", "@dkit/provision"],
 });

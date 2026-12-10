@@ -6,6 +6,10 @@ CLI to install Directus modules (schema, permissions, flows) and **Next.js** UI 
 # Greenfield: new Next.js app + recipe modules + SEO-ready site overlay
 npx @kurbo/dkit create blog my-blog
 
+# Provision Directus only (local compose or Railway)
+npx @kurbo/dkit setup
+npx @kurbo/dkit setup --railway   # installs Railway CLI if needed, then railway login
+
 # Existing app
 npx @kurbo/dkit init
 npx @kurbo/dkit add blog --seed
@@ -13,7 +17,7 @@ npx @kurbo/dkit add blog --seed
 
 ## Recipes
 
-`dkit create <recipe> [directory]` asks setup questions first. If you opt into local Directus, compose is written immediately so you can boot it, then the CLI waits for URL/token before scaffolding Next and installing modules + site shell.
+`dkit create <recipe> [directory]` asks how to run Directus first: local Docker Compose, hosted Railway (Railway CLI + `railway login`), or an existing URL. Local compose is written immediately so you can boot it; Railway provisions, bootstraps a static token, and writes `.env.local` before scaffolding Next and installing modules + site shell.
 
 | Recipe | Tier | Modules |
 |---|---|---|

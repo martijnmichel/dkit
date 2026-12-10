@@ -50,6 +50,7 @@
     "zod": "^3.24.1"
   },
   "devDependencies": {
+    "@dkit/provision": "workspace:*",
     "@dkit/schema": "workspace:*",
     "@dkit/shared": "workspace:*",
     "@types/node": "^22.10.2",

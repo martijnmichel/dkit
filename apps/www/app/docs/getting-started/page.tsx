@@ -63,14 +63,17 @@ export default function GettingStartedPage() {
         <p>
           For a new project,{" "}
           <code className="font-mono">dkit create</code> scaffolds Next.js,
-          optionally writes a local Directus compose file, installs a curated
-          module set, and overlays an SEO-ready shadcn site (layout, home,
-          sitemap, robots, JSON-LD). You own every file — edit seed content and
-          ship.
+          asks how to run Directus (local Docker Compose, Railway, or an
+          existing URL), installs a curated module set, and overlays an
+          SEO-ready shadcn site (layout, home, sitemap, robots, JSON-LD). You
+          own every file — edit seed content and ship. Use{" "}
+          <code className="font-mono">dkit setup</code> when you only need
+          Directus.
         </p>
         <CodeBlock>{`npx @kurbo/dkit create blog my-blog
-# optional: docker compose -f docker/directus/compose.yaml up -d
-# create a static token, then continue if schema was deferred:
+# local: docker compose -f docker/directus/compose.yaml up -d
+# railway: pass --railway (auto-installs CLI + railway login)
+# if schema was deferred:
 # npx @kurbo/dkit create --continue --url http://localhost:8010 --token <token>`}</CodeBlock>
         <p>
           Free recipes: <code className="font-mono">blog</code>,{" "}

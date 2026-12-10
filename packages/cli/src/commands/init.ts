@@ -578,21 +578,25 @@ async function runScaffold(
   framework: "next" | "nuxt",
   quiet?: boolean,
 ): Promise<void> {
+  const spin = p.spinner();
   if (!quiet) {
-    p.log.step(
+    spin.start(
       framework === "next"
-        ? "Running create-next-app with defaults…"
-        : "Running nuxi init with defaults…",
+        ? "Creating Next.js app…"
+        : "Creating Nuxt app…",
     );
   }
   const result = scaffoldFrameworkApp(projectRoot, framework);
   if (!result.ok) {
+    if (!quiet) spin.stop("Scaffold failed");
     p.cancel(result.error ?? "Scaffold failed");
     process.exit(1);
   }
-  p.log.success(
-    framework === "next" ? "Next.js project created" : "Nuxt project created",
-  );
+  if (!quiet) {
+    spin.stop(
+      framework === "next" ? "Next.js project created" : "Nuxt project created",
+    );
+  }
 }
 
 function parseFrameworkFlag(value?: string): "next" | "nuxt" | null {

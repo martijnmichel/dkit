@@ -1,6 +1,7 @@
 import { Command } from "commander";
 import { initCommand } from "./commands/init.js";
 import { createCommand } from "./commands/create.js";
+import { setupCommand } from "./commands/setup.js";
 import { addCommand } from "./commands/add.js";
 import { listCommand } from "./commands/list.js";
 import { loginCommand } from "./commands/login.js";
@@ -34,6 +35,7 @@ export async function run(argv: string[]): Promise<void> {
 
   program.addCommand(initCommand());
   program.addCommand(createCommand());
+  program.addCommand(setupCommand());
   program.addCommand(addCommand());
   program.addCommand(listCommand());
   program.addCommand(loginCommand());
