@@ -1105,9 +1105,6 @@
         "careers"
       ],
       "slot": "form",
-      "route": {
-        "kind": "static"
-      },
       "frameworks": [
         "next"
       ],

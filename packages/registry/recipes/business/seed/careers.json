@@ -1,0 +1,30 @@
+{
+  "items": {
+    "jobs": [
+      {
+        "id": "e1e1e1e1-e1e1-4e1e-8e1e-e1e1e1e1e101",
+        "status": "published",
+        "title": "Senior product designer",
+        "slug": "senior-product-designer",
+        "employment_type": "full-time",
+        "location_label": "Amsterdam · Hybrid",
+        "summary": "Own end-to-end product design for Northline client engagements — discovery through handoff.",
+        "published_at": "2026-11-01T09:00:00Z",
+        "sort": 1,
+        "body": "<p>We hire slowly. This role is for a designer who can run workshops, ship UI systems, and sit comfortably next to engineers.</p><h2>You will</h2><ul><li>Lead discovery and framing with clients</li><li>Design flows and components that survive production</li><li>Partner with engineers on Next.js / Directus builds</li></ul><h2>You bring</h2><ul><li>A portfolio of shipped product work</li><li>Comfort with ambiguity and tight scopes</li><li>Clear writing and critique skills</li></ul>"
+      },
+      {
+        "id": "e1e1e1e1-e1e1-4e1e-8e1e-e1e1e1e1e102",
+        "status": "published",
+        "title": "Full-stack engineer",
+        "slug": "full-stack-engineer",
+        "employment_type": "full-time",
+        "location_label": "Remote (EU) · Hybrid Amsterdam",
+        "summary": "Build and maintain client Next.js sites and Directus schemas with the rest of the studio.",
+        "published_at": "2026-11-15T09:00:00Z",
+        "sort": 2,
+        "body": "<p>We need someone who enjoys typed APIs, careful schema work, and clean front ends.</p><h2>You will</h2><ul><li>Ship Next.js features and Directus collections</li><li>Keep installs and seed data trustworthy</li><li>Review PRs and leave projects maintainable</li></ul><h2>You bring</h2><ul><li>Strong TypeScript and React</li><li>Experience with headless CMS or similar APIs</li><li>Care for operability and docs</li></ul>"
+      }
+    ]
+  }
+}

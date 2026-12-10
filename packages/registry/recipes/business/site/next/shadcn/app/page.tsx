@@ -3,14 +3,18 @@ import { getServices } from "@/lib/dkit/services";
 import { getTeamMembers, teamMemberPhotoUrl } from "@/lib/dkit/team";
 import { getTestimonials } from "@/lib/dkit/testimonials";
 import { getFaqItems } from "@/lib/dkit/faq";
+import { getLocations } from "@/lib/dkit/locations";
+import { getCareersJobs } from "@/lib/dkit/careers";
 import { modulePath } from "@/lib/dkit/paths";
 
 export default async function HomePage() {
-  const [services, team, quotes, faqs] = await Promise.all([
+  const [services, team, quotes, faqs, locations, jobs] = await Promise.all([
     getServices({ limit: 4 }),
     getTeamMembers({ limit: 4 }),
     getTestimonials({ limit: 3 }),
     getFaqItems({ limit: 5 }),
+    getLocations({ limit: 3 }),
+    getCareersJobs({ limit: 3 }),
   ]);
 
   return (
@@ -138,6 +142,87 @@ export default async function HomePage() {
                   </li>
                 );
               })}
+            </ul>
+          </div>
+        </section>
+      ) : null}
+
+      {locations.length > 0 ? (
+        <section className="border-t">
+          <div className="mx-auto max-w-5xl px-6 py-16 md:py-24">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <h2 className="font-[family-name:var(--font-display)] text-2xl tracking-tight md:text-3xl">
+                Locations
+              </h2>
+              <Link
+                href="/locations"
+                className="text-sm text-muted-foreground underline-offset-4 hover:underline"
+              >
+                All locations
+              </Link>
+            </div>
+            <ul className="mt-10 divide-y divide-border">
+              {locations.map((loc) => (
+                <li key={loc.id}>
+                  <Link
+                    href={modulePath("locations", loc.slug)}
+                    className="group flex flex-wrap items-baseline justify-between gap-3 py-6"
+                  >
+                    <span>
+                      <span className="block font-[family-name:var(--font-display)] text-xl tracking-tight transition group-hover:text-primary">
+                        {loc.name}
+                      </span>
+                      <span className="mt-1 block text-sm text-muted-foreground">
+                        {[loc.city, loc.country].filter(Boolean).join(", ")}
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ) : null}
+
+      {jobs.length > 0 ? (
+        <section className="border-t bg-muted/30">
+          <div className="mx-auto max-w-5xl px-6 py-16 md:py-24">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <h2 className="font-[family-name:var(--font-display)] text-2xl tracking-tight md:text-3xl">
+                Careers
+              </h2>
+              <Link
+                href="/careers"
+                className="text-sm text-muted-foreground underline-offset-4 hover:underline"
+              >
+                Open roles
+              </Link>
+            </div>
+            <ul className="mt-10 divide-y divide-border">
+              {jobs.map((job) => (
+                <li key={job.id}>
+                  <Link
+                    href={modulePath("careers", job.slug)}
+                    className="group flex flex-wrap items-baseline justify-between gap-3 py-6"
+                  >
+                    <span>
+                      <span className="block font-[family-name:var(--font-display)] text-xl tracking-tight transition group-hover:text-primary">
+                        {job.title}
+                      </span>
+                      {job.summary ? (
+                        <span className="mt-1 line-clamp-2 block max-w-xl text-sm text-muted-foreground">
+                          {job.summary}
+                        </span>
+                      ) : null}
+                    </span>
+                    {job.location_label ? (
+                      <span className="text-sm text-muted-foreground">
+                        {job.location_label}
+                      </span>
+                    ) : null}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
         </section>
