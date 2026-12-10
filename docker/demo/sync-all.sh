@@ -88,9 +88,10 @@ for id in "${RECIPES[@]}"; do
     cd "$site"
     DKIT_ALLOW_LOCAL_PREMIUM=1 \
     DKIT_MONOREPO_ROOT="$ROOT" \
+    DKIT_TELEMETRY=0 \
     DIRECTUS_URL="$url" \
     DIRECTUS_TOKEN="$TOKEN" \
-    node "$CLI" create --continue --yes --url "$url" --token "$TOKEN" --seed
+    node "$CLI" --no-telemetry create --continue --yes --url "$url" --token "$TOKEN" --seed
   )
 
   if [[ -f "$DIST/$id/sync.fingerprint" ]]; then

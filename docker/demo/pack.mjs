@@ -141,13 +141,18 @@ function packOne(id) {
   rmrf(workSite);
   fs.mkdirSync(WORK, { recursive: true });
 
-  run(process.execPath, [CLI, "create", id, workSite, "--yes", "--force"], {
-    env: {
-      CI: "1",
-      DKIT_ALLOW_LOCAL_PREMIUM: "1",
-      DKIT_MONOREPO_ROOT: ROOT,
+  run(
+    process.execPath,
+    [CLI, "--no-telemetry", "create", id, workSite, "--yes", "--force"],
+    {
+      env: {
+        CI: "1",
+        DKIT_TELEMETRY: "0",
+        DKIT_ALLOW_LOCAL_PREMIUM: "1",
+        DKIT_MONOREPO_ROOT: ROOT,
+      },
     },
-  });
+  );
 
   forceDynamic(workSite);
   patchNextConfigStandalone(workSite);
