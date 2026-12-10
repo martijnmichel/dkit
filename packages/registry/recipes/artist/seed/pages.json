@@ -1,0 +1,24 @@
+{
+  "items": {
+    "pages": [
+      {
+        "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        "status": "published",
+        "title": "About",
+        "slug": "about",
+        "excerpt": "Painter working between studio practice and site-specific commissions.",
+        "body": "<p>Isla Voss works in oil and mixed media, with a focus on light, interior space, and quiet figures. Based in Lisbon; available for commissions and exhibitions.</p><h2>Practice</h2><p>Days start with small studies. Larger canvases grow from those notes — never from a single reference photo.</p>",
+        "published_at": "2026-01-15T10:00:00.000Z"
+      },
+      {
+        "id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+        "status": "published",
+        "title": "Exhibitions",
+        "slug": "exhibitions",
+        "excerpt": "Selected shows and upcoming dates.",
+        "body": "<h2>Upcoming</h2><ul><li>Spring salon — Galeria Norte, April 2026</li></ul><h2>Selected past</h2><ul><li>Interior weather — solo, 2025</li><li>Group drawing show — Atelier East, 2024</li></ul>",
+        "published_at": "2026-01-16T10:00:00.000Z"
+      }
+    ]
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "files": [
+    {
+      "id": "b1000000-0000-4000-8000-000000000001",
+      "filename_download": "sample-author-avatar.jpg",
+      "title": "Sample avatar — Sample Author (Unsplash)",
+      "type": "image/jpeg",
+      "path": "assets/sample-author-avatar.jpg"
+    },
+    {
+      "id": "b1000000-0000-4000-8000-000000000002",
+      "filename_download": "jane-doe-avatar.jpg",
+      "title": "Sample avatar — Jane Doe (Unsplash)",
+      "type": "image/jpeg",
+      "path": "assets/jane-doe-avatar.jpg"
+    }
+  ],
+  "items": {
+    "testimonials": [
+      {
+        "id": "a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a1a1",
+        "status": "published",
+        "quote": "Nova’s audience actually buys — our linen restock sold through in a weekend.",
+        "author_name": "Riley Cho",
+        "author_role": "Brand manager",
+        "company": "Harbor Linen",
+        "avatar": "b1000000-0000-4000-8000-000000000001",
+        "sort": 1
+      },
+      {
+        "id": "b2b2b2b2-b2b2-4b2b-8b2b-b2b2b2b2b2b2",
+        "status": "published",
+        "quote": "Clear communication, on-brief edits, and zero last-minute surprises. We will book again.",
+        "author_name": "Dana Brooks",
+        "author_role": "Producer",
+        "company": "Stride Co",
+        "avatar": "b1000000-0000-4000-8000-000000000002",
+        "sort": 2
+      },
+      {
+        "id": "c3c3c3c3-c3c3-4c3c-8c3c-c3c3c3c3c3c3",
+        "status": "published",
+        "quote": "Rare to find a creator who will decline a product that does not fit. That honesty is the asset.",
+        "author_name": "Sam Okonkwo",
+        "sort": 3,
+        "author_role": "Founder"
+      }
+    ]
+  }
+}

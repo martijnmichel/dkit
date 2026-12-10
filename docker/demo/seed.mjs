@@ -58,6 +58,20 @@ run("rsync", [
   `${DIST}/`,
   `${remote}:${remoteDist}/`,
 ]);
+// Recipe seed overlays + CLI (remote create reads monorepo registry)
+for (const rel of [
+  "packages/registry/recipes",
+  "packages/registry-premium/recipes",
+  "packages/cli/dist",
+]) {
+  run("rsync", [
+    "-az",
+    "-e",
+    `ssh ${sshBase.join(" ")}`,
+    `${path.join(ROOT, rel)}/`,
+    `${remote}:${remoteRoot}/${rel}/`,
+  ]);
+}
 
 const remoteScript = `
 set -euo pipefail

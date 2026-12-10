@@ -203,37 +203,55 @@ export function resolveModuleArtifacts(
   };
 }
 
+type SeedFileEntry = {
+  id: string;
+  filename_download: string;
+  title?: string;
+  type?: string;
+  path?: string;
+  data_base64?: string;
+};
+
+type SeedBundleJson = {
+  files?: SeedFileEntry[];
+  items?: Record<string, Record<string, unknown>[]>;
+  [key: string]: unknown;
+};
+
+/**
+ * Inline `files[].path` bytes (relative to module `services/`) as `data_base64`.
+ * Used for module seeds and recipe overlays that reuse the same asset paths.
+ */
+export function inlineSeedFiles(
+  servicesDir: string,
+  seed: SeedBundleJson,
+): SeedBundleJson {
+  if (!seed.files?.length) return seed;
+  const root = path.resolve(servicesDir);
+  return {
+    ...seed,
+    files: seed.files.map((file) => {
+      if (file.data_base64 || !file.path) return file;
+      const abs = path.resolve(servicesDir, file.path);
+      if (!abs.startsWith(root)) {
+        throw new Error(`Seed file path escapes services/: ${file.path}`);
+      }
+      if (!fs.existsSync(abs)) {
+        throw new Error(`Seed file not found: ${abs}`);
+      }
+      return {
+        ...file,
+        data_base64: fs.readFileSync(abs).toString("base64"),
+      };
+    }),
+  };
+}
+
 /** Load seed.json and inline file bytes from `path` relative to services/. */
 function loadSeedBundle(servicesDir: string, seedPath: string): unknown {
   if (!fs.existsSync(seedPath)) return undefined;
-  const seed = JSON.parse(fs.readFileSync(seedPath, "utf8")) as {
-    files?: Array<{
-      id: string;
-      filename_download: string;
-      title?: string;
-      type?: string;
-      path?: string;
-      data_base64?: string;
-    }>;
-    items?: Record<string, Record<string, unknown>[]>;
-  };
-  if (!seed.files?.length) return seed;
-
-  seed.files = seed.files.map((file) => {
-    if (file.data_base64 || !file.path) return file;
-    const abs = path.resolve(servicesDir, file.path);
-    if (!abs.startsWith(path.resolve(servicesDir))) {
-      throw new Error(`Seed file path escapes services/: ${file.path}`);
-    }
-    if (!fs.existsSync(abs)) {
-      throw new Error(`Seed file not found: ${abs}`);
-    }
-    return {
-      ...file,
-      data_base64: fs.readFileSync(abs).toString("base64"),
-    };
-  });
-  return seed;
+  const seed = JSON.parse(fs.readFileSync(seedPath, "utf8")) as SeedBundleJson;
+  return inlineSeedFiles(servicesDir, seed);
 }
 
 function loadBlockDir(

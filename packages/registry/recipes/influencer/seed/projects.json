@@ -1,0 +1,240 @@
+{
+  "files": [
+    {
+      "id": "c1000000-0000-4000-8000-000000000001",
+      "filename_download": "brand-identity-cover.jpg",
+      "title": "Sample cover — brand identity (Unsplash)",
+      "type": "image/jpeg",
+      "path": "assets/brand-identity-cover.jpg"
+    }
+  ],
+  "items": {
+    "projects": [
+      {
+        "id": "a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a1a1",
+        "status": "published",
+        "title": "Summer linen edit",
+        "slug": "summer-linen-edit",
+        "summary": "Three-part series for a slow-fashion label.",
+        "client": "Harbor Linen",
+        "location": "Amsterdam, NL",
+        "completed_on": "2025-09-15",
+        "featured_image": "c1000000-0000-4000-8000-000000000001",
+        "sort": 1,
+        "body": "<p>On-location fittings, care rituals, and a lookbook film shot in natural light.</p>"
+      },
+      {
+        "id": "b2b2b2b2-b2b2-4b2b-8b2b-b2b2b2b2b2b2",
+        "status": "published",
+        "title": "City run club takeover",
+        "slug": "city-run-club-takeover",
+        "summary": "Weekly run content and a launch event.",
+        "client": "Stride Co",
+        "location": "Berlin, DE",
+        "completed_on": "2026-02-28",
+        "sort": 2,
+        "body": "<p>Community-first brief — product secondary to the people who showed up.</p>"
+      },
+      {
+        "id": "a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a103",
+        "status": "published",
+        "title": "Hotel stay series",
+        "slug": "hotel-stay-series",
+        "summary": "Two-night stay with room tours and neighbourhood notes.",
+        "client": "Maison Quay",
+        "location": "Lisbon, PT",
+        "completed_on": "2025-01-15",
+        "featured_image": "c1000000-0000-4000-8000-000000000001",
+        "sort": 3,
+        "body": "<p>Honest notes on noise, light, and what we would book again.</p>"
+      },
+      {
+        "id": "a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a104",
+        "status": "published",
+        "title": "Skincare week-in-the-life",
+        "slug": "skincare-week-in-life",
+        "summary": "Seven days of real routine, no studio gloss.",
+        "client": "Kinetic Skin",
+        "location": "Remote",
+        "completed_on": "2025-02-15",
+        "sort": 4,
+        "body": "<p>Only products that survived travel days made the final cut.</p>"
+      },
+      {
+        "id": "a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a105",
+        "status": "published",
+        "title": "Audio brand podcast guest",
+        "slug": "audio-brand-podcast-guest",
+        "summary": "Long-form conversation on creative boundaries.",
+        "client": "Listen Lab",
+        "location": "Remote",
+        "completed_on": "2025-03-15",
+        "featured_image": "c1000000-0000-4000-8000-000000000001",
+        "sort": 5,
+        "body": "<p>No scripted ads — just a chapter on saying no well.</p>"
+      },
+      {
+        "id": "a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a106",
+        "status": "published",
+        "title": "Desk setup refresh",
+        "slug": "desk-setup-refresh",
+        "summary": "Workspace redesign with cable discipline.",
+        "client": "Field Desk",
+        "location": "Amsterdam, NL",
+        "completed_on": "2025-04-15",
+        "sort": 6,
+        "body": "<p>Before/after that focuses on workflow, not unboxing energy.</p>"
+      },
+      {
+        "id": "a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a107",
+        "status": "published",
+        "title": "Festival weekend diary",
+        "slug": "festival-weekend-diary",
+        "summary": "Packing, pacing, and recovery content.",
+        "client": "Open Air Co",
+        "location": "Ghent, BE",
+        "completed_on": "2025-05-15",
+        "featured_image": "c1000000-0000-4000-8000-000000000001",
+        "sort": 7,
+        "body": "<p>Comfort shoes got more screen time than outfits — correctly.</p>"
+      },
+      {
+        "id": "a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a108",
+        "status": "published",
+        "title": "Cookware Sunday series",
+        "slug": "cookware-sunday-series",
+        "summary": "Four recipes, one pan, honest cleanup.",
+        "client": "Forge Home",
+        "location": "Amsterdam, NL",
+        "completed_on": "2025-06-15",
+        "sort": 8,
+        "body": "<p>If it is annoying to wash, we say so.</p>"
+      },
+      {
+        "id": "a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a109",
+        "status": "published",
+        "title": "Transit day essentials",
+        "slug": "transit-day-essentials",
+        "summary": "Carry-on kit for long connection days.",
+        "client": "Orbit Goods",
+        "location": "Remote",
+        "completed_on": "2025-07-15",
+        "featured_image": "c1000000-0000-4000-8000-000000000001",
+        "sort": 9,
+        "body": "<p>Shot entirely in airports and trains — no set dressing.</p>"
+      },
+      {
+        "id": "a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a10a",
+        "status": "published",
+        "title": "Colour season wardrobe",
+        "slug": "colour-season-wardrobe",
+        "summary": "Capsule edit for spring campaigns.",
+        "client": "Atelier Nine",
+        "location": "Paris, FR",
+        "completed_on": "2025-08-15",
+        "sort": 10,
+        "body": "<p>Fewer pieces, more combinations, clear care notes.</p>"
+      },
+      {
+        "id": "a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a10b",
+        "status": "published",
+        "title": "Creator toolkit PDF",
+        "slug": "creator-toolkit-pdf",
+        "summary": "Downloadable checklist for first-time brand deals.",
+        "client": "Self-initiated",
+        "location": "Remote",
+        "completed_on": "2025-09-15",
+        "featured_image": "c1000000-0000-4000-8000-000000000001",
+        "sort": 11,
+        "body": "<p>Free resource that doubles as a trust builder with new partners.</p>"
+      },
+      {
+        "id": "a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a10c",
+        "status": "published",
+        "title": "Bike commute week",
+        "slug": "bike-commute-week",
+        "summary": "Rain kit and lock strategy in the city.",
+        "client": "Spoke Daily",
+        "location": "Amsterdam, NL",
+        "completed_on": "2025-10-15",
+        "sort": 12,
+        "body": "<p>Utility over aesthetic — still looked good on camera.</p>"
+      },
+      {
+        "id": "a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a10d",
+        "status": "published",
+        "title": "Sleep story partnership",
+        "slug": "sleep-story-partnership",
+        "summary": "Wind-down routine with measurable nights tracked.",
+        "client": "North Rest",
+        "location": "Remote",
+        "completed_on": "2025-11-15",
+        "featured_image": "c1000000-0000-4000-8000-000000000001",
+        "sort": 13,
+        "body": "<p>Shared anonymised sleep data in the follow-up post.</p>"
+      },
+      {
+        "id": "a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a10e",
+        "status": "published",
+        "title": "Bookstore morning shift",
+        "slug": "bookstore-morning-shift",
+        "summary": "Guest host for a local shop’s opening hours.",
+        "client": "Chapter One",
+        "location": "Amsterdam, NL",
+        "completed_on": "2025-12-15",
+        "sort": 14,
+        "body": "<p>Handselling favourites on camera without a hard sell.</p>"
+      },
+      {
+        "id": "a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a10f",
+        "status": "published",
+        "title": "Lens kit for travel creators",
+        "slug": "lens-kit-travel-creators",
+        "summary": "Sponsored comparison with clear losers.",
+        "client": "Aperture Road",
+        "location": "Remote",
+        "completed_on": "2025-01-15",
+        "featured_image": "c1000000-0000-4000-8000-000000000001",
+        "sort": 15,
+        "body": "<p>Named what we returned. Trust > commission.</p>"
+      },
+      {
+        "id": "a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a110",
+        "status": "published",
+        "title": "Seasonal table film",
+        "slug": "seasonal-table-film",
+        "summary": "Dinner party content for a ceramics brand.",
+        "client": "Clay & Co",
+        "location": "Rotterdam, NL",
+        "completed_on": "2025-02-15",
+        "sort": 16,
+        "body": "<p>Place settings as the hero — faces secondary.</p>"
+      },
+      {
+        "id": "a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a111",
+        "status": "published",
+        "title": "Language app study streak",
+        "slug": "language-app-study-streak",
+        "summary": "Thirty-day challenge with weekly check-ins.",
+        "client": "Vox Loop",
+        "location": "Remote",
+        "completed_on": "2025-03-15",
+        "featured_image": "c1000000-0000-4000-8000-000000000001",
+        "sort": 17,
+        "body": "<p>Missed days included. Streaks are not the whole story.</p>"
+      },
+      {
+        "id": "a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a112",
+        "status": "published",
+        "title": "Year-end brand reel",
+        "slug": "year-end-brand-reel",
+        "summary": "Recap of favourite collaborations and lessons.",
+        "client": "Self-initiated",
+        "location": "Remote",
+        "completed_on": "2025-04-15",
+        "sort": 18,
+        "body": "<p>Credit every partner. Keep the tone grateful, not salesy.</p>"
+      }
+    ]
+  }
+}

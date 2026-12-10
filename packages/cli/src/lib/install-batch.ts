@@ -19,6 +19,7 @@ import { resolveProjectLocales } from "@dkit/shared";
 import { getDirectusCreds } from "./env.js";
 import { ensureLanguagesCollection } from "./ensure-languages.js";
 import {
+  inlineSeedFiles,
   loadItem,
   resolveModuleArtifacts,
   type LoadedBlock,
@@ -62,6 +63,7 @@ import {
   throwIfNoHeadroom,
 } from "./directus-license.js";
 import fs from "node:fs";
+import path from "node:path";
 
 export type InstallBatchLog = {
   step?: (msg: string) => void;
@@ -277,11 +279,16 @@ export async function installModulesBatch(
       opts.seedOverlays?.[moduleId] ??
       (moduleId === "navigation" ? opts.navigationSeedPath : null);
     if (overlayPath && fs.existsSync(overlayPath)) {
-      const overlay = JSON.parse(fs.readFileSync(overlayPath, "utf8")) as {
+      const overlayRaw = JSON.parse(fs.readFileSync(overlayPath, "utf8")) as {
         items?: Record<string, Record<string, unknown>[]>;
         files?: unknown;
         [key: string]: unknown;
       };
+      // Resolve asset paths against the module’s services/ (overlays reuse those files)
+      const overlay = inlineSeedFiles(
+        path.join(mod.dir, "services"),
+        overlayRaw,
+      );
       if (moduleId === "navigation" && overlay.items) {
         const items = normalizeNavSeedItems(overlay.items, {
           multilocale: Boolean(config.multilocale),

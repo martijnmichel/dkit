@@ -2,15 +2,9 @@ import { BuyPremiumButton } from "@/components/buy-premium-button";
 import { CodeBlock } from "@/components/code-block";
 import { JsonLd } from "@/components/json-ld";
 import { LicenseSuccessBanner } from "@/components/license-success";
+import { RecipeDemoBrowser } from "@/components/recipe-demo-browser";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Notice } from "@/components/ui/notice";
 import {
   DIRECTUS_OIG_URL,
@@ -143,38 +137,12 @@ npx @kurbo/dkit create ${recipe.id} my-site`
 
       {recipe.demoUrl ? (
         <section className="mt-10">
-          <div>
-            <h2 className="text-lg font-semibold tracking-tight">Live demo</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Real Next.js app + Directus (seeded).{" "}
-              <a
-                href={recipe.demoUrl}
-                rel="noopener noreferrer"
-                target="_blank"
-                className="underline-offset-4 hover:underline"
-              >
-                Open full site
-              </a>
-            </p>
-          </div>
-          <Card className="mt-4 gap-0 overflow-hidden py-0">
-            <CardHeader className="border-b py-3">
-              <CardTitle className="text-sm font-medium">
-                {recipe.demo?.host ?? recipe.id}
-              </CardTitle>
-              <CardDescription className="font-mono text-xs">
-                {recipe.demoUrl}
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="p-0">
-              <iframe
-                title={`${recipe.title} demo`}
-                src={recipe.demoUrl}
-                className="h-[70vh] w-full bg-background"
-                loading="lazy"
-              />
-            </CardContent>
-          </Card>
+          <h2 className="text-lg font-semibold tracking-tight">Live demo</h2>
+          <RecipeDemoBrowser
+            title={recipe.title}
+            url={recipe.demoUrl}
+            host={recipe.demo?.host ?? recipe.id}
+          />
         </section>
       ) : null}
     </div>

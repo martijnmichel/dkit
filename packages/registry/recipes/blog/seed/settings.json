@@ -1,0 +1,37 @@
+{
+  "files": [
+    {
+      "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaa0010",
+      "filename_download": "dkit-logo.svg",
+      "title": "dkit logo",
+      "type": "image/svg+xml",
+      "path": "assets/dkit-logo.svg"
+    }
+  ],
+  "items": {
+    "site_settings": [
+      {
+        "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaa0001",
+        "site_name": "Field Notes",
+        "tagline": "Essays, notes, and long-form from the editorial desk.",
+        "logo": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaa0010",
+        "contact_email": "hello@fieldnotes.example",
+        "social_links": [
+          {
+            "platform": "x",
+            "href": "https://x.com"
+          },
+          {
+            "platform": "instagram",
+            "href": "https://instagram.com"
+          }
+        ],
+        "maintenance_mode": false,
+        "feature_flags": {
+          "blog": true,
+          "contact": true
+        }
+      }
+    ]
+  }
+}

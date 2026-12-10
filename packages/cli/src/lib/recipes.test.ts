@@ -17,6 +17,9 @@ describe("recipes", () => {
     assert.equal(recipe.manifest.id, "blog");
     assert.equal(recipeSupportsMultilocale(recipe.manifest), true);
     assert.ok(recipe.seedOverlays.navigation);
+    assert.ok(recipe.seedOverlays.settings);
+    assert.ok(recipe.seedOverlays.pages);
+    assert.ok(recipe.seedOverlays.blog);
     assert.equal(recipe.navigationSeedPath, recipe.seedOverlays.navigation);
 
     const plan = expandRecipePlan(recipe.manifest, index, root);

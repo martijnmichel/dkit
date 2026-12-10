@@ -1,0 +1,37 @@
+{
+  "files": [
+    {
+      "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaa0010",
+      "filename_download": "dkit-logo.svg",
+      "title": "dkit logo",
+      "type": "image/svg+xml",
+      "path": "assets/dkit-logo.svg"
+    }
+  ],
+  "items": {
+    "site_settings": [
+      {
+        "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaa0001",
+        "site_name": "Northline",
+        "tagline": "Practical services for teams that need to ship.",
+        "logo": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaa0010",
+        "contact_email": "hello@northline.example",
+        "social_links": [
+          {
+            "platform": "linkedin",
+            "href": "https://linkedin.com"
+          },
+          {
+            "platform": "x",
+            "href": "https://x.com"
+          }
+        ],
+        "maintenance_mode": false,
+        "feature_flags": {
+          "blog": true,
+          "contact": true
+        }
+      }
+    ]
+  }
+}

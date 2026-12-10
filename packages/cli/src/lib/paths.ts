@@ -19,6 +19,13 @@ export function findProjectRoot(cwd = process.cwd()): string {
 
 /** Bundled or monorepo registry root */
 export function getBundledRegistryRoot(): string {
+  // Demo / monorepo hosts: prefer live packages/registry over CLI vendor copy
+  const monorepo = process.env.DKIT_MONOREPO_ROOT?.trim();
+  if (monorepo) {
+    const live = path.resolve(monorepo, "packages/registry");
+    if (fs.existsSync(path.join(live, "registry.json"))) return live;
+  }
+
   // tsup emits a single dist/bin.js — import.meta.url is that file.
   const here = path.dirname(fileURLToPath(import.meta.url));
   const candidates = [

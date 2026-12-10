@@ -1,0 +1,310 @@
+{
+  "files": [
+    {
+      "id": "44444444-4444-4444-8444-444444444444",
+      "filename_download": "ada-lovelace-avatar.jpg",
+      "title": "Ada Lovelace avatar",
+      "type": "image/jpeg",
+      "path": "assets/ada-lovelace-avatar.jpg"
+    },
+    {
+      "id": "55555555-5555-4555-8555-555555555555",
+      "filename_download": "hello-from-dkit-cover.jpg",
+      "title": "Hello from dkit cover",
+      "type": "image/jpeg",
+      "path": "assets/hello-from-dkit-cover.jpg"
+    }
+  ],
+  "items": {
+    "authors": [
+      {
+        "id": "11111111-1111-4111-8111-111111111111",
+        "status": "published",
+        "name": "Nova Wells",
+        "slug": "nova-wells",
+        "bio": "Creator and host. Writes about travel days, routines, and the products that survive the suitcase.",
+        "avatar": "44444444-4444-4444-8444-444444444444"
+      }
+    ],
+    "categories": [
+      {
+        "id": "22222222-2222-4222-8222-222222222222",
+        "title": "Travel",
+        "slug": "travel"
+      },
+      {
+        "id": "22222222-2222-4222-8222-222222222223",
+        "title": "Routine",
+        "slug": "routine"
+      },
+      {
+        "id": "22222222-2222-4222-8222-222222222224",
+        "title": "Partners",
+        "slug": "partners"
+      }
+    ],
+    "posts": [
+      {
+        "id": "33333333-3333-4333-8333-333333333333",
+        "status": "published",
+        "title": "Packing for a two-week edit trip",
+        "slug": "packing-two-week-edit-trip",
+        "excerpt": "What actually earns a place in the suitcase.",
+        "body": "<p>One personal item rule: if it is not used twice, it stays home. Camera kit is the exception.</p>",
+        "published_at": "2026-01-15T10:00:00.000Z",
+        "author": "11111111-1111-4111-8111-111111111111",
+        "featured_image": "55555555-5555-4555-8555-555555555555"
+      },
+      {
+        "id": "66666666-6666-4666-8666-666666666666",
+        "status": "published",
+        "title": "Morning light, no productivity theatre",
+        "slug": "morning-light-no-theatre",
+        "excerpt": "A slow start that still gets the work done.",
+        "body": "<p>Walk first, inbox second. The order matters more than the apps.</p>",
+        "published_at": "2026-01-22T14:30:00.000Z",
+        "author": "11111111-1111-4111-8111-111111111111"
+      },
+      {
+        "id": "73333333-3333-4333-8333-333333333303",
+        "status": "published",
+        "title": "How I say no to brand briefs",
+        "slug": "how-i-say-no-brand-briefs",
+        "excerpt": "A short template that keeps relationships intact.",
+        "body": "<p>Clarity beats ghosting. If it is not a fit, say why in two sentences.</p>",
+        "published_at": "2026-02-01T10:00:00.000Z",
+        "author": "11111111-1111-4111-8111-111111111111",
+        "featured_image": "55555555-5555-4555-8555-555555555555"
+      },
+      {
+        "id": "73333333-3333-4333-8333-333333333304",
+        "status": "published",
+        "title": "Lisbon weekend without a shot list",
+        "slug": "lisbon-weekend-no-shot-list",
+        "excerpt": "Filming when the city sets the pace.",
+        "body": "<p>Leave gaps. The best b-roll shows up between planned scenes.</p>",
+        "published_at": "2026-02-02T10:00:00.000Z",
+        "author": "11111111-1111-4111-8111-111111111111"
+      },
+      {
+        "id": "73333333-3333-4333-8333-333333333305",
+        "status": "published",
+        "title": "Desk reset for launch week",
+        "slug": "desk-reset-launch-week",
+        "excerpt": "Clear surfaces, clearer edits.",
+        "body": "<p>One tray for cables. One notebook for only this project.</p>",
+        "published_at": "2026-02-03T10:00:00.000Z",
+        "author": "11111111-1111-4111-8111-111111111111"
+      },
+      {
+        "id": "73333333-3333-4333-8333-333333333306",
+        "status": "published",
+        "title": "Three questions before any collab",
+        "slug": "three-questions-before-collab",
+        "excerpt": "Usage rights, timeline, and creative control.",
+        "body": "<p>If those three are fuzzy, the rest of the brief does not matter yet.</p>",
+        "published_at": "2026-02-04T10:00:00.000Z",
+        "author": "11111111-1111-4111-8111-111111111111",
+        "featured_image": "55555555-5555-4555-8555-555555555555"
+      },
+      {
+        "id": "73333333-3333-4333-8333-333333333307",
+        "status": "published",
+        "title": "Train day notes: Amsterdam to Berlin",
+        "slug": "train-day-amsterdam-berlin",
+        "excerpt": "Working offline at 200 km/h.",
+        "body": "<p>Downloads first. Then a playlist that does not need signal.</p>",
+        "published_at": "2026-02-05T10:00:00.000Z",
+        "author": "11111111-1111-4111-8111-111111111111"
+      },
+      {
+        "id": "73333333-3333-4333-8333-333333333308",
+        "status": "published",
+        "title": "Skincare that survives flights",
+        "slug": "skincare-survives-flights",
+        "excerpt": "Fewer products, better compliance.",
+        "body": "<p>If it needs a ritual, it will not happen in a hotel bathroom.</p>",
+        "published_at": "2026-02-06T10:00:00.000Z",
+        "author": "11111111-1111-4111-8111-111111111111"
+      },
+      {
+        "id": "73333333-3333-4333-8333-333333333309",
+        "status": "published",
+        "title": "On-camera honesty vs. polish",
+        "slug": "on-camera-honesty-vs-polish",
+        "excerpt": "Where I draw the line on retakes.",
+        "body": "<p>Fix audio. Do not fake delight. Audiences can hear the difference.</p>",
+        "published_at": "2026-02-07T10:00:00.000Z",
+        "author": "11111111-1111-4111-8111-111111111111",
+        "featured_image": "55555555-5555-4555-8555-555555555555"
+      },
+      {
+        "id": "73333333-3333-4333-8333-33333333330a",
+        "status": "published",
+        "title": "A rainy day shoot plan",
+        "slug": "rainy-day-shoot-plan",
+        "excerpt": "Interior coverage when the light fails outdoors.",
+        "body": "<p>Windows, reflections, and hands at work — weather-proof stories.</p>",
+        "published_at": "2026-02-08T10:00:00.000Z",
+        "author": "11111111-1111-4111-8111-111111111111"
+      },
+      {
+        "id": "73333333-3333-4333-8333-33333333330b",
+        "status": "published",
+        "title": "Weekly review that takes twenty minutes",
+        "slug": "weekly-review-twenty-minutes",
+        "excerpt": "Keep, kill, or schedule.",
+        "body": "<p>Three columns. No more. Then close the notebook.</p>",
+        "published_at": "2026-02-09T10:00:00.000Z",
+        "author": "11111111-1111-4111-8111-111111111111"
+      },
+      {
+        "id": "73333333-3333-4333-8333-33333333330c",
+        "status": "published",
+        "title": "What “exclusivity” should cost",
+        "slug": "what-exclusivity-should-cost",
+        "excerpt": "Category locks are not free.",
+        "body": "<p>If a brand wants the lane, price the silence you are selling.</p>",
+        "published_at": "2026-02-10T10:00:00.000Z",
+        "author": "11111111-1111-4111-8111-111111111111",
+        "featured_image": "55555555-5555-4555-8555-555555555555"
+      },
+      {
+        "id": "73333333-3333-4333-8333-33333333330d",
+        "status": "published",
+        "title": "Market mornings as research",
+        "slug": "market-mornings-research",
+        "excerpt": "Colour, texture, and crowd sound for later edits.",
+        "body": "<p>Phone in pocket half the time. Looking is the job.</p>",
+        "published_at": "2026-02-11T10:00:00.000Z",
+        "author": "11111111-1111-4111-8111-111111111111"
+      },
+      {
+        "id": "73333333-3333-4333-8333-33333333330e",
+        "status": "published",
+        "title": "Closing the laptop on time",
+        "slug": "closing-laptop-on-time",
+        "excerpt": "Boundaries that protect the next day’s energy.",
+        "body": "<p>Alarm for shutdown. Whatever is left becomes tomorrow’s first task.</p>",
+        "published_at": "2026-02-12T10:00:00.000Z",
+        "author": "11111111-1111-4111-8111-111111111111"
+      },
+      {
+        "id": "73333333-3333-4333-8333-33333333330f",
+        "status": "published",
+        "title": "Credit sheets for every deliverable",
+        "slug": "credit-sheets-every-deliverable",
+        "excerpt": "Editors, PAs, and the people who made it possible.",
+        "body": "<p>Write names while you still remember them.</p>",
+        "published_at": "2026-02-13T10:00:00.000Z",
+        "author": "11111111-1111-4111-8111-111111111111",
+        "featured_image": "55555555-5555-4555-8555-555555555555"
+      },
+      {
+        "id": "73333333-3333-4333-8333-333333333310",
+        "status": "published",
+        "title": "One bag camera kit",
+        "slug": "one-bag-camera-kit",
+        "excerpt": "Travel weight without giving up options.",
+        "body": "<p>Body, two primes, small light, spare batteries. That is the list.</p>",
+        "published_at": "2026-02-14T10:00:00.000Z",
+        "author": "11111111-1111-4111-8111-111111111111"
+      },
+      {
+        "id": "73333333-3333-4333-8333-333333333311",
+        "status": "published",
+        "title": "Batching content without burning out",
+        "slug": "batching-without-burnout",
+        "excerpt": "Shoot days vs. rest days — protect both.",
+        "body": "<p>Batching is a tool, not a personality. Schedule recovery like a deliverable.</p>",
+        "published_at": "2026-02-15T10:00:00.000Z",
+        "author": "11111111-1111-4111-8111-111111111111"
+      },
+      {
+        "id": "73333333-3333-4333-8333-333333333312",
+        "status": "published",
+        "title": "After the campaign: what I keep",
+        "slug": "after-campaign-what-i-keep",
+        "excerpt": "Products that stay in rotation once the contract ends.",
+        "body": "<p>The real review starts when the invoice is paid.</p>",
+        "published_at": "2026-02-16T10:00:00.000Z",
+        "author": "11111111-1111-4111-8111-111111111111",
+        "featured_image": "55555555-5555-4555-8555-555555555555"
+      }
+    ],
+    "posts_categories": [
+      {
+        "posts_id": "33333333-3333-4333-8333-333333333333",
+        "categories_id": "22222222-2222-4222-8222-222222222222"
+      },
+      {
+        "posts_id": "66666666-6666-4666-8666-666666666666",
+        "categories_id": "22222222-2222-4222-8222-222222222223"
+      },
+      {
+        "posts_id": "73333333-3333-4333-8333-333333333303",
+        "categories_id": "22222222-2222-4222-8222-222222222224"
+      },
+      {
+        "posts_id": "73333333-3333-4333-8333-333333333304",
+        "categories_id": "22222222-2222-4222-8222-222222222222"
+      },
+      {
+        "posts_id": "73333333-3333-4333-8333-333333333305",
+        "categories_id": "22222222-2222-4222-8222-222222222223"
+      },
+      {
+        "posts_id": "73333333-3333-4333-8333-333333333306",
+        "categories_id": "22222222-2222-4222-8222-222222222224"
+      },
+      {
+        "posts_id": "73333333-3333-4333-8333-333333333307",
+        "categories_id": "22222222-2222-4222-8222-222222222222"
+      },
+      {
+        "posts_id": "73333333-3333-4333-8333-333333333308",
+        "categories_id": "22222222-2222-4222-8222-222222222223"
+      },
+      {
+        "posts_id": "73333333-3333-4333-8333-333333333309",
+        "categories_id": "22222222-2222-4222-8222-222222222224"
+      },
+      {
+        "posts_id": "73333333-3333-4333-8333-33333333330a",
+        "categories_id": "22222222-2222-4222-8222-222222222222"
+      },
+      {
+        "posts_id": "73333333-3333-4333-8333-33333333330b",
+        "categories_id": "22222222-2222-4222-8222-222222222223"
+      },
+      {
+        "posts_id": "73333333-3333-4333-8333-33333333330c",
+        "categories_id": "22222222-2222-4222-8222-222222222224"
+      },
+      {
+        "posts_id": "73333333-3333-4333-8333-33333333330d",
+        "categories_id": "22222222-2222-4222-8222-222222222222"
+      },
+      {
+        "posts_id": "73333333-3333-4333-8333-33333333330e",
+        "categories_id": "22222222-2222-4222-8222-222222222223"
+      },
+      {
+        "posts_id": "73333333-3333-4333-8333-33333333330f",
+        "categories_id": "22222222-2222-4222-8222-222222222224"
+      },
+      {
+        "posts_id": "73333333-3333-4333-8333-333333333310",
+        "categories_id": "22222222-2222-4222-8222-222222222222"
+      },
+      {
+        "posts_id": "73333333-3333-4333-8333-333333333311",
+        "categories_id": "22222222-2222-4222-8222-222222222223"
+      },
+      {
+        "posts_id": "73333333-3333-4333-8333-333333333312",
+        "categories_id": "22222222-2222-4222-8222-222222222224"
+      }
+    ]
+  }
+}

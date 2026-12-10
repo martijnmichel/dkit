@@ -1,0 +1,24 @@
+{
+  "items": {
+    "pages": [
+      {
+        "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        "status": "published",
+        "title": "About Nova",
+        "slug": "about",
+        "excerpt": "Lifestyle creator focused on travel, slow routines, and honest brand work.",
+        "body": "<p>Nova Wells makes videos and essays about travel days, home rituals, and the brands that earn a lasting spot. Based between Amsterdam and wherever the next shoot lands.</p><h2>Collaborations</h2><p>Selective partnerships only — products used on camera for at least two weeks before anything goes live.</p>",
+        "published_at": "2026-01-15T10:00:00.000Z"
+      },
+      {
+        "id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+        "status": "published",
+        "title": "Press kit",
+        "slug": "press",
+        "excerpt": "Stats, brand values, and downloadable assets for partners.",
+        "body": "<p>For media kits and rate cards, use the booking form or email <em>hi@novawells.example</em>. Average view-through and audience notes are shared under NDA for serious briefs.</p>",
+        "published_at": "2026-01-16T10:00:00.000Z"
+      }
+    ]
+  }
+}

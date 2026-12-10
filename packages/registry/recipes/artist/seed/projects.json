@@ -1,0 +1,240 @@
+{
+  "files": [
+    {
+      "id": "c1000000-0000-4000-8000-000000000001",
+      "filename_download": "brand-identity-cover.jpg",
+      "title": "Sample cover — brand identity (Unsplash)",
+      "type": "image/jpeg",
+      "path": "assets/brand-identity-cover.jpg"
+    }
+  ],
+  "items": {
+    "projects": [
+      {
+        "id": "a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a1a1",
+        "status": "published",
+        "title": "Interior weather",
+        "slug": "interior-weather",
+        "summary": "Solo series on liminal rooms and afternoon light.",
+        "client": "Self-initiated",
+        "location": "Lisbon, PT",
+        "completed_on": "2025-09-15",
+        "featured_image": "c1000000-0000-4000-8000-000000000001",
+        "sort": 1,
+        "body": "<p>Twelve canvases exploring empty rooms just after someone has left. Soft geometry, long shadows, almost no figures.</p>"
+      },
+      {
+        "id": "b2b2b2b2-b2b2-4b2b-8b2b-b2b2b2b2b2b2",
+        "status": "published",
+        "title": "Harbor commission",
+        "slug": "harbor-commission",
+        "summary": "Large diptych for a private residence overlooking the water.",
+        "client": "Private collection",
+        "location": "Cascais, PT",
+        "completed_on": "2026-02-28",
+        "sort": 2,
+        "body": "<p>Two panels that shift with the day — cooler morning tones on the left, warmer evening on the right.</p>"
+      },
+      {
+        "id": "a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a103",
+        "status": "published",
+        "title": "Study: green chair",
+        "slug": "study-green-chair",
+        "summary": "Oil study from the studio corner.",
+        "client": "Studio",
+        "location": "Lisbon, PT",
+        "completed_on": "2025-01-15",
+        "featured_image": "c1000000-0000-4000-8000-000000000001",
+        "sort": 3,
+        "body": "<p>A recurring object — testing chroma against a grey ground.</p>"
+      },
+      {
+        "id": "a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a104",
+        "status": "published",
+        "title": "Lobby triptych",
+        "slug": "lobby-triptych",
+        "summary": "Site-specific work for a hotel atrium.",
+        "client": "Hotel Sol",
+        "location": "Porto, PT",
+        "completed_on": "2025-02-15",
+        "sort": 4,
+        "body": "<p>Vertical panels designed to be read while walking past, not standing still.</p>"
+      },
+      {
+        "id": "a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a105",
+        "status": "published",
+        "title": "Night window series",
+        "slug": "night-window-series",
+        "summary": "Small nocturnes of lit apartments.",
+        "client": "Self-initiated",
+        "location": "Lisbon, PT",
+        "completed_on": "2025-03-15",
+        "featured_image": "c1000000-0000-4000-8000-000000000001",
+        "sort": 5,
+        "body": "<p>Windows as portraits of rooms you cannot enter.</p>"
+      },
+      {
+        "id": "a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a106",
+        "status": "published",
+        "title": "Drawing marathon",
+        "slug": "drawing-marathon",
+        "summary": "One hundred twenty-minute figures in a week.",
+        "client": "Atelier East",
+        "location": "Madrid, ES",
+        "completed_on": "2025-04-15",
+        "sort": 6,
+        "body": "<p>Speed as a way back to honesty in the line.</p>"
+      },
+      {
+        "id": "a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a107",
+        "status": "published",
+        "title": "Garden pavilion",
+        "slug": "garden-pavilion",
+        "summary": "Mural for a glass pavilion in a private garden.",
+        "client": "Private commission",
+        "location": "Sintra, PT",
+        "completed_on": "2025-05-15",
+        "featured_image": "c1000000-0000-4000-8000-000000000001",
+        "sort": 7,
+        "body": "<p>Botanical forms that dissolve into abstract fields at a distance.</p>"
+      },
+      {
+        "id": "a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a108",
+        "status": "published",
+        "title": "Blue hour interiors",
+        "slug": "blue-hour-interiors",
+        "summary": "Paintings timed to twenty minutes of dusk.",
+        "client": "Self-initiated",
+        "location": "Lisbon, PT",
+        "completed_on": "2025-06-15",
+        "sort": 8,
+        "body": "<p>Colour notes taken in real time, finished the next morning.</p>"
+      },
+      {
+        "id": "a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a109",
+        "status": "published",
+        "title": "Portrait of a reader",
+        "slug": "portrait-of-a-reader",
+        "summary": "Commissioned portrait with books as landscape.",
+        "client": "Private collection",
+        "location": "Berlin, DE",
+        "completed_on": "2025-07-15",
+        "featured_image": "c1000000-0000-4000-8000-000000000001",
+        "sort": 9,
+        "body": "<p>The sitter asked not to look at the viewer — only at the page.</p>"
+      },
+      {
+        "id": "a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a10a",
+        "status": "published",
+        "title": "Cloth and plaster",
+        "slug": "cloth-and-plaster",
+        "summary": "Still-life studies on textured grounds.",
+        "client": "Studio",
+        "location": "Lisbon, PT",
+        "completed_on": "2025-08-15",
+        "sort": 10,
+        "body": "<p>Testing how fabric edges break against rough gesso.</p>"
+      },
+      {
+        "id": "a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a10b",
+        "status": "published",
+        "title": "Coastal sketchbooks",
+        "slug": "coastal-sketchbooks",
+        "summary": "Ink and wash from two weeks on the cliffs.",
+        "client": "Self-initiated",
+        "location": "Alentejo, PT",
+        "completed_on": "2025-09-15",
+        "featured_image": "c1000000-0000-4000-8000-000000000001",
+        "sort": 11,
+        "body": "<p>Weather as the only schedule.</p>"
+      },
+      {
+        "id": "a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a10c",
+        "status": "published",
+        "title": "Gallery annex wall",
+        "slug": "gallery-annex-wall",
+        "summary": "Temporary wall painting for a group show.",
+        "client": "Galeria Norte",
+        "location": "Lisbon, PT",
+        "completed_on": "2025-10-15",
+        "sort": 12,
+        "body": "<p>Designed to be painted over — presence without permanence.</p>"
+      },
+      {
+        "id": "a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a10d",
+        "status": "published",
+        "title": "Winter studio letters",
+        "slug": "winter-studio-letters",
+        "summary": "Painted envelopes and small works on paper.",
+        "client": "Self-initiated",
+        "location": "Lisbon, PT",
+        "completed_on": "2025-11-15",
+        "featured_image": "c1000000-0000-4000-8000-000000000001",
+        "sort": 13,
+        "body": "<p>Correspondence as a format for colour experiments.</p>"
+      },
+      {
+        "id": "a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a10e",
+        "status": "published",
+        "title": "Mirrored rooms",
+        "slug": "mirrored-rooms",
+        "summary": "Interiors that refuse a single vanishing point.",
+        "client": "Self-initiated",
+        "location": "Lisbon, PT",
+        "completed_on": "2025-12-15",
+        "sort": 14,
+        "body": "<p>Perspective as a soft suggestion, not a rule.</p>"
+      },
+      {
+        "id": "a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a10f",
+        "status": "published",
+        "title": "Commission: family table",
+        "slug": "commission-family-table",
+        "summary": "Long horizontal of a shared meal without faces.",
+        "client": "Private collection",
+        "location": "Amsterdam, NL",
+        "completed_on": "2025-01-15",
+        "featured_image": "c1000000-0000-4000-8000-000000000001",
+        "sort": 15,
+        "body": "<p>Hands, plates, and steam — intimacy without likeness.</p>"
+      },
+      {
+        "id": "a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a110",
+        "status": "published",
+        "title": "Residency notes",
+        "slug": "residency-notes",
+        "summary": "Work made during a three-week rural residency.",
+        "client": "Open Fields",
+        "location": "Évora, PT",
+        "completed_on": "2025-02-15",
+        "sort": 16,
+        "body": "<p>Dust, heat, and a different pace of looking.</p>"
+      },
+      {
+        "id": "a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a111",
+        "status": "published",
+        "title": "Soft monuments",
+        "slug": "soft-monuments",
+        "summary": "Draped forms on tall canvases.",
+        "client": "Self-initiated",
+        "location": "Lisbon, PT",
+        "completed_on": "2025-03-15",
+        "featured_image": "c1000000-0000-4000-8000-000000000001",
+        "sort": 17,
+        "body": "<p>Monumentality without stone — only cloth and light.</p>"
+      },
+      {
+        "id": "a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a112",
+        "status": "published",
+        "title": "Open studio weekend",
+        "slug": "open-studio-weekend",
+        "summary": "Works shown in situ with unfinished pieces beside them.",
+        "client": "Studio Lumen",
+        "location": "Lisbon, PT",
+        "completed_on": "2025-04-15",
+        "sort": 18,
+        "body": "<p>Process on view — visitors asked the better questions.</p>"
+      }
+    ]
+  }
+}

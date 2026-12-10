@@ -1,0 +1,24 @@
+{
+  "items": {
+    "pages": [
+      {
+        "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        "status": "published",
+        "title": "About Field Notes",
+        "slug": "about",
+        "excerpt": "An independent magazine for craft, culture, and the long read.",
+        "body": "<p>Field Notes started as a weekend letter and grew into a home for essays that take their time. We publish writers, designers, and makers who care about how things are made.</p><h2>What we publish</h2><p>Reported features, studio visits, and practical notes on writing and design. No hot takes — just work worth sitting with.</p><blockquote><p>If it still matters in a year, it belongs here.</p></blockquote><h3>The desk</h3><ul><li>Elena Morse — editor</li><li>Guest contributors by invitation</li></ul>",
+        "published_at": "2026-01-15T10:00:00.000Z"
+      },
+      {
+        "id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+        "status": "published",
+        "title": "Contribute",
+        "slug": "contribute",
+        "excerpt": "Pitches, guest essays, and how we work with writers.",
+        "body": "<p>We read every pitch. Send a short outline, why the piece fits Field Notes, and one published sample if you have one.</p><h2>Guidelines</h2><ul><li>1,200–3,000 words for features</li><li>Clear reporting or lived craft experience</li><li>We edit collaboratively — expect a round of notes</li></ul><p>Email <em>hello@fieldnotes.example</em> with the subject line “Pitch: …”.</p>",
+        "published_at": "2026-01-16T10:00:00.000Z"
+      }
+    ]
+  }
+}

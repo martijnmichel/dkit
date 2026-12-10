@@ -1,0 +1,310 @@
+{
+  "files": [
+    {
+      "id": "44444444-4444-4444-8444-444444444444",
+      "filename_download": "ada-lovelace-avatar.jpg",
+      "title": "Ada Lovelace avatar",
+      "type": "image/jpeg",
+      "path": "assets/ada-lovelace-avatar.jpg"
+    },
+    {
+      "id": "55555555-5555-4555-8555-555555555555",
+      "filename_download": "hello-from-dkit-cover.jpg",
+      "title": "Hello from dkit cover",
+      "type": "image/jpeg",
+      "path": "assets/hello-from-dkit-cover.jpg"
+    }
+  ],
+  "items": {
+    "authors": [
+      {
+        "id": "11111111-1111-4111-8111-111111111111",
+        "status": "published",
+        "name": "Elena Morse",
+        "slug": "elena-morse",
+        "bio": "Editor of Field Notes. Formerly staff writer at a design weekly; now chasing better sentences.",
+        "avatar": "44444444-4444-4444-8444-444444444444"
+      }
+    ],
+    "categories": [
+      {
+        "id": "22222222-2222-4222-8222-222222222222",
+        "title": "Craft",
+        "slug": "craft"
+      },
+      {
+        "id": "22222222-2222-4222-8222-222222222223",
+        "title": "Culture",
+        "slug": "culture"
+      },
+      {
+        "id": "22222222-2222-4222-8222-222222222224",
+        "title": "Studio",
+        "slug": "studio"
+      }
+    ],
+    "posts": [
+      {
+        "id": "33333333-3333-4333-8333-333333333333",
+        "status": "published",
+        "title": "The quiet discipline of rewriting",
+        "slug": "quiet-discipline-rewriting",
+        "excerpt": "Why the second draft is where the piece actually begins.",
+        "body": "<p>Most drafts fail because they try to be finished too early. The first pass is a map; the second is the walk.</p><h2>What rewriting is for</h2><p>Clarity, rhythm, and cutting the clever line that only you love. Readers notice when a sentence earns its keep.</p><blockquote><p>If you cannot say it plainly, you do not understand it yet.</p></blockquote>",
+        "published_at": "2026-01-15T10:00:00.000Z",
+        "author": "11111111-1111-4111-8111-111111111111",
+        "featured_image": "55555555-5555-4555-8555-555555555555"
+      },
+      {
+        "id": "66666666-6666-4666-8666-666666666666",
+        "status": "published",
+        "title": "A morning in the type archive",
+        "slug": "morning-type-archive",
+        "excerpt": "Letterforms, dust, and why physical specimens still teach.",
+        "body": "<p>We spent a morning with a private type collection — drawers of metal, proofs on newsprint, and notes in the margins.</p><h2>What stayed with us</h2><ul><li>Contrast is a decision, not a default</li><li>Optical size still matters on screens</li><li>Constraint makes the personality</li></ul>",
+        "published_at": "2026-01-22T14:30:00.000Z",
+        "author": "11111111-1111-4111-8111-111111111111"
+      },
+      {
+        "id": "73333333-3333-4333-8333-333333333303",
+        "status": "published",
+        "title": "Field guide: interviewing makers",
+        "slug": "field-guide-interviewing-makers",
+        "excerpt": "How to get past the polished origin story.",
+        "body": "<p>Ask about the boring Tuesday. The best quotes sit next to the failed attempt, not the press kit.</p>",
+        "published_at": "2026-02-01T10:00:00.000Z",
+        "author": "11111111-1111-4111-8111-111111111111",
+        "featured_image": "55555555-5555-4555-8555-555555555555"
+      },
+      {
+        "id": "73333333-3333-4333-8333-333333333304",
+        "status": "published",
+        "title": "On reading slowly in a fast feed",
+        "slug": "reading-slowly-fast-feed",
+        "excerpt": "Long-form is not nostalgia — it is attention training.",
+        "body": "<p>Feeds reward skim. Long-form rewards stay. We publish for the second kind of attention.</p>",
+        "published_at": "2026-02-02T10:00:00.000Z",
+        "author": "11111111-1111-4111-8111-111111111111"
+      },
+      {
+        "id": "73333333-3333-4333-8333-333333333305",
+        "status": "published",
+        "title": "Studio visit: ceramic forms",
+        "slug": "studio-visit-ceramic-forms",
+        "excerpt": "A kiln, a notebook, and thirty nearly identical bowls.",
+        "body": "<p>Repetition is the point. Each bowl is a question answered slightly differently.</p>",
+        "published_at": "2026-02-03T10:00:00.000Z",
+        "author": "11111111-1111-4111-8111-111111111111"
+      },
+      {
+        "id": "73333333-3333-4333-8333-333333333306",
+        "status": "published",
+        "title": "Margins and the modern page",
+        "slug": "margins-modern-page",
+        "excerpt": "White space is not empty — it is pacing.",
+        "body": "<p>Good layout is hospitality. Margins give the eye somewhere to rest between ideas.</p>",
+        "published_at": "2026-02-04T10:00:00.000Z",
+        "author": "11111111-1111-4111-8111-111111111111",
+        "featured_image": "55555555-5555-4555-8555-555555555555"
+      },
+      {
+        "id": "73333333-3333-4333-8333-333333333307",
+        "status": "published",
+        "title": "Letters from a coastal desk",
+        "slug": "letters-coastal-desk",
+        "excerpt": "Weather reports as writing practice.",
+        "body": "<p>Describe the harbor without naming the city. Specificity without tourism copy.</p>",
+        "published_at": "2026-02-05T10:00:00.000Z",
+        "author": "11111111-1111-4111-8111-111111111111"
+      },
+      {
+        "id": "73333333-3333-4333-8333-333333333308",
+        "status": "published",
+        "title": "Checklist for a cleaner essay",
+        "slug": "checklist-cleaner-essay",
+        "excerpt": "Twelve cuts before you hit send.",
+        "body": "<p>Cut the throat-clearing. Cut the apology. Keep the image that does real work.</p>",
+        "published_at": "2026-02-06T10:00:00.000Z",
+        "author": "11111111-1111-4111-8111-111111111111"
+      },
+      {
+        "id": "73333333-3333-4333-8333-333333333309",
+        "status": "published",
+        "title": "Why we still print a winter issue",
+        "slug": "why-print-winter-issue",
+        "excerpt": "Paper, patience, and a different kind of share.",
+        "body": "<p>Print forces a finish line. That constraint is a gift to the work.</p>",
+        "published_at": "2026-02-07T10:00:00.000Z",
+        "author": "11111111-1111-4111-8111-111111111111",
+        "featured_image": "55555555-5555-4555-8555-555555555555"
+      },
+      {
+        "id": "73333333-3333-4333-8333-33333333330a",
+        "status": "published",
+        "title": "Notes on caption writing",
+        "slug": "notes-caption-writing",
+        "excerpt": "The smallest paragraph on the page, often the hardest.",
+        "body": "<p>A caption should add, not repeat. Name what the image cannot say alone.</p>",
+        "published_at": "2026-02-08T10:00:00.000Z",
+        "author": "11111111-1111-4111-8111-111111111111"
+      },
+      {
+        "id": "73333333-3333-4333-8333-33333333330b",
+        "status": "published",
+        "title": "The ethics of studio photography",
+        "slug": "ethics-studio-photography",
+        "excerpt": "Consent, context, and credit for people in frame.",
+        "body": "<p>Ask who owns the story in the photo. Then write the credit like it matters.</p>",
+        "published_at": "2026-02-09T10:00:00.000Z",
+        "author": "11111111-1111-4111-8111-111111111111"
+      },
+      {
+        "id": "73333333-3333-4333-8333-33333333330c",
+        "status": "published",
+        "title": "A shelf of unfinished books",
+        "slug": "shelf-unfinished-books",
+        "excerpt": "Abandoning a book is sometimes the honest choice.",
+        "body": "<p>Not every volume is for this season of your life. Leave a bookmark and move on.</p>",
+        "published_at": "2026-02-10T10:00:00.000Z",
+        "author": "11111111-1111-4111-8111-111111111111",
+        "featured_image": "55555555-5555-4555-8555-555555555555"
+      },
+      {
+        "id": "73333333-3333-4333-8333-33333333330d",
+        "status": "published",
+        "title": "Designing for the long scroll",
+        "slug": "designing-long-scroll",
+        "excerpt": "Hierarchy that survives a thousand pixels of height.",
+        "body": "<p>Subheads are trail markers. Without them, readers get lost and bounce.</p>",
+        "published_at": "2026-02-11T10:00:00.000Z",
+        "author": "11111111-1111-4111-8111-111111111111"
+      },
+      {
+        "id": "73333333-3333-4333-8333-33333333330e",
+        "status": "published",
+        "title": "Guest essay: sound of the workshop",
+        "slug": "guest-essay-workshop-sound",
+        "excerpt": "What makers hear when the tools are running.",
+        "body": "<p>Rhythm in the room becomes rhythm on the page when you listen long enough.</p>",
+        "published_at": "2026-02-12T10:00:00.000Z",
+        "author": "11111111-1111-4111-8111-111111111111"
+      },
+      {
+        "id": "73333333-3333-4333-8333-33333333330f",
+        "status": "published",
+        "title": "How we fact-check a feature",
+        "slug": "how-we-fact-check-feature",
+        "excerpt": "Sources, screenshots, and the awkward follow-up call.",
+        "body": "<p>Trust is built offstage. Readers should never have to do our homework.</p>",
+        "published_at": "2026-02-13T10:00:00.000Z",
+        "author": "11111111-1111-4111-8111-111111111111",
+        "featured_image": "55555555-5555-4555-8555-555555555555"
+      },
+      {
+        "id": "73333333-3333-4333-8333-333333333310",
+        "status": "published",
+        "title": "City walks without a destination",
+        "slug": "city-walks-without-destination",
+        "excerpt": "Getting lost on purpose as research.",
+        "body": "<p>Take the street you always skip. Write three concrete details before you leave.</p>",
+        "published_at": "2026-02-14T10:00:00.000Z",
+        "author": "11111111-1111-4111-8111-111111111111"
+      },
+      {
+        "id": "73333333-3333-4333-8333-333333333311",
+        "status": "published",
+        "title": "Typography for quiet brands",
+        "slug": "typography-quiet-brands",
+        "excerpt": "When the loudest choice is restraint.",
+        "body": "<p>A quiet brand still needs a voice — just one that does not shout over the work.</p>",
+        "published_at": "2026-02-15T10:00:00.000Z",
+        "author": "11111111-1111-4111-8111-111111111111"
+      },
+      {
+        "id": "73333333-3333-4333-8333-333333333312",
+        "status": "published",
+        "title": "Closing note: keep the drafts",
+        "slug": "closing-note-keep-drafts",
+        "excerpt": "Archives of almosts are where craft compounds.",
+        "body": "<p>Save the failed openings. Six months later they are compost for something better.</p>",
+        "published_at": "2026-02-16T10:00:00.000Z",
+        "author": "11111111-1111-4111-8111-111111111111",
+        "featured_image": "55555555-5555-4555-8555-555555555555"
+      }
+    ],
+    "posts_categories": [
+      {
+        "posts_id": "33333333-3333-4333-8333-333333333333",
+        "categories_id": "22222222-2222-4222-8222-222222222222"
+      },
+      {
+        "posts_id": "66666666-6666-4666-8666-666666666666",
+        "categories_id": "22222222-2222-4222-8222-222222222224"
+      },
+      {
+        "posts_id": "73333333-3333-4333-8333-333333333303",
+        "categories_id": "22222222-2222-4222-8222-222222222222"
+      },
+      {
+        "posts_id": "73333333-3333-4333-8333-333333333304",
+        "categories_id": "22222222-2222-4222-8222-222222222223"
+      },
+      {
+        "posts_id": "73333333-3333-4333-8333-333333333305",
+        "categories_id": "22222222-2222-4222-8222-222222222224"
+      },
+      {
+        "posts_id": "73333333-3333-4333-8333-333333333306",
+        "categories_id": "22222222-2222-4222-8222-222222222222"
+      },
+      {
+        "posts_id": "73333333-3333-4333-8333-333333333307",
+        "categories_id": "22222222-2222-4222-8222-222222222223"
+      },
+      {
+        "posts_id": "73333333-3333-4333-8333-333333333308",
+        "categories_id": "22222222-2222-4222-8222-222222222222"
+      },
+      {
+        "posts_id": "73333333-3333-4333-8333-333333333309",
+        "categories_id": "22222222-2222-4222-8222-222222222223"
+      },
+      {
+        "posts_id": "73333333-3333-4333-8333-33333333330a",
+        "categories_id": "22222222-2222-4222-8222-222222222222"
+      },
+      {
+        "posts_id": "73333333-3333-4333-8333-33333333330b",
+        "categories_id": "22222222-2222-4222-8222-222222222224"
+      },
+      {
+        "posts_id": "73333333-3333-4333-8333-33333333330c",
+        "categories_id": "22222222-2222-4222-8222-222222222223"
+      },
+      {
+        "posts_id": "73333333-3333-4333-8333-33333333330d",
+        "categories_id": "22222222-2222-4222-8222-222222222222"
+      },
+      {
+        "posts_id": "73333333-3333-4333-8333-33333333330e",
+        "categories_id": "22222222-2222-4222-8222-222222222224"
+      },
+      {
+        "posts_id": "73333333-3333-4333-8333-33333333330f",
+        "categories_id": "22222222-2222-4222-8222-222222222222"
+      },
+      {
+        "posts_id": "73333333-3333-4333-8333-333333333310",
+        "categories_id": "22222222-2222-4222-8222-222222222223"
+      },
+      {
+        "posts_id": "73333333-3333-4333-8333-333333333311",
+        "categories_id": "22222222-2222-4222-8222-222222222224"
+      },
+      {
+        "posts_id": "73333333-3333-4333-8333-333333333312",
+        "categories_id": "22222222-2222-4222-8222-222222222222"
+      }
+    ]
+  }
+}

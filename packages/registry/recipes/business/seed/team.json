@@ -1,0 +1,52 @@
+{
+  "files": [
+    {
+      "id": "a1000000-0000-4000-8000-000000000001",
+      "filename_download": "morgan-lee-photo.jpg",
+      "title": "Sample photo — Morgan Lee (Unsplash)",
+      "type": "image/jpeg",
+      "path": "assets/morgan-lee-photo.jpg"
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000002",
+      "filename_download": "taylor-kim-photo.jpg",
+      "title": "Sample photo — Taylor Kim (Unsplash)",
+      "type": "image/jpeg",
+      "path": "assets/taylor-kim-photo.jpg"
+    }
+  ],
+  "items": {
+    "team_members": [
+      {
+        "id": "d4d4d4d4-d4d4-4d4d-8d4d-d4d4d4d4d4d4",
+        "status": "published",
+        "name": "Morgan Lee",
+        "slug": "morgan-lee",
+        "role": "Engineering lead",
+        "bio": "Ships the hard paths and keeps the stack boring on purpose.",
+        "email": "morgan@northline.example",
+        "photo": "a1000000-0000-4000-8000-000000000001",
+        "sort": 1
+      },
+      {
+        "id": "e5e5e5e5-e5e5-4e5e-8e5e-e5e5e5e5e5e5",
+        "status": "published",
+        "name": "Taylor Kim",
+        "slug": "taylor-kim",
+        "role": "Design director",
+        "bio": "Owns visual systems and the details users feel before they can name them.",
+        "photo": "a1000000-0000-4000-8000-000000000002",
+        "sort": 2
+      },
+      {
+        "id": "f6f6f6f6-f6f6-4f6f-8f6f-f6f6f6f6f6f6",
+        "status": "published",
+        "name": "Jordan Reeves",
+        "slug": "jordan-reeves",
+        "role": "Delivery lead",
+        "bio": "Scopes clearly, protects calendars, and makes sure demos happen every week.",
+        "sort": 3
+      }
+    ]
+  }
+}

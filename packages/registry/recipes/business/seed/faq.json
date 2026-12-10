@@ -1,0 +1,38 @@
+{
+  "items": {
+    "faq_items": [
+      {
+        "id": "f1000000-0000-4000-8000-000000000001",
+        "status": "published",
+        "sort": 1,
+        "question": "How do we start a project?",
+        "answer": "Book an intro call. If it is a fit, we run a short discovery and send a fixed-scope proposal with timeline and price.",
+        "category": "Getting started"
+      },
+      {
+        "id": "f1000000-0000-4000-8000-000000000002",
+        "status": "published",
+        "sort": 2,
+        "question": "Do you work with in-house teams?",
+        "answer": "Yes — most of our work sits alongside product, design, or marketing teams. We prefer collaboration over black-box delivery.",
+        "category": "Getting started"
+      },
+      {
+        "id": "f1000000-0000-4000-8000-000000000003",
+        "status": "published",
+        "sort": 3,
+        "question": "What does a typical timeline look like?",
+        "answer": "Strategy and research engagements are often 2–4 weeks. Design-and-build projects usually run 6–12 weeks depending on scope.",
+        "category": "Projects"
+      },
+      {
+        "id": "f1000000-0000-4000-8000-000000000004",
+        "status": "published",
+        "sort": 4,
+        "question": "Can you join an existing codebase?",
+        "answer": "Frequently. We start with a short audit, agree constraints, then ship in thin vertical slices.",
+        "category": "Projects"
+      }
+    ]
+  }
+}

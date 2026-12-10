@@ -1,0 +1,220 @@
+{
+  "files": [
+    {
+      "id": "d1000000-0000-4000-8000-000000000001",
+      "filename_download": "strategy-consulting.jpg",
+      "title": "Sample image — strategy & consulting (Unsplash)",
+      "type": "image/jpeg",
+      "path": "assets/strategy-consulting.jpg"
+    },
+    {
+      "id": "d1000000-0000-4000-8000-000000000002",
+      "filename_download": "design-development.jpg",
+      "title": "Sample image — design & development (Unsplash)",
+      "type": "image/jpeg",
+      "path": "assets/design-development.jpg"
+    }
+  ],
+  "items": {
+    "services": [
+      {
+        "id": "c3c3c3c3-c3c3-4c3c-8c3c-c3c3c3c3c3c3",
+        "status": "published",
+        "title": "Product strategy",
+        "slug": "product-strategy",
+        "summary": "Discovery workshops, roadmaps, and prioritisation for digital products.",
+        "price_label": "From €2,500",
+        "image": "d1000000-0000-4000-8000-000000000001",
+        "sort": 1,
+        "body": "<p>We help you decide what matters next — interviews, competitive notes, and a roadmap your team can actually follow.</p><h3>Includes</h3><ul><li>Stakeholder interviews</li><li>Opportunity mapping</li><li>Prioritised roadmap</li></ul>"
+      },
+      {
+        "id": "d4d4d4d4-d4d4-4d4d-8d4d-d4d4d4d4d4d4",
+        "status": "published",
+        "title": "Design & build",
+        "slug": "design-build",
+        "summary": "UI/UX through production-ready front ends.",
+        "price_label": "Custom quote",
+        "image": "d1000000-0000-4000-8000-000000000002",
+        "sort": 2,
+        "body": "<p>From wireframes to shipped UI. We design in the browser when it helps, and leave you with components you own.</p>"
+      },
+      {
+        "id": "c3c3c3c3-c3c3-4c3c-8c3c-c3c3c3c3c303",
+        "status": "published",
+        "title": "Brand systems",
+        "slug": "brand-systems",
+        "summary": "Logo, type, colour, and guidelines that travel.",
+        "price_label": "From €3,200",
+        "image": "d1000000-0000-4000-8000-000000000001",
+        "sort": 3,
+        "body": "<p>Identity work that survives real usage — slides, product UI, and the website — not just a PDF.</p>"
+      },
+      {
+        "id": "c3c3c3c3-c3c3-4c3c-8c3c-c3c3c3c3c304",
+        "status": "published",
+        "title": "UX research",
+        "slug": "ux-research",
+        "summary": "Interviews, usability tests, and decision-ready findings.",
+        "price_label": "Custom quote",
+        "image": "d1000000-0000-4000-8000-000000000002",
+        "sort": 4,
+        "body": "<p>Talk to users before you rebuild. We run sessions and turn notes into clear recommendations.</p>"
+      },
+      {
+        "id": "c3c3c3c3-c3c3-4c3c-8c3c-c3c3c3c3c305",
+        "status": "published",
+        "title": "Content strategy",
+        "slug": "content-strategy",
+        "summary": "Information architecture and messaging for complex sites.",
+        "price_label": "From €1,800",
+        "image": "d1000000-0000-4000-8000-000000000001",
+        "sort": 5,
+        "body": "<p>Structure, voice, and page-level plans so writers and designers pull in the same direction.</p>"
+      },
+      {
+        "id": "c3c3c3c3-c3c3-4c3c-8c3c-c3c3c3c3c306",
+        "status": "published",
+        "title": "SEO foundations",
+        "slug": "seo-foundations",
+        "summary": "Technical basics and content patterns that compound.",
+        "price_label": "Custom quote",
+        "image": "d1000000-0000-4000-8000-000000000002",
+        "sort": 6,
+        "body": "<p>Clean metadata, sensible URLs, and templates that make good content easy to publish.</p>"
+      },
+      {
+        "id": "c3c3c3c3-c3c3-4c3c-8c3c-c3c3c3c3c307",
+        "status": "published",
+        "title": "Performance audits",
+        "slug": "performance-audits",
+        "summary": "Core Web Vitals, budgets, and a fix list ordered by impact.",
+        "price_label": "From €1,500",
+        "image": "d1000000-0000-4000-8000-000000000001",
+        "sort": 7,
+        "body": "<p>We measure, prioritise, and leave you with a backlog your engineers can execute.</p>"
+      },
+      {
+        "id": "c3c3c3c3-c3c3-4c3c-8c3c-c3c3c3c3c308",
+        "status": "published",
+        "title": "Accessibility reviews",
+        "slug": "accessibility-reviews",
+        "summary": "WCAG-oriented reviews with concrete remediations.",
+        "price_label": "Custom quote",
+        "image": "d1000000-0000-4000-8000-000000000002",
+        "sort": 8,
+        "body": "<p>Keyboard paths, contrast, semantics — reported as tickets, not a vague score.</p>"
+      },
+      {
+        "id": "c3c3c3c3-c3c3-4c3c-8c3c-c3c3c3c3c309",
+        "status": "published",
+        "title": "CMS migrations",
+        "slug": "cms-migrations",
+        "summary": "Move content without losing structure or redirects.",
+        "price_label": "From €2,000",
+        "image": "d1000000-0000-4000-8000-000000000001",
+        "sort": 9,
+        "body": "<p>Mapping, redirects, and editorial training so launch day is boring in the best way.</p>"
+      },
+      {
+        "id": "c3c3c3c3-c3c3-4c3c-8c3c-c3c3c3c3c30a",
+        "status": "published",
+        "title": "Design ops",
+        "slug": "design-ops",
+        "summary": "Libraries, tokens, and rituals that keep teams aligned.",
+        "price_label": "Custom quote",
+        "image": "d1000000-0000-4000-8000-000000000002",
+        "sort": 10,
+        "body": "<p>Fewer one-off Figma files. More shared sources of truth.</p>"
+      },
+      {
+        "id": "c3c3c3c3-c3c3-4c3c-8c3c-c3c3c3c3c30b",
+        "status": "published",
+        "title": "Team enablement",
+        "slug": "team-enablement",
+        "summary": "Workshops for editors, designers, and PMs.",
+        "price_label": "From €1,200",
+        "image": "d1000000-0000-4000-8000-000000000001",
+        "sort": 11,
+        "body": "<p>Hands-on sessions so the system keeps working after we leave.</p>"
+      },
+      {
+        "id": "c3c3c3c3-c3c3-4c3c-8c3c-c3c3c3c3c30c",
+        "status": "published",
+        "title": "Product discovery",
+        "slug": "product-discovery",
+        "summary": "Problem framing before you write a single ticket.",
+        "price_label": "Custom quote",
+        "image": "d1000000-0000-4000-8000-000000000002",
+        "sort": 12,
+        "body": "<p>Cheap experiments beat expensive assumptions. We facilitate the week that saves the quarter.</p>"
+      },
+      {
+        "id": "c3c3c3c3-c3c3-4c3c-8c3c-c3c3c3c3c30d",
+        "status": "published",
+        "title": "API integrations",
+        "slug": "api-integrations",
+        "summary": "Third-party systems wired cleanly into your stack.",
+        "price_label": "From €2,400",
+        "image": "d1000000-0000-4000-8000-000000000001",
+        "sort": 13,
+        "body": "<p>Auth, webhooks, and failure modes documented — not just a happy-path demo.</p>"
+      },
+      {
+        "id": "c3c3c3c3-c3c3-4c3c-8c3c-c3c3c3c3c30e",
+        "status": "published",
+        "title": "Analytics setup",
+        "slug": "analytics-setup",
+        "summary": "Events, dashboards, and privacy-aware defaults.",
+        "price_label": "Custom quote",
+        "image": "d1000000-0000-4000-8000-000000000002",
+        "sort": 14,
+        "body": "<p>Know what to measure before you drown in charts.</p>"
+      },
+      {
+        "id": "c3c3c3c3-c3c3-4c3c-8c3c-c3c3c3c3c30f",
+        "status": "published",
+        "title": "Support playbooks",
+        "slug": "support-playbooks",
+        "summary": "Runbooks for launches and ongoing ops.",
+        "price_label": "From €900",
+        "image": "d1000000-0000-4000-8000-000000000001",
+        "sort": 15,
+        "body": "<p>Who does what when something breaks — written down before you need it.</p>"
+      },
+      {
+        "id": "c3c3c3c3-c3c3-4c3c-8c3c-c3c3c3c3c310",
+        "status": "published",
+        "title": "Prototyping sprints",
+        "slug": "prototyping-sprints",
+        "summary": "Five-day builds to test a risky idea.",
+        "price_label": "Custom quote",
+        "image": "d1000000-0000-4000-8000-000000000002",
+        "sort": 16,
+        "body": "<p>Enough fidelity to learn, not enough polish to stall.</p>"
+      },
+      {
+        "id": "c3c3c3c3-c3c3-4c3c-8c3c-c3c3c3c3c311",
+        "status": "published",
+        "title": "Launch support",
+        "slug": "launch-support",
+        "summary": "Go-live checklist, war room, and post-launch fixes.",
+        "price_label": "From €1,500",
+        "image": "d1000000-0000-4000-8000-000000000001",
+        "sort": 17,
+        "body": "<p>We stay close until traffic and editors settle into the new system.</p>"
+      },
+      {
+        "id": "c3c3c3c3-c3c3-4c3c-8c3c-c3c3c3c3c312",
+        "status": "published",
+        "title": "Retainer engineering",
+        "slug": "retainer-engineering",
+        "summary": "A steady lane for improvements after launch.",
+        "price_label": "Custom quote",
+        "image": "d1000000-0000-4000-8000-000000000002",
+        "sort": 18,
+        "body": "<p>Hours reserved each month for the work that never fits a big project.</p>"
+      }
+    ]
+  }
+}
