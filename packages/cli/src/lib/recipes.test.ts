@@ -16,7 +16,8 @@ describe("recipes", () => {
     const recipe = await loadRecipe("blog", registryRoot);
     assert.equal(recipe.manifest.id, "blog");
     assert.equal(recipeSupportsMultilocale(recipe.manifest), true);
-    assert.ok(recipe.navigationSeedPath);
+    assert.ok(recipe.seedOverlays.navigation);
+    assert.equal(recipe.navigationSeedPath, recipe.seedOverlays.navigation);
 
     const plan = expandRecipePlan(recipe.manifest, index, root);
     assert.ok(plan.modules.includes("blog"));

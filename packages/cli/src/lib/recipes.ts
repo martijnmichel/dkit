@@ -22,9 +22,28 @@ import {
 export type LoadedRecipe = {
   manifest: RecipeManifest;
   dir: string;
-  /** Optional seed overlay for navigation module */
+  /**
+   * Optional per-module seed overlays from `recipes/<id>/seed/<moduleId>.json`.
+   * When present, replaces that module’s default `services/seed.json` on install.
+   */
+  seedOverlays: Record<string, string>;
+  /** @deprecated use seedOverlays.navigation */
   navigationSeedPath: string | null;
 };
+
+/** Map `seed/<moduleId>.json` → absolute path (skips non-.json). */
+export function loadRecipeSeedOverlays(recipeDir: string): Record<string, string> {
+  const seedDir = path.join(recipeDir, "seed");
+  const out: Record<string, string> = {};
+  if (!fs.existsSync(seedDir)) return out;
+  for (const name of fs.readdirSync(seedDir)) {
+    if (!name.endsWith(".json")) continue;
+    const moduleId = name.slice(0, -".json".length);
+    if (!moduleId) continue;
+    out[moduleId] = path.join(seedDir, name);
+  }
+  return out;
+}
 
 export async function loadRecipe(
   id: string,
@@ -69,11 +88,12 @@ export async function loadRecipe(
     JSON.parse(fs.readFileSync(path.join(dir, "recipe.json"), "utf8")),
   );
 
-  const navSeed = path.join(dir, "seed", "navigation.json");
+  const seedOverlays = loadRecipeSeedOverlays(dir);
   return {
     manifest,
     dir,
-    navigationSeedPath: fs.existsSync(navSeed) ? navSeed : null,
+    seedOverlays,
+    navigationSeedPath: seedOverlays.navigation ?? null,
   };
 }
 

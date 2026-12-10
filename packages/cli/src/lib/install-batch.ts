@@ -80,7 +80,12 @@ export type InstallModulesBatchOpts = {
   registryRoot: string;
   existingConfig?: DkitProjectConfig | null;
   templateOverridesByModule?: Record<string, TemplateOverrides>;
-  /** When installing navigation, merge/replace seed from this file if present */
+  /**
+   * Per-module seed overlays (`recipes/<id>/seed/<moduleId>.json`).
+   * Replaces that module’s default seed when installing.
+   */
+  seedOverlays?: Record<string, string> | null;
+  /** @deprecated use seedOverlays.navigation */
   navigationSeedPath?: string | null;
   yes?: boolean;
   seed?: boolean;
@@ -267,16 +272,17 @@ export async function installModulesBatch(
 
     const moduleId = companionMod.manifest.id;
     let mod = resolveModuleArtifacts(companionMod, config);
-    // Recipe nav seed overlay (replace navigation seed payload)
-    if (
-      moduleId === "navigation" &&
-      opts.navigationSeedPath &&
-      fs.existsSync(opts.navigationSeedPath)
-    ) {
-      const overlay = JSON.parse(
-        fs.readFileSync(opts.navigationSeedPath, "utf8"),
-      ) as { items?: Record<string, Record<string, unknown>[]> };
-      if (overlay.items) {
+    // Recipe seed overlay: recipes/<id>/seed/<moduleId>.json
+    const overlayPath =
+      opts.seedOverlays?.[moduleId] ??
+      (moduleId === "navigation" ? opts.navigationSeedPath : null);
+    if (overlayPath && fs.existsSync(overlayPath)) {
+      const overlay = JSON.parse(fs.readFileSync(overlayPath, "utf8")) as {
+        items?: Record<string, Record<string, unknown>[]>;
+        files?: unknown;
+        [key: string]: unknown;
+      };
+      if (moduleId === "navigation" && overlay.items) {
         const items = normalizeNavSeedItems(overlay.items, {
           multilocale: Boolean(config.multilocale),
           defaultLocale: config.defaultLocale ?? "en-US",
@@ -285,11 +291,14 @@ export async function installModulesBatch(
           ...mod,
           seed: {
             ...(typeof mod.seed === "object" && mod.seed ? mod.seed : {}),
+            ...overlay,
             items,
           },
         };
-        logStep(log, "using recipe navigation seed overlay");
+      } else {
+        mod = { ...mod, seed: overlay };
       }
+      logStep(log, `using recipe seed overlay for ${moduleId}`);
     }
 
     for (const c of mod.resolvedCollections ?? mod.manifest.collections) {
