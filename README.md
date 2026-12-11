@@ -184,3 +184,4 @@ pnpm dev:www:only                         # www + preview tunnel (no Stripe)
 
  
 debug
+hook test
