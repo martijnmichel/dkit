@@ -247,11 +247,15 @@ export function formatProductAvailability(
 
 /**
  * Compact storefront price for cards/lists/detail header.
- * Prefers editorial `price_label`, then product price, then “From …” over variants.
+ * With `variant`: that variant’s label/price. Otherwise product, then “From …” over variants.
  */
 export function formatProductPrice(
   product: Product,
-  opts: { currency?: string; locale?: string } = {},
+  opts: {
+    currency?: string;
+    locale?: string;
+    variant?: ProductVariant | null;
+  } = {},
 ): string | null {
   const currency = opts.currency ?? "EUR";
   const locale = opts.locale ?? "en-GB";
@@ -259,6 +263,12 @@ export function formatProductPrice(
     new Intl.NumberFormat(locale, { style: "currency", currency }).format(
       amount,
     );
+
+  const variant = opts.variant;
+  if (variant) {
+    if (variant.price_label?.trim()) return variant.price_label.trim();
+    if (variant.price != null) return formatMoney(Number(variant.price));
+  }
 
   if (product.price_label?.trim()) return product.price_label.trim();
   if (product.price != null) return formatMoney(Number(product.price));

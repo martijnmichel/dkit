@@ -5,33 +5,17 @@ import { addCartItem } from "@/lib/dkit/cart";
 
 export function CartAddButton({
   productId,
-  variants,
+  variantId = null,
 }: {
   productId: string;
-  variants?: Array<{ id: string; label: string }> | null;
+  /** Selected variant from product-detail pills (`?variant=`). */
+  variantId?: string | null;
 }) {
-  const [variantId, setVariantId] = useState(variants?.[0]?.id ?? "");
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState<string | null>(null);
 
   return (
     <div className="dkit-stack">
-      {variants && variants.length > 0 ? (
-        <label>
-          Option
-          <select
-            value={variantId}
-            onChange={(e) => setVariantId(e.target.value)}
-            disabled={pending}
-          >
-            {variants.map((v) => (
-              <option key={v.id} value={v.id}>
-                {v.label}
-              </option>
-            ))}
-          </select>
-        </label>
-      ) : null}
       <button
         type="button"
         disabled={pending}

@@ -29,7 +29,8 @@ export type {
   OrderCustomer,
 } from "./types";
 
-export const CART_COOKIE = "dkit_cart_token";
+/** Cookie name — not exported (Next "use server" allows async fn exports only). */
+const CART_COOKIE = "dkit_cart_token";
 const CART_TTL_DAYS = 30;
 
 const CART_FIELDS = [

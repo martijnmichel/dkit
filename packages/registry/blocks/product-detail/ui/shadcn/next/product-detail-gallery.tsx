@@ -78,20 +78,34 @@ export type ProductDetailVariantOption = {
   label: string;
   imageUrl?: string | null;
   availabilityLabel?: string | null;
+  priceText?: string | null;
 };
 
 export function ProductDetailGallery({
   images,
   alt = "",
   variants = [],
+  variantId: variantIdProp,
+  onVariantChange,
 }: {
   images: string[];
   alt?: string;
   variants?: ProductDetailVariantOption[];
+  /** Controlled selection (product-detail + `?variant=`). */
+  variantId?: string | null;
+  onVariantChange?: (id: string) => void;
 }) {
-  const [variantId, setVariantId] = React.useState<string | null>(
-    () => variants.find((v) => v.imageUrl)?.id ?? variants[0]?.id ?? null,
+  const uncontrolledDefault =
+    variants.find((v) => v.imageUrl)?.id ?? variants[0]?.id ?? null;
+  const [uncontrolledId, setUncontrolledId] = React.useState<string | null>(
+    uncontrolledDefault,
   );
+  const controlled = variantIdProp !== undefined;
+  const variantId = controlled ? variantIdProp : uncontrolledId;
+  const setVariantId = (id: string) => {
+    if (!controlled) setUncontrolledId(id);
+    onVariantChange?.(id);
+  };
   const selected = variants.find((v) => v.id === variantId);
   const displayImages = React.useMemo(() => {
     const out: string[] = [];
@@ -233,6 +247,7 @@ export function ProductDetailGallery({
                       : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground",
                   )}
                   onClick={() => setVariantId(v.id)}
+
                 >
                   {v.imageUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element

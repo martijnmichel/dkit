@@ -37,7 +37,7 @@ export function writeProductsCartPeers(
     lines.push(
       `export function CartAddButton(_props: {`,
       `  productId: string;`,
-      `  variants?: Array<{ id: string; label: string }> | null;`,
+      `  variantId?: string | null;`,
       `}) {`,
       `  return null;`,
       `}`,

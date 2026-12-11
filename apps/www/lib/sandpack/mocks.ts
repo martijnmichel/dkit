@@ -619,7 +619,15 @@ export function productMediaUrls(
   return out;
 }
 
-export function formatProductPrice(product: any): string | null {
+export function formatProductPrice(
+  product: any,
+  opts: { variant?: any } = {},
+): string | null {
+  const variant = opts.variant;
+  if (variant) {
+    if (variant.price_label) return variant.price_label;
+    if (variant.price != null) return \`€\${variant.price}\`;
+  }
   if (product?.price_label) return product.price_label;
   if (product?.price != null) return \`€\${product.price}\`;
   const vars = product?.variants ?? [];
