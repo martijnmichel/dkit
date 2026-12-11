@@ -592,6 +592,16 @@ export function productGalleryUrls(product: any): string[] {
   return urls;
 }
 
+export function productMediaUrls(product: any): string[] {
+  const out: string[] = [];
+  const featured = productImageUrl(product);
+  if (featured) out.push(featured);
+  for (const url of productGalleryUrls(product)) {
+    if (!out.includes(url)) out.push(url);
+  }
+  return out;
+}
+
 export function formatProductPrice(product: any): string | null {
   const vars = product?.variants ?? [];
   if (vars.length) {

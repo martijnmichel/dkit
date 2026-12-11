@@ -172,6 +172,17 @@ export function productGalleryUrls(product: Product): string[] {
   return urls;
 }
 
+/** Featured image first, then gallery — de-duplicated for detail media UI. */
+export function productMediaUrls(product: Product): string[] {
+  const out: string[] = [];
+  const featured = productImageUrl(product);
+  if (featured) out.push(featured);
+  for (const url of productGalleryUrls(product)) {
+    if (!out.includes(url)) out.push(url);
+  }
+  return out;
+}
+
 /** Format price display: variants win, else price_label, else formatted price. */
 export function formatProductPrice(
   product: Product,

@@ -1,7 +1,6 @@
 import {
   getProductBySlug,
-  productImageUrl,
-  productGalleryUrls,
+  productMediaUrls,
   formatProductPrice,
 } from "@/lib/dkit/products";
 import { moduleHref } from "@/lib/dkit/paths";
@@ -15,6 +14,7 @@ import {
 } from "@/components/dkit/products/carousel-viewed";
 import { ProductCarouselCategory } from "@/components/dkit/products/carousel-category";
 import { ProductCarouselRecommended } from "@/components/dkit/products/carousel-recommended";
+import { ProductDetailGallery } from "./product-detail-gallery";
 
 export async function ProductDetail({ slug }: { slug: string }) {
   const basePath = await moduleHref("products");
@@ -30,8 +30,7 @@ export async function ProductDetail({ slug }: { slug: string }) {
     );
   }
 
-  const imageUrl = productImageUrl(product);
-  const galleryUrls = productGalleryUrls(product);
+  const mediaUrls = productMediaUrls(product);
   const priceText = formatProductPrice(product);
   const categoryName =
     product.category && typeof product.category === "object"
@@ -80,25 +79,6 @@ export async function ProductDetail({ slug }: { slug: string }) {
             border-radius: 0.25rem;
             font-size: 0.875rem;
           }
-          .dkit-product-detail__image {
-            width: 100%;
-            max-width: 640px;
-            aspect-ratio: 16 / 9;
-            object-fit: cover;
-            margin: 1rem 0;
-          }
-          .dkit-product-detail__gallery {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-            gap: 0.75rem;
-            max-width: 640px;
-            margin: 0 0 1.5rem;
-          }
-          .dkit-product-detail__gallery img {
-            width: 100%;
-            aspect-ratio: 1;
-            object-fit: cover;
-          }
           .dkit-product-detail__actions {
             display: flex;
             gap: 0.75rem;
@@ -112,28 +92,24 @@ export async function ProductDetail({ slug }: { slug: string }) {
             text-decoration: none;
             font-size: 0.875rem;
           }
+          .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+          }
         `}</style>
 
         <p>
           <a href={basePath}>← All products</a>
         </p>
 
-        {imageUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            className="dkit-product-detail__image"
-            src={imageUrl}
-            alt=""
-          />
-        ) : null}
-        {galleryUrls.length > 0 ? (
-          <div className="dkit-product-detail__gallery">
-            {galleryUrls.map((url) => (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img key={url} src={url} alt="" />
-            ))}
-          </div>
-        ) : null}
+        <ProductDetailGallery images={mediaUrls} alt={product.title} />
 
         <header>
           {categoryName ? (

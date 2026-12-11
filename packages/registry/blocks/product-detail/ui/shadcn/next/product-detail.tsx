@@ -1,7 +1,6 @@
 import {
   getProductBySlug,
-  productImageUrl,
-  productGalleryUrls,
+  productMediaUrls,
   formatProductPrice,
 } from "@/lib/dkit/products";
 import { moduleHref } from "@/lib/dkit/paths";
@@ -18,6 +17,7 @@ import {
 } from "@/components/dkit/products/carousel-viewed";
 import { ProductCarouselCategory } from "@/components/dkit/products/carousel-category";
 import { ProductCarouselRecommended } from "@/components/dkit/products/carousel-recommended";
+import { ProductDetailGallery } from "./product-detail-gallery";
 
 export async function ProductDetail({ slug }: { slug: string }) {
   const basePath = await moduleHref("products");
@@ -38,8 +38,7 @@ export async function ProductDetail({ slug }: { slug: string }) {
     );
   }
 
-  const imageUrl = productImageUrl(product);
-  const galleryUrls = productGalleryUrls(product);
+  const mediaUrls = productMediaUrls(product);
   const priceText = formatProductPrice(product);
   const categoryName =
     product.category && typeof product.category === "object"
@@ -69,31 +68,7 @@ export async function ProductDetail({ slug }: { slug: string }) {
           ← All products
         </a>
 
-        {imageUrl || galleryUrls.length > 0 ? (
-          <div className="mb-10 space-y-3">
-            {imageUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={imageUrl}
-                alt=""
-                className="aspect-[16/9] w-full rounded-xl object-cover ring-1 ring-border"
-              />
-            ) : null}
-            {galleryUrls.length > 0 ? (
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                {galleryUrls.map((url) => (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    key={url}
-                    src={url}
-                    alt=""
-                    className="aspect-square w-full rounded-lg object-cover ring-1 ring-border"
-                  />
-                ))}
-              </div>
-            ) : null}
-          </div>
-        ) : null}
+        <ProductDetailGallery images={mediaUrls} alt={product.title} />
 
         <header className="border-b border-border pb-10">
           <div className="mb-3 flex flex-wrap items-center gap-2">
