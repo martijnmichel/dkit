@@ -1569,6 +1569,11 @@
       "uiKits": [
         "shadcn",
         "minimal"
+      ],
+      "shadcnComponents": [
+        "input",
+        "select",
+        "button"
       ]
     },
     {

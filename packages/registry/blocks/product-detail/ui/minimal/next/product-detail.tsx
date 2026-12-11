@@ -41,6 +41,13 @@ export async function ProductDetail({ slug }: { slug: string }) {
       : null;
   const variants = product.variants ?? [];
 
+  const categoryCarousel = categorySlug
+    ? await ProductCarouselCategory({ productId: product.id, slug: product.slug })
+    : null;
+  const recommendedCarousel = await ProductCarouselRecommended({
+    excludeId: product.id,
+  });
+
   return (
     <>
       <ProductViewedTracker productId={product.id} />
@@ -171,10 +178,8 @@ export async function ProductDetail({ slug }: { slug: string }) {
         ) : null}
       </article>
 
-      {categorySlug ? (
-        <ProductCarouselCategory productId={product.id} slug={product.slug} />
-      ) : null}
-      <ProductCarouselRecommended excludeId={product.id} />
+      {categoryCarousel}
+      {recommendedCarousel}
       <ProductCarouselViewed excludeId={product.id} />
     </>
   );

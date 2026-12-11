@@ -74,12 +74,12 @@ export function ProductBrowseControlsClient({
             Category
           </label>
           <Select
-            value={currentCategory}
+            value={currentCategory || "all"}
             onValueChange={(value) =>
-              navigate({ category: value === "all" ? "" : value })
+              navigate({ category: value === "all" ? "" : String(value ?? "") })
             }
           >
-            <SelectTrigger>
+            <SelectTrigger className="w-full min-w-[160px]">
               <SelectValue placeholder="All categories" />
             </SelectTrigger>
             <SelectContent>
@@ -101,10 +101,12 @@ export function ProductBrowseControlsClient({
         <Select
           value={currentSort || "manual"}
           onValueChange={(value) =>
-            navigate({ sort: value === "manual" ? "" : value })
+            navigate({
+              sort: value === "manual" ? "" : String(value ?? ""),
+            })
           }
         >
-          <SelectTrigger>
+          <SelectTrigger className="w-full min-w-[140px]">
             <SelectValue placeholder="Sort by" />
           </SelectTrigger>
           <SelectContent>

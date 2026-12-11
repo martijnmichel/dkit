@@ -39,9 +39,48 @@ import {
   buildCartCheckoutMockSource,
   buildProductsCartPeersMockSource,
 } from "@/lib/sandpack/mocks";
+import { NEXT_NAVIGATION_SHIM } from "@/lib/sandpack/next-navigation-shim";
 import { rewriteAsChildToRender } from "@/lib/sandpack/rewrite-aschild-to-render";
 import { rewriteAtImports } from "@/lib/sandpack/rewrite-at-imports";
 import { sandpackUiKitFiles } from "@/lib/sandpack/ui-kit-files";
+
+/** Match CLI install shortening: `product-browse-controls-client` → `browse-controls-client`. */
+function rewriteShortenedRelativeImports(
+  source: string,
+  blockId: string,
+  short: string,
+  fileNames: string[],
+): string {
+  let out = source;
+  for (const name of fileNames) {
+    const stem = name.replace(/\.(tsx|ts|jsx|js)$/i, "");
+    const shortStem = stem.startsWith(`${blockId}-`)
+      ? `${short}${stem.slice(blockId.length)}`
+      : stem === blockId
+        ? short
+        : stem;
+    if (stem === shortStem) continue;
+    const escaped = stem.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    out = out.replace(
+      new RegExp(`(["'])(\\.\\.?\\/)${escaped}\\1`, "g"),
+      `$1$2${shortStem}$1`,
+    );
+  }
+  return out;
+}
+
+function rewriteNextNavigationImport(source: string, filePath: string): string {
+  if (!source.includes("next/navigation")) return source;
+  const fromDir = path.posix.dirname(
+    filePath.startsWith("/") ? filePath : `/${filePath}`,
+  );
+  let rel = path.posix.relative(fromDir, "/lib/next-navigation");
+  if (!rel.startsWith(".")) rel = `./${rel}`;
+  return source.replace(
+    /from\s+["']next\/navigation["']/g,
+    `from "${rel}"`,
+  );
+}
 
 /** shadcnComponents from block module.json + any `@/components/ui/*` imports in sources. */
 function resolveBlockShadcnComponents(
@@ -524,6 +563,7 @@ function rewriteImports(
     .replace(/^["']use server["'];?\s*/m, "");
   // Sandpack shadcn kit is base-nova — match CLI adaptShadcnBlockSource.
   if (opts.baseUi) src = rewriteAsChildToRender(src);
+  src = rewriteNextNavigationImport(src, filePath);
   return rewriteAtImports(src, filePath);
 }
 
@@ -664,7 +704,8 @@ function buildNextProject(
   const isClientOnly =
     blockId === "contact-form-ui" ||
     blockId === "booking-form-ui" ||
-    blockId === "careers-apply-form";
+    blockId === "careers-apply-form" ||
+    blockId === "cart-add-button";
 
   const isMinimal = kit === "minimal";
   const padClass = isMinimal ? "dkit-preview-pad" : "px-6 py-12";
@@ -865,11 +906,19 @@ export default function App() {
         "next",
       );
       if (!fs.existsSync(embedDir)) continue;
-      for (const name of fs.readdirSync(embedDir)) {
-        if (!/\.(tsx?|jsx?)$/.test(name)) continue;
+      const embedNames = fs
+        .readdirSync(embedDir)
+        .filter((name) => /\.(tsx?|jsx?)$/.test(name));
+      for (const name of embedNames) {
         const abs = path.join(embedDir, name);
         if (!fs.statSync(abs).isFile()) continue;
-        const source = fs.readFileSync(abs, "utf8");
+        let source = fs.readFileSync(abs, "utf8");
+        source = rewriteShortenedRelativeImports(
+          source,
+          embed.id,
+          embed.short,
+          embedNames,
+        );
         siblingSources.push(source);
         const stem = name.replace(/\.(tsx|ts|jsx|js)$/, "");
         const shortStem = stem.startsWith(`${embed.id}-`)
@@ -883,6 +932,11 @@ export default function App() {
       }
     }
   }
+
+  /** CRA Sandpack has no Next runtime — shim when sources import `next/navigation`. */
+  const needsNextNavShim = [raw, ...siblingSources].some((s) =>
+    /next\/navigation/.test(s),
+  );
 
   const shadcnComponents =
     kit === "shadcn"
@@ -959,6 +1013,9 @@ ensureTwBrowserThenMount();
 
   return {
     ...mapLibFiles(sharedLibFiles(meta.module, "/lib", opts)),
+    ...(needsNextNavShim
+      ? { "/lib/next-navigation.ts": NEXT_NAVIGATION_SHIM }
+      : {}),
     ...sandpackUiKitFiles(kit, "next", shadcnComponents),
     ...siblingFiles,
     "/components/Block.tsx": component,

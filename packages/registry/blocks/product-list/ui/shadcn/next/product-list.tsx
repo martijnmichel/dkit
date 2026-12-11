@@ -38,6 +38,8 @@ export async function ProductList({
     ),
   );
 
+  const browseControls = await ProductBrowseControls();
+
   return (
     <div className="relative mx-auto max-w-2xl px-6 py-16 sm:py-20">
       <header className="mb-12 border-b border-border pb-10">
@@ -52,7 +54,7 @@ export async function ProductList({
         </p>
       </header>
 
-      <ProductBrowseControls />
+      {browseControls}
 
       {products.length === 0 ? (
         <p className="rounded-xl border border-dashed border-border bg-muted/40 px-6 py-10 text-center text-muted-foreground">

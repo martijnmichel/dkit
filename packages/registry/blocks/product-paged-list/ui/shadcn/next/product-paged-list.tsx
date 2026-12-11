@@ -18,6 +18,8 @@ function PageLink({
   const params = new URLSearchParams(search);
   params.set("page", String(page));
   const isCurrent = page === current;
+  const browseControls = await ProductBrowseControls();
+
   return (
     <a
       href={`?${params.toString()}`}
@@ -78,7 +80,7 @@ export async function ProductPagedList({
         <p className="mt-4 text-muted-foreground">Browse the collection.</p>
       </header>
       <div className="mb-8">
-        <ProductBrowseControls />
+        {browseControls}
       </div>
       {products.length === 0 ? (
         <p className="rounded-xl border border-dashed border-border px-6 py-12 text-center text-muted-foreground">

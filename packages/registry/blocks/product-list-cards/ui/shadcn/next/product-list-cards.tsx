@@ -45,6 +45,8 @@ export async function ProductListCards({
     ),
   );
 
+  const browseControls = await ProductBrowseControls();
+
   return (
     <div className="mx-auto max-w-5xl px-6 py-16 sm:py-20">
       <header className="mb-12 max-w-xl">
@@ -59,9 +61,7 @@ export async function ProductListCards({
         </p>
       </header>
 
-      <div className="mb-10">
-        <ProductBrowseControls />
-      </div>
+      <div className="mb-10">{browseControls}</div>
 
       {products.length === 0 ? (
         <p className="rounded-xl border border-dashed border-border px-6 py-12 text-center text-muted-foreground">

@@ -37,6 +37,8 @@ export async function ProductListCards({
     ),
   );
 
+  const browseControls = await ProductBrowseControls();
+
   return (
     <section>
       <style>{`
@@ -100,7 +102,7 @@ export async function ProductListCards({
         <h1 className="dkit-headline">Products</h1>
       </header>
 
-      <ProductBrowseControls />
+      {browseControls}
 
       {products.length === 0 ? (
         <p>No published products yet.</p>

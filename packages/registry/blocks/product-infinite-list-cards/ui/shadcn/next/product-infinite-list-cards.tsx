@@ -5,6 +5,8 @@ import { ProductBrowseControls } from "@/components/dkit/products/browse-control
 export async function ProductInfiniteListCards() {
   const first = await loadProductInfiniteCardPage(1);
 
+  const browseControls = await ProductBrowseControls();
+
   return (
     <div className="mx-auto max-w-5xl px-6 py-16 sm:py-20">
       <header className="mb-8 max-w-xl">
@@ -18,9 +20,7 @@ export async function ProductInfiniteListCards() {
           Browse the collection in a card grid.
         </p>
       </header>
-      <div className="mb-10">
-        <ProductBrowseControls />
-      </div>
+      <div className="mb-10">{browseControls}</div>
       <ProductInfiniteListCardsClient
         initialRows={first.rows}
         initialPagination={first.pagination}

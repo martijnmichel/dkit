@@ -5,6 +5,8 @@ import { ProductBrowseControls } from "@/components/dkit/products/browse-control
 export async function ProductInfiniteList() {
   const first = await loadProductInfinitePage(1);
 
+  const browseControls = await ProductBrowseControls();
+
   return (
     <div className="relative mx-auto max-w-2xl px-6 py-16 sm:py-20">
       <header className="mb-12 border-b border-border pb-10">
@@ -19,7 +21,7 @@ export async function ProductInfiniteList() {
         </p>
       </header>
       <div className="mb-8">
-        <ProductBrowseControls />
+        {browseControls}
       </div>
       <ProductInfiniteListClient
         initialRows={first.rows}

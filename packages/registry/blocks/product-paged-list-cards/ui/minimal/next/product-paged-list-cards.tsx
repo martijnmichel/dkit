@@ -39,6 +39,8 @@ export async function ProductPagedListCards({
   if (sort) qs.set("sort", sort);
   const qsStr = qs.toString();
 
+  const browseControls = await ProductBrowseControls();
+
   return (
     <div className="dkit-stack">
       <header>
@@ -46,7 +48,7 @@ export async function ProductPagedListCards({
         <h1>Products</h1>
         <p>Browse the collection in a card grid.</p>
       </header>
-      <ProductBrowseControls />
+      {browseControls}
       {products.length === 0 ? (
         <p>No published products yet.</p>
       ) : (

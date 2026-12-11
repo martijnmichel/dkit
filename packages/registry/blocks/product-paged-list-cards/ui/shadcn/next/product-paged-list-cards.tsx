@@ -26,6 +26,8 @@ function PageLink({
   const params = new URLSearchParams(search);
   params.set("page", String(page));
   const isCurrent = page === current;
+  const browseControls = await ProductBrowseControls();
+
   return (
     <a
       href={`?${params.toString()}`}
@@ -87,9 +89,7 @@ export async function ProductPagedListCards({
           Browse the collection in a card grid.
         </p>
       </header>
-      <div className="mb-10">
-        <ProductBrowseControls />
-      </div>
+      <div className="mb-10">{browseControls}</div>
       {products.length === 0 ? (
         <p className="rounded-xl border border-dashed border-border px-6 py-12 text-center text-muted-foreground">
           No published products yet.
