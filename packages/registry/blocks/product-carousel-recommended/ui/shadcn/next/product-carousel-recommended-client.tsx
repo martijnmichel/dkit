@@ -27,15 +27,13 @@ export function ProductCarouselRecommendedClient({
 
   return (
     <section className="w-full bg-muted/40 py-12 sm:py-16">
-      <div className="container mb-8 px-6">
-        <div className="dkit-shell--narrow text-center">
+      <div className="container mb-8 px-6 text-center">
         <p className="mb-2 text-xs font-medium tracking-[0.2em] text-primary uppercase">
           Recommended
         </p>
         <h2 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
           Featured products
         </h2>
-        </div>
       </div>
 
       <Carousel

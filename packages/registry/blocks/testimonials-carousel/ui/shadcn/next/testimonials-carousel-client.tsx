@@ -32,15 +32,13 @@ export function TestimonialsCarouselClient({
 
   return (
     <section className="w-full overflow-x-clip bg-muted/40 py-16 sm:py-24">
-      <div className="container mb-12 px-6">
-        <div className="dkit-shell--narrow text-center">
+      <div className="container mb-12 px-6 text-center">
         <p className="mb-3 text-xs font-medium tracking-[0.2em] text-primary uppercase">
           Testimonials
         </p>
         <h2 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
           What our clients say
         </h2>
-        </div>
       </div>
 
       <Carousel
@@ -50,7 +48,7 @@ export function TestimonialsCarouselClient({
         <CarouselContent className="-ml-0">
           {slides.map((t) => (
             <CarouselItem key={t.id} className="pl-0 basis-full">
-              <figure className="dkit-shell--narrow flex flex-col items-center px-6 text-center">
+              <figure className="mx-auto dkit-shell--narrow flex flex-col items-center px-6 text-center">
                 {t.avatarUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img

@@ -33,15 +33,13 @@ export function ProjectsCarouselClient({
 
   return (
     <section className="w-full overflow-x-clip bg-muted/40 py-16 sm:py-24">
-      <div className="container mb-12 px-6">
-        <div className="dkit-shell--narrow text-center">
+      <div className="container mb-12 px-6 text-center">
         <p className="mb-3 text-xs font-medium tracking-[0.2em] text-primary uppercase">
           Portfolio
         </p>
         <h2 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
           Selected work
         </h2>
-        </div>
       </div>
 
       <Carousel
@@ -79,7 +77,7 @@ export function ProjectsCarouselClient({
                     {project.title}
                   </h3>
                   {project.summary ? (
-                    <p className="mt-3 dkit-shell--narrow text-base leading-relaxed text-muted-foreground">
+                    <p className="mx-auto mt-3 dkit-shell--narrow text-base leading-relaxed text-muted-foreground">
                       {project.summary}
                     </p>
                   ) : null}

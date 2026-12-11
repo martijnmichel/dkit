@@ -153,10 +153,8 @@ export function ProjectsCarouselClient({
       `}</style>
 
       <header className="dkit-projects-carousel__intro container">
-        <div className="dkit-shell--narrow">
         <p className="dkit-projects-carousel__eyebrow">Portfolio</p>
         <h2>Selected work</h2>
-        </div>
       </header>
 
       <div className="dkit-projects-carousel__frame container">
