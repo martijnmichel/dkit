@@ -14,8 +14,12 @@ export type ProductSlide = {
 
 export function ProductCarouselRecommendedClient({
   slides,
+  eyebrow = "Recommended",
+  title = "Featured products",
 }: {
   slides: ProductSlide[];
+  eyebrow?: string;
+  title?: string;
 }) {
   const scrollerRef = useRef<HTMLDivElement>(null);
 
@@ -95,8 +99,8 @@ export function ProductCarouselRecommendedClient({
         }
       `}</style>
       <div className="dkit-product-carousel-recommended__intro container">
-        <p className="dkit-product-carousel-recommended__eyebrow">Recommended</p>
-        <h2>Featured products</h2>
+        <p className="dkit-product-carousel-recommended__eyebrow">{eyebrow}</p>
+        <h2>{title}</h2>
       </div>
       <div className="dkit-product-carousel-recommended__frame container">
         <div

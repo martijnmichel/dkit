@@ -36,6 +36,8 @@ export type RouteTarget = {
   exportName: string;
   /** Import path, e.g. @/components/dkit/blog/list-cards */
   importPath: string;
+  /** Registry slot when known (page owns chrome; form gets a scaffold heading). */
+  slot?: string;
 };
 
 /**
@@ -104,6 +106,7 @@ export function routeTargetsFromBlocks(
       blockId: id,
       exportName: blockExportName(id),
       importPath,
+      slot,
     };
     slotForKind[kind] = slot;
   }
@@ -324,7 +327,8 @@ export function writeModuleFormRoute(
     basePath,
     overwrite,
     target,
-    heading: formPageHeading(moduleId),
+    // Page-slot blocks (e.g. cart-page) own their heading; form slots get one.
+    heading: target.slot === "page" ? undefined : formPageHeading(moduleId),
   });
 }
 

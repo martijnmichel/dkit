@@ -20,10 +20,13 @@
   },
   "registryDependencies": [
     "cart",
-    "products"
+    "products",
+    "product-carousel-recommended",
+    "product-carousel-viewed"
   ],
   "dependencies": [
-    "@directus/sdk"
+    "@directus/sdk",
+    "embla-carousel-react"
   ],
   "layers": [
     "ui"

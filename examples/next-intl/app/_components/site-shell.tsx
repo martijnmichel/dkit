@@ -49,67 +49,67 @@ export async function SiteShell({ children }: { children: ReactNode }) {
   );
 
   const chrome = (
-    <>
-      <header className="sticky top-0 z-10 border-b border-[color:var(--color-line)] bg-[color:var(--color-paper)]/80 backdrop-blur-md">
-        <div className="container flex items-center justify-between gap-4 py-3">
-          <div className="min-w-0 shrink">
-            {settingsInstalled ? (
-              <SiteBrand showTagline={false} homeHref="/" />
-            ) : (
-              <Link
-                href="/"
-                className="font-[family-name:var(--font-display)] text-lg font-semibold tracking-tight text-[color:var(--color-ink)] no-underline"
-              >
-                dkit
-                <span className="ml-2 text-sm font-normal text-[color:var(--color-ink-muted)]">
-                  {t("tag")}
-                </span>
-              </Link>
-            )}
+    <div className="flex min-h-screen">
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-10 border-b border-[color:var(--color-line)] bg-[color:var(--color-paper)]/80 backdrop-blur-md">
+          <div className="container flex items-center justify-between gap-4 py-3">
+            <div className="min-w-0 shrink">
+              {settingsInstalled ? (
+                <SiteBrand showTagline={false} homeHref="/" />
+              ) : (
+                <Link
+                  href="/"
+                  className="font-[family-name:var(--font-display)] text-lg font-semibold tracking-tight text-[color:var(--color-ink)] no-underline"
+                >
+                  dkit
+                  <span className="ml-2 text-sm font-normal text-[color:var(--color-ink-muted)]">
+                    {t("tag")}
+                  </span>
+                </Link>
+              )}
+            </div>
+            <div className="flex min-w-0 flex-1 items-center justify-end gap-4">
+              {navigationInstalled ? (
+                <>
+                  <NavHeader />
+                  {productsHref ? (
+                    <Link href={productsHref} className={linkClass}>
+                      {t("products")}
+                    </Link>
+                  ) : null}
+                </>
+              ) : (
+                <nav className="flex gap-4">{staticLinks}</nav>
+              )}
+              {cartInstalled ? <CartDrawer /> : null}
+              <LocaleSwitcher />
+            </div>
           </div>
-          <div className="flex min-w-0 flex-1 items-center justify-end gap-4">
-            {navigationInstalled ? (
-              <>
-                <NavHeader />
-                {productsHref ? (
-                  <Link href={productsHref} className={linkClass}>
-                    {t("products")}
-                  </Link>
-                ) : null}
-              </>
-            ) : (
-              <nav className="flex gap-4">{staticLinks}</nav>
-            )}
-            {cartInstalled ? <CartDrawer /> : null}
-            <LocaleSwitcher />
-          </div>
-        </div>
-      </header>
+        </header>
 
-      <div className="flex min-h-[calc(100vh-8rem)] flex-1">
         <div className="min-w-0 flex-1">{children}</div>
-        {cartInstalled ? <CartSidebarRail /> : null}
-      </div>
 
-      <footer className="border-t border-[color:var(--color-line)] bg-[color:var(--color-paper)]">
-        <div className="container flex flex-col gap-6 py-10">
-          {settingsInstalled ? (
-            <SiteBrand homeHref="/" showTagline />
-          ) : null}
-          {navigationInstalled ? <NavFooter /> : null}
-          {settingsInstalled ? <SocialLinks /> : null}
-          {!settingsInstalled && !navigationInstalled ? (
-            <p className="text-sm text-[color:var(--color-ink-muted)]">
-              Install{" "}
-              <code className="font-mono text-xs">settings</code> and{" "}
-              <code className="font-mono text-xs">navigation</code> to wire
-              seeded chrome into this layout. Use the locale switcher to change{" "}
-              <code className="font-mono text-xs">getRequestLocale()</code>.
-            </p>
-          ) : null}
-        </div>
-      </footer>
-    </>
+        <footer className="border-t border-[color:var(--color-line)] bg-[color:var(--color-paper)]">
+          <div className="container flex flex-col gap-6 py-10">
+            {settingsInstalled ? (
+              <SiteBrand homeHref="/" showTagline />
+            ) : null}
+            {navigationInstalled ? <NavFooter /> : null}
+            {settingsInstalled ? <SocialLinks /> : null}
+            {!settingsInstalled && !navigationInstalled ? (
+              <p className="text-sm text-[color:var(--color-ink-muted)]">
+                Install{" "}
+                <code className="font-mono text-xs">settings</code> and{" "}
+                <code className="font-mono text-xs">navigation</code> to wire
+                seeded chrome into this layout. Use the locale switcher to change{" "}
+                <code className="font-mono text-xs">getRequestLocale()</code>.
+              </p>
+            ) : null}
+          </div>
+        </footer>
+      </div>
+      {cartInstalled ? <CartSidebarRail /> : null}
+    </div>
   );
 
   if (settingsInstalled) {

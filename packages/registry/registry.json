@@ -1783,7 +1783,9 @@
       "path": "blocks/cart-page",
       "registryDependencies": [
         "cart",
-        "products"
+        "products",
+        "product-carousel-recommended",
+        "product-carousel-viewed"
       ],
       "slot": "page",
       "route": {

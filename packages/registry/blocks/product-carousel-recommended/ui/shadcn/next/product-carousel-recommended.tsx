@@ -9,13 +9,23 @@ import { ProductCarouselRecommendedClient, type ProductSlide } from "./product-c
 export async function ProductCarouselRecommended({
   limit = 8,
   excludeId,
+  eyebrow = "Recommended",
+  title = "Featured products",
 }: {
   limit?: number;
-  excludeId?: string;
+  /** One id or many — cart page excludes every line product. */
+  excludeId?: string | string[];
+  eyebrow?: string;
+  title?: string;
 }) {
   const featured = await getFeaturedProducts({ limit });
-  const filtered = excludeId
-    ? featured.filter((p) => p.id !== excludeId)
+  const excluded = new Set(
+    (Array.isArray(excludeId) ? excludeId : excludeId ? [excludeId] : []).filter(
+      Boolean,
+    ),
+  );
+  const filtered = excluded.size
+    ? featured.filter((p) => !excluded.has(p.id))
     : featured;
   if (!filtered.length) return null;
 
@@ -30,5 +40,11 @@ export async function ProductCarouselRecommended({
     })),
   );
 
-  return <ProductCarouselRecommendedClient slides={slides} />;
+  return (
+    <ProductCarouselRecommendedClient
+      slides={slides}
+      eyebrow={eyebrow}
+      title={title}
+    />
+  );
 }
