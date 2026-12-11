@@ -19,6 +19,14 @@ export type ProductCategory = {
   sort?: number | null;
 };
 
+/** Editorial availability — not a live inventory counter. */
+export type ProductAvailability =
+  | "in_stock"
+  | "low_stock"
+  | "out_of_stock"
+  | "preorder"
+  | "discontinued";
+
 export type ProductVariant = {
   id: string;
   label: string;
@@ -27,6 +35,8 @@ export type ProductVariant = {
   sku?: string | null;
   sort?: number | null;
   featured_image?: string | DirectusFileRef | null;
+  /** When null/undefined, inherit the product availability. */
+  availability?: ProductAvailability | null;
 };
 
 export type Product = {
@@ -43,6 +53,7 @@ export type Product = {
   price_label?: string | null;
   featured?: boolean | null;
   external_url?: string | null;
+  availability?: ProductAvailability | null;
   sort?: number | null;
   date_created?: string | null;
   variants?: ProductVariant[] | null;

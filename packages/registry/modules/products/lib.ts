@@ -25,6 +25,7 @@ import type {
   GetProductsPageOptions,
   Product,
   ProductCategory,
+  ProductAvailability,
   ProductGalleryItem,
   ProductVariant,
 } from "./types";
@@ -37,6 +38,7 @@ export type {
   GetProductsOptions,
   GetProductsPageOptions,
   Product,
+  ProductAvailability,
   ProductCategory,
   ProductGalleryItem,
   ProductVariant,
@@ -51,6 +53,7 @@ const VARIANT_FIELDS = [
   "sku",
   "sort",
   "featured_image",
+  "availability",
 ] as const;
 
 const CATEGORY_FIELDS = ["id", "title", "slug", "status", "image", "sort"] as const;
@@ -66,6 +69,7 @@ const PRODUCT_LIST_FIELDS = [
   "price_label",
   "featured",
   "external_url",
+  "availability",
   "sort",
   "date_created",
   { category: [...CATEGORY_FIELDS] },
@@ -84,6 +88,7 @@ const PRODUCT_DETAIL_FIELDS = [
   "price_label",
   "featured",
   "external_url",
+  "availability",
   "sort",
   "date_created",
   { category: [...CATEGORY_FIELDS] },
@@ -209,6 +214,30 @@ export function productMediaUrls(
     if (!out.includes(url)) out.push(url);
   }
   return out;
+}
+
+const AVAILABILITY_LABELS: Record<ProductAvailability, string> = {
+  in_stock: "In stock",
+  low_stock: "Low stock",
+  out_of_stock: "Out of stock",
+  preorder: "Pre-order",
+  discontinued: "Discontinued",
+};
+
+/** Resolve availability: variant override when set, else product. */
+export function resolveProductAvailability(
+  product: Product,
+  variant?: ProductVariant | null,
+): ProductAvailability {
+  if (variant?.availability) return variant.availability;
+  return product.availability ?? "in_stock";
+}
+
+export function formatProductAvailability(
+  product: Product,
+  variant?: ProductVariant | null,
+): string {
+  return AVAILABILITY_LABELS[resolveProductAvailability(product, variant)];
 }
 
 /** Format price display: variants win, else price_label, else formatted price. */

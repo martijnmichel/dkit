@@ -77,6 +77,7 @@ export type ProductDetailVariantOption = {
   id: string;
   label: string;
   imageUrl?: string | null;
+  availabilityLabel?: string | null;
 };
 
 export function ProductDetailGallery({
@@ -246,6 +247,11 @@ export function ProductDetailGallery({
               );
             })}
           </div>
+          {selected?.availabilityLabel ? (
+            <p className="mt-2 text-sm text-muted-foreground">
+              {selected.availabilityLabel}
+            </p>
+          ) : null}
         </div>
       ) : null}
 

@@ -7,6 +7,7 @@ export type ProductDetailVariantOption = {
   id: string;
   label: string;
   imageUrl?: string | null;
+  availabilityLabel?: string | null;
 };
 
 export function ProductDetailGallery({
@@ -223,6 +224,11 @@ export function ProductDetailGallery({
           border-radius: 999px;
           object-fit: cover;
         }
+        .dkit-product-gallery__availability {
+          margin: 0.5rem 0 0;
+          font-size: 0.875rem;
+          color: var(--dkit-muted, #555);
+        }
         .sr-only {
           position: absolute;
           width: 1px;
@@ -292,27 +298,34 @@ export function ProductDetailGallery({
       ) : null}
 
       {variants.length > 0 ? (
-        <div
-          className="dkit-product-gallery__variants"
-          role="radiogroup"
-          aria-label="Variants"
-        >
-          {variants.map((v) => (
-            <button
-              key={v.id}
-              type="button"
-              role="radio"
-              aria-checked={v.id === variantId}
-              className="dkit-product-gallery__variant"
-              onClick={() => setVariantId(v.id)}
-            >
-              {v.imageUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={v.imageUrl} alt="" />
-              ) : null}
-              {v.label}
-            </button>
-          ))}
+        <div>
+          <div
+            className="dkit-product-gallery__variants"
+            role="radiogroup"
+            aria-label="Variants"
+          >
+            {variants.map((v) => (
+              <button
+                key={v.id}
+                type="button"
+                role="radio"
+                aria-checked={v.id === variantId}
+                className="dkit-product-gallery__variant"
+                onClick={() => setVariantId(v.id)}
+              >
+                {v.imageUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={v.imageUrl} alt="" />
+                ) : null}
+                {v.label}
+              </button>
+            ))}
+          </div>
+          {selected?.availabilityLabel ? (
+            <p className="dkit-product-gallery__availability">
+              {selected.availabilityLabel}
+            </p>
+          ) : null}
         </div>
       ) : null}
 

@@ -3,6 +3,7 @@ import {
   productMediaUrls,
   productVariantImageUrl,
   formatProductPrice,
+  formatProductAvailability,
 } from "@/lib/dkit/products";
 import { moduleHref } from "@/lib/dkit/paths";
 import { Badge } from "@/components/ui/badge";
@@ -41,6 +42,7 @@ export async function ProductDetail({ slug }: { slug: string }) {
 
   const mediaUrls = productMediaUrls(product);
   const priceText = formatProductPrice(product);
+  const availabilityText = formatProductAvailability(product);
   const categoryName =
     product.category && typeof product.category === "object"
       ? product.category.title
@@ -80,6 +82,7 @@ export async function ProductDetail({ slug }: { slug: string }) {
                 ? `${v.label} — $${Number(v.price).toFixed(2)}`
                 : v.label,
             imageUrl: productVariantImageUrl(v),
+            availabilityLabel: formatProductAvailability(product, v),
           }))}
         />
 
@@ -90,6 +93,9 @@ export async function ProductDetail({ slug }: { slug: string }) {
             ) : null}
             {product.featured ? (
               <Badge variant="default">Featured</Badge>
+            ) : null}
+            {variants.length === 0 ? (
+              <Badge variant="secondary">{availabilityText}</Badge>
             ) : null}
           </div>
           <h1 className="text-4xl font-semibold leading-[1.15] tracking-tight text-foreground sm:text-5xl">

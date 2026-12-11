@@ -3,6 +3,7 @@ import {
   productMediaUrls,
   productVariantImageUrl,
   formatProductPrice,
+  formatProductAvailability,
 } from "@/lib/dkit/products";
 import { moduleHref } from "@/lib/dkit/paths";
 import {
@@ -33,6 +34,7 @@ export async function ProductDetail({ slug }: { slug: string }) {
 
   const mediaUrls = productMediaUrls(product);
   const priceText = formatProductPrice(product);
+  const availabilityText = formatProductAvailability(product);
   const categoryName =
     product.category && typeof product.category === "object"
       ? product.category.title
@@ -121,6 +123,7 @@ export async function ProductDetail({ slug }: { slug: string }) {
                 ? `${v.label} — $${Number(v.price).toFixed(2)}`
                 : v.label,
             imageUrl: productVariantImageUrl(v),
+            availabilityLabel: formatProductAvailability(product, v),
           }))}
         />
 
@@ -131,6 +134,9 @@ export async function ProductDetail({ slug }: { slug: string }) {
           <h1>{product.title}</h1>
           {priceText ? (
             <p className="dkit-product-detail__price">{priceText}</p>
+          ) : null}
+          {variants.length === 0 ? (
+            <p className="dkit-product-detail__meta">{availabilityText}</p>
           ) : null}
           {product.summary ? (
             <p className="dkit-product-detail__meta">{product.summary}</p>

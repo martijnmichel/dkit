@@ -631,6 +631,30 @@ export function formatProductPrice(product: any): string | null {
   return null;
 }
 
+const AVAILABILITY_LABELS: Record<string, string> = {
+  in_stock: "In stock",
+  low_stock: "Low stock",
+  out_of_stock: "Out of stock",
+  preorder: "Pre-order",
+  discontinued: "Discontinued",
+};
+
+export function resolveProductAvailability(
+  product: any,
+  variant?: any,
+): string {
+  if (variant?.availability) return variant.availability;
+  return product?.availability ?? "in_stock";
+}
+
+export function formatProductAvailability(
+  product: any,
+  variant?: any,
+): string {
+  const key = resolveProductAvailability(product, variant);
+  return AVAILABILITY_LABELS[key] ?? "In stock";
+}
+
 export function getProducts(options: {
   status?: string | null;
   limit?: number;

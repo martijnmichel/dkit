@@ -167,7 +167,8 @@
             "price_label": null
           }
         ],
-        "featured_image": "f11e0000-0000-4000-8000-000000000001"
+        "featured_image": "f11e0000-0000-4000-8000-000000000001",
+        "availability": "in_stock"
       },
       {
         "id": "a10d0000-0000-4000-8000-000000000002",
@@ -187,7 +188,8 @@
             "price_label": null
           }
         ],
-        "featured_image": "f11e0000-0000-4000-8000-000000000002"
+        "featured_image": "f11e0000-0000-4000-8000-000000000002",
+        "availability": "in_stock"
       },
       {
         "id": "a10d0000-0000-4000-8000-000000000003",
@@ -207,7 +209,8 @@
             "price_label": "From $9/seat"
           }
         ],
-        "featured_image": "f11e0000-0000-4000-8000-000000000003"
+        "featured_image": "f11e0000-0000-4000-8000-000000000003",
+        "availability": "in_stock"
       },
       {
         "id": "a10d0000-0000-4000-8000-000000000004",
@@ -227,7 +230,8 @@
             "price_label": null
           }
         ],
-        "featured_image": "f11e0000-0000-4000-8000-000000000001"
+        "featured_image": "f11e0000-0000-4000-8000-000000000001",
+        "availability": "low_stock"
       },
       {
         "id": "a10d0000-0000-4000-8000-000000000005",
@@ -247,7 +251,8 @@
             "price_label": null
           }
         ],
-        "featured_image": "f11e0000-0000-4000-8000-000000000002"
+        "featured_image": "f11e0000-0000-4000-8000-000000000002",
+        "availability": "in_stock"
       },
       {
         "id": "a10d0000-0000-4000-8000-000000000006",
@@ -267,7 +272,8 @@
             "price_label": "From $4.99/mo"
           }
         ],
-        "featured_image": "f11e0000-0000-4000-8000-000000000003"
+        "featured_image": "f11e0000-0000-4000-8000-000000000003",
+        "availability": "preorder"
       },
       {
         "id": "a10d0000-0000-4000-8000-000000000007",
@@ -287,7 +293,8 @@
             "price_label": null
           }
         ],
-        "featured_image": "f11e0000-0000-4000-8000-000000000001"
+        "featured_image": "f11e0000-0000-4000-8000-000000000001",
+        "availability": "in_stock"
       },
       {
         "id": "a10d0000-0000-4000-8000-000000000008",
@@ -307,7 +314,8 @@
             "price_label": null
           }
         ],
-        "featured_image": "f11e0000-0000-4000-8000-000000000002"
+        "featured_image": "f11e0000-0000-4000-8000-000000000002",
+        "availability": "out_of_stock"
       },
       {
         "id": "a10d0000-0000-4000-8000-000000000009",
@@ -327,7 +335,8 @@
             "price_label": "From $49/mo"
           }
         ],
-        "featured_image": "f11e0000-0000-4000-8000-000000000003"
+        "featured_image": "f11e0000-0000-4000-8000-000000000003",
+        "availability": "in_stock"
       },
       {
         "id": "a10d0000-0000-4000-8000-000000000010",
@@ -347,7 +356,8 @@
             "price_label": null
           }
         ],
-        "featured_image": "f11e0000-0000-4000-8000-000000000001"
+        "featured_image": "f11e0000-0000-4000-8000-000000000001",
+        "availability": "in_stock"
       },
       {
         "id": "a10d0000-0000-4000-8000-000000000011",
@@ -367,7 +377,8 @@
             "price_label": null
           }
         ],
-        "featured_image": "f11e0000-0000-4000-8000-000000000002"
+        "featured_image": "f11e0000-0000-4000-8000-000000000002",
+        "availability": "discontinued"
       },
       {
         "id": "a10d0000-0000-4000-8000-000000000012",
@@ -387,7 +398,8 @@
             "price_label": "From $29/mo"
           }
         ],
-        "featured_image": "f11e0000-0000-4000-8000-000000000003"
+        "featured_image": "f11e0000-0000-4000-8000-000000000003",
+        "availability": "in_stock"
       },
       {
         "id": "a10d0000-0000-4000-8000-000000000013",
@@ -407,7 +419,8 @@
             "price_label": null
           }
         ],
-        "featured_image": "f11e0000-0000-4000-8000-000000000001"
+        "featured_image": "f11e0000-0000-4000-8000-000000000001",
+        "availability": "low_stock"
       },
       {
         "id": "a10d0000-0000-4000-8000-000000000014",
@@ -427,7 +440,8 @@
             "price_label": null
           }
         ],
-        "featured_image": "f11e0000-0000-4000-8000-000000000002"
+        "featured_image": "f11e0000-0000-4000-8000-000000000002",
+        "availability": "in_stock"
       },
       {
         "id": "a10d0000-0000-4000-8000-000000000015",
@@ -447,7 +461,8 @@
             "price_label": "From $19/mo"
           }
         ],
-        "featured_image": "f11e0000-0000-4000-8000-000000000003"
+        "featured_image": "f11e0000-0000-4000-8000-000000000003",
+        "availability": "in_stock"
       },
       {
         "id": "a10d0000-0000-4000-8000-000000000016",
@@ -467,7 +482,8 @@
             "price_label": null
           }
         ],
-        "featured_image": "f11e0000-0000-4000-8000-000000000001"
+        "featured_image": "f11e0000-0000-4000-8000-000000000001",
+        "availability": "in_stock"
       },
       {
         "id": "a10d0000-0000-4000-8000-000000000017",
@@ -487,7 +503,8 @@
             "price_label": null
           }
         ],
-        "featured_image": "f11e0000-0000-4000-8000-000000000002"
+        "featured_image": "f11e0000-0000-4000-8000-000000000002",
+        "availability": "preorder"
       },
       {
         "id": "a10d0000-0000-4000-8000-000000000018",
@@ -507,7 +524,8 @@
             "price_label": "From $6/seat"
           }
         ],
-        "featured_image": "f11e0000-0000-4000-8000-000000000003"
+        "featured_image": "f11e0000-0000-4000-8000-000000000003",
+        "availability": "in_stock"
       },
       {
         "id": "a10d0000-0000-4000-8000-000000000019",
@@ -527,7 +545,8 @@
             "price_label": null
           }
         ],
-        "featured_image": "f11e0000-0000-4000-8000-000000000001"
+        "featured_image": "f11e0000-0000-4000-8000-000000000001",
+        "availability": "in_stock"
       },
       {
         "id": "a10d0000-0000-4000-8000-000000000020",
@@ -547,7 +566,8 @@
             "price_label": null
           }
         ],
-        "featured_image": "f11e0000-0000-4000-8000-000000000002"
+        "featured_image": "f11e0000-0000-4000-8000-000000000002",
+        "availability": "out_of_stock"
       },
       {
         "id": "a10d0000-0000-4000-8000-000000000021",
@@ -567,7 +587,8 @@
             "price_label": "From $15/seat"
           }
         ],
-        "featured_image": "f11e0000-0000-4000-8000-000000000003"
+        "featured_image": "f11e0000-0000-4000-8000-000000000003",
+        "availability": "in_stock"
       },
       {
         "id": "a10d0000-0000-4000-8000-000000000022",
@@ -587,7 +608,8 @@
             "price_label": null
           }
         ],
-        "featured_image": "f11e0000-0000-4000-8000-000000000001"
+        "featured_image": "f11e0000-0000-4000-8000-000000000001",
+        "availability": "in_stock"
       },
       {
         "id": "a10d0000-0000-4000-8000-000000000023",
@@ -607,7 +629,8 @@
             "price_label": null
           }
         ],
-        "featured_image": "f11e0000-0000-4000-8000-000000000002"
+        "featured_image": "f11e0000-0000-4000-8000-000000000002",
+        "availability": "low_stock"
       },
       {
         "id": "a10d0000-0000-4000-8000-000000000024",
@@ -627,7 +650,8 @@
             "price_label": "From $39/mo"
           }
         ],
-        "featured_image": "f11e0000-0000-4000-8000-000000000003"
+        "featured_image": "f11e0000-0000-4000-8000-000000000003",
+        "availability": "in_stock"
       },
       {
         "id": "a10d0000-0000-4000-8000-000000000025",
@@ -647,7 +671,8 @@
             "price_label": null
           }
         ],
-        "featured_image": "f11e0000-0000-4000-8000-000000000001"
+        "featured_image": "f11e0000-0000-4000-8000-000000000001",
+        "availability": "in_stock"
       },
       {
         "id": "a10d0000-0000-4000-8000-000000000026",
@@ -667,7 +692,8 @@
             "price_label": null
           }
         ],
-        "featured_image": "f11e0000-0000-4000-8000-000000000002"
+        "featured_image": "f11e0000-0000-4000-8000-000000000002",
+        "availability": "in_stock"
       }
     ],
     "product_variants": [
@@ -699,7 +725,8 @@
             "price_label": null
           }
         ],
-        "featured_image": "f11e0000-0000-4000-8000-000000000007"
+        "featured_image": "f11e0000-0000-4000-8000-000000000007",
+        "availability": "low_stock"
       },
       {
         "id": "b1000000-0000-4000-8000-000000000003",
@@ -713,7 +740,8 @@
             "label": "Starter",
             "price_label": "$9/seat/mo"
           }
-        ]
+        ],
+        "availability": "in_stock"
       },
       {
         "id": "b1000000-0000-4000-8000-000000000004",
@@ -727,7 +755,8 @@
             "label": "Pro",
             "price_label": "$19/seat/mo"
           }
-        ]
+        ],
+        "availability": "in_stock"
       },
       {
         "id": "b1000000-0000-4000-8000-000000000005",
@@ -741,7 +770,8 @@
             "label": "Enterprise",
             "price_label": "Contact us"
           }
-        ]
+        ],
+        "availability": "preorder"
       },
       {
         "id": "b1000000-0000-4000-8000-000000000006",
@@ -755,7 +785,8 @@
             "label": "100 GB",
             "price_label": "$4.99/mo"
           }
-        ]
+        ],
+        "availability": "in_stock"
       },
       {
         "id": "b1000000-0000-4000-8000-000000000007",
@@ -769,7 +800,8 @@
             "label": "1 TB",
             "price_label": "$9.99/mo"
           }
-        ]
+        ],
+        "availability": "out_of_stock"
       }
     ],
     "products_files": [

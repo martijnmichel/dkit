@@ -33,6 +33,7 @@ import type {
   Product,
   ProductCategory,
   ProductCategoryRow,
+  ProductAvailability,
   ProductGalleryItem,
   ProductRow,
   ProductVariant,
@@ -47,6 +48,7 @@ export type {
   GetProductsOptions,
   GetProductsPageOptions,
   Product,
+  ProductAvailability,
   ProductCategory,
   ProductCategoryRow,
   ProductCategoryTranslation,
@@ -93,6 +95,7 @@ function flattenVariant(
       sku: r.sku ?? null,
       sort: r.sort ?? null,
       featured_image: r.featured_image ?? null,
+      availability: r.availability ?? null,
     }),
     { required: ["label"] },
   );
@@ -132,6 +135,7 @@ function flattenProduct(row: ProductRow, locale: string): Product | null {
         price_label: t.price_label ?? null,
         featured: r.featured ?? null,
         external_url: r.external_url ?? null,
+        availability: r.availability ?? null,
         sort: r.sort ?? null,
         variants,
       };
@@ -146,6 +150,7 @@ const VARIANT_FIELDS = [
   "sku",
   "sort",
   "featured_image",
+  "availability",
   { translations: ["id", "languages_code", "label", "price_label"] },
 ] as const;
 
@@ -164,6 +169,7 @@ const PRODUCT_LIST_FIELDS = [
   "price",
   "featured",
   "external_url",
+  "availability",
   "sort",
   "date_created",
   { category: [...CATEGORY_FIELDS] },
@@ -187,6 +193,7 @@ const PRODUCT_DETAIL_FIELDS = [
   "price",
   "featured",
   "external_url",
+  "availability",
   "sort",
   "date_created",
   { category: [...CATEGORY_FIELDS] },
@@ -344,6 +351,30 @@ export function productMediaUrls(
     if (!out.includes(url)) out.push(url);
   }
   return out;
+}
+
+const AVAILABILITY_LABELS: Record<ProductAvailability, string> = {
+  in_stock: "In stock",
+  low_stock: "Low stock",
+  out_of_stock: "Out of stock",
+  preorder: "Pre-order",
+  discontinued: "Discontinued",
+};
+
+/** Resolve availability: variant override when set, else product. */
+export function resolveProductAvailability(
+  product: Product,
+  variant?: ProductVariant | null,
+): ProductAvailability {
+  if (variant?.availability) return variant.availability;
+  return product.availability ?? "in_stock";
+}
+
+export function formatProductAvailability(
+  product: Product,
+  variant?: ProductVariant | null,
+): string {
+  return AVAILABILITY_LABELS[resolveProductAvailability(product, variant)];
 }
 
 /** Format price display: variants win, else price_label, else formatted price. */

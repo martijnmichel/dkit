@@ -117,7 +117,8 @@
             "translations": [
               {
                 "language": "en-US",
-                "translation": "Status"
+                "translation": "Status",
+                "note": "Only published categories appear on the public site"
               }
             ],
             "note": "Only published categories appear on the public site",
@@ -206,7 +207,8 @@
             "translations": [
               {
                 "language": "en-US",
-                "translation": "Slug"
+                "translation": "Slug",
+                "note": "URL-friendly identifier (unique)"
               }
             ],
             "note": "URL-friendly identifier (unique)",
@@ -241,10 +243,11 @@
             "translations": [
               {
                 "language": "en-US",
-                "translation": "Image"
+                "translation": "Image",
+                "note": "Category image shown in navigation and listings"
               }
             ],
-            "note": "Optional image for category navigation and cards"
+            "note": "Category image shown in navigation and listings"
           },
           "schema": {}
         },
@@ -336,7 +339,8 @@
                 "language": "en-US",
                 "translation": "ID"
               }
-            ]
+            ],
+            "group": null
           },
           "schema": {
             "is_primary_key": true,
@@ -393,7 +397,8 @@
             "translations": [
               {
                 "language": "en-US",
-                "translation": "Status"
+                "translation": "Status",
+                "note": "Only published products appear on the public site"
               }
             ],
             "note": "Only published products appear on the public site",
@@ -410,7 +415,8 @@
                 }
               ]
             },
-            "validation_message": "Choose Published, Draft, or Archived."
+            "validation_message": "Choose Published, Draft, or Archived.",
+            "group": null
           },
           "schema": {
             "default_value": "draft",
@@ -430,9 +436,181 @@
                 "language": "en-US",
                 "translation": "Sort"
               }
-            ]
+            ],
+            "group": null
           },
           "schema": {}
+        },
+        {
+          "field": "date_created",
+          "type": "timestamp",
+          "meta": {
+            "hidden": true,
+            "readonly": true,
+            "interface": "datetime",
+            "special": [
+              "date-created"
+            ],
+            "width": "half",
+            "sort": 24,
+            "translations": [
+              {
+                "language": "en-US",
+                "translation": "Date created"
+              }
+            ],
+            "note": "Managed automatically",
+            "group": null
+          },
+          "schema": {}
+        },
+        {
+          "field": "date_updated",
+          "type": "timestamp",
+          "meta": {
+            "hidden": true,
+            "readonly": true,
+            "interface": "datetime",
+            "special": [
+              "date-updated"
+            ],
+            "width": "half",
+            "sort": 25,
+            "translations": [
+              {
+                "language": "en-US",
+                "translation": "Date updated"
+              }
+            ],
+            "note": "Managed automatically",
+            "group": null
+          },
+          "schema": {}
+        },
+        {
+          "field": "group_content",
+          "type": "alias",
+          "meta": {
+            "interface": "group-detail",
+            "special": [
+              "alias",
+              "no-data",
+              "group"
+            ],
+            "width": "full",
+            "sort": 6,
+            "options": {
+              "headerIcon": "notes",
+              "start": "open"
+            },
+            "translations": [
+              {
+                "language": "en-US",
+                "translation": "Content"
+              }
+            ]
+          },
+          "schema": null
+        },
+        {
+          "field": "group_media",
+          "type": "alias",
+          "meta": {
+            "interface": "group-detail",
+            "special": [
+              "alias",
+              "no-data",
+              "group"
+            ],
+            "width": "full",
+            "sort": 7,
+            "options": {
+              "headerIcon": "image",
+              "start": "open"
+            },
+            "translations": [
+              {
+                "language": "en-US",
+                "translation": "Media"
+              }
+            ]
+          },
+          "schema": null
+        },
+        {
+          "field": "group_commerce",
+          "type": "alias",
+          "meta": {
+            "interface": "group-detail",
+            "special": [
+              "alias",
+              "no-data",
+              "group"
+            ],
+            "width": "full",
+            "sort": 8,
+            "options": {
+              "headerIcon": "sell",
+              "start": "open"
+            },
+            "translations": [
+              {
+                "language": "en-US",
+                "translation": "Pricing & availability"
+              }
+            ]
+          },
+          "schema": null
+        },
+        {
+          "field": "group_variants",
+          "type": "alias",
+          "meta": {
+            "interface": "group-detail",
+            "special": [
+              "alias",
+              "no-data",
+              "group"
+            ],
+            "width": "full",
+            "sort": 9,
+            "options": {
+              "headerIcon": "style",
+              "start": "open"
+            },
+            "translations": [
+              {
+                "language": "en-US",
+                "translation": "Variants"
+              }
+            ]
+          },
+          "schema": null
+        },
+        {
+          "field": "group_links",
+          "type": "alias",
+          "meta": {
+            "interface": "group-detail",
+            "special": [
+              "alias",
+              "no-data",
+              "group"
+            ],
+            "width": "full",
+            "sort": 10,
+            "options": {
+              "headerIcon": "link",
+              "start": "closed"
+            },
+            "translations": [
+              {
+                "language": "en-US",
+                "translation": "Links"
+              }
+            ]
+          },
+          "schema": null
         },
         {
           "field": "title",
@@ -441,7 +619,7 @@
             "interface": "input",
             "required": true,
             "width": "full",
-            "sort": 4,
+            "sort": 11,
             "options": {
               "trim": true
             },
@@ -460,7 +638,8 @@
                 }
               ]
             },
-            "validation_message": "Title is required (max 200 characters)."
+            "validation_message": "Title is required (max 200 characters).",
+            "group": "group_content"
           },
           "schema": {
             "is_nullable": false,
@@ -474,7 +653,7 @@
             "interface": "input",
             "required": true,
             "width": "half",
-            "sort": 5,
+            "sort": 12,
             "options": {
               "trim": true,
               "slug": true
@@ -482,7 +661,8 @@
             "translations": [
               {
                 "language": "en-US",
-                "translation": "Slug"
+                "translation": "Slug",
+                "note": "URL-friendly identifier (unique)"
               }
             ],
             "note": "URL-friendly identifier (unique)",
@@ -495,7 +675,8 @@
                 }
               ]
             },
-            "validation_message": "Use lowercase letters, numbers, and hyphens only."
+            "validation_message": "Use lowercase letters, numbers, and hyphens only.",
+            "group": "group_content"
           },
           "schema": {
             "is_nullable": false,
@@ -509,11 +690,12 @@
           "meta": {
             "interface": "input-multiline",
             "width": "full",
-            "sort": 6,
+            "sort": 13,
             "translations": [
               {
                 "language": "en-US",
-                "translation": "Summary"
+                "translation": "Summary",
+                "note": "Short description shown on listing pages"
               }
             ],
             "note": "Short description shown on listing pages",
@@ -540,235 +722,10 @@
                 }
               ]
             },
-            "validation_message": "Summary must be at most 500 characters."
+            "validation_message": "Summary must be at most 500 characters.",
+            "group": "group_content"
           },
           "schema": {}
-        },
-        {
-          "field": "featured_image",
-          "type": "uuid",
-          "meta": {
-            "interface": "file-image",
-            "special": [
-              "file"
-            ],
-            "display": "image",
-            "width": "half",
-            "sort": 7,
-            "translations": [
-              {
-                "language": "en-US",
-                "translation": "Featured image"
-              }
-            ],
-            "note": "Cover image shown on list and detail pages"
-          },
-          "schema": {}
-        },
-        {
-          "field": "gallery",
-          "type": "alias",
-          "meta": {
-            "interface": "files",
-            "special": [
-              "files"
-            ],
-            "width": "full",
-            "sort": 8,
-            "options": {
-              "folder": null,
-              "template": "{{directus_files_id.title}}"
-            },
-            "translations": [
-              {
-                "language": "en-US",
-                "translation": "Gallery"
-              }
-            ],
-            "note": "Additional product images for the detail page"
-          },
-          "schema": null
-        },
-        {
-          "field": "category",
-          "type": "uuid",
-          "meta": {
-            "interface": "select-dropdown-m2o",
-            "special": [
-              "m2o"
-            ],
-            "display": "related-values",
-            "display_options": {
-              "template": "{{title}}"
-            },
-            "width": "half",
-            "sort": 9,
-            "translations": [
-              {
-                "language": "en-US",
-                "translation": "Category"
-              }
-            ],
-            "note": "Assign this product to a category"
-          },
-          "schema": {}
-        },
-        {
-          "field": "price",
-          "type": "decimal",
-          "meta": {
-            "interface": "input",
-            "width": "half",
-            "sort": 10,
-            "options": {
-              "step": 0.01
-            },
-            "translations": [
-              {
-                "language": "en-US",
-                "translation": "Price"
-              }
-            ],
-            "note": "Numeric base price (nullable when using price_label or variants)",
-            "validation": {
-              "_and": [
-                {
-                  "_or": [
-                    {
-                      "price": {
-                        "_null": true
-                      }
-                    },
-                    {
-                      "price": {
-                        "_gte": 0
-                      }
-                    }
-                  ]
-                }
-              ]
-            },
-            "validation_message": "Price must be zero or greater."
-          },
-          "schema": {
-            "numeric_precision": 10,
-            "numeric_scale": 2
-          }
-        },
-        {
-          "field": "price_label",
-          "type": "string",
-          "meta": {
-            "interface": "input",
-            "width": "half",
-            "sort": 11,
-            "options": {
-              "trim": true
-            },
-            "translations": [
-              {
-                "language": "en-US",
-                "translation": "Price label"
-              }
-            ],
-            "note": "Short pricing text (e.g. \"From $29\" or \"Contact us\") — overrides numeric price in display",
-            "validation": {
-              "_and": [
-                {
-                  "_or": [
-                    {
-                      "price_label": {
-                        "_null": true
-                      }
-                    },
-                    {
-                      "price_label": {
-                        "_empty": true
-                      }
-                    },
-                    {
-                      "price_label": {
-                        "_regex": "^.{1,80}$"
-                      }
-                    }
-                  ]
-                }
-              ]
-            },
-            "validation_message": "Price label must be at most 80 characters."
-          },
-          "schema": {
-            "max_length": 80
-          }
-        },
-        {
-          "field": "featured",
-          "type": "boolean",
-          "meta": {
-            "interface": "boolean",
-            "display": "boolean",
-            "width": "half",
-            "sort": 12,
-            "special": [
-              "cast-boolean"
-            ],
-            "translations": [
-              {
-                "language": "en-US",
-                "translation": "Featured"
-              }
-            ],
-            "note": "Highlight this product in featured sections"
-          },
-          "schema": {
-            "default_value": false
-          }
-        },
-        {
-          "field": "external_url",
-          "type": "string",
-          "meta": {
-            "interface": "input",
-            "width": "half",
-            "sort": 13,
-            "options": {
-              "trim": true
-            },
-            "translations": [
-              {
-                "language": "en-US",
-                "translation": "External URL"
-              }
-            ],
-            "note": "Link to an external shop or product page (optional)",
-            "validation": {
-              "_and": [
-                {
-                  "_or": [
-                    {
-                      "external_url": {
-                        "_null": true
-                      }
-                    },
-                    {
-                      "external_url": {
-                        "_empty": true
-                      }
-                    },
-                    {
-                      "external_url": {
-                        "_regex": "^https?://.{1,500}$"
-                      }
-                    }
-                  ]
-                }
-              ]
-            },
-            "validation_message": "Must be a valid URL starting with http:// or https://."
-          },
-          "schema": {
-            "max_length": 500
-          }
         },
         {
           "field": "body",
@@ -795,7 +752,8 @@
             "translations": [
               {
                 "language": "en-US",
-                "translation": "Body"
+                "translation": "Body",
+                "note": "Full product description"
               }
             ],
             "note": "Full product description",
@@ -813,9 +771,308 @@
                 },
                 "required": true
               }
-            ]
+            ],
+            "group": "group_content"
           },
           "schema": {}
+        },
+        {
+          "field": "featured_image",
+          "type": "uuid",
+          "meta": {
+            "interface": "file-image",
+            "special": [
+              "file"
+            ],
+            "display": "image",
+            "width": "half",
+            "sort": 15,
+            "translations": [
+              {
+                "language": "en-US",
+                "translation": "Featured image",
+                "note": "Cover image shown on list and detail pages"
+              }
+            ],
+            "note": "Cover image shown on list and detail pages",
+            "group": "group_media"
+          },
+          "schema": {}
+        },
+        {
+          "field": "gallery",
+          "type": "alias",
+          "meta": {
+            "interface": "files",
+            "special": [
+              "files"
+            ],
+            "width": "full",
+            "sort": 16,
+            "options": {
+              "folder": null,
+              "template": "{{directus_files_id.title}}"
+            },
+            "translations": [
+              {
+                "language": "en-US",
+                "translation": "Gallery",
+                "note": "Additional product images for the detail page"
+              }
+            ],
+            "note": "Additional product images for the detail page",
+            "group": "group_media"
+          },
+          "schema": null
+        },
+        {
+          "field": "category",
+          "type": "uuid",
+          "meta": {
+            "interface": "select-dropdown-m2o",
+            "special": [
+              "m2o"
+            ],
+            "display": "related-values",
+            "display_options": {
+              "template": "{{title}}"
+            },
+            "width": "half",
+            "sort": 17,
+            "translations": [
+              {
+                "language": "en-US",
+                "translation": "Category",
+                "note": "Assign this product to a category"
+              }
+            ],
+            "note": "Assign this product to a category",
+            "group": "group_commerce"
+          },
+          "schema": {}
+        },
+        {
+          "field": "price",
+          "type": "decimal",
+          "meta": {
+            "interface": "input",
+            "width": "half",
+            "sort": 18,
+            "options": {
+              "step": 0.01
+            },
+            "translations": [
+              {
+                "language": "en-US",
+                "translation": "Price",
+                "note": "Numeric base price (nullable when using price label or variants)"
+              }
+            ],
+            "note": "Numeric base price (nullable when using price label or variants)",
+            "validation": {
+              "_and": [
+                {
+                  "_or": [
+                    {
+                      "price": {
+                        "_null": true
+                      }
+                    },
+                    {
+                      "price": {
+                        "_gte": 0
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "validation_message": "Price must be zero or greater.",
+            "group": "group_commerce"
+          },
+          "schema": {
+            "numeric_precision": 10,
+            "numeric_scale": 2
+          }
+        },
+        {
+          "field": "price_label",
+          "type": "string",
+          "meta": {
+            "interface": "input",
+            "width": "half",
+            "sort": 19,
+            "options": {
+              "trim": true
+            },
+            "translations": [
+              {
+                "language": "en-US",
+                "translation": "Price label",
+                "note": "Short pricing text (e.g. “From $29”) — overrides numeric price in display"
+              }
+            ],
+            "note": "Short pricing text (e.g. “From $29”) — overrides numeric price in display",
+            "validation": {
+              "_and": [
+                {
+                  "_or": [
+                    {
+                      "price_label": {
+                        "_null": true
+                      }
+                    },
+                    {
+                      "price_label": {
+                        "_empty": true
+                      }
+                    },
+                    {
+                      "price_label": {
+                        "_regex": "^.{1,80}$"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "validation_message": "Price label must be at most 80 characters.",
+            "group": "group_commerce"
+          },
+          "schema": {
+            "max_length": 80
+          }
+        },
+        {
+          "field": "availability",
+          "type": "string",
+          "meta": {
+            "interface": "select-dropdown",
+            "display": "labels",
+            "width": "half",
+            "sort": 20,
+            "group": "group_commerce",
+            "options": {
+              "choices": [
+                {
+                  "text": "In stock",
+                  "value": "in_stock"
+                },
+                {
+                  "text": "Low stock",
+                  "value": "low_stock"
+                },
+                {
+                  "text": "Out of stock",
+                  "value": "out_of_stock"
+                },
+                {
+                  "text": "Pre-order",
+                  "value": "preorder"
+                },
+                {
+                  "text": "Discontinued",
+                  "value": "discontinued"
+                }
+              ]
+            },
+            "display_options": {
+              "choices": [
+                {
+                  "text": "In stock",
+                  "value": "in_stock",
+                  "foreground": "#FFFFFF",
+                  "background": "#0F766E"
+                },
+                {
+                  "text": "Low stock",
+                  "value": "low_stock",
+                  "foreground": "#44403C",
+                  "background": "#FDE68A"
+                },
+                {
+                  "text": "Out of stock",
+                  "value": "out_of_stock",
+                  "foreground": "#FFFFFF",
+                  "background": "#A8A29E"
+                },
+                {
+                  "text": "Pre-order",
+                  "value": "preorder",
+                  "foreground": "#FFFFFF",
+                  "background": "#2563EB"
+                },
+                {
+                  "text": "Discontinued",
+                  "value": "discontinued",
+                  "foreground": "#FFFFFF",
+                  "background": "#78716C"
+                }
+              ]
+            },
+            "translations": [
+              {
+                "language": "en-US",
+                "translation": "Availability",
+                "note": "Storefront availability for this product (variants can override)"
+              }
+            ],
+            "note": "Storefront availability for this product (variants can override)",
+            "validation": {
+              "_and": [
+                {
+                  "_or": [
+                    {
+                      "availability": {
+                        "_null": true
+                      }
+                    },
+                    {
+                      "availability": {
+                        "_in": [
+                          "in_stock",
+                          "low_stock",
+                          "out_of_stock",
+                          "preorder",
+                          "discontinued"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "validation_message": "Choose a valid availability status."
+          },
+          "schema": {
+            "default_value": "in_stock",
+            "is_nullable": false
+          }
+        },
+        {
+          "field": "featured",
+          "type": "boolean",
+          "meta": {
+            "interface": "boolean",
+            "display": "boolean",
+            "width": "half",
+            "sort": 21,
+            "special": [
+              "cast-boolean"
+            ],
+            "translations": [
+              {
+                "language": "en-US",
+                "translation": "Featured",
+                "note": "Highlight this product in featured sections"
+              }
+            ],
+            "note": "Highlight this product in featured sections",
+            "group": "group_commerce"
+          },
+          "schema": {
+            "default_value": false
+          }
         },
         {
           "field": "variants",
@@ -826,19 +1083,69 @@
               "o2m"
             ],
             "width": "full",
-            "sort": 15,
+            "sort": 22,
             "options": {
               "template": "{{label}} — {{price_label}}{{price}}"
             },
             "translations": [
               {
                 "language": "en-US",
-                "translation": "Variants"
+                "translation": "Variants",
+                "note": "Size / color / edition variants with individual prices"
               }
             ],
-            "note": "Size / color / edition variants with individual prices"
+            "note": "Size / color / edition variants with individual prices",
+            "group": "group_variants"
           },
           "schema": null
+        },
+        {
+          "field": "external_url",
+          "type": "string",
+          "meta": {
+            "interface": "input",
+            "width": "half",
+            "sort": 23,
+            "options": {
+              "trim": true
+            },
+            "translations": [
+              {
+                "language": "en-US",
+                "translation": "External URL",
+                "note": "Link to an external shop or product page (optional)"
+              }
+            ],
+            "note": "Link to an external shop or product page (optional)",
+            "validation": {
+              "_and": [
+                {
+                  "_or": [
+                    {
+                      "external_url": {
+                        "_null": true
+                      }
+                    },
+                    {
+                      "external_url": {
+                        "_empty": true
+                      }
+                    },
+                    {
+                      "external_url": {
+                        "_regex": "^https?://.{1,500}$"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "validation_message": "Must be a valid URL starting with http:// or https://.",
+            "group": "group_links"
+          },
+          "schema": {
+            "max_length": 500
+          }
         },
         {
           "field": "date_created",
@@ -851,14 +1158,15 @@
               "date-created"
             ],
             "width": "half",
-            "sort": 16,
+            "sort": 24,
             "translations": [
               {
                 "language": "en-US",
                 "translation": "Date created"
               }
             ],
-            "note": "Managed automatically"
+            "note": "Managed automatically",
+            "group": null
           },
           "schema": {}
         },
@@ -873,14 +1181,15 @@
               "date-updated"
             ],
             "width": "half",
-            "sort": 17,
+            "sort": 25,
             "translations": [
               {
                 "language": "en-US",
                 "translation": "Date updated"
               }
             ],
-            "note": "Managed automatically"
+            "note": "Managed automatically",
+            "group": null
           },
           "schema": {}
         }
@@ -922,7 +1231,8 @@
                 "language": "en-US",
                 "translation": "ID"
               }
-            ]
+            ],
+            "group": null
           },
           "schema": {
             "is_primary_key": true,
@@ -943,7 +1253,8 @@
                 "language": "en-US",
                 "translation": "Sort"
               }
-            ]
+            ],
+            "group": null
           },
           "schema": {}
         },
@@ -963,9 +1274,60 @@
                 "language": "en-US",
                 "translation": "Product"
               }
-            ]
+            ],
+            "group": null
           },
           "schema": {}
+        },
+        {
+          "field": "group_basics",
+          "type": "alias",
+          "meta": {
+            "interface": "group-detail",
+            "special": [
+              "alias",
+              "no-data",
+              "group"
+            ],
+            "width": "full",
+            "sort": 4,
+            "options": {
+              "headerIcon": "tune",
+              "start": "open"
+            },
+            "translations": [
+              {
+                "language": "en-US",
+                "translation": "Basics"
+              }
+            ]
+          },
+          "schema": null
+        },
+        {
+          "field": "group_media",
+          "type": "alias",
+          "meta": {
+            "interface": "group-detail",
+            "special": [
+              "alias",
+              "no-data",
+              "group"
+            ],
+            "width": "full",
+            "sort": 5,
+            "options": {
+              "headerIcon": "image",
+              "start": "open"
+            },
+            "translations": [
+              {
+                "language": "en-US",
+                "translation": "Media"
+              }
+            ]
+          },
+          "schema": null
         },
         {
           "field": "label",
@@ -974,17 +1336,18 @@
             "interface": "input",
             "required": true,
             "width": "half",
-            "sort": 4,
+            "sort": 6,
             "options": {
               "trim": true
             },
             "translations": [
               {
                 "language": "en-US",
-                "translation": "Label"
+                "translation": "Label",
+                "note": "Variant name (e.g. “Small”, “Blue”)"
               }
             ],
-            "note": "Variant name (e.g. \"Small\", \"Blue\")",
+            "note": "Variant name (e.g. “Small”, “Blue”)",
             "validation": {
               "_and": [
                 {
@@ -994,7 +1357,8 @@
                 }
               ]
             },
-            "validation_message": "Label is required (max 100 characters)."
+            "validation_message": "Label is required (max 100 characters).",
+            "group": "group_basics"
           },
           "schema": {
             "is_nullable": false,
@@ -1007,14 +1371,15 @@
           "meta": {
             "interface": "input",
             "width": "half",
-            "sort": 5,
+            "sort": 7,
             "options": {
               "step": 0.01
             },
             "translations": [
               {
                 "language": "en-US",
-                "translation": "Price"
+                "translation": "Price",
+                "note": "Numeric variant price"
               }
             ],
             "note": "Numeric variant price",
@@ -1036,7 +1401,8 @@
                 }
               ]
             },
-            "validation_message": "Price must be zero or greater."
+            "validation_message": "Price must be zero or greater.",
+            "group": "group_basics"
           },
           "schema": {
             "numeric_precision": 10,
@@ -1049,17 +1415,18 @@
           "meta": {
             "interface": "input",
             "width": "half",
-            "sort": 6,
+            "sort": 8,
             "options": {
               "trim": true
             },
             "translations": [
               {
                 "language": "en-US",
-                "translation": "Price label"
+                "translation": "Price label",
+                "note": "Override for display (e.g. “Free”, “$29/mo”)"
               }
             ],
-            "note": "Override for display (e.g. \"Free\", \"$29/mo\")",
+            "note": "Override for display (e.g. “Free”, “$29/mo”)",
             "validation": {
               "_and": [
                 {
@@ -1083,7 +1450,8 @@
                 }
               ]
             },
-            "validation_message": "Price label must be at most 80 characters."
+            "validation_message": "Price label must be at most 80 characters.",
+            "group": "group_basics"
           },
           "schema": {
             "max_length": 80
@@ -1095,14 +1463,15 @@
           "meta": {
             "interface": "input",
             "width": "half",
-            "sort": 7,
+            "sort": 9,
             "options": {
               "trim": true
             },
             "translations": [
               {
                 "language": "en-US",
-                "translation": "SKU"
+                "translation": "SKU",
+                "note": "Stock-keeping unit (optional)"
               }
             ],
             "note": "Stock-keeping unit (optional)",
@@ -1129,10 +1498,117 @@
                 }
               ]
             },
-            "validation_message": "SKU must be at most 100 characters."
+            "validation_message": "SKU must be at most 100 characters.",
+            "group": "group_basics"
           },
           "schema": {
             "max_length": 100
+          }
+        },
+        {
+          "field": "availability",
+          "type": "string",
+          "meta": {
+            "interface": "select-dropdown",
+            "display": "labels",
+            "width": "half",
+            "sort": 10,
+            "group": "group_basics",
+            "options": {
+              "choices": [
+                {
+                  "text": "In stock",
+                  "value": "in_stock"
+                },
+                {
+                  "text": "Low stock",
+                  "value": "low_stock"
+                },
+                {
+                  "text": "Out of stock",
+                  "value": "out_of_stock"
+                },
+                {
+                  "text": "Pre-order",
+                  "value": "preorder"
+                },
+                {
+                  "text": "Discontinued",
+                  "value": "discontinued"
+                }
+              ]
+            },
+            "display_options": {
+              "choices": [
+                {
+                  "text": "In stock",
+                  "value": "in_stock",
+                  "foreground": "#FFFFFF",
+                  "background": "#0F766E"
+                },
+                {
+                  "text": "Low stock",
+                  "value": "low_stock",
+                  "foreground": "#44403C",
+                  "background": "#FDE68A"
+                },
+                {
+                  "text": "Out of stock",
+                  "value": "out_of_stock",
+                  "foreground": "#FFFFFF",
+                  "background": "#A8A29E"
+                },
+                {
+                  "text": "Pre-order",
+                  "value": "preorder",
+                  "foreground": "#FFFFFF",
+                  "background": "#2563EB"
+                },
+                {
+                  "text": "Discontinued",
+                  "value": "discontinued",
+                  "foreground": "#FFFFFF",
+                  "background": "#78716C"
+                }
+              ]
+            },
+            "translations": [
+              {
+                "language": "en-US",
+                "translation": "Availability",
+                "note": "Leave empty to inherit the product availability"
+              }
+            ],
+            "note": "Leave empty to inherit the product availability",
+            "validation": {
+              "_and": [
+                {
+                  "_or": [
+                    {
+                      "availability": {
+                        "_null": true
+                      }
+                    },
+                    {
+                      "availability": {
+                        "_in": [
+                          "in_stock",
+                          "low_stock",
+                          "out_of_stock",
+                          "preorder",
+                          "discontinued"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "validation_message": "Choose a valid availability status."
+          },
+          "schema": {
+            "default_value": null,
+            "is_nullable": true
           }
         },
         {
@@ -1145,14 +1621,16 @@
             ],
             "display": "image",
             "width": "half",
-            "sort": 8,
+            "sort": 11,
             "translations": [
               {
                 "language": "en-US",
-                "translation": "Featured image"
+                "translation": "Featured image",
+                "note": "Optional cover override when this variant is selected"
               }
             ],
-            "note": "Optional override for the product cover when this variant is selected"
+            "note": "Optional cover override when this variant is selected",
+            "group": "group_media"
           },
           "schema": {}
         }

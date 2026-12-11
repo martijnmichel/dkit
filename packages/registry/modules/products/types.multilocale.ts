@@ -43,12 +43,21 @@ export type ProductVariantTranslation = {
   price_label?: string | null;
 };
 
+/** Editorial availability — not a live inventory counter. */
+export type ProductAvailability =
+  | "in_stock"
+  | "low_stock"
+  | "out_of_stock"
+  | "preorder"
+  | "discontinued";
+
 export type ProductVariantRow = {
   id: string;
   price?: number | null;
   sku?: string | null;
   sort?: number | null;
   featured_image?: string | DirectusFileRef | null;
+  availability?: ProductAvailability | null;
   translations?: ProductVariantTranslation[] | null;
 };
 
@@ -60,6 +69,8 @@ export type ProductVariant = {
   sku?: string | null;
   sort?: number | null;
   featured_image?: string | DirectusFileRef | null;
+  /** When null/undefined, inherit the product availability. */
+  availability?: ProductAvailability | null;
 };
 
 export type ProductTranslation = {
@@ -82,6 +93,7 @@ export type ProductRow = {
   price?: number | null;
   featured?: boolean | null;
   external_url?: string | null;
+  availability?: ProductAvailability | null;
   sort?: number | null;
   variants?: ProductVariantRow[] | null;
   translations?: ProductTranslation[] | null;
@@ -101,6 +113,7 @@ export type Product = {
   price_label?: string | null;
   featured?: boolean | null;
   external_url?: string | null;
+  availability?: ProductAvailability | null;
   sort?: number | null;
   variants?: ProductVariant[] | null;
 };
