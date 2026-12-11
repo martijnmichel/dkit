@@ -73,16 +73,42 @@ function ThumbStrip({
   );
 }
 
+export type ProductDetailVariantOption = {
+  id: string;
+  label: string;
+  imageUrl?: string | null;
+};
+
 export function ProductDetailGallery({
   images,
   alt = "",
+  variants = [],
 }: {
   images: string[];
   alt?: string;
+  variants?: ProductDetailVariantOption[];
 }) {
+  const [variantId, setVariantId] = React.useState<string | null>(
+    () => variants.find((v) => v.imageUrl)?.id ?? variants[0]?.id ?? null,
+  );
+  const selected = variants.find((v) => v.id === variantId);
+  const displayImages = React.useMemo(() => {
+    const out: string[] = [];
+    if (selected?.imageUrl) out.push(selected.imageUrl);
+    for (const url of images) {
+      if (!out.includes(url)) out.push(url);
+    }
+    return out;
+  }, [images, selected?.imageUrl]);
+
   const [index, setIndex] = React.useState(0);
   const [open, setOpen] = React.useState(false);
   const [api, setApi] = React.useState<CarouselApi>();
+
+  React.useEffect(() => {
+    setIndex(0);
+    api?.scrollTo(0, true);
+  }, [variantId, api]);
 
   React.useEffect(() => {
     if (!api) return;
@@ -101,41 +127,42 @@ export function ProductDetailGallery({
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "ArrowLeft") {
         event.preventDefault();
-        setIndex((i) => (i - 1 + images.length) % images.length);
+        setIndex((i) => (i - 1 + displayImages.length) % displayImages.length);
       } else if (event.key === "ArrowRight") {
         event.preventDefault();
-        setIndex((i) => (i + 1) % images.length);
+        setIndex((i) => (i + 1) % displayImages.length);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, images.length]);
+  }, [open, displayImages.length]);
 
-  if (!images.length) return null;
+  if (!displayImages.length) return null;
 
-  const multi = images.length > 1;
-  const current = images[index] ?? images[0];
+  const multi = displayImages.length > 1;
+  const current = displayImages[index] ?? displayImages[0];
 
   const go = (delta: number) => {
     if (!multi) return;
-    setIndex((i) => (i + delta + images.length) % images.length);
+    setIndex((i) => (i + delta + displayImages.length) % displayImages.length);
   };
 
   return (
     <div className="mb-10">
       <Carousel
+        key={variantId ?? "default"}
         setApi={setApi}
         opts={{ loop: multi, watchDrag: multi }}
         className="relative w-full"
       >
         <CarouselContent>
-          {images.map((src, i) => (
+          {displayImages.map((src, i) => (
             <CarouselItem key={`${src}-${i}`}>
               <button
                 type="button"
                 className="group relative block w-full overflow-hidden rounded-xl ring-1 ring-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 onClick={() => setOpen(true)}
-                aria-label={`Open image ${i + 1} of ${images.length}`}
+                aria-label={`Open image ${i + 1} of ${displayImages.length}`}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -179,10 +206,46 @@ export function ProductDetailGallery({
       {multi ? (
         <div className="mt-3">
           <ThumbStrip
-            images={images}
+            images={displayImages}
             index={index}
             onSelect={(i) => api?.scrollTo(i)}
           />
+        </div>
+      ) : null}
+
+      {variants.length > 0 ? (
+        <div className="mt-4" role="radiogroup" aria-label="Variants">
+          <p className="mb-2 text-sm font-medium text-foreground">Variants</p>
+          <div className="flex flex-wrap gap-2">
+            {variants.map((v) => {
+              const active = v.id === variantId;
+              return (
+                <button
+                  key={v.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  className={cn(
+                    "inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition",
+                    active
+                      ? "border-primary bg-primary/10 text-foreground"
+                      : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground",
+                  )}
+                  onClick={() => setVariantId(v.id)}
+                >
+                  {v.imageUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={v.imageUrl}
+                      alt=""
+                      className="size-5 rounded-full object-cover ring-1 ring-border"
+                    />
+                  ) : null}
+                  {v.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
       ) : null}
 
@@ -272,12 +335,12 @@ export function ProductDetailGallery({
               <div className="shrink-0 border-t border-white/10 bg-black/80 px-4 py-3 sm:px-6">
                 <div className="mx-auto flex max-w-6xl flex-col gap-2">
                   <p className="text-center text-xs text-white/70">
-                    {index + 1} / {images.length}
+                    {index + 1} / {displayImages.length}
                     <span className="mx-2 text-white/30">·</span>
                     Scroll or double-click to zoom
                   </p>
                   <ThumbStrip
-                    images={images}
+                    images={displayImages}
                     index={index}
                     tone="dark"
                     onSelect={setIndex}

@@ -1,6 +1,7 @@
 import {
   getProductBySlug,
   productMediaUrls,
+  productVariantImageUrl,
   formatProductPrice,
 } from "@/lib/dkit/products";
 import { moduleHref } from "@/lib/dkit/paths";
@@ -109,7 +110,19 @@ export async function ProductDetail({ slug }: { slug: string }) {
           <a href={basePath}>← All products</a>
         </p>
 
-        <ProductDetailGallery images={mediaUrls} alt={product.title} />
+        <ProductDetailGallery
+          images={mediaUrls}
+          alt={product.title}
+          variants={variants.map((v) => ({
+            id: v.id,
+            label: v.price_label?.trim()
+              ? `${v.label} — ${v.price_label.trim()}`
+              : v.price != null
+                ? `${v.label} — $${Number(v.price).toFixed(2)}`
+                : v.label,
+            imageUrl: productVariantImageUrl(v),
+          }))}
+        />
 
         <header>
           {categoryName ? (
@@ -123,24 +136,6 @@ export async function ProductDetail({ slug }: { slug: string }) {
             <p className="dkit-product-detail__meta">{product.summary}</p>
           ) : null}
         </header>
-
-        {variants.length > 0 ? (
-          <div>
-            <h2 style={{ fontSize: "1rem" }}>Variants</h2>
-            <ul className="dkit-product-detail__variants">
-              {variants.map((v) => (
-                <li key={v.id} className="dkit-product-detail__variant">
-                  {v.label}
-                  {v.price_label?.trim()
-                    ? ` — ${v.price_label.trim()}`
-                    : v.price != null
-                      ? ` — $${Number(v.price).toFixed(2)}`
-                      : ""}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
 
         <div className="dkit-product-detail__actions">
           {cartInstalled ? (

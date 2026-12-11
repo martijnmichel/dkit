@@ -1,6 +1,7 @@
 import {
   getProductBySlug,
   productMediaUrls,
+  productVariantImageUrl,
   formatProductPrice,
 } from "@/lib/dkit/products";
 import { moduleHref } from "@/lib/dkit/paths";
@@ -68,7 +69,19 @@ export async function ProductDetail({ slug }: { slug: string }) {
           ← All products
         </a>
 
-        <ProductDetailGallery images={mediaUrls} alt={product.title} />
+        <ProductDetailGallery
+          images={mediaUrls}
+          alt={product.title}
+          variants={variants.map((v) => ({
+            id: v.id,
+            label: v.price_label?.trim()
+              ? `${v.label} — ${v.price_label.trim()}`
+              : v.price != null
+                ? `${v.label} — $${Number(v.price).toFixed(2)}`
+                : v.label,
+            imageUrl: productVariantImageUrl(v),
+          }))}
+        />
 
         <header className="border-b border-border pb-10">
           <div className="mb-3 flex flex-wrap items-center gap-2">
@@ -91,26 +104,6 @@ export async function ProductDetail({ slug }: { slug: string }) {
             </p>
           ) : null}
         </header>
-
-        {variants.length > 0 ? (
-          <div className="mt-8 border-b border-border pb-8">
-            <h2 className="mb-3 text-sm font-medium text-foreground">
-              Variants
-            </h2>
-            <div className="flex flex-wrap gap-2">
-              {variants.map((v) => (
-                <Badge key={v.id} variant="secondary">
-                  {v.label}
-                  {v.price_label?.trim()
-                    ? ` — ${v.price_label.trim()}`
-                    : v.price != null
-                      ? ` — $${Number(v.price).toFixed(2)}`
-                      : ""}
-                </Badge>
-              ))}
-            </div>
-          </div>
-        ) : null}
 
         <div className="mt-8 flex flex-wrap gap-3">
           {cartInstalled ? (

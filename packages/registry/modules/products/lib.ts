@@ -43,7 +43,15 @@ export type {
 } from "./types";
 export type { Paginated } from "@/lib/dkit/helpers";
 
-const VARIANT_FIELDS = ["id", "label", "price", "price_label", "sku", "sort"] as const;
+const VARIANT_FIELDS = [
+  "id",
+  "label",
+  "price",
+  "price_label",
+  "sku",
+  "sort",
+  "featured_image",
+] as const;
 
 const CATEGORY_FIELDS = ["id", "title", "slug", "status", "image", "sort"] as const;
 
@@ -135,6 +143,15 @@ export function productImageUrl(product: Product): string | null {
   return id ? directusAssetUrl(id) : null;
 }
 
+export function productVariantImageUrl(
+  variant: ProductVariant,
+): string | null {
+  const id = directusFileId(
+    variant.featured_image as string | DirectusFileRef | null | undefined,
+  );
+  return id ? directusAssetUrl(id) : null;
+}
+
 export function productCategoryImageUrl(
   category: ProductCategory,
 ): string | null {
@@ -172,11 +189,22 @@ export function productGalleryUrls(product: Product): string[] {
   return urls;
 }
 
-/** Featured image first, then gallery — de-duplicated for detail media UI. */
-export function productMediaUrls(product: Product): string[] {
+/**
+ * Featured image first, then gallery — de-duplicated for detail media UI.
+ * When `variant` has a featured image, that URL is prepended (and product
+ * featured stays next if different).
+ */
+export function productMediaUrls(
+  product: Product,
+  opts?: { variant?: ProductVariant | null },
+): string[] {
   const out: string[] = [];
+  const variantFeatured = opts?.variant
+    ? productVariantImageUrl(opts.variant)
+    : null;
+  if (variantFeatured) out.push(variantFeatured);
   const featured = productImageUrl(product);
-  if (featured) out.push(featured);
+  if (featured && !out.includes(featured)) out.push(featured);
   for (const url of productGalleryUrls(product)) {
     if (!out.includes(url)) out.push(url);
   }

@@ -592,10 +592,21 @@ export function productGalleryUrls(product: any): string[] {
   return urls;
 }
 
-export function productMediaUrls(product: any): string[] {
+export function productVariantImageUrl(variant: any): string | null {
+  return productImageUrl(variant);
+}
+
+export function productMediaUrls(
+  product: any,
+  opts?: { variant?: any },
+): string[] {
   const out: string[] = [];
+  const variantFeatured = opts?.variant
+    ? productVariantImageUrl(opts.variant)
+    : null;
+  if (variantFeatured) out.push(variantFeatured);
   const featured = productImageUrl(product);
-  if (featured) out.push(featured);
+  if (featured && !out.includes(featured)) out.push(featured);
   for (const url of productGalleryUrls(product)) {
     if (!out.includes(url)) out.push(url);
   }

@@ -26,6 +26,7 @@ export type ProductVariant = {
   price_label?: string | null;
   sku?: string | null;
   sort?: number | null;
+  featured_image?: string | DirectusFileRef | null;
 };
 
 export type Product = {

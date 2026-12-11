@@ -48,6 +48,7 @@ export type ProductVariantRow = {
   price?: number | null;
   sku?: string | null;
   sort?: number | null;
+  featured_image?: string | DirectusFileRef | null;
   translations?: ProductVariantTranslation[] | null;
 };
 
@@ -58,6 +59,7 @@ export type ProductVariant = {
   price_label?: string | null;
   sku?: string | null;
   sort?: number | null;
+  featured_image?: string | DirectusFileRef | null;
 };
 
 export type ProductTranslation = {

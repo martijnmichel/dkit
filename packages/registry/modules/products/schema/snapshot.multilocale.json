@@ -1263,6 +1263,27 @@
           }
         },
         {
+          "field": "featured_image",
+          "type": "uuid",
+          "meta": {
+            "interface": "file-image",
+            "special": [
+              "file"
+            ],
+            "display": "image",
+            "width": "half",
+            "sort": 8,
+            "translations": [
+              {
+                "language": "en-US",
+                "translation": "Featured image"
+              }
+            ],
+            "note": "Optional override for the product cover when this variant is selected"
+          },
+          "schema": {}
+        },
+        {
           "field": "translations",
           "type": "alias",
           "meta": {
@@ -1573,6 +1594,20 @@
         "many_collection": "products",
         "many_field": "category",
         "one_collection": "product_categories",
+        "one_field": null
+      },
+      "schema": {
+        "on_delete": "SET NULL"
+      }
+    },
+    {
+      "collection": "product_variants",
+      "field": "featured_image",
+      "related_collection": "directus_files",
+      "meta": {
+        "many_collection": "product_variants",
+        "many_field": "featured_image",
+        "one_collection": "directus_files",
         "one_field": null
       },
       "schema": {

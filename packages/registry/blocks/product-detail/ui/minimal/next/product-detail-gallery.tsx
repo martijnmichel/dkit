@@ -1,26 +1,51 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { TransformComponent, TransformWrapper } from "react-zoom-pan-pinch";
+
+export type ProductDetailVariantOption = {
+  id: string;
+  label: string;
+  imageUrl?: string | null;
+};
 
 export function ProductDetailGallery({
   images,
   alt = "",
+  variants = [],
 }: {
   images: string[];
   alt?: string;
+  variants?: ProductDetailVariantOption[];
 }) {
   const labelId = useId();
+  const [variantId, setVariantId] = useState<string | null>(
+    () => variants.find((v) => v.imageUrl)?.id ?? variants[0]?.id ?? null,
+  );
+  const selected = variants.find((v) => v.id === variantId);
+  const displayImages = useMemo(() => {
+    const out: string[] = [];
+    if (selected?.imageUrl) out.push(selected.imageUrl);
+    for (const url of images) {
+      if (!out.includes(url)) out.push(url);
+    }
+    return out;
+  }, [images, selected?.imageUrl]);
+
   const [index, setIndex] = useState(0);
   const [open, setOpen] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
 
-  const multi = images.length > 1;
-  const current = images[index] ?? images[0];
+  useEffect(() => {
+    setIndex(0);
+  }, [variantId]);
+
+  const multi = displayImages.length > 1;
+  const current = displayImages[index] ?? displayImages[0];
 
   const go = (delta: number) => {
     if (!multi) return;
-    setIndex((i) => (i + delta + images.length) % images.length);
+    setIndex((i) => (i + delta + displayImages.length) % displayImages.length);
   };
 
   useEffect(() => {
@@ -38,9 +63,9 @@ export function ProductDetailGallery({
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKey);
     };
-  }, [open, images.length]);
+  }, [open, displayImages.length]);
 
-  if (!images.length) return null;
+  if (!displayImages.length) return null;
 
   return (
     <div className="dkit-product-gallery">
@@ -172,6 +197,32 @@ export function ProductDetailGallery({
         .dkit-product-gallery__overlay .dkit-product-gallery__thumb[aria-selected="true"] {
           border-color: #fff;
         }
+        .dkit-product-gallery__variants {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 0.5rem;
+          margin: 0.75rem 0 0;
+        }
+        .dkit-product-gallery__variant {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.5rem;
+          padding: 0.35rem 0.75rem;
+          border: 1px solid var(--dkit-border, #ddd);
+          border-radius: 999px;
+          background: transparent;
+          cursor: pointer;
+          font-size: 0.875rem;
+        }
+        .dkit-product-gallery__variant[aria-checked="true"] {
+          border-color: var(--dkit-accent, #0F766E);
+        }
+        .dkit-product-gallery__variant img {
+          width: 1.25rem;
+          height: 1.25rem;
+          border-radius: 999px;
+          object-fit: cover;
+        }
         .sr-only {
           position: absolute;
           width: 1px;
@@ -190,7 +241,7 @@ export function ProductDetailGallery({
           type="button"
           className="dkit-product-gallery__main"
           onClick={() => setOpen(true)}
-          aria-label={`Open image ${index + 1} of ${images.length}`}
+          aria-label={`Open image ${index + 1} of ${displayImages.length}`}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={current} alt={alt} />
@@ -223,7 +274,7 @@ export function ProductDetailGallery({
           role="tablist"
           aria-label="Product images"
         >
-          {images.map((src, i) => (
+          {displayImages.map((src, i) => (
             <button
               key={`thumb-${src}-${i}`}
               type="button"
@@ -235,6 +286,31 @@ export function ProductDetailGallery({
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={src} alt="" />
+            </button>
+          ))}
+        </div>
+      ) : null}
+
+      {variants.length > 0 ? (
+        <div
+          className="dkit-product-gallery__variants"
+          role="radiogroup"
+          aria-label="Variants"
+        >
+          {variants.map((v) => (
+            <button
+              key={v.id}
+              type="button"
+              role="radio"
+              aria-checked={v.id === variantId}
+              className="dkit-product-gallery__variant"
+              onClick={() => setVariantId(v.id)}
+            >
+              {v.imageUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={v.imageUrl} alt="" />
+              ) : null}
+              {v.label}
             </button>
           ))}
         </div>
@@ -312,7 +388,7 @@ export function ProductDetailGallery({
           {multi ? (
             <div className="dkit-product-gallery__lightbox-footer">
               <p className="dkit-product-gallery__count">
-                {index + 1} / {images.length}
+                {index + 1} / {displayImages.length}
                 {" · "}
                 Scroll or double-click to zoom
               </p>
@@ -321,7 +397,7 @@ export function ProductDetailGallery({
                 role="tablist"
                 aria-label="Product images"
               >
-                {images.map((src, i) => (
+                {displayImages.map((src, i) => (
                   <button
                     key={`lb-thumb-${src}-${i}`}
                     type="button"
