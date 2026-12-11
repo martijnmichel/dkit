@@ -58,6 +58,7 @@ import {
   writePageBuilderPeers,
 } from "./page-builder-companions.js";
 import { writeProductsCartPeers } from "./products-cart-peers.js";
+import { blockBelongsToModule } from "./block-paths.js";
 import {
   ensureCollectionHeadroom,
   plannedTablesForModules,
@@ -432,7 +433,7 @@ export async function installModulesBatch(
     for (const moduleId of opts.plan.modules) {
       const forModule = opts.plan.blocks.filter((b) => {
         const be = opts.index.items.find((i) => i.id === b);
-        return (be?.registryDependencies ?? []).includes(moduleId);
+        return be ? blockBelongsToModule(be, moduleId) : false;
       });
       const mergedBlocks = mergeBlockIds(
         config.modules?.[moduleId]?.blocks,

@@ -30,6 +30,15 @@ describe("listModuleUiOptions", () => {
     );
     assert.equal(options.find((o) => o.id === "blog-detail")?.isDefault, true);
   });
+
+  it("does not list cart blocks under products", async () => {
+    const { index, root } = await loadRegistryIndex(registryRoot);
+    const options = listModuleUiOptions("products", index, root);
+    const ids = options.map((o) => o.id);
+    assert.ok(ids.includes("product-list-cards"));
+    assert.ok(ids.includes("product-detail"));
+    assert.ok(!ids.some((id) => id.startsWith("cart-")));
+  });
 });
 
 describe("resolveDefaultBlocksFromTemplates", () => {

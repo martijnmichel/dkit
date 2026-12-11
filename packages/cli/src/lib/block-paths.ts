@@ -24,6 +24,14 @@ export function blockModuleId(block: {
   return block.registryDependencies?.[0];
 }
 
+/** True when this module owns the block (not merely a soft/cross dependency). */
+export function blockBelongsToModule(
+  block: { registryDependencies?: string[] },
+  moduleId: string,
+): boolean {
+  return blockModuleId(block) === moduleId;
+}
+
 /**
  * Short install filename for a block under components/dkit/{module}/.
  * blog-list → list, blog-list-cards → list-cards, contact-form-ui → ui

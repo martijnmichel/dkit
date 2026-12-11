@@ -90,10 +90,11 @@ export function listModuleUiOptions(
     }
   }
 
-  // Any registry block that depends on this module (covers modules without templates)
+  // Blocks owned by this module (first registryDependency). Soft peers like
+  // cart → products must not appear in the products UI picker.
   for (const item of index.items) {
     if (item.type !== "dkit:block") continue;
-    if (!(item.registryDependencies ?? []).includes(moduleId)) continue;
+    if ((item.registryDependencies?.[0] ?? undefined) !== moduleId) continue;
     if (!orderedIds.includes(item.id)) orderedIds.push(item.id);
     if (item.slot && !slotById.has(item.id)) slotById.set(item.id, item.slot);
   }

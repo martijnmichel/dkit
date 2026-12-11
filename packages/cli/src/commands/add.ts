@@ -79,6 +79,7 @@ import {
   writePageBuilderPeers,
 } from "../lib/page-builder-companions.js";
 import { writeProductsCartPeers } from "../lib/products-cart-peers.js";
+import { blockBelongsToModule } from "../lib/block-paths.js";
 import { formatCollectionHeadroomError } from "@dkit/schema";
 import {
   ensureCollectionHeadroom,
@@ -323,7 +324,7 @@ export function addCommand(): Command {
             const moduleRouteBlocks = plan.blocks.filter((b) => {
               if (!routeBlockIds.has(b)) return false;
               const be = index.items.find((i) => i.id === b);
-              return (be?.registryDependencies ?? []).includes(moduleId);
+              return be ? blockBelongsToModule(be, moduleId) : false;
             });
             // No route-owning components selected → skip path + page scaffold
             if (!moduleRouteBlocks.length) continue;
@@ -420,9 +421,7 @@ export function addCommand(): Command {
                     config.modules?.[moduleId]?.blocks,
                     plan.blocks.filter((b) => {
                       const be = index.items.find((i) => i.id === b);
-                      return (be?.registryDependencies ?? []).includes(
-                        moduleId,
-                      );
+                      return be ? blockBelongsToModule(be, moduleId) : false;
                     }),
                   ),
                 },
@@ -790,7 +789,7 @@ export function addCommand(): Command {
           for (const moduleId of touchedModules) {
             const forModule = plan.blocks.filter((b) => {
               const be = index.items.find((i) => i.id === b);
-              return (be?.registryDependencies ?? []).includes(moduleId);
+              return be ? blockBelongsToModule(be, moduleId) : false;
             });
             const mergedBlocks = mergeBlockIds(
               config.modules?.[moduleId]?.blocks,
@@ -975,7 +974,7 @@ export function addCommand(): Command {
               .filter(([, v]) => v)
               .map(([k, v]) => {
                 const mods = installedBlocks.filter((b) =>
-                  (b.manifest.registryDependencies ?? []).includes(k),
+                  blockBelongsToModule(b.manifest, k),
                 );
                 const kinds = routeExportsFromBlocks(
                   mods,
