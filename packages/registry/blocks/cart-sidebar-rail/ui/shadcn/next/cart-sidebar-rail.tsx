@@ -8,11 +8,8 @@ import { CartSidebarRailClient } from "./cart-sidebar-rail-client";
 
 export async function CartSidebarRail() {
   const [cart, settings] = await Promise.all([getCart(), getCartSettings()]);
-  const items = cart?.items ?? [];
-  if (!items.length) return null;
-
   const cartPath = await moduleHref("cart");
-  const lines = items.map((item) => {
+  const lines = (cart?.items ?? []).map((item) => {
     const product =
       typeof item.product === "object" ? item.product : null;
     const variant =

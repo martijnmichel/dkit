@@ -20,6 +20,10 @@ type Line = {
   imageUrl: string | null;
 };
 
+function itemsSignature(items: Line[]): string {
+  return items.map((item) => `${item.id}:${item.qty}`).join("|");
+}
+
 function TrashIcon({ className }: { className?: string }) {
   return (
     <svg
@@ -41,7 +45,7 @@ function TrashIcon({ className }: { className?: string }) {
 
 export function CartSidebarRailClient({
   cartPath,
-  items: initialItems,
+  items: serverItems,
   settings,
 }: {
   cartPath: string;
@@ -49,9 +53,17 @@ export function CartSidebarRailClient({
   settings: CartSettings;
 }) {
   const router = useRouter();
-  const [items, setItems] = useState(initialItems);
+  const [items, setItems] = useState(serverItems);
+  const [serverSig, setServerSig] = useState(() => itemsSignature(serverItems));
   const [pending, startTransition] = useTransition();
   const refresh = () => router.refresh();
+
+  // Keep rail in sync when layout refresh sends new cart props (add-to-cart).
+  const nextSig = itemsSignature(serverItems);
+  if (nextSig !== serverSig) {
+    setServerSig(nextSig);
+    setItems(serverItems);
+  }
 
   if (items.length === 0) return null;
 
