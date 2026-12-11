@@ -43,63 +43,63 @@
       "path": "assets/category-software.jpg"
     },
     {
-      "id": "f11e0000-0000-4000-8000-0000000000007",
+      "id": "f11e0000-0000-4000-8000-000000000007",
       "filename_download": "product-gallery-3.jpg",
       "title": "Sample product gallery 3",
       "type": "image/jpeg",
       "path": "assets/product-gallery-3.jpg"
     },
     {
-      "id": "f11e0000-0000-4000-8000-0000000000008",
+      "id": "f11e0000-0000-4000-8000-000000000008",
       "filename_download": "product-gallery-4.jpg",
       "title": "Sample product gallery 4",
       "type": "image/jpeg",
       "path": "assets/product-gallery-4.jpg"
     },
     {
-      "id": "f11e0000-0000-4000-8000-0000000000009",
+      "id": "f11e0000-0000-4000-8000-000000000009",
       "filename_download": "product-gallery-5.jpg",
       "title": "Sample product gallery 5",
       "type": "image/jpeg",
       "path": "assets/product-gallery-5.jpg"
     },
     {
-      "id": "f11e0000-0000-4000-8000-000000000000a",
+      "id": "f11e0000-0000-4000-8000-000000000010",
       "filename_download": "product-gallery-6.jpg",
       "title": "Sample product gallery 6",
       "type": "image/jpeg",
       "path": "assets/product-gallery-6.jpg"
     },
     {
-      "id": "f11e0000-0000-4000-8000-000000000000b",
+      "id": "f11e0000-0000-4000-8000-000000000011",
       "filename_download": "product-gallery-7.jpg",
       "title": "Sample product gallery 7",
       "type": "image/jpeg",
       "path": "assets/product-gallery-7.jpg"
     },
     {
-      "id": "f11e0000-0000-4000-8000-000000000000c",
+      "id": "f11e0000-0000-4000-8000-000000000012",
       "filename_download": "product-gallery-8.jpg",
       "title": "Sample product gallery 8",
       "type": "image/jpeg",
       "path": "assets/product-gallery-8.jpg"
     },
     {
-      "id": "f11e0000-0000-4000-8000-000000000000d",
+      "id": "f11e0000-0000-4000-8000-000000000013",
       "filename_download": "product-gallery-9.jpg",
       "title": "Sample product gallery 9",
       "type": "image/jpeg",
       "path": "assets/product-gallery-9.jpg"
     },
     {
-      "id": "f11e0000-0000-4000-8000-000000000000e",
+      "id": "f11e0000-0000-4000-8000-000000000014",
       "filename_download": "product-gallery-10.jpg",
       "title": "Sample product gallery 10",
       "type": "image/jpeg",
       "path": "assets/product-gallery-10.jpg"
     },
     {
-      "id": "f11e0000-0000-4000-8000-000000000000f",
+      "id": "f11e0000-0000-4000-8000-000000000015",
       "filename_download": "product-gallery-11.jpg",
       "title": "Sample product gallery 11",
       "type": "image/jpeg",
@@ -383,47 +383,47 @@
       },
       {
         "products_id": "a10d0000-0000-4000-8000-000000000001",
-        "directus_files_id": "f11e0000-0000-4000-8000-0000000000007",
+        "directus_files_id": "f11e0000-0000-4000-8000-000000000007",
         "sort": 3
       },
       {
         "products_id": "a10d0000-0000-4000-8000-000000000001",
-        "directus_files_id": "f11e0000-0000-4000-8000-0000000000008",
+        "directus_files_id": "f11e0000-0000-4000-8000-000000000008",
         "sort": 4
       },
       {
         "products_id": "a10d0000-0000-4000-8000-000000000001",
-        "directus_files_id": "f11e0000-0000-4000-8000-0000000000009",
+        "directus_files_id": "f11e0000-0000-4000-8000-000000000009",
         "sort": 5
       },
       {
         "products_id": "a10d0000-0000-4000-8000-000000000001",
-        "directus_files_id": "f11e0000-0000-4000-8000-000000000000a",
+        "directus_files_id": "f11e0000-0000-4000-8000-000000000010",
         "sort": 6
       },
       {
         "products_id": "a10d0000-0000-4000-8000-000000000001",
-        "directus_files_id": "f11e0000-0000-4000-8000-000000000000b",
+        "directus_files_id": "f11e0000-0000-4000-8000-000000000011",
         "sort": 7
       },
       {
         "products_id": "a10d0000-0000-4000-8000-000000000001",
-        "directus_files_id": "f11e0000-0000-4000-8000-000000000000c",
+        "directus_files_id": "f11e0000-0000-4000-8000-000000000012",
         "sort": 8
       },
       {
         "products_id": "a10d0000-0000-4000-8000-000000000001",
-        "directus_files_id": "f11e0000-0000-4000-8000-000000000000d",
+        "directus_files_id": "f11e0000-0000-4000-8000-000000000013",
         "sort": 9
       },
       {
         "products_id": "a10d0000-0000-4000-8000-000000000001",
-        "directus_files_id": "f11e0000-0000-4000-8000-000000000000e",
+        "directus_files_id": "f11e0000-0000-4000-8000-000000000014",
         "sort": 10
       },
       {
         "products_id": "a10d0000-0000-4000-8000-000000000001",
-        "directus_files_id": "f11e0000-0000-4000-8000-000000000000f",
+        "directus_files_id": "f11e0000-0000-4000-8000-000000000015",
         "sort": 11
       },
       {

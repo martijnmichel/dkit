@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { TransformComponent, TransformWrapper } from "react-zoom-pan-pinch";
 
 export function ProductDetailGallery({
   images,
@@ -71,6 +72,7 @@ export function ProductDetailGallery({
           position: absolute;
           top: 50%;
           transform: translateY(-50%);
+          z-index: 2;
           width: 2.25rem;
           height: 2.25rem;
           border: 1px solid var(--dkit-border, #ddd);
@@ -116,45 +118,70 @@ export function ProductDetailGallery({
           inset: 0;
           z-index: 50;
           display: flex;
-          align-items: center;
-          justify-content: center;
-          background: rgba(0, 0, 0, 0.88);
-          padding: 1rem;
+          flex-direction: column;
+          background: rgba(0, 0, 0, 0.94);
         }
-        .dkit-product-gallery__lightbox {
+        .dkit-product-gallery__lightbox-stage {
           position: relative;
-          max-width: min(56rem, 96vw);
-          max-height: 90vh;
+          flex: 1;
+          min-height: 0;
         }
-        .dkit-product-gallery__lightbox img {
+        .dkit-product-gallery__lightbox-stage img {
           display: block;
           max-width: 100%;
-          max-height: 80vh;
-          margin: 0 auto;
+          max-height: 100%;
           object-fit: contain;
+          user-select: none;
+          -webkit-user-drag: none;
         }
         .dkit-product-gallery__close {
           position: absolute;
-          top: -2.5rem;
-          right: 0;
-          border: 0;
-          background: transparent;
+          top: 1rem;
+          right: 1rem;
+          z-index: 3;
+          width: 2.5rem;
+          height: 2.5rem;
+          border: 1px solid rgba(255, 255, 255, 0.25);
+          border-radius: 999px;
+          background: rgba(0, 0, 0, 0.45);
           color: #fff;
-          font-size: 1.5rem;
+          font-size: 1.25rem;
           cursor: pointer;
         }
         .dkit-product-gallery__overlay .dkit-product-gallery__nav {
           background: rgba(0, 0, 0, 0.55);
           border-color: rgba(255, 255, 255, 0.25);
           color: #fff;
+          z-index: 3;
+        }
+        .dkit-product-gallery__lightbox-footer {
+          flex-shrink: 0;
+          border-top: 1px solid rgba(255, 255, 255, 0.12);
+          padding: 0.75rem 1rem 1rem;
         }
         .dkit-product-gallery__count {
+          margin: 0 0 0.5rem;
+          text-align: center;
+          color: rgba(255, 255, 255, 0.7);
+          font-size: 0.75rem;
+        }
+        .dkit-product-gallery__overlay .dkit-product-gallery__thumbs {
+          margin: 0;
+          justify-content: safe center;
+        }
+        .dkit-product-gallery__overlay .dkit-product-gallery__thumb[aria-selected="true"] {
+          border-color: #fff;
+        }
+        .sr-only {
           position: absolute;
-          bottom: -2rem;
-          left: 50%;
-          transform: translateX(-50%);
-          color: rgba(255, 255, 255, 0.85);
-          font-size: 0.875rem;
+          width: 1px;
+          height: 1px;
+          padding: 0;
+          margin: -1px;
+          overflow: hidden;
+          clip: rect(0, 0, 0, 0);
+          white-space: nowrap;
+          border: 0;
         }
       `}</style>
 
@@ -219,15 +246,11 @@ export function ProductDetailGallery({
           role="dialog"
           aria-modal="true"
           aria-labelledby={labelId}
-          onClick={() => setOpen(false)}
         >
-          <div
-            className="dkit-product-gallery__lightbox"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <p id={labelId} className="sr-only">
-              {alt ? `${alt} gallery` : "Product gallery"}
-            </p>
+          <p id={labelId} className="sr-only">
+            {alt ? `${alt} gallery` : "Product gallery"}
+          </p>
+          <div className="dkit-product-gallery__lightbox-stage">
             <button
               ref={closeRef}
               type="button"
@@ -237,8 +260,34 @@ export function ProductDetailGallery({
             >
               ×
             </button>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={current} alt={alt} />
+            <TransformWrapper
+              key={current}
+              initialScale={1}
+              minScale={1}
+              maxScale={4}
+              centerOnInit
+              doubleClick={{ mode: "toggle", step: 0.7 }}
+              wheel={{ step: 0.12 }}
+              panning={{ velocityDisabled: true }}
+            >
+              <TransformComponent
+                wrapperStyle={{
+                  width: "100%",
+                  height: "100%",
+                  overflow: "hidden",
+                }}
+                contentStyle={{
+                  width: "100%",
+                  height: "100%",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={current} alt={alt} draggable={false} />
+              </TransformComponent>
+            </TransformWrapper>
             {multi ? (
               <>
                 <button
@@ -257,12 +306,42 @@ export function ProductDetailGallery({
                 >
                   ›
                 </button>
-                <p className="dkit-product-gallery__count">
-                  {index + 1} / {images.length}
-                </p>
               </>
             ) : null}
           </div>
+          {multi ? (
+            <div className="dkit-product-gallery__lightbox-footer">
+              <p className="dkit-product-gallery__count">
+                {index + 1} / {images.length}
+                {" · "}
+                Scroll or double-click to zoom
+              </p>
+              <div
+                className="dkit-product-gallery__thumbs"
+                role="tablist"
+                aria-label="Product images"
+              >
+                {images.map((src, i) => (
+                  <button
+                    key={`lb-thumb-${src}-${i}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={i === index}
+                    aria-label={`Show image ${i + 1}`}
+                    className="dkit-product-gallery__thumb"
+                    onClick={() => setIndex(i)}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={src} alt="" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <p className="dkit-product-gallery__count" style={{ paddingBottom: "1rem" }}>
+              Scroll or double-click to zoom
+            </p>
+          )}
         </div>
       ) : null}
     </div>

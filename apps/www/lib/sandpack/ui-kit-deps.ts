@@ -42,6 +42,9 @@ export function sandpackDepsForFiles(
   if (/embla-carousel-react/.test(joined)) {
     deps["embla-carousel-react"] = "^8.6.0";
   }
+  if (/react-zoom-pan-pinch/.test(joined)) {
+    deps["react-zoom-pan-pinch"] = "^3.7.0";
+  }
   return deps;
 }
 

@@ -6,7 +6,7 @@
   "version": "0.1.0",
   "frameworks": ["next"],
   "uiKits": ["shadcn", "minimal"],
-  "shadcnComponents": ["badge", "button", "carousel", "dialog"],
+  "shadcnComponents": ["badge", "button", "carousel", "dialog", "scroll-area"],
   "slot": "detail",
   "route": { "kind": "slug" },
   "registryDependencies": [
@@ -15,6 +15,11 @@
     "product-carousel-recommended",
     "product-carousel-viewed"
   ],
-  "dependencies": ["@directus/sdk", "embla-carousel-react", "lucide-react"],
+  "dependencies": [
+    "@directus/sdk",
+    "embla-carousel-react",
+    "lucide-react",
+    "react-zoom-pan-pinch"
+  ],
   "layers": ["ui"]
 }
