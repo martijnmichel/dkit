@@ -1,23 +1,51 @@
 import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { modules } from "@/lib/dkit/config";
+import { moduleBasePath, modules } from "@/lib/dkit/config";
 import { MaintenanceGate } from "@/components/dkit/settings/maintenance-gate";
 import { SiteBrand } from "@/components/dkit/settings/site-brand";
 import { SocialLinks } from "@/components/dkit/settings/social-links";
 import { NavFooter } from "@/components/dkit/navigation/nav-footer";
 import { NavHeader } from "@/components/dkit/navigation/nav-header";
+import { CartDrawer } from "@/components/dkit/cart/drawer";
 import { LocaleSwitcher } from "./locale-switcher";
 
 const settingsInstalled = "settings" in modules;
 const navigationInstalled = "navigation" in modules;
+const blogInstalled = "blog" in modules;
+const productsInstalled = "products" in modules;
+const cartInstalled = "cart" in modules;
+
+const linkClass =
+  "text-sm text-[color:var(--color-ink-muted)] no-underline transition hover:text-[color:var(--color-accent)]";
 
 /**
  * Layout chrome: when settings / navigation are installed, compose seeded
  * brand + menus. Falls back to a simple static header otherwise.
+ * Products / cart appear when those modules are in dkit.json.
  */
 export async function SiteShell({ children }: { children: ReactNode }) {
   const t = await getTranslations("Shell");
+
+  const blogHref = blogInstalled ? moduleBasePath("blog", "/blog") : null;
+  const productsHref = productsInstalled
+    ? moduleBasePath("products", "/products")
+    : null;
+
+  const staticLinks = (
+    <>
+      {blogHref ? (
+        <Link href={blogHref} className={linkClass}>
+          {t("blog")}
+        </Link>
+      ) : null}
+      {productsHref ? (
+        <Link href={productsHref} className={linkClass}>
+          {t("products")}
+        </Link>
+      ) : null}
+    </>
+  );
 
   const chrome = (
     <>
@@ -40,17 +68,18 @@ export async function SiteShell({ children }: { children: ReactNode }) {
           </div>
           <div className="flex min-w-0 flex-1 items-center justify-end gap-4">
             {navigationInstalled ? (
-              <NavHeader />
+              <>
+                <NavHeader />
+                {productsHref ? (
+                  <Link href={productsHref} className={linkClass}>
+                    {t("products")}
+                  </Link>
+                ) : null}
+              </>
             ) : (
-              <nav className="flex gap-4">
-                <Link
-                  href="/blog"
-                  className="text-sm text-[color:var(--color-ink-muted)] no-underline transition hover:text-[color:var(--color-accent)]"
-                >
-                  {t("blog")}
-                </Link>
-              </nav>
+              <nav className="flex gap-4">{staticLinks}</nav>
             )}
+            {cartInstalled ? <CartDrawer /> : null}
             <LocaleSwitcher />
           </div>
         </div>

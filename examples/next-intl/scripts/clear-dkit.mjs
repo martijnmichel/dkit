@@ -227,6 +227,15 @@ export function isUsableTranslation(trans, fields = ["title", "slug"]) {
 `,
 );
 
+writeStub(
+  "components/dkit/cart/drawer.tsx",
+  `/** Stub — run \`dkit add cart\` to generate the real drawer. */
+export async function CartDrawer() {
+  return null;
+}
+`,
+);
+
 console.log("Cleared dkit-generated files. .env.local kept (if present).");
 console.log(
   "Re-install: pnpm dkit:reset   (or example:next-intl:reset from root)",

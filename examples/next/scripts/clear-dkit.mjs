@@ -110,5 +110,14 @@ export async function getSiteMetadata() {
 `,
 );
 
+writeStub(
+  "components/dkit/cart/drawer.tsx",
+  `/** Stub — run \`dkit add cart\` to generate the real drawer. */
+export async function CartDrawer() {
+  return null;
+}
+`,
+);
+
 console.log("Cleared dkit-generated files. .env.local kept (if present).");
 console.log("Re-install: pnpm dkit:add-blog   (or example:next:reset from root)");
