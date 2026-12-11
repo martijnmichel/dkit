@@ -76,11 +76,16 @@ export function isPremiumItem(item: RegistryItem | undefined | null): boolean {
   return item?.access?.tier === "premium" || item?.remote === true;
 }
 
+/**
+ * Blocks owned by a module — first `registryDependencies` entry is the owner
+ * (same convention as CLI `blockModuleId`). Soft peers / cross-deps (e.g. cart
+ * → products) must not surface on the dependency’s docs page.
+ */
 export function getBlocksForModule(moduleId: string): RegistryItem[] {
   return getRegistry().items.filter(
     (i) =>
       i.type === "dkit:block" &&
-      (i.registryDependencies ?? []).includes(moduleId),
+      (i.registryDependencies?.[0] ?? undefined) === moduleId,
   );
 }
 

@@ -18,7 +18,6 @@ function PageLink({
   const params = new URLSearchParams(search);
   params.set("page", String(page));
   const isCurrent = page === current;
-  const browseControls = await ProductBrowseControls();
 
   return (
     <a
@@ -67,6 +66,7 @@ export async function ProductPagedList({
   if (category) qs.set("category", category);
   if (sort) qs.set("sort", sort);
   const qsStr = qs.toString();
+  const browseControls = await ProductBrowseControls();
 
   return (
     <div className="mx-auto max-w-2xl px-6 py-16 sm:py-20">
