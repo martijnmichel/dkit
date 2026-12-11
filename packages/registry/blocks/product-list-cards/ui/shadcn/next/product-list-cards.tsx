@@ -13,6 +13,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { ProductBrowseControls } from "@/components/dkit/products/browse-controls";
+import { ProductCategoriesRail } from "@/components/dkit/products/categories-rail";
 
 export async function ProductListCards({
   searchParams,

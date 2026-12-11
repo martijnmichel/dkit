@@ -356,6 +356,12 @@ const BLOCK_META: Record<
     nextFile: "product-browse-controls.tsx",
     exportName: "ProductBrowseControls",
   },
+  "product-categories-rail": {
+    module: "products",
+    uiKits: ["shadcn", "minimal"],
+    nextFile: "product-categories-rail.tsx",
+    exportName: "ProductCategoriesRail",
+  },
   "product-carousel-category": {
     module: "products",
     uiKits: ["shadcn", "minimal"],

@@ -1351,6 +1351,7 @@
         "product-list-cards",
         "product-detail",
         "product-browse-controls",
+        "product-categories-rail",
         "product-carousel-category",
         "product-carousel-recommended",
         "product-carousel-viewed"
@@ -1573,6 +1574,32 @@
       "shadcnComponents": [
         "input",
         "select",
+        "button"
+      ]
+    },
+    {
+      "id": "product-categories-rail",
+      "type": "dkit:block",
+      "title": "Product categories rail",
+      "description": "Horizontal category chips linking into the product list filter",
+      "version": "0.1.0",
+      "path": "blocks/product-categories-rail",
+      "registryDependencies": [
+        "products"
+      ],
+      "slot": "embed",
+      "route": {
+        "kind": "static"
+      },
+      "frameworks": [
+        "next"
+      ],
+      "uiKits": [
+        "shadcn",
+        "minimal"
+      ],
+      "shadcnComponents": [
+        "scroll-area",
         "button"
       ]
     },
