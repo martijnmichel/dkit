@@ -890,7 +890,11 @@ export default function App() {
     }
   }
 
-  /** Product list/detail compose browse-controls + carousel embed blocks. */
+  /**
+   * Product list/detail compose browse-controls + card/row + carousel embeds.
+   * Multi-pass: carousel clients import `card` only after the carousel embed is
+   * loaded, so a single scan misses transitive UI blocks.
+   */
   if (meta.module === "products") {
     const productEmbeds: Array<{ id: string; short: string }> = [
       { id: "product-card", short: "card" },
@@ -900,43 +904,56 @@ export default function App() {
       { id: "product-carousel-recommended", short: "carousel-recommended" },
       { id: "product-carousel-viewed", short: "carousel-viewed" },
     ];
-    const joined = [raw, ...siblingSources].join("\n");
-    for (const embed of productEmbeds) {
-      if (!joined.includes(`@/components/dkit/products/${embed.short}`)) {
-        continue;
-      }
-      const embedDir = path.join(
-        registryRoot(),
-        "blocks",
-        embed.id,
-        "ui",
-        kit,
-        "next",
-      );
-      if (!fs.existsSync(embedDir)) continue;
-      const embedNames = fs
-        .readdirSync(embedDir)
-        .filter((name) => /\.(tsx?|jsx?)$/.test(name));
-      for (const name of embedNames) {
-        const abs = path.join(embedDir, name);
-        if (!fs.statSync(abs).isFile()) continue;
-        let source = fs.readFileSync(abs, "utf8");
-        source = rewriteShortenedRelativeImports(
-          source,
+    const included = new Set<string>();
+    let grew = true;
+    while (grew) {
+      grew = false;
+      const joined = [raw, ...siblingSources].join("\n");
+      for (const embed of productEmbeds) {
+        if (included.has(embed.id)) continue;
+        const hit =
+          joined.includes(`@/components/dkit/products/${embed.short}`) ||
+          // After @/ rewrite inside an embed folder: `from "./card"`
+          new RegExp(
+            String.raw`from\s+["']\./${embed.short}["']`,
+          ).test(joined);
+        if (!hit) continue;
+
+        const embedDir = path.join(
+          registryRoot(),
+          "blocks",
           embed.id,
-          embed.short,
-          embedNames,
+          "ui",
+          kit,
+          "next",
         );
-        siblingSources.push(source);
-        const stem = name.replace(/\.(tsx|ts|jsx|js)$/, "");
-        const shortStem = stem.startsWith(`${embed.id}-`)
-          ? `${embed.short}${stem.slice(embed.id.length)}`
-          : stem === embed.id
-            ? embed.short
-            : stem;
-        const ext = path.extname(name);
-        const dest = `/components/dkit/products/${shortStem}${ext}`;
-        siblingFiles[dest] = rewriteImports(source, dest, { baseUi });
+        if (!fs.existsSync(embedDir)) continue;
+        const embedNames = fs
+          .readdirSync(embedDir)
+          .filter((name) => /\.(tsx?|jsx?)$/.test(name));
+        included.add(embed.id);
+        grew = true;
+        for (const name of embedNames) {
+          const abs = path.join(embedDir, name);
+          if (!fs.statSync(abs).isFile()) continue;
+          let source = fs.readFileSync(abs, "utf8");
+          source = rewriteShortenedRelativeImports(
+            source,
+            embed.id,
+            embed.short,
+            embedNames,
+          );
+          siblingSources.push(source);
+          const stem = name.replace(/\.(tsx|ts|jsx|js)$/, "");
+          const shortStem = stem.startsWith(`${embed.id}-`)
+            ? `${embed.short}${stem.slice(embed.id.length)}`
+            : stem === embed.id
+              ? embed.short
+              : stem;
+          const ext = path.extname(name);
+          const dest = `/components/dkit/products/${shortStem}${ext}`;
+          siblingFiles[dest] = rewriteImports(source, dest, { baseUi });
+        }
       }
     }
   }
