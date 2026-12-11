@@ -19,11 +19,14 @@ export type ProductInfiniteCardRow = {
   imageUrl: string | null;
 };
 
-export async function loadProductInfiniteCardPage(page: number): Promise<{
+export async function loadProductInfiniteCardPage(
+  page: number,
+  filters: { category?: string; search?: string; sort?: "manual" | "title" | "price_asc" | "price_desc" | "newest" } = {},
+): Promise<{
   rows: ProductInfiniteCardRow[];
   pagination: Paginated<Product>["pagination"];
 }> {
-  const result = await getProductsPage({ page, limit: DEFAULT_PAGE_SIZE });
+  const result = await getProductsPage({ page, limit: DEFAULT_PAGE_SIZE, ...filters });
   const rows = await Promise.all(
     result.data.map(async (product) => ({
       id: product.id,

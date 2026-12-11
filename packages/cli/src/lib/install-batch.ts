@@ -47,6 +47,7 @@ import { ensureShadcnComponents } from "./shadcn.js";
 import { normalizeNavSeedItems } from "./nav-seed.js";
 import {
   routeTargetsFromBlocks,
+  writeModuleCategoryRoute,
   writeModuleFormRoute,
   writeModuleIndexRoute,
   writeModuleSlugRoute,
@@ -503,6 +504,17 @@ export async function installModulesBatch(
             routeTargets.index,
           );
           if (r.written) logStep(log, `wrote ${r.written}`);
+          if (moduleId === "products") {
+            const cat = writeModuleCategoryRoute(
+              opts.projectRoot,
+              config,
+              moduleId,
+              basePath,
+              overwriteUi,
+              routeTargets.index,
+            );
+            if (cat.written) logStep(log, `wrote ${cat.written}`);
+          }
         }
         if (routeTargets.slug) {
           const r = writeModuleSlugRoute(

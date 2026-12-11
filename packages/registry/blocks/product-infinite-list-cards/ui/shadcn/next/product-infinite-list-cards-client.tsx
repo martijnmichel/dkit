@@ -26,7 +26,7 @@ export function ProductInfiniteListCardsClient({
     <InfiniteList
       initialRows={initialRows}
       initialPagination={initialPagination}
-      loadPage={loadProductInfiniteCardPage}
+      loadPage={loadPage}
       empty={
         <p className="rounded-xl border border-dashed border-border px-6 py-12 text-center text-muted-foreground">
           No published products yet.

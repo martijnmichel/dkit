@@ -4,12 +4,24 @@
   "title": "Product carousel (category)",
   "description": "Embla carousel of products from a specific category",
   "version": "0.1.0",
-  "frameworks": ["next"],
-  "uiKits": ["shadcn", "minimal"],
-  "shadcnComponents": ["carousel"],
-  "slot": "embed",
-  "route": { "kind": "static" },
-  "registryDependencies": ["products"],
-  "dependencies": ["@directus/sdk", "embla-carousel-react"],
-  "layers": ["ui"]
+  "frameworks": [
+    "next"
+  ],
+  "uiKits": [
+    "shadcn",
+    "minimal"
+  ],
+  "shadcnComponents": [
+    "carousel"
+  ],
+  "registryDependencies": [
+    "products"
+  ],
+  "dependencies": [
+    "@directus/sdk",
+    "embla-carousel-react"
+  ],
+  "layers": [
+    "ui"
+  ]
 }

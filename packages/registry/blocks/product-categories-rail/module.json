@@ -4,12 +4,24 @@
   "title": "Product categories rail",
   "description": "Horizontal category chips linking into the product list filter",
   "version": "0.1.0",
-  "frameworks": ["next"],
-  "uiKits": ["shadcn", "minimal"],
-  "shadcnComponents": ["scroll-area", "button"],
-  "slot": "embed",
-  "route": { "kind": "static" },
-  "registryDependencies": ["products"],
-  "dependencies": ["@directus/sdk"],
-  "layers": ["ui"]
+  "frameworks": [
+    "next"
+  ],
+  "uiKits": [
+    "shadcn",
+    "minimal"
+  ],
+  "shadcnComponents": [
+    "scroll-area",
+    "button"
+  ],
+  "registryDependencies": [
+    "products"
+  ],
+  "dependencies": [
+    "@directus/sdk"
+  ],
+  "layers": [
+    "ui"
+  ]
 }

@@ -449,6 +449,79 @@ export default function Page() {
   };
 }
 
+/**
+ * Scaffold `/…/category/[slug]` that reuses the list block with `categorySlug`.
+ * No separate category slot — same primary as the module index list.
+ * - base `/products` → `app/products/category/[slug]/page.tsx`
+ */
+export function writeModuleCategoryRoute(
+  projectRoot: string,
+  config: DkitProjectConfig,
+  _moduleId: string,
+  basePath: string,
+  overwrite: boolean,
+  target: RouteTarget,
+): RouteWriteResult {
+  const { exportName, importPath } = target;
+  const framework = config.framework;
+  if (framework !== "next") {
+    return {
+      note: `Category path routes are Next-only for now (${exportName})`,
+    };
+  }
+  const app = resolveAppRoot(projectRoot, framework);
+  if (!app || app.kind !== "app") {
+    return {
+      note: `No app/ router found — add ${joinModulePath(basePath, "category", ":slug")} for ${exportName}`,
+    };
+  }
+
+  const localeSeg = resolveLocaleFolder(config, app.root);
+  const localeParam = localeSeg ? localeParamName(localeSeg) : null;
+  const segments = [
+    ...appRouteFsSegments(projectRoot, framework, basePath, config),
+    "category",
+    "[slug]",
+  ];
+  const dir = path.join(app.root, ...segments);
+  const file = path.join(dir, "page.tsx");
+  if (fs.existsSync(file) && !overwrite) {
+    return { skipped: file };
+  }
+  fs.mkdirSync(dir, { recursive: true });
+
+  const contents = localeParam
+    ? nextLocaleCategoryPage({
+        projectRoot,
+        importPath,
+        exportName,
+        localeParam,
+        localeAdapter: config.localeAdapter,
+      })
+    : `import { ${exportName} } from "${importPath}";
+
+export default async function Page({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const { slug } = await params;
+  return (
+    <${exportName} searchParams={searchParams} categorySlug={slug} />
+  );
+}
+`;
+  fs.writeFileSync(file, contents, "utf8");
+  return {
+    written: file,
+    note: localeParam
+      ? `URLs: /{${localeParam}}${joinModulePath(basePath, "category", "{slug}")}`
+      : `URLs: ${joinModulePath(basePath, "category", "{slug}")}`,
+  };
+}
+
 /** `[locale]` → `locale` */
 function localeParamName(segment: string): string {
   const m = /^\[([^\]]+)\]$/.exec(segment);
@@ -557,6 +630,42 @@ export default async function Page({
 }) {
   const { ${localeParam}, slug } = await params;
 ${withSetLocale ? `  setRequestLocale(${localeParam});\n` : ""}  return <${exportName} slug={slug} />;
+}
+`;
+}
+
+function nextLocaleCategoryPage(opts: {
+  projectRoot: string;
+  importPath: string;
+  exportName: string;
+  localeParam: string;
+  localeAdapter?: string;
+}): string {
+  const {
+    projectRoot,
+    importPath,
+    exportName,
+    localeParam,
+    localeAdapter,
+  } = opts;
+  const withSetLocale = shouldEmitSetRequestLocale(
+    projectRoot,
+    localeAdapter,
+  );
+
+  return `${withSetLocale ? `import { setRequestLocale } from "next-intl/server";\n` : ""}import { ${exportName} } from "${importPath}";
+
+export default async function Page({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ ${localeParam}: string; slug: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const { ${localeParam}, slug } = await params;
+${withSetLocale ? `  setRequestLocale(${localeParam});\n` : ""}  return (
+    <${exportName} searchParams={searchParams} categorySlug={slug} />
+  );
 }
 `;
 }

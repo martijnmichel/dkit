@@ -99,12 +99,7 @@ function buildProductFilter(options: GetProductsOptions): Record<string, unknown
   const status = statusFilter(options.status);
   if (status) parts.push(status);
   if (options.category) {
-    parts.push({
-      _or: [
-        { category: { slug: { _eq: options.category } } },
-        { category: { id: { _eq: options.category } } },
-      ],
-    });
+    parts.push({ category: { slug: { _eq: options.category } } });
   }
   if (options.search?.trim()) {
     const q = options.search.trim();

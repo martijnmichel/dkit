@@ -10,15 +10,17 @@ import type { Pagination } from "@/lib/dkit/helpers";
 export function ProductInfiniteListClient({
   initialRows,
   initialPagination,
+  loadPage = loadProductInfinitePage,
 }: {
   initialRows: ProductInfiniteRow[];
   initialPagination: Pagination;
+  loadPage?: typeof loadProductInfinitePage;
 }) {
   return (
     <InfiniteList
       initialRows={initialRows}
       initialPagination={initialPagination}
-      loadPage={loadProductInfinitePage}
+      loadPage={loadPage}
       empty={
         <p className="rounded-xl border border-dashed border-border bg-muted/40 px-6 py-10 text-center text-muted-foreground">
           No published products yet.

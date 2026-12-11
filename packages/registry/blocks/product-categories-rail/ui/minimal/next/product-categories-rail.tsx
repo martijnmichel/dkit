@@ -10,7 +10,7 @@ export async function ProductCategoriesRail() {
   const items = categories.map((c) => ({
     id: c.id,
     title: c.title,
-    href: `${basePath}?category=${encodeURIComponent(c.slug)}`,
+    href: `${basePath.replace(/\/$/, "")}/category/${encodeURIComponent(c.slug)}`,
   }));
 
   return <ProductCategoriesRailClient items={items} />;

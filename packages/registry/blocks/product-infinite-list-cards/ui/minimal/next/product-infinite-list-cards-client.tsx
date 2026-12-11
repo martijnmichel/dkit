@@ -18,7 +18,7 @@ export function ProductInfiniteListCardsClient({
     <InfiniteList
       initialRows={initialRows}
       initialPagination={initialPagination}
-      loadPage={loadProductInfiniteCardPage}
+      loadPage={loadPage}
       empty={<p>No published products yet.</p>}
     >
       {(rows) => (

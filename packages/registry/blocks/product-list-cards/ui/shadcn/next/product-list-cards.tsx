@@ -17,12 +17,14 @@ import { ProductCategoriesRail } from "@/components/dkit/products/categories-rai
 
 export async function ProductListCards({
   searchParams,
+  categorySlug,
 }: {
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
+  categorySlug?: string;
 }) {
   const sp = (await searchParams) ?? {};
   const search = typeof sp.search === "string" ? sp.search : undefined;
-  const category = typeof sp.category === "string" ? sp.category : undefined;
+  const category = categorySlug;
   const sort =
     typeof sp.sort === "string"
       ? (sp.sort as
@@ -43,7 +45,7 @@ export async function ProductListCards({
     ),
   );
 
-  const browseControls = await ProductBrowseControls();
+  const browseControls = await ProductBrowseControls({ categorySlug: category });
 
   return (
     <div className="mx-auto max-w-5xl px-6 py-16 sm:py-20">

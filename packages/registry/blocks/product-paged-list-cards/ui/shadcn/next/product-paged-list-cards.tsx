@@ -44,12 +44,14 @@ function PageLink({
 
 export async function ProductPagedListCards({
   searchParams,
+  categorySlug,
 }: {
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
+  categorySlug?: string;
 }) {
   const sp = (await searchParams) ?? {};
   const search = typeof sp.search === "string" ? sp.search : undefined;
-  const category = typeof sp.category === "string" ? sp.category : undefined;
+  const category = categorySlug;
   const sort =
     typeof sp.sort === "string"
       ? (sp.sort as "manual" | "title" | "price_asc" | "price_desc" | "newest")
@@ -71,10 +73,9 @@ export async function ProductPagedListCards({
 
   const qs = new URLSearchParams();
   if (search) qs.set("search", search);
-  if (category) qs.set("category", category);
   if (sort) qs.set("sort", sort);
   const qsStr = qs.toString();
-  const browseControls = await ProductBrowseControls();
+  const browseControls = await ProductBrowseControls({ categorySlug: category });
 
   return (
     <div className="mx-auto max-w-5xl px-6 py-16 sm:py-20">

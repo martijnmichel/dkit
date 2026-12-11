@@ -10,15 +10,17 @@ import type { Pagination } from "@/lib/dkit/helpers";
 export function ProductInfiniteListClient({
   initialRows,
   initialPagination,
+  loadPage = loadProductInfinitePage,
 }: {
   initialRows: ProductInfiniteRow[];
   initialPagination: Pagination;
+  loadPage?: typeof loadProductInfinitePage;
 }) {
   return (
     <InfiniteList
       initialRows={initialRows}
       initialPagination={initialPagination}
-      loadPage={loadProductInfinitePage}
+      loadPage={loadPage}
       empty={<p>No published products yet.</p>}
     >
       {(rows) => (

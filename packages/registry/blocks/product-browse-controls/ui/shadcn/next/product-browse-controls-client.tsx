@@ -13,8 +13,12 @@ import {
 import { Button } from "@/components/ui/button";
 
 export function ProductBrowseControlsClient({
+  basePath,
+  categorySlug = "",
   categories = [],
 }: {
+  basePath: string;
+  categorySlug?: string;
   categories?: Array<{ slug: string; title: string }>;
 }) {
   const router = useRouter();
@@ -22,26 +26,28 @@ export function ProductBrowseControlsClient({
   const [isPending, startTransition] = useTransition();
 
   const currentSearch = searchParams.get("search") ?? "";
-  const currentCategory = searchParams.get("category") ?? "";
   const currentSort = searchParams.get("sort") ?? "";
+  const currentCategory = categorySlug;
 
-  const navigate = useCallback(
-    (overrides: Record<string, string>) => {
+  const pushPath = useCallback(
+    (path: string, overrides: Record<string, string>) => {
       const params = new URLSearchParams(searchParams.toString());
-      for (const [key, value] of Object.entries(overrides)) {
-        if (value) {
-          params.set(key, value);
-        } else {
-          params.delete(key);
-        }
-      }
+      params.delete("category");
       params.delete("page");
+      for (const [key, value] of Object.entries(overrides)) {
+        if (value) params.set(key, value);
+        else params.delete(key);
+      }
+      const qs = params.toString();
       startTransition(() => {
-        router.push(`?${params.toString()}`);
+        router.push(qs ? `${path}?${qs}` : path);
       });
     },
     [router, searchParams],
   );
+
+  const catalogPath = (slug: string) =>
+    slug ? `${basePath.replace(/\/$/, "")}/category/${encodeURIComponent(slug)}` : basePath;
 
   return (
     <div
@@ -62,7 +68,9 @@ export function ProductBrowseControlsClient({
           defaultValue={currentSearch}
           onKeyDown={(e) => {
             if (e.key === "Enter") {
-              navigate({ search: (e.target as HTMLInputElement).value });
+              pushPath(catalogPath(currentCategory), {
+                search: (e.target as HTMLInputElement).value,
+              });
             }
           }}
         />
@@ -75,9 +83,10 @@ export function ProductBrowseControlsClient({
           </label>
           <Select
             value={currentCategory || "all"}
-            onValueChange={(value) =>
-              navigate({ category: value === "all" ? "" : String(value ?? "") })
-            }
+            onValueChange={(value) => {
+              const slug = value === "all" ? "" : String(value ?? "");
+              pushPath(catalogPath(slug), {});
+            }}
           >
             <SelectTrigger className="w-full min-w-[160px]">
               <SelectValue placeholder="All categories" />
@@ -101,7 +110,7 @@ export function ProductBrowseControlsClient({
         <Select
           value={currentSort || "manual"}
           onValueChange={(value) =>
-            navigate({
+            pushPath(catalogPath(currentCategory), {
               sort: value === "manual" ? "" : String(value ?? ""),
             })
           }
@@ -123,7 +132,9 @@ export function ProductBrowseControlsClient({
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => navigate({ search: "", category: "", sort: "" })}
+          onClick={() =>
+            pushPath(basePath, { search: "", sort: "" })
+          }
         >
           Clear
         </Button>

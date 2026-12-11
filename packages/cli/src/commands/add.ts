@@ -67,6 +67,7 @@ import {
   joinModulePath,
   routeExportsFromBlocks,
   routeTargetsFromBlocks,
+  writeModuleCategoryRoute,
   writeModuleFormRoute,
   writeModuleIndexRoute,
   writeModuleSlugRoute,
@@ -894,6 +895,19 @@ export function addCommand(): Command {
                   routeTargets.index,
                 ),
               );
+              // Products: SEO category paths reuse the list primary (no category slot)
+              if (moduleId === "products") {
+                logRoute(
+                  writeModuleCategoryRoute(
+                    projectRoot,
+                    config,
+                    moduleId,
+                    basePath,
+                    overwriteUi,
+                    routeTargets.index,
+                  ),
+                );
+              }
             }
             if (routeTargets.slug) {
               logRoute(

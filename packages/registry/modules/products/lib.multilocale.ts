@@ -223,12 +223,7 @@ function buildProductFilter(
   if (status) parts.push(status);
   if (options.category) {
     parts.push({
-      _or: [
-        {
-          category: requireLocaleTranslationBySlug(locale, options.category),
-        },
-        { category: { id: { _eq: options.category } } },
-      ],
+      category: requireLocaleTranslationBySlug(locale, options.category),
     });
   }
   if (options.search?.trim()) {

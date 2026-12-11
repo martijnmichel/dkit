@@ -4,8 +4,12 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useTransition } from "react";
 
 export function ProductBrowseControlsClient({
+  basePath,
+  categorySlug = "",
   categories = [],
 }: {
+  basePath: string;
+  categorySlug?: string;
   categories?: Array<{ slug: string; title: string }>;
 }) {
   const router = useRouter();
@@ -13,26 +17,28 @@ export function ProductBrowseControlsClient({
   const [isPending, startTransition] = useTransition();
 
   const currentSearch = searchParams.get("search") ?? "";
-  const currentCategory = searchParams.get("category") ?? "";
   const currentSort = searchParams.get("sort") ?? "";
+  const currentCategory = categorySlug;
 
-  const navigate = useCallback(
-    (overrides: Record<string, string>) => {
+  const pushPath = useCallback(
+    (path: string, overrides: Record<string, string>) => {
       const params = new URLSearchParams(searchParams.toString());
-      for (const [key, value] of Object.entries(overrides)) {
-        if (value) {
-          params.set(key, value);
-        } else {
-          params.delete(key);
-        }
-      }
+      params.delete("category");
       params.delete("page");
+      for (const [key, value] of Object.entries(overrides)) {
+        if (value) params.set(key, value);
+        else params.delete(key);
+      }
+      const qs = params.toString();
       startTransition(() => {
-        router.push(`?${params.toString()}`);
+        router.push(qs ? `${path}?${qs}` : path);
       });
     },
     [router, searchParams],
   );
+
+  const catalogPath = (slug: string) =>
+    slug ? `${basePath.replace(/\/$/, "")}/category/${encodeURIComponent(slug)}` : basePath;
 
   return (
     <div
@@ -59,7 +65,9 @@ export function ProductBrowseControlsClient({
           defaultValue={currentSearch}
           onKeyDown={(e) => {
             if (e.key === "Enter") {
-              navigate({ search: (e.target as HTMLInputElement).value });
+              pushPath(catalogPath(currentCategory), {
+                search: (e.target as HTMLInputElement).value,
+              });
             }
           }}
           style={{
@@ -81,10 +89,11 @@ export function ProductBrowseControlsClient({
           </label>
           <select
             id="product-category"
-            value={currentCategory}
-            onChange={(e) =>
-              navigate({ category: e.target.value === "all" ? "" : e.target.value })
-            }
+            value={currentCategory || "all"}
+            onChange={(e) => {
+              const slug = e.target.value === "all" ? "" : e.target.value;
+              pushPath(catalogPath(slug), {});
+            }}
             style={{
               padding: "0.375rem 0.5rem",
               border: "1px solid var(--dkit-border, #ddd)",
@@ -113,7 +122,9 @@ export function ProductBrowseControlsClient({
           id="product-sort"
           value={currentSort || "manual"}
           onChange={(e) =>
-            navigate({ sort: e.target.value === "manual" ? "" : e.target.value })
+            pushPath(catalogPath(currentCategory), {
+              sort: e.target.value === "manual" ? "" : e.target.value,
+            })
           }
           style={{
             padding: "0.375rem 0.5rem",
@@ -132,7 +143,7 @@ export function ProductBrowseControlsClient({
 
       {currentSearch || currentCategory || currentSort ? (
         <button
-          onClick={() => navigate({ search: "", category: "", sort: "" })}
+          onClick={() => pushPath(basePath, { search: "", sort: "" })}
           style={{
             padding: "0.375rem 0.75rem",
             border: "1px solid var(--dkit-border, #ddd)",
