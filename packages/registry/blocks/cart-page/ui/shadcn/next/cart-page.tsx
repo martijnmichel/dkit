@@ -1,9 +1,9 @@
-import { getCart } from "@/lib/dkit/cart";
+import { getCart, getCartSettings } from "@/lib/dkit/cart";
 import { moduleHref } from "@/lib/dkit/paths";
 import { CartPageClient } from "./cart-page-client";
 
 export async function CartPage() {
-  const cart = await getCart();
+  const [cart, settings] = await Promise.all([getCart(), getCartSettings()]);
   const productsPath = await moduleHref("products");
   const items = (cart?.items ?? []).map((item) => {
     const product =
@@ -37,7 +37,11 @@ export async function CartPage() {
           Your cart
         </h1>
       </header>
-      <CartPageClient items={items} productsPath={productsPath} />
+      <CartPageClient
+        items={items}
+        productsPath={productsPath}
+        settings={settings}
+      />
     </div>
     </div>
   );

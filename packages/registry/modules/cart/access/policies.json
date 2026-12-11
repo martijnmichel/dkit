@@ -30,6 +30,12 @@
     },
     {
       "policy": "dkit Cart Server",
+      "collection": "cart_settings",
+      "action": "read",
+      "fields": ["*"]
+    },
+    {
+      "policy": "dkit Cart Server",
       "collection": "carts",
       "action": "create",
       "fields": ["*"]

@@ -8,6 +8,7 @@ import {
   getDirectusServer,
   queryFailed,
   readItems,
+  readSingleton,
   updateItem,
   deleteItem,
 } from "@/lib/dkit/client";
@@ -15,8 +16,15 @@ import { collections } from "@/lib/dkit/config";
 import type {
   Cart,
   CartItem,
+  CartSettings,
+  CartTotals,
   CheckoutResult,
   OrderCustomer,
+} from "./types";
+import {
+  DEFAULT_CART_SETTINGS,
+  computeCartTotalsFromItems,
+  unitPriceOf,
 } from "./types";
 
 export type {
@@ -24,7 +32,9 @@ export type {
   CartItem,
   CartItemProduct,
   CartItemVariant,
+  CartSettings,
   CartStatus,
+  CartTotals,
   CheckoutResult,
   OrderCustomer,
 } from "./types";
@@ -43,13 +53,29 @@ const CART_FIELDS = [
       "id",
       "qty",
       {
-        product: ["id", "title", "slug", "price", "price_label"],
+        product: ["id", "title", "slug", "price", "price_label", "featured_image"],
       },
       {
-        variant: ["id", "label", "price", "price_label", "sku"],
+        variant: [
+          "id",
+          "label",
+          "price",
+          "price_label",
+          "sku",
+          "featured_image",
+        ],
       },
     ],
   },
+] as const;
+
+const CART_SETTINGS_FIELDS = [
+  "currency",
+  "prices_include_tax",
+  "default_tax_rate",
+  "shipping_flat",
+  "free_shipping_from",
+  "min_order_total",
 ] as const;
 
 async function readCartToken(): Promise<string | undefined> {
@@ -87,6 +113,66 @@ function productIdOf(item: CartItem): string | null {
 function variantIdOf(item: CartItem): string | null {
   if (item.variant == null) return null;
   return typeof item.variant === "object" ? item.variant.id : item.variant;
+}
+
+function normalizeSettings(row: Partial<CartSettings> | null): CartSettings {
+  if (!row) return { ...DEFAULT_CART_SETTINGS };
+  return {
+    currency:
+      typeof row.currency === "string" && row.currency.trim()
+        ? row.currency.trim().toUpperCase()
+        : DEFAULT_CART_SETTINGS.currency,
+    prices_include_tax:
+      typeof row.prices_include_tax === "boolean"
+        ? row.prices_include_tax
+        : DEFAULT_CART_SETTINGS.prices_include_tax,
+    default_tax_rate:
+      row.default_tax_rate != null && Number.isFinite(Number(row.default_tax_rate))
+        ? Number(row.default_tax_rate)
+        : DEFAULT_CART_SETTINGS.default_tax_rate,
+    shipping_flat:
+      row.shipping_flat == null || row.shipping_flat === ("" as unknown)
+        ? DEFAULT_CART_SETTINGS.shipping_flat
+        : Number(row.shipping_flat),
+    free_shipping_from:
+      row.free_shipping_from == null ||
+      row.free_shipping_from === ("" as unknown)
+        ? DEFAULT_CART_SETTINGS.free_shipping_from
+        : Number(row.free_shipping_from),
+    min_order_total:
+      row.min_order_total == null || row.min_order_total === ("" as unknown)
+        ? null
+        : Number(row.min_order_total),
+  };
+}
+
+/** Read cart_settings singleton — soft-fails to defaults. */
+export async function getCartSettings(): Promise<CartSettings> {
+  const client = getDirectusServer();
+  if (!client || !collections.cart_settings) {
+    return { ...DEFAULT_CART_SETTINGS };
+  }
+  try {
+    const row = (await client.request(
+      readSingleton(collections.cart_settings, {
+        fields: [...CART_SETTINGS_FIELDS],
+      }),
+    )) as Partial<CartSettings> | null;
+    return normalizeSettings(row);
+  } catch (err) {
+    queryFailed("getCartSettings failed", err);
+    return { ...DEFAULT_CART_SETTINGS };
+  }
+}
+
+export async function getCartTotals(
+  cart?: Cart | null,
+): Promise<CartTotals> {
+  const [resolved, settings] = await Promise.all([
+    cart === undefined ? getCart() : Promise.resolve(cart),
+    getCartSettings(),
+  ]);
+  return computeCartTotalsFromItems(resolved?.items, settings);
 }
 
 export async function getCart(): Promise<Cart | null> {
@@ -242,16 +328,6 @@ const orderSchema = z.object({
   locale: z.string().max(16).optional(),
 });
 
-function unitPrice(item: CartItem): number | null {
-  if (item.variant && typeof item.variant === "object") {
-    if (item.variant.price != null) return Number(item.variant.price);
-  }
-  if (item.product && typeof item.product === "object") {
-    if (item.product.price != null) return Number(item.product.price);
-  }
-  return null;
-}
-
 /** Optional inbox helper — call from checkoutAction when you want Directus orders. */
 export async function createOrderFromCart(
   cart: Cart,
@@ -271,6 +347,15 @@ export async function createOrderFromCart(
   const items = cart.items ?? [];
   if (!items.length) return { ok: false, error: "Cart is empty" };
 
+  const settings = await getCartSettings();
+  const totals = computeCartTotalsFromItems(items, settings);
+  if (totals.belowMinOrder) {
+    return {
+      ok: false,
+      error: `Minimum order is ${settings.min_order_total}`,
+    };
+  }
+
   try {
     const order = (await client.request(
       createItem(collections.orders, {
@@ -282,6 +367,11 @@ export async function createOrderFromCart(
         locale: parsed.data.locale ?? null,
         cart: cart.id,
         received_at: new Date().toISOString(),
+        currency: totals.currency,
+        subtotal: totals.subtotal,
+        shipping: totals.shipping,
+        tax: totals.tax,
+        total: totals.total,
       }),
     )) as { id?: string };
 
@@ -298,7 +388,7 @@ export async function createOrderFromCart(
           product_title: product?.title ?? "Product",
           variant_label: variant?.label ?? null,
           sku: variant?.sku ?? null,
-          unit_price: unitPrice(item),
+          unit_price: unitPriceOf(item),
           qty: item.qty,
           sort: sort++,
         }),

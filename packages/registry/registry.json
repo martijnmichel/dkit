@@ -1709,6 +1709,7 @@
       "defaultBlocks": [
         "cart-page",
         "cart-drawer",
+        "cart-sidebar-rail",
         "cart-add-button"
       ],
       "templates": {
@@ -1725,6 +1726,7 @@
       },
       "collections": [
         "cart",
+        "cart_settings",
         "carts",
         "cart_items",
         "orders",
@@ -1787,6 +1789,26 @@
       "route": {
         "kind": "static"
       },
+      "frameworks": [
+        "next"
+      ],
+      "uiKits": [
+        "shadcn",
+        "minimal"
+      ]
+    },
+    {
+      "id": "cart-sidebar-rail",
+      "type": "dkit:block",
+      "title": "Cart sidebar rail",
+      "description": "Amazon-style right-side cart rail with subtotal, shipping, and quantity controls",
+      "version": "0.1.0",
+      "path": "blocks/cart-sidebar-rail",
+      "registryDependencies": [
+        "cart",
+        "products"
+      ],
+      "slot": "aside",
       "frameworks": [
         "next"
       ],

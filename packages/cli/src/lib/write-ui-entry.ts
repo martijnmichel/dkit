@@ -116,6 +116,12 @@ export async function CartDrawer() {
 }
 `;
 
+const CART_SIDEBAR_RAIL_STUB = `/** Stub — run \`dkit add cart\` to replace with real UI. */
+export async function CartSidebarRail() {
+  return null;
+}
+`;
+
 /** Cart drawer stub so site shells can import it before cart is installed. */
 export function writeCartDrawerStub(
   projectRoot: string,
@@ -126,6 +132,19 @@ export function writeCartDrawerStub(
   if (fs.existsSync(file)) return null;
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, CART_DRAWER_STUB, "utf8");
+  return file;
+}
+
+/** Cart sidebar rail stub so site shells can import it before cart is installed. */
+export function writeCartSidebarRailStub(
+  projectRoot: string,
+  config: DkitProjectConfig,
+): string | null {
+  const componentsDir = resolveAliasPath(config.aliases.components, projectRoot);
+  const file = path.join(componentsDir, "cart", "sidebar-rail.tsx");
+  if (fs.existsSync(file)) return null;
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, CART_SIDEBAR_RAIL_STUB, "utf8");
   return file;
 }
 
@@ -141,5 +160,6 @@ export function writeSiteShellPeerStubs(
     ...writeModuleUiStubs(projectRoot, config, "settings"),
     ...writeModuleUiStubs(projectRoot, config, "navigation"),
     writeCartDrawerStub(projectRoot, config),
+    writeCartSidebarRailStub(projectRoot, config),
   ].filter((p): p is string => Boolean(p));
 }

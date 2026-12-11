@@ -8,6 +8,7 @@ import { SocialLinks } from "@/components/dkit/settings/social-links";
 import { NavFooter } from "@/components/dkit/navigation/nav-footer";
 import { NavHeader } from "@/components/dkit/navigation/nav-header";
 import { CartDrawer } from "@/components/dkit/cart/drawer";
+import { CartSidebarRail } from "@/components/dkit/cart/sidebar-rail";
 import { LocaleSwitcher } from "./locale-switcher";
 
 const settingsInstalled = "settings" in modules;
@@ -85,7 +86,10 @@ export async function SiteShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      {children}
+      <div className="flex min-h-[calc(100vh-8rem)] flex-1">
+        <div className="min-w-0 flex-1">{children}</div>
+        {cartInstalled ? <CartSidebarRail /> : null}
+      </div>
 
       <footer className="border-t border-[color:var(--color-line)] bg-[color:var(--color-paper)]">
         <div className="container flex flex-col gap-6 py-10">

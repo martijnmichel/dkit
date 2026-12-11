@@ -1,6 +1,17 @@
 {
   "files": [],
   "items": {
+    "cart_settings": [
+      {
+        "id": "cccccccc-cccc-4ccc-8ccc-cccccccc0001",
+        "currency": "EUR",
+        "prices_include_tax": true,
+        "default_tax_rate": 21,
+        "shipping_flat": 4.95,
+        "free_shipping_from": 50,
+        "min_order_total": null
+      }
+    ],
     "carts": [],
     "cart_items": [],
     "orders": [],

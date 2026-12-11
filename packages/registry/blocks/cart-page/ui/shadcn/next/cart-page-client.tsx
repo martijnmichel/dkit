@@ -4,6 +4,11 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { removeCartItem, updateCartItemQty } from "@/lib/dkit/cart";
 import { checkoutAction } from "@/lib/dkit/cart-checkout";
+import {
+  computeCartTotals,
+  formatCartMoney,
+  type CartSettings,
+} from "@/lib/dkit/cart.types";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -19,15 +24,24 @@ type Line = {
 export function CartPageClient({
   items: initialItems,
   productsPath,
+  settings,
 }: {
   items: Line[];
   productsPath: string;
+  settings: CartSettings;
 }) {
   const router = useRouter();
   const [items, setItems] = useState(initialItems);
   const [pending, startTransition] = useTransition();
   const [status, setStatus] = useState<string | null>(null);
   const refresh = () => router.refresh();
+
+  const totals = computeCartTotals(
+    items.map((item) => ({ qty: item.qty, unitPrice: item.unitPrice })),
+    settings,
+  );
+
+  const money = (n: number) => formatCartMoney(n, totals.currency);
 
   return (
     <div>
@@ -58,10 +72,7 @@ export function CartPageClient({
                 <p className="mt-1 text-sm text-muted-foreground">
                   {item.priceLabel ??
                     (item.unitPrice != null
-                      ? new Intl.NumberFormat("en-GB", {
-                          style: "currency",
-                          currency: "EUR",
-                        }).format(item.unitPrice)
+                      ? money(item.unitPrice)
                       : null)}
                 </p>
               </div>
@@ -115,11 +126,50 @@ export function CartPageClient({
       )}
 
       {items.length > 0 ? (
-        <div className="mt-10 flex flex-col gap-3 border-t border-border pt-8">
+        <div className="mt-10 space-y-4 border-t border-border pt-8">
+          <dl className="space-y-2 text-sm">
+            <div className="flex justify-between gap-4">
+              <dt className="text-muted-foreground">Subtotal</dt>
+              <dd className="font-medium text-foreground">
+                {money(totals.subtotal)}
+              </dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt className="text-muted-foreground">
+                Shipping
+                {totals.freeShippingApplied ? " (free)" : ""}
+              </dt>
+              <dd className="font-medium text-foreground">
+                {money(totals.shipping)}
+              </dd>
+            </div>
+            {totals.tax > 0 ? (
+              <div className="flex justify-between gap-4">
+                <dt className="text-muted-foreground">
+                  {settings.prices_include_tax ? "Tax (included)" : "Tax"}
+                </dt>
+                <dd className="font-medium text-foreground">
+                  {money(totals.tax)}
+                </dd>
+              </div>
+            ) : null}
+            <div className="flex justify-between gap-4 border-t border-border pt-2 text-base">
+              <dt className="font-semibold text-foreground">Total</dt>
+              <dd className="font-semibold text-foreground">
+                {money(totals.total)}
+              </dd>
+            </div>
+          </dl>
+          {totals.belowMinOrder && settings.min_order_total != null ? (
+            <p className="text-sm text-muted-foreground">
+              Minimum order is {money(Number(settings.min_order_total))}.
+            </p>
+          ) : null}
           <Button
             type="button"
             size="lg"
-            disabled={pending}
+            className="w-full sm:w-auto"
+            disabled={pending || totals.belowMinOrder}
             onClick={() => {
               setStatus(null);
               startTransition(async () => {

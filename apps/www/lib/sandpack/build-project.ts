@@ -403,6 +403,12 @@ const BLOCK_META: Record<
       variants: '[{ id: "b1000000-0000-4000-8000-000000000001", label: "Black" }, { id: "b1000000-0000-4000-8000-000000000002", label: "Silver" }]',
     },
   },
+  "cart-sidebar-rail": {
+    module: "cart",
+    uiKits: ["shadcn", "minimal"],
+    nextFile: "cart-sidebar-rail.tsx",
+    exportName: "CartSidebarRail",
+  },
   "testimonials-list": {
     module: "testimonials",
     uiKits: ["shadcn", "minimal"],
@@ -657,6 +663,10 @@ function sharedLibFiles(
   if (moduleId === "cart") {
     files[`${prefix}/dkit/products.ts`] = buildProductsMockSource();
     files[`${prefix}/dkit/cart.ts`] = buildCartMockSource();
+    files[`${prefix}/dkit/cart.types.ts`] = fs.readFileSync(
+      path.join(registryRoot(), "modules/cart/types.ts"),
+      "utf8",
+    );
     files[`${prefix}/dkit/cart-checkout.ts`] = buildCartCheckoutMockSource();
     files[`${prefix}/dkit/products-cart-peers.tsx`] =
       buildProductsCartPeersMockSource(true);

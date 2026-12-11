@@ -771,14 +771,33 @@ export type Paginated<T> = {
 }
 
 export function buildCartMockSource(): string {
-  return `export type CheckoutResult =
+  return `import {
+  DEFAULT_CART_SETTINGS,
+  computeCartTotalsFromItems,
+  type CartSettings,
+} from "./cart.types";
+
+export type CheckoutResult =
   | { status: "noop" }
   | { status: "empty" }
   | { status: "ok" }
   | { status: "redirect"; url: string }
   | { status: "error"; message: string };
 
-let MEM: { id: string; qty: number; productId: string; variantId?: string | null; title: string; variantLabel?: string | null }[] = [];
+let MEM: { id: string; qty: number; productId: string; variantId?: string | null; title: string; variantLabel?: string | null }[] = [
+  {
+    id: "item-1",
+    qty: 1,
+    productId: "a10d0000-0000-4000-8000-000000000001",
+    variantId: null,
+    title: "Sample wireless headphones",
+    variantLabel: null,
+  },
+];
+
+export async function getCartSettings(): Promise<CartSettings> {
+  return { ...DEFAULT_CART_SETTINGS };
+}
 
 export async function getCart() {
   if (!MEM.length) return null;
@@ -789,12 +808,23 @@ export async function getCart() {
     items: MEM.map((row) => ({
       id: row.id,
       qty: row.qty,
-      product: { id: row.productId, title: row.title, slug: "preview", price: 32 },
+      product: {
+        id: row.productId,
+        title: row.title,
+        slug: "preview",
+        price: 58.99,
+        featured_image: null,
+      },
       variant: row.variantId
-        ? { id: row.variantId, label: row.variantLabel ?? "Option", price: 32 }
+        ? { id: row.variantId, label: row.variantLabel ?? "Option", price: 58.99 }
         : null,
     })),
   };
+}
+
+export async function getCartTotals(cart?: Awaited<ReturnType<typeof getCart>>) {
+  const resolved = cart === undefined ? await getCart() : cart;
+  return computeCartTotalsFromItems(resolved?.items, await getCartSettings());
 }
 
 export async function addCartItem(input: {
@@ -1670,6 +1700,7 @@ export function buildConfigMockSource(): string {
   products: "products",
   product_categories: "product_categories",
   product_variants: "product_variants",
+  cart_settings: "cart_settings",
   carts: "carts",
   cart_items: "cart_items",
   orders: "orders",
