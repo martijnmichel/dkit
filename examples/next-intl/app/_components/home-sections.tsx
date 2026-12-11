@@ -18,93 +18,23 @@ function pickBlock(mod: ModConfig, preferred: string[]): string | null {
   return null;
 }
 
-/** Renders installed marketing modules as homepage sections (skips missing ones). */
+/**
+ * Renders installed modules as homepage *sections* (not full list/detail pages).
+ * Only import() paths for modules that exist under components/dkit —
+ * Next still resolves those literals at build time even behind `if`.
+ */
 export async function HomeSections() {
   const sections: ReactNode[] = [];
 
-  const services = installed("services");
-  if (services) {
-    const block = pickBlock(services, [
-      "service-list-cards",
-      "service-list",
-    ]);
-    if (block === "service-list-cards") {
-      const { ServiceListCards } = await import("@/components/dkit/services/service-list-cards" as string);
-      sections.push(<ServiceListCards key="services" />);
-    } else if (block === "service-list") {
-      const { ServiceList } = await import("@/components/dkit/services/service-list" as string);
-      sections.push(<ServiceList key="services" />);
-    }
-  }
-
-  const projects = installed("projects");
-  if (projects) {
-    const block = pickBlock(projects, [
-      "projects-carousel",
-      "project-list-cards",
-      "project-list",
-    ]);
-    if (block === "projects-carousel") {
-      const { ProjectsCarousel } = await import("@/components/dkit/projects/carousel" as string);
-      sections.push(<ProjectsCarousel key="projects" />);
-    } else if (block === "project-list-cards") {
-      const { ProjectListCards } = await import("@/components/dkit/projects/project-list-cards" as string);
-      sections.push(<ProjectListCards key="projects" />);
-    } else if (block === "project-list") {
-      const { ProjectList } = await import("@/components/dkit/projects/project-list" as string);
-      sections.push(<ProjectList key="projects" />);
-    }
-  }
-
-  const team = installed("team");
-  if (team) {
-    const block = pickBlock(team, ["team-list-cards", "team-list"]);
-    if (block === "team-list-cards") {
-      const { TeamListCards } = await import("@/components/dkit/team/list-cards" as string);
-      sections.push(<TeamListCards key="team" />);
-    } else if (block === "team-list") {
-      const { TeamList } = await import("@/components/dkit/team/list" as string);
-      sections.push(<TeamList key="team" />);
-    }
-  }
-
-  const testimonials = installed("testimonials");
-  if (testimonials) {
-    const block = pickBlock(testimonials, [
-      "testimonials-carousel",
-      "testimonials-list-cards",
-      "testimonials-list",
-    ]);
-    if (block === "testimonials-carousel") {
-      const { TestimonialsCarousel } = await import("@/components/dkit/testimonials/carousel" as string);
-      sections.push(<TestimonialsCarousel key="testimonials" />);
-    } else if (block === "testimonials-list-cards") {
-      const { TestimonialsListCards } = await import("@/components/dkit/testimonials/list-cards" as string);
-      sections.push(<TestimonialsListCards key="testimonials" />);
-    } else if (block === "testimonials-list") {
-      const { TestimonialsList } = await import("@/components/dkit/testimonials/list" as string);
-      sections.push(<TestimonialsList key="testimonials" />);
-    }
-  }
-
-  const faq = installed("faq");
-  if (faq) {
-    const block = pickBlock(faq, ["faq-list"]);
-    if (block === "faq-list") {
-      const { FaqList } = await import("@/components/dkit/faq/list" as string);
-      sections.push(<FaqList key="faq" />);
-    }
-  }
-
-  const blog = installed("blog");
-  if (blog) {
-    const block = pickBlock(blog, ["blog-list-cards", "blog-list"]);
-    if (block === "blog-list-cards") {
-      const { BlogListCards } = await import("@/components/dkit/blog/list-cards" as string);
-      sections.push(<BlogListCards key="blog" />);
-    } else if (block === "blog-list") {
-      const { BlogList } = await import("@/components/dkit/blog/list" as string);
-      sections.push(<BlogList key="blog" />);
+  const products = installed("products");
+  if (products) {
+    // Featured / recommended carousel — not product-list* (those are /products pages).
+    const block = pickBlock(products, ["product-carousel-recommended"]);
+    if (block === "product-carousel-recommended") {
+      const { ProductCarouselRecommended } = await import(
+        "@/components/dkit/products/carousel-recommended"
+      );
+      sections.push(<ProductCarouselRecommended key="products" />);
     }
   }
 
