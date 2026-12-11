@@ -177,7 +177,12 @@ async function upsertFields(
     if (existingFields.has(field.field)) {
       log(`→ Updating field ${col.collection}.${field.field}…`);
       // Only sync safe schema knobs (nullability / default). Avoid type/length fights.
-      const schemaPatch = pickSafeSchemaPatch(field.schema);
+      // Never schema-patch primary keys — Directus can emit `DROP NOT NULL` on PK
+      // columns (e.g. languages.code) which Postgres rejects.
+      const schemaPatch =
+        field.schema?.is_primary_key === true
+          ? null
+          : pickSafeSchemaPatch(field.schema);
       await http(client, {
         path: `/fields/${col.collection}/${field.field}`,
         method: "PATCH",

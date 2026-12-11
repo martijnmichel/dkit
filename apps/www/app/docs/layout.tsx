@@ -24,7 +24,7 @@ export default function DocsLayout({
 
   return (
     <div className="mx-auto flex min-h-[calc(100vh-8rem)] w-full max-w-7xl">
-      <div className="sticky top-0 hidden h-[calc(100svh-3.5rem)] w-56 shrink-0 overflow-hidden border-r border-border md:block lg:w-60">
+      <div className="sticky top-0 hidden h-[calc(100svh-3.5rem)] w-56 shrink-0 overflow-x-hidden overflow-y-hidden border-r border-border md:block lg:w-64">
         <DocsSidebar modules={modules} recipes={recipes} />
       </div>
       <div className="min-w-0 flex-1">{children}</div>

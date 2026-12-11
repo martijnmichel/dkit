@@ -199,17 +199,22 @@ export async function ensureLanguagesCollection(
   if (!shouldSeed) return;
 
   const seed = buildLanguagesSeed(locales);
-  const seedResult = await applyModule(client, url, {
-    snapshot,
-    access,
-    seed,
-    collections: ["languages"],
-  }, {
-    dryRun: opts.dryRun,
-    seed: true,
-    confirmReducedSafety: opts.yes,
-    onLog: opts.onLog,
-  });
+  // Seed only — re-applying the languages snapshot can try to ALTER the PK
+  // `code` column (drop NOT NULL) on Directus 11/12 and fails.
+  const seedResult = await applyModule(
+    client,
+    url,
+    {
+      seed,
+      collections: ["languages"],
+    },
+    {
+      dryRun: opts.dryRun,
+      seed: true,
+      confirmReducedSafety: opts.yes,
+      onLog: opts.onLog,
+    },
+  );
 
   if (opts.dryRun) {
     for (const line of seedResult.dryRunPlan) opts.onLog?.(line);

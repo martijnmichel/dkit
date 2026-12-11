@@ -45,7 +45,7 @@ async function prepareDirectus(): Promise<string> {
   return token;
 }
 
-describe(suiteLabel, { skip: !enabled }, () => {
+describe(suiteLabel, { skip: !enabled, concurrency: false }, () => {
   it("init + add blog --seed writes files and schema, re-add updates cleanly", async () => {
     const token = await prepareDirectus();
     const root = copyFixture("next-minimal");
@@ -296,6 +296,62 @@ describe(suiteLabel, { skip: !enabled }, () => {
     );
   });
 
+  it("init multilocales + add products installs translations lib and collections", async () => {
+    const token = await prepareDirectus();
+    const root = copyFixture("next-intl-minimal");
+
+    const init = runDkit(root, [
+      "init",
+      "--yes",
+      "--ui",
+      "minimal",
+      "--multilocale",
+      "--locale-adapter",
+      "next-intl",
+      "--url",
+      DIRECTUS_URL,
+      "--token",
+      token,
+    ]);
+    assert.equal(
+      init.status,
+      0,
+      `init multilocales failed:\n${init.stdout}\n${init.stderr}`,
+    );
+
+    const add = runDkit(root, [
+      "add",
+      "products",
+      "--seed",
+      "--force",
+      "--yes",
+      "--path",
+      "/shop",
+      "--prefix",
+      "prdml_",
+    ]);
+    assert.equal(
+      add.status,
+      0,
+      `add multilocales products failed:\n${add.stdout}\n${add.stderr}`,
+    );
+
+    assert.match(readText(root, "lib/dkit/products.ts"), /@\/lib\/dkit\/i18n/);
+    assert.ok(exists(root, "app/[locale]/shop/page.tsx"));
+
+    await waitForDirectus();
+    const collections = await listCollectionNames(DIRECTUS_URL, token);
+    assert.ok(collections.includes("prdml_products"));
+    assert.ok(
+      collections.includes("languages") ||
+        collections.includes("prdml_products_translations") ||
+        collections.some((c) => c.includes("translations")),
+      `expected translations-related collections, got: ${collections
+        .filter((c) => c.startsWith("prdml_") || c === "languages")
+        .join(", ")}`,
+    );
+  });
+
   it(
     "adds premium cart (with products peer) when local premium submodule is available",
     { skip: !enabled || !localPremiumItemDir("cart") },
@@ -352,6 +408,67 @@ describe(suiteLabel, { skip: !enabled }, () => {
       ]) {
         assert.ok(collections.includes(name), `missing collection ${name}`);
       }
+    },
+  );
+
+  it(
+    "multilocale premium cart installs submission-locale cart + products translations",
+    { skip: !enabled || !localPremiumItemDir("cart") },
+    async () => {
+      const token = await prepareDirectus();
+      const root = copyFixture("next-intl-minimal");
+      process.env.DKIT_ALLOW_LOCAL_PREMIUM = "1";
+
+      const init = runDkit(root, [
+        "init",
+        "--yes",
+        "--ui",
+        "minimal",
+        "--multilocale",
+        "--locale-adapter",
+        "next-intl",
+        "--url",
+        DIRECTUS_URL,
+        "--token",
+        token,
+      ]);
+      assert.equal(
+        init.status,
+        0,
+        `init multilocales failed:\n${init.stdout}\n${init.stderr}`,
+      );
+
+      const add = runDkit(root, [
+        "add",
+        "cart",
+        "--seed",
+        "--force",
+        "--yes",
+        "--path",
+        "/cart",
+        "--prefix",
+        "crtml_",
+      ]);
+      assert.equal(
+        add.status,
+        0,
+        `add multilocales cart failed:\n${add.stdout}\n${add.stderr}`,
+      );
+
+      assert.ok(exists(root, "lib/dkit/cart.ts"));
+      assert.match(readText(root, "lib/dkit/products.ts"), /@\/lib\/dkit\/i18n/);
+      assert.ok(exists(root, "app/[locale]/cart/page.tsx"));
+
+      await waitForDirectus();
+      const collections = await listCollectionNames(DIRECTUS_URL, token);
+      for (const name of ["crtml_carts", "crtml_cart_items", "crtml_products"]) {
+        assert.ok(collections.includes(name), `missing collection ${name}`);
+      }
+      assert.ok(
+        collections.includes("languages") ||
+          collections.some((c) => c.includes("translations")),
+        `expected translations-related collections for products peer`,
+      );
     },
   );
 });

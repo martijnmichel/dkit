@@ -46,11 +46,14 @@ function NavLinkRow({
       asChild
       variant={active ? "secondary" : "ghost"}
       className={cn(
-        "h-auto w-full items-center justify-start gap-2.5 whitespace-normal px-3 py-2",
+        "h-auto w-full min-w-0 justify-start overflow-hidden px-2.5 py-2",
         !active && "text-muted-foreground",
       )}
     >
-      <a href={item.href} className="inline-flex w-full items-center gap-2.5">
+      <a
+        href={item.href}
+        className="flex w-full min-w-0 items-center gap-2 overflow-hidden"
+      >
         <DocsNavIconView icon={item.icon} directusIcon={item.directusIcon} />
         <span className="min-w-0 flex-1 truncate text-sm font-medium leading-none">
           {item.title}
@@ -98,9 +101,9 @@ function ModuleGroup({
         </Button>
       </CollapsibleTrigger>
       <CollapsibleContent>
-        <ul className="ml-2 space-y-0.5 border-l border-border/70 pb-1 pl-1">
+        <ul className="ml-1.5 min-w-0 space-y-0.5 border-l border-border/70 pb-1 pl-1">
           {group.items.map((item) => (
-            <li key={item.href}>
+            <li key={item.href} className="min-w-0">
               <NavLinkRow item={item} active={isActive(pathname, item.href)} />
             </li>
           ))}
