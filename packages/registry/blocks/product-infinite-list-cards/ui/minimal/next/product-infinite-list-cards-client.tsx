@@ -4,6 +4,7 @@ import { InfiniteList } from "@/components/dkit/infinite-list";
 import {
   loadProductInfiniteCardPage,
   type ProductInfiniteCardRow,
+  type ProductInfiniteFilters,
 } from "./product-infinite-list-cards-actions";
 import type { Pagination } from "@/lib/dkit/helpers";
 import { ProductCard } from "@/components/dkit/products/card";
@@ -11,17 +12,17 @@ import { ProductCard } from "@/components/dkit/products/card";
 export function ProductInfiniteListCardsClient({
   initialRows,
   initialPagination,
-  loadPage = loadProductInfiniteCardPage,
+  filters = {},
 }: {
   initialRows: ProductInfiniteCardRow[];
   initialPagination: Pagination;
-  loadPage?: typeof loadProductInfiniteCardPage;
+  filters?: ProductInfiniteFilters;
 }) {
   return (
     <InfiniteList
       initialRows={initialRows}
       initialPagination={initialPagination}
-      loadPage={loadPage}
+      loadPage={(page) => loadProductInfiniteCardPage(page, filters)}
       empty={<p>No published products yet.</p>}
     >
       {(rows) => (

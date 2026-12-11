@@ -30,7 +30,7 @@ export async function ProductInfiniteList({
         key={categorySlug ?? "all"}
         initialRows={first.rows}
         initialPagination={first.pagination}
-        loadPage={(page) => loadProductInfinitePage(page, filters)}
+        filters={filters}
       />
     </section>
   );

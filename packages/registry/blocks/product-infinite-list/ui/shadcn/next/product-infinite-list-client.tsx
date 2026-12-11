@@ -3,6 +3,7 @@
 import { InfiniteList } from "@/components/dkit/infinite-list";
 import {
   loadProductInfinitePage,
+  type ProductInfiniteFilters,
   type ProductInfiniteRow,
 } from "./product-infinite-list-actions";
 import type { Pagination } from "@/lib/dkit/helpers";
@@ -11,17 +12,17 @@ import { ProductRow } from "@/components/dkit/products/row";
 export function ProductInfiniteListClient({
   initialRows,
   initialPagination,
-  loadPage = loadProductInfinitePage,
+  filters = {},
 }: {
   initialRows: ProductInfiniteRow[];
   initialPagination: Pagination;
-  loadPage?: typeof loadProductInfinitePage;
+  filters?: ProductInfiniteFilters;
 }) {
   return (
     <InfiniteList
       initialRows={initialRows}
       initialPagination={initialPagination}
-      loadPage={loadPage}
+      loadPage={(page) => loadProductInfinitePage(page, filters)}
       empty={
         <p className="rounded-xl border border-dashed border-border bg-muted/40 px-6 py-10 text-center text-muted-foreground">
           No published products yet.

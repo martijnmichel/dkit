@@ -37,7 +37,7 @@ export async function ProductInfiniteListCards({
         key={categorySlug ?? "all"}
         initialRows={first.rows}
         initialPagination={first.pagination}
-        loadPage={(page) => loadProductInfiniteCardPage(page, filters)}
+        filters={filters}
       />
     </div>
   );

@@ -19,9 +19,15 @@ export type ProductInfiniteRow = {
   imageUrl: string | null;
 };
 
+export type ProductInfiniteFilters = {
+  category?: string;
+  search?: string;
+  sort?: "manual" | "title" | "price_asc" | "price_desc" | "newest";
+};
+
 export async function loadProductInfinitePage(
   page: number,
-  filters: { category?: string; search?: string; sort?: "manual" | "title" | "price_asc" | "price_desc" | "newest" } = {},
+  filters: ProductInfiniteFilters = {},
 ): Promise<{
   rows: ProductInfiniteRow[];
   pagination: Paginated<Product>["pagination"];
