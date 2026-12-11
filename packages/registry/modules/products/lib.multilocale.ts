@@ -296,7 +296,7 @@ function galleryFileId(
       entry.directus_files_id as string | DirectusFileRef | null | undefined,
     );
   }
-  return directusFileId(entry);
+  return directusFileId(entry as DirectusFileRef);
 }
 
 /** Ordered asset URLs for the product gallery (excludes the featured image). */

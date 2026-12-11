@@ -36,13 +36,14 @@ export type Product = {
   summary?: string | null;
   body?: string | null;
   featured_image?: string | DirectusFileRef | null;
-  gallery?: Array<string | DirectusFileRef | ProductGalleryItem> | null;
+  gallery?: ProductGalleryItem[] | null;
   category?: string | ProductCategory | null;
   price?: number | null;
   price_label?: string | null;
   featured?: boolean | null;
   external_url?: string | null;
   sort?: number | null;
+  date_created?: string | null;
   variants?: ProductVariant[] | null;
 };
 

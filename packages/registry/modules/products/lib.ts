@@ -86,11 +86,13 @@ const PRODUCT_DETAIL_FIELDS = [
 ] as const;
 
 const PRODUCT_DEEP = {
-  variants: { _sort: ["sort"] },
-  gallery: { _sort: ["sort"] },
-} as const;
+  variants: { _sort: ["sort" as const] },
+  gallery: { _sort: ["sort" as const] },
+};
 
-function productSort(sort?: GetProductsOptions["sort"]): string[] {
+function productSort(
+  sort?: GetProductsOptions["sort"],
+): Array<"sort" | "title" | "price" | "-price" | "-date_created"> {
   switch (sort) {
     case "title":
       return ["title"];
@@ -153,7 +155,7 @@ function galleryFileId(
       entry.directus_files_id as string | DirectusFileRef | null | undefined,
     );
   }
-  return directusFileId(entry);
+  return directusFileId(entry as DirectusFileRef);
 }
 
 /** Ordered asset URLs for the product gallery (excludes the featured image). */
