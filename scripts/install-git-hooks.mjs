@@ -20,7 +20,12 @@ if (!existsSync(join(root, ".git")) || !existsSync(hooks)) {
   process.exit(0);
 }
 
-for (const name of ["pre-commit", "commit-msg", "pre-push"]) {
+for (const name of [
+  "pre-commit",
+  "prepare-commit-msg",
+  "commit-msg",
+  "pre-push",
+]) {
   const p = join(hooks, name);
   if (existsSync(p)) chmodSync(p, 0o755);
 }

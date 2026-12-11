@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# Auto-commit packages/registry-premium with the pending parent message, then
+# stage the submodule pointer so it is part of this parent commit.
+#
+# Runs in prepare-commit-msg (not pre-commit):
+# - `git commit -m` / GitHub Desktop have written the message file by then ($1)
+# - staging into $GIT_INDEX_FILE here is included in the commit being created
+#
+# Parent hooks export GIT_DIR / GIT_INDEX_FILE for the in-flight commit.
+# Strip those only for submodule commands; keep them for `git add` on the parent.
+set -euo pipefail
+
+if [ "${DKIT_SKIP_PREMIUM_COMMIT:-}" = "1" ]; then
+  exit 0
+fi
+
+msg_file="${1:-}"
+if [ -z "$msg_file" ] || [ ! -f "$msg_file" ]; then
+  exit 0
+fi
+
+root="$(cd "$(dirname "$0")/.." && pwd)"
+prem="$root/packages/registry-premium"
+
+if [ ! -d "$prem" ]; then
+  exit 0
+fi
+if [ ! -e "$prem/.git" ] && [ ! -f "$root/.gitmodules" ]; then
+  exit 0
+fi
+
+# Submodule git without parent-hook env leakage.
+prem_git() {
+  env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE -u GIT_OBJECT_DIRECTORY \
+    -u GIT_ALTERNATE_OBJECT_DIRECTORIES \
+    git -C "$prem" "$@"
+}
+
+msg="$(sed '/^#/d' "$msg_file")"
+if [ -z "$(echo "$msg" | tr -d '[:space:]')" ]; then
+  exit 0
+fi
+
+# Commit dirty submodule worktree using the pending parent message.
+if [ -n "$(prem_git status --porcelain 2>/dev/null || true)" ]; then
+  prem_git add -A
+  if ! prem_git diff --cached --quiet; then
+    prem_git commit -F - <<<"$msg"
+    echo "premium: committed submodule with the same message" >&2
+  fi
+fi
+
+# Stage pointer into the in-flight parent index (keep GIT_INDEX_FILE).
+recorded="$(git ls-tree HEAD packages/registry-premium 2>/dev/null | awk '{print $3}' || true)"
+current="$(prem_git rev-parse HEAD 2>/dev/null || true)"
+staged="$(git rev-parse :packages/registry-premium 2>/dev/null || true)"
+
+if [ -n "$current" ] && {
+  [ -z "$recorded" ] || [ "$current" != "$recorded" ] || [ -z "$staged" ] || [ "$current" != "$staged" ]
+}; then
+  git add packages/registry-premium
+  echo "premium: staged submodule pointer $current" >&2
+fi
