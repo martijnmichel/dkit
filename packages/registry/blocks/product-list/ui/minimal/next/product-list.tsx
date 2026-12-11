@@ -5,6 +5,7 @@ import {
 } from "@/lib/dkit/products";
 import { moduleHref } from "@/lib/dkit/paths";
 import { ProductBrowseControls } from "@/components/dkit/products/browse-controls";
+import { ProductRow } from "@/components/dkit/products/row";
 
 export async function ProductList({
   searchParams,
@@ -46,44 +47,6 @@ export async function ProductList({
           margin: 0;
           padding: 0;
         }
-        .dkit-product-list > li {
-          display: flex;
-          gap: 1rem;
-          padding: 1rem 0;
-          border-bottom: 1px solid var(--dkit-border, #ddd);
-        }
-        .dkit-product-list > li:last-child {
-          border-bottom: 0;
-        }
-        .dkit-product-list__thumb {
-          flex: 0 0 auto;
-          width: 4rem;
-          height: 4rem;
-          object-fit: cover;
-        }
-        .dkit-product-list__body {
-          min-width: 0;
-          flex: 1;
-        }
-        .dkit-product-list__title {
-          margin: 0 0 0.25rem;
-          font-size: 1.25rem;
-        }
-        .dkit-product-list__price {
-          margin: 0.5rem 0 0;
-          font-size: 0.875rem;
-          font-weight: 600;
-          color: var(--dkit-accent, #0F766E);
-        }
-        .dkit-product-list__summary {
-          margin: 0.5rem 0 0;
-          color: var(--dkit-muted, #555);
-        }
-        .dkit-product-list__category {
-          margin: 0.25rem 0 0;
-          font-size: 0.75rem;
-          color: var(--dkit-muted, #888);
-        }
       `}</style>
 
       <header>
@@ -98,40 +61,20 @@ export async function ProductList({
       ) : (
         <ul className="dkit-product-list">
           {products.map((product) => {
-            const imageUrl = productImageUrl(product);
-            const priceText = formatProductPrice(product);
             const categoryName =
               product.category && typeof product.category === "object"
                 ? product.category.title
                 : null;
             return (
               <li key={product.id}>
-                {imageUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    className="dkit-product-list__thumb"
-                    src={imageUrl}
-                    alt=""
-                    width={64}
-                    height={64}
-                  />
-                ) : null}
-                <div className="dkit-product-list__body">
-                  <h2 className="dkit-product-list__title">
-                    <a href={hrefById[product.id]!}>{product.title}</a>
-                  </h2>
-                  {categoryName ? (
-                    <p className="dkit-product-list__category">{categoryName}</p>
-                  ) : null}
-                  {priceText ? (
-                    <p className="dkit-product-list__price">{priceText}</p>
-                  ) : null}
-                  {product.summary ? (
-                    <p className="dkit-product-list__summary">
-                      {product.summary}
-                    </p>
-                  ) : null}
-                </div>
+                <ProductRow
+                  href={hrefById[product.id]!}
+                  title={product.title}
+                  summary={product.summary}
+                  priceText={formatProductPrice(product)}
+                  imageUrl={productImageUrl(product)}
+                  categoryName={categoryName}
+                />
               </li>
             );
           })}

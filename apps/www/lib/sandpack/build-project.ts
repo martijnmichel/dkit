@@ -893,6 +893,8 @@ export default function App() {
   /** Product list/detail compose browse-controls + carousel embed blocks. */
   if (meta.module === "products") {
     const productEmbeds: Array<{ id: string; short: string }> = [
+      { id: "product-card", short: "card" },
+      { id: "product-row", short: "row" },
       { id: "product-browse-controls", short: "browse-controls" },
       { id: "product-carousel-category", short: "carousel-category" },
       { id: "product-carousel-recommended", short: "carousel-recommended" },

@@ -15,7 +15,8 @@
     "carousel"
   ],
   "registryDependencies": [
-    "products"
+    "products",
+    "product-card"
   ],
   "dependencies": [
     "@directus/sdk",

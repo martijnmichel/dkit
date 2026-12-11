@@ -8,6 +8,7 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
+import { ProductCard } from "@/components/dkit/products/card";
 import {
   loadViewedProducts,
   type ViewedProductSlide,
@@ -92,30 +93,12 @@ export function ProductCarouselViewedClient({
               key={slide.id}
               className="pl-4 basis-full sm:basis-1/2 lg:basis-1/3"
             >
-              <a href={slide.href} className="group block no-underline">
-                {slide.imageUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={slide.imageUrl}
-                    alt=""
-                    className="aspect-[4/3] w-full rounded-lg object-cover"
-                  />
-                ) : (
-                  <div className="flex aspect-[4/3] w-full items-center justify-center rounded-lg bg-muted text-muted-foreground">
-                    No image
-                  </div>
-                )}
-                <div className="mt-3">
-                  <h3 className="text-base font-medium text-foreground transition-colors group-hover:text-primary">
-                    {slide.title}
-                  </h3>
-                  {slide.price ? (
-                    <p className="mt-1 text-sm font-medium text-primary">
-                      {slide.price}
-                    </p>
-                  ) : null}
-                </div>
-              </a>
+              <ProductCard
+                href={slide.href}
+                title={slide.title}
+                priceText={slide.price}
+                imageUrl={slide.imageUrl}
+              />
             </CarouselItem>
           ))}
         </CarouselContent>

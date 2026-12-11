@@ -1,0 +1,13 @@
+{
+  "type": "dkit:block",
+  "id": "product-card",
+  "title": "Product card",
+  "description": "Single product card for grids and carousels",
+  "version": "0.1.0",
+  "frameworks": ["next"],
+  "uiKits": ["shadcn", "minimal"],
+  "shadcnComponents": ["badge", "card"],
+  "registryDependencies": ["products"],
+  "dependencies": ["@directus/sdk"],
+  "layers": ["ui"]
+}

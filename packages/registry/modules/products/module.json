@@ -17,6 +17,8 @@
     "types"
   ],
   "defaultBlocks": [
+    "product-card",
+    "product-row",
     "product-list-cards",
     "product-detail",
     "product-browse-controls",

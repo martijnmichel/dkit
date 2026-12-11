@@ -1348,6 +1348,8 @@
       "version": "0.1.0",
       "path": "modules/products",
       "defaultBlocks": [
+        "product-card",
+        "product-row",
         "product-list-cards",
         "product-detail",
         "product-browse-controls",
@@ -1388,6 +1390,42 @@
       "defaultBasePath": "/products"
     },
     {
+      "id": "product-card",
+      "type": "dkit:block",
+      "title": "Product card",
+      "description": "Single product card for grids and carousels",
+      "version": "0.1.0",
+      "path": "blocks/product-card",
+      "registryDependencies": [
+        "products"
+      ],
+      "frameworks": [
+        "next"
+      ],
+      "uiKits": [
+        "shadcn",
+        "minimal"
+      ]
+    },
+    {
+      "id": "product-row",
+      "type": "dkit:block",
+      "title": "Product row",
+      "description": "Single product row for stacked lists",
+      "version": "0.1.0",
+      "path": "blocks/product-row",
+      "registryDependencies": [
+        "products"
+      ],
+      "frameworks": [
+        "next"
+      ],
+      "uiKits": [
+        "shadcn",
+        "minimal"
+      ]
+    },
+    {
       "id": "product-list",
       "type": "dkit:block",
       "title": "Product list",
@@ -1396,6 +1434,7 @@
       "path": "blocks/product-list",
       "registryDependencies": [
         "products",
+        "product-row",
         "product-browse-controls"
       ],
       "slot": "list",
@@ -1419,6 +1458,7 @@
       "path": "blocks/product-list-cards",
       "registryDependencies": [
         "products",
+        "product-card",
         "product-browse-controls"
       ],
       "slot": "list",
@@ -1442,6 +1482,7 @@
       "path": "blocks/product-infinite-list",
       "registryDependencies": [
         "products",
+        "product-row",
         "product-browse-controls"
       ],
       "slot": "list",
@@ -1465,6 +1506,7 @@
       "path": "blocks/product-infinite-list-cards",
       "registryDependencies": [
         "products",
+        "product-card",
         "product-browse-controls"
       ],
       "slot": "list",
@@ -1488,6 +1530,7 @@
       "path": "blocks/product-paged-list",
       "registryDependencies": [
         "products",
+        "product-row",
         "product-browse-controls"
       ],
       "slot": "list",
@@ -1511,6 +1554,7 @@
       "path": "blocks/product-paged-list-cards",
       "registryDependencies": [
         "products",
+        "product-card",
         "product-browse-controls"
       ],
       "slot": "list",
@@ -1603,7 +1647,8 @@
       "version": "0.1.0",
       "path": "blocks/product-carousel-category",
       "registryDependencies": [
-        "products"
+        "products",
+        "product-card"
       ],
       "frameworks": [
         "next"
@@ -1621,7 +1666,8 @@
       "version": "0.1.0",
       "path": "blocks/product-carousel-recommended",
       "registryDependencies": [
-        "products"
+        "products",
+        "product-card"
       ],
       "frameworks": [
         "next"
@@ -1639,7 +1685,8 @@
       "version": "0.1.0",
       "path": "blocks/product-carousel-viewed",
       "registryDependencies": [
-        "products"
+        "products",
+        "product-card"
       ],
       "frameworks": [
         "next"

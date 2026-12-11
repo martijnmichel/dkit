@@ -5,6 +5,7 @@ import {
 } from "@/lib/dkit/products";
 import { moduleHref } from "@/lib/dkit/paths";
 import { ProductBrowseControls } from "@/components/dkit/products/browse-controls";
+import { ProductRow } from "@/components/dkit/products/row";
 
 export async function ProductPagedList({
   searchParams,
@@ -54,46 +55,54 @@ export async function ProductPagedList({
         <p>No published products yet.</p>
       ) : (
         <>
-          <ul className="dkit-stack">
-            {products.map((product) => {
-              const imageUrl = productImageUrl(product);
-              const price = formatProductPrice(product);
-              return (
-                <li key={product.id}>
-                  <a href={hrefById[product.id]!}>
-                    {imageUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={imageUrl} alt="" width={64} height={64} />
-                    ) : null}
-                    <strong>{product.title}</strong>
-                    {product.summary ? <p>{product.summary}</p> : null}
-                    {price ? <p>{price}</p> : null}
-                  </a>
-                </li>
-              );
-            })}
+          <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
+            {products.map((product) => (
+              <li key={product.id}>
+                <ProductRow
+                  href={hrefById[product.id]!}
+                  title={product.title}
+                  summary={product.summary}
+                  priceText={formatProductPrice(product)}
+                  imageUrl={productImageUrl(product)}
+                />
+              </li>
+            ))}
           </ul>
           {totalPages > 1 ? (
             <nav aria-label="Pagination">
               {page > 1 ? (
-                <a href={`?${(() => { const p = new URLSearchParams(qsStr); p.set("page", String(page - 1)); return p.toString(); })()}`}>
+                <a
+                  href={`?${(() => {
+                    const p = new URLSearchParams(qsStr);
+                    p.set("page", String(page - 1));
+                    return p.toString();
+                  })()}`}
+                >
                   ← Prev
                 </a>
-              ) : null}
-              {" "}
+              ) : null}{" "}
               {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
                 <a
                   key={p}
-                  href={`?${(() => { const q = new URLSearchParams(qsStr); q.set("page", String(p)); return q.toString(); })()}`}
+                  href={`?${(() => {
+                    const q = new URLSearchParams(qsStr);
+                    q.set("page", String(p));
+                    return q.toString();
+                  })()}`}
                   aria-current={p === page ? "page" : undefined}
                   style={p === page ? { fontWeight: "bold" } : undefined}
                 >
                   {p}
                 </a>
-              ))}
-              {" "}
+              ))}{" "}
               {page < totalPages ? (
-                <a href={`?${(() => { const p = new URLSearchParams(qsStr); p.set("page", String(page + 1)); return p.toString(); })()}`}>
+                <a
+                  href={`?${(() => {
+                    const p = new URLSearchParams(qsStr);
+                    p.set("page", String(page + 1));
+                    return p.toString();
+                  })()}`}
+                >
                   Next →
                 </a>
               ) : null}

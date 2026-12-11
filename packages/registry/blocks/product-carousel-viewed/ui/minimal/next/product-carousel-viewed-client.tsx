@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { ProductCard } from "@/components/dkit/products/card";
 import {
   loadViewedProducts,
   type ViewedProductSlide,
@@ -75,49 +76,17 @@ export function ProductCarouselViewedClient({
           grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
           gap: 1rem;
         }
-        .dkit-viewed-item {
-          text-decoration: none;
-          color: inherit;
-        }
-        .dkit-viewed-item img {
-          width: 100%;
-          aspect-ratio: 4 / 3;
-          object-fit: cover;
-          border-radius: 0.25rem;
-        }
-        .dkit-viewed-item__placeholder {
-          width: 100%;
-          aspect-ratio: 4 / 3;
-          background: var(--dkit-muted-bg, #f5f5f5);
-          border-radius: 0.25rem;
-        }
       `}</style>
       <h2>Previously viewed</h2>
       <div className="dkit-viewed-grid">
         {slides.map((slide) => (
-          <a key={slide.id} href={slide.href} className="dkit-viewed-item">
-            {slide.imageUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={slide.imageUrl} alt="" />
-            ) : (
-              <div className="dkit-viewed-item__placeholder" />
-            )}
-            <h3 style={{ margin: "0.5rem 0 0", fontSize: "0.875rem" }}>
-              {slide.title}
-            </h3>
-            {slide.price ? (
-              <p
-                style={{
-                  margin: "0.25rem 0 0",
-                  fontSize: "0.75rem",
-                  fontWeight: 600,
-                  color: "var(--dkit-accent, #0F766E)",
-                }}
-              >
-                {slide.price}
-              </p>
-            ) : null}
-          </a>
+          <ProductCard
+            key={slide.id}
+            href={slide.href}
+            title={slide.title}
+            priceText={slide.price}
+            imageUrl={slide.imageUrl}
+          />
         ))}
       </div>
     </section>

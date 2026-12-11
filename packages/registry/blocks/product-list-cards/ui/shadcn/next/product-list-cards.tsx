@@ -4,16 +4,8 @@ import {
   formatProductPrice,
 } from "@/lib/dkit/products";
 import { moduleHref } from "@/lib/dkit/paths";
-import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { ProductBrowseControls } from "@/components/dkit/products/browse-controls";
-import { ProductCategoriesRail } from "@/components/dkit/products/categories-rail";
+import { ProductCard } from "@/components/dkit/products/card";
 
 export async function ProductListCards({
   searchParams,
@@ -70,60 +62,20 @@ export async function ProductListCards({
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {products.map((product) => {
-            const imageUrl = productImageUrl(product);
-            const priceText = formatProductPrice(product);
             const categoryName =
               product.category && typeof product.category === "object"
                 ? product.category.title
                 : null;
             return (
-              <a
+              <ProductCard
                 key={product.id}
                 href={hrefById[product.id]!}
-                className="group block h-full no-underline transition hover:-translate-y-0.5"
-              >
-                <Card className="h-full overflow-hidden pt-0 shadow-sm transition group-hover:border-primary/40 group-hover:shadow-md">
-                  {imageUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={imageUrl}
-                      alt=""
-                      className="aspect-[16/10] w-full object-cover"
-                    />
-                  ) : (
-                    <div className="aspect-[16/10] w-full bg-muted" />
-                  )}
-                  <CardHeader>
-                    <div className="mb-1 flex flex-wrap items-center gap-1">
-                      {categoryName ? (
-                        <Badge variant="outline" className="text-[10px]">
-                          {categoryName}
-                        </Badge>
-                      ) : null}
-                      {priceText ? (
-                        <Badge variant="secondary">{priceText}</Badge>
-                      ) : null}
-                    </div>
-                    <CardTitle className="text-xl transition-colors group-hover:text-primary">
-                      {product.title}
-                    </CardTitle>
-                  </CardHeader>
-                  {product.summary ? (
-                    <CardContent className="flex-1">
-                      <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">
-                        {product.summary}
-                      </p>
-                    </CardContent>
-                  ) : (
-                    <div className="flex-1" />
-                  )}
-                  <CardFooter className="mt-auto">
-                    <span className="text-sm font-medium text-primary">
-                      View product →
-                    </span>
-                  </CardFooter>
-                </Card>
-              </a>
+                title={product.title}
+                summary={product.summary}
+                priceText={formatProductPrice(product)}
+                imageUrl={productImageUrl(product)}
+                categoryName={categoryName}
+              />
             );
           })}
         </div>

@@ -6,6 +6,7 @@ import {
   type ProductInfiniteRow,
 } from "./product-infinite-list-actions";
 import type { Pagination } from "@/lib/dkit/helpers";
+import { ProductRow } from "@/components/dkit/products/row";
 
 export function ProductInfiniteListClient({
   initialRows,
@@ -31,38 +32,14 @@ export function ProductInfiniteListClient({
         <ul className="space-y-1">
           {rows.map((row, i) => (
             <li key={row.id}>
-              <a
+              <ProductRow
                 href={row.href}
-                className="group flex gap-5 rounded-xl px-4 py-5 transition-colors hover:bg-muted/60"
-              >
-                {row.imageUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={row.imageUrl}
-                    alt=""
-                    className="mt-0.5 h-16 w-16 shrink-0 rounded-lg object-cover ring-1 ring-border"
-                  />
-                ) : (
-                  <span className="mt-1 w-8 shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                )}
-                <span className="min-w-0 flex-1">
-                  <span className="block text-xl font-medium tracking-tight text-foreground transition-colors group-hover:text-primary">
-                    {row.title}
-                  </span>
-                  {row.summary ? (
-                    <span className="mt-1 line-clamp-2 block text-sm text-muted-foreground">
-                      {row.summary}
-                    </span>
-                  ) : null}
-                  {row.price ? (
-                    <span className="mt-2 block text-xs font-medium text-primary">
-                      {row.price}
-                    </span>
-                  ) : null}
-                </span>
-              </a>
+                title={row.title}
+                summary={row.summary}
+                priceText={row.price}
+                imageUrl={row.imageUrl}
+                index={i}
+              />
             </li>
           ))}
         </ul>

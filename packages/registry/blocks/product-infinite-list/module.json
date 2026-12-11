@@ -17,6 +17,7 @@
   },
   "registryDependencies": [
     "products",
+    "product-row",
     "product-browse-controls"
   ],
   "dependencies": [

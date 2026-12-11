@@ -4,42 +4,21 @@ import {
   productImageUrl,
 } from "@/lib/dkit/products";
 import { moduleHref } from "@/lib/dkit/paths";
-import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { ProductBrowseControls } from "@/components/dkit/products/browse-controls";
+import { ProductCard } from "@/components/dkit/products/card";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
 
-function PageLink({
-  page,
-  current,
-  search,
-}: {
-  page: number;
-  current: number;
-  search: string;
-}) {
+function pageHref(search: string, page: number) {
   const params = new URLSearchParams(search);
   params.set("page", String(page));
-  const isCurrent = page === current;
-
-  return (
-    <a
-      href={`?${params.toString()}`}
-      aria-current={isCurrent ? "page" : undefined}
-      className={`inline-flex h-9 min-w-9 items-center justify-center rounded-md px-3 text-sm font-medium transition-colors ${
-        isCurrent
-          ? "bg-primary text-primary-foreground"
-          : "border border-border bg-background text-foreground hover:bg-muted"
-      }`}
-    >
-      {page}
-    </a>
-  );
+  return `?${params.toString()}`;
 }
 
 export async function ProductPagedListCards({
@@ -98,80 +77,42 @@ export async function ProductPagedListCards({
       ) : (
         <>
           <div className="grid gap-5 sm:grid-cols-2">
-            {products.map((product) => {
-              const imageUrl = productImageUrl(product);
-              const price = formatProductPrice(product);
-              return (
-                <a
-                  key={product.id}
-                  href={hrefById[product.id]!}
-                  className="group block h-full no-underline transition hover:-translate-y-0.5"
-                >
-                  <Card className="h-full overflow-hidden pt-0 shadow-sm transition group-hover:border-primary/40 group-hover:shadow-md">
-                    {imageUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={imageUrl}
-                        alt=""
-                        className="aspect-[16/10] w-full object-cover"
-                      />
-                    ) : (
-                      <div className="aspect-[16/10] w-full bg-muted" />
-                    )}
-                    <CardHeader>
-                      {price ? (
-                        <Badge variant="secondary" className="mb-1 w-fit">
-                          {price}
-                        </Badge>
-                      ) : null}
-                      <CardTitle className="text-xl transition-colors group-hover:text-primary">
-                        {product.title}
-                      </CardTitle>
-                    </CardHeader>
-                    {product.summary ? (
-                      <CardContent className="flex-1">
-                        <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">
-                          {product.summary}
-                        </p>
-                      </CardContent>
-                    ) : (
-                      <div className="flex-1" />
-                    )}
-                    <CardFooter className="mt-auto">
-                      <span className="text-sm font-medium text-primary">
-                        View product →
-                      </span>
-                    </CardFooter>
-                  </Card>
-                </a>
-              );
-            })}
+            {products.map((product) => (
+              <ProductCard
+                key={product.id}
+                href={hrefById[product.id]!}
+                title={product.title}
+                summary={product.summary}
+                priceText={formatProductPrice(product)}
+                imageUrl={productImageUrl(product)}
+              />
+            ))}
           </div>
           {totalPages > 1 ? (
-            <nav
-              aria-label="Pagination"
-              className="mt-10 flex items-center justify-center gap-2"
-            >
-              {page > 1 ? (
-                <a
-                  href={`?${(() => { const p = new URLSearchParams(qsStr); p.set("page", String(page - 1)); return p.toString(); })()}`}
-                  className="inline-flex h-9 items-center rounded-md border border-border bg-background px-3 text-sm font-medium text-foreground hover:bg-muted"
-                >
-                  ← Prev
-                </a>
-              ) : null}
-              {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
-                <PageLink key={p} page={p} current={page} search={qsStr} />
-              ))}
-              {page < totalPages ? (
-                <a
-                  href={`?${(() => { const p = new URLSearchParams(qsStr); p.set("page", String(page + 1)); return p.toString(); })()}`}
-                  className="inline-flex h-9 items-center rounded-md border border-border bg-background px-3 text-sm font-medium text-foreground hover:bg-muted"
-                >
-                  Next →
-                </a>
-              ) : null}
-            </nav>
+            <Pagination className="mt-10">
+              <PaginationContent>
+                {page > 1 ? (
+                  <PaginationItem>
+                    <PaginationPrevious href={pageHref(qsStr, page - 1)} />
+                  </PaginationItem>
+                ) : null}
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+                  <PaginationItem key={p}>
+                    <PaginationLink
+                      href={pageHref(qsStr, p)}
+                      isActive={p === page}
+                    >
+                      {p}
+                    </PaginationLink>
+                  </PaginationItem>
+                ))}
+                {page < totalPages ? (
+                  <PaginationItem>
+                    <PaginationNext href={pageHref(qsStr, page + 1)} />
+                  </PaginationItem>
+                ) : null}
+              </PaginationContent>
+            </Pagination>
           ) : null}
         </>
       )}

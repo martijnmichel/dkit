@@ -5,33 +5,20 @@ import {
 } from "@/lib/dkit/products";
 import { moduleHref } from "@/lib/dkit/paths";
 import { ProductBrowseControls } from "@/components/dkit/products/browse-controls";
+import { ProductRow } from "@/components/dkit/products/row";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
 
-function PageLink({
-  page,
-  current,
-  search,
-}: {
-  page: number;
-  current: number;
-  search: string;
-}) {
+function pageHref(search: string, page: number) {
   const params = new URLSearchParams(search);
   params.set("page", String(page));
-  const isCurrent = page === current;
-
-  return (
-    <a
-      href={`?${params.toString()}`}
-      aria-current={isCurrent ? "page" : undefined}
-      className={`inline-flex h-9 min-w-9 items-center justify-center rounded-md px-3 text-sm font-medium transition-colors ${
-        isCurrent
-          ? "bg-primary text-primary-foreground"
-          : "border border-border bg-background text-foreground hover:bg-muted"
-      }`}
-    >
-      {page}
-    </a>
-  );
+  return `?${params.toString()}`;
 }
 
 export async function ProductPagedList({
@@ -80,9 +67,7 @@ export async function ProductPagedList({
         </h1>
         <p className="mt-4 text-muted-foreground">Browse the collection.</p>
       </header>
-      <div className="mb-8">
-        {browseControls}
-      </div>
+      <div className="mb-8">{browseControls}</div>
       {products.length === 0 ? (
         <p className="rounded-xl border border-dashed border-border px-6 py-12 text-center text-muted-foreground">
           No published products yet.
@@ -90,72 +75,44 @@ export async function ProductPagedList({
       ) : (
         <>
           <ul className="space-y-1">
-            {products.map((product, i) => {
-              const imageUrl = productImageUrl(product);
-              const price = formatProductPrice(product);
-              return (
-                <li key={product.id}>
-                  <a
-                    href={hrefById[product.id]!}
-                    className="group flex gap-5 rounded-xl px-4 py-5 transition-colors hover:bg-muted/60"
-                  >
-                    {imageUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={imageUrl}
-                        alt=""
-                        className="mt-0.5 h-16 w-16 shrink-0 rounded-lg object-cover ring-1 ring-border"
-                      />
-                    ) : (
-                      <span className="mt-1 w-8 shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
-                        {String((page - 1) * pagination.limit + i + 1).padStart(2, "0")}
-                      </span>
-                    )}
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-xl font-medium tracking-tight text-foreground transition-colors group-hover:text-primary">
-                        {product.title}
-                      </span>
-                      {product.summary ? (
-                        <span className="mt-1 line-clamp-2 block text-sm text-muted-foreground">
-                          {product.summary}
-                        </span>
-                      ) : null}
-                      {price ? (
-                        <span className="mt-2 block text-xs font-medium text-primary">
-                          {price}
-                        </span>
-                      ) : null}
-                    </span>
-                  </a>
-                </li>
-              );
-            })}
+            {products.map((product, i) => (
+              <li key={product.id}>
+                <ProductRow
+                  href={hrefById[product.id]!}
+                  title={product.title}
+                  summary={product.summary}
+                  priceText={formatProductPrice(product)}
+                  imageUrl={productImageUrl(product)}
+                  index={(page - 1) * pagination.limit + i}
+                />
+              </li>
+            ))}
           </ul>
           {totalPages > 1 ? (
-            <nav
-              aria-label="Pagination"
-              className="mt-10 flex items-center justify-center gap-2"
-            >
-              {page > 1 ? (
-                <a
-                  href={`?${(() => { const p = new URLSearchParams(qsStr); p.set("page", String(page - 1)); return p.toString(); })()}`}
-                  className="inline-flex h-9 items-center rounded-md border border-border bg-background px-3 text-sm font-medium text-foreground hover:bg-muted"
-                >
-                  ← Prev
-                </a>
-              ) : null}
-              {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
-                <PageLink key={p} page={p} current={page} search={qsStr} />
-              ))}
-              {page < totalPages ? (
-                <a
-                  href={`?${(() => { const p = new URLSearchParams(qsStr); p.set("page", String(page + 1)); return p.toString(); })()}`}
-                  className="inline-flex h-9 items-center rounded-md border border-border bg-background px-3 text-sm font-medium text-foreground hover:bg-muted"
-                >
-                  Next →
-                </a>
-              ) : null}
-            </nav>
+            <Pagination className="mt-10">
+              <PaginationContent>
+                {page > 1 ? (
+                  <PaginationItem>
+                    <PaginationPrevious href={pageHref(qsStr, page - 1)} />
+                  </PaginationItem>
+                ) : null}
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+                  <PaginationItem key={p}>
+                    <PaginationLink
+                      href={pageHref(qsStr, p)}
+                      isActive={p === page}
+                    >
+                      {p}
+                    </PaginationLink>
+                  </PaginationItem>
+                ))}
+                {page < totalPages ? (
+                  <PaginationItem>
+                    <PaginationNext href={pageHref(qsStr, page + 1)} />
+                  </PaginationItem>
+                ) : null}
+              </PaginationContent>
+            </Pagination>
           ) : null}
         </>
       )}

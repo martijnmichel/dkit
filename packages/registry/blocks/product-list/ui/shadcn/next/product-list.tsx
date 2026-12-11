@@ -4,8 +4,8 @@ import {
   formatProductPrice,
 } from "@/lib/dkit/products";
 import { moduleHref } from "@/lib/dkit/paths";
-import { Badge } from "@/components/ui/badge";
 import { ProductBrowseControls } from "@/components/dkit/products/browse-controls";
+import { ProductRow } from "@/components/dkit/products/row";
 
 export async function ProductList({
   searchParams,
@@ -62,52 +62,21 @@ export async function ProductList({
       ) : (
         <ul className="space-y-1">
           {products.map((product, i) => {
-            const imageUrl = productImageUrl(product);
-            const priceText = formatProductPrice(product);
             const categoryName =
               product.category && typeof product.category === "object"
                 ? product.category.title
                 : null;
             return (
               <li key={product.id}>
-                <a
+                <ProductRow
                   href={hrefById[product.id]!}
-                  className="group flex gap-5 rounded-xl px-4 py-5 transition-colors hover:bg-muted/60"
-                >
-                  {imageUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={imageUrl}
-                      alt=""
-                      className="mt-0.5 h-16 w-16 shrink-0 rounded-lg object-cover ring-1 ring-border"
-                    />
-                  ) : (
-                    <span className="mt-1 w-8 shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                  )}
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-xl font-medium tracking-tight text-foreground transition-colors group-hover:text-primary">
-                      {product.title}
-                    </span>
-                    {product.summary ? (
-                      <span className="mt-2 block text-sm leading-relaxed text-muted-foreground">
-                        {product.summary}
-                      </span>
-                    ) : null}
-                    <span className="mt-3 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
-                      {categoryName ? (
-                        <Badge variant="outline">{categoryName}</Badge>
-                      ) : null}
-                      {priceText ? (
-                        <Badge variant="secondary">{priceText}</Badge>
-                      ) : null}
-                      <span className="ml-auto text-primary opacity-0 transition group-hover:opacity-100">
-                        View product →
-                      </span>
-                    </span>
-                  </span>
-                </a>
+                  title={product.title}
+                  summary={product.summary}
+                  priceText={formatProductPrice(product)}
+                  imageUrl={productImageUrl(product)}
+                  categoryName={categoryName}
+                  index={i}
+                />
               </li>
             );
           })}

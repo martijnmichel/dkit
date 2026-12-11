@@ -11,15 +11,13 @@
     "shadcn",
     "minimal"
   ],
-  "shadcnComponents": [
-    "badge"
-  ],
   "slot": "list",
   "route": {
     "kind": "index"
   },
   "registryDependencies": [
     "products",
+    "product-row",
     "product-browse-controls"
   ],
   "dependencies": [

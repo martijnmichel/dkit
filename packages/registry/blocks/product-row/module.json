@@ -1,0 +1,13 @@
+{
+  "type": "dkit:block",
+  "id": "product-row",
+  "title": "Product row",
+  "description": "Single product row for stacked lists",
+  "version": "0.1.0",
+  "frameworks": ["next"],
+  "uiKits": ["shadcn", "minimal"],
+  "shadcnComponents": ["badge"],
+  "registryDependencies": ["products"],
+  "dependencies": ["@directus/sdk"],
+  "layers": ["ui"]
+}
