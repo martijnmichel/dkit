@@ -12,7 +12,7 @@ export async function PageDetail({
   const page = await getPageBySlug(slug);
   if (!page) {
     return (
-      <div className="container mx-auto px-6 py-20 text-center text-muted-foreground">
+      <div className="container px-6 py-20 text-center text-muted-foreground">
       <div className="dkit-shell--narrow">
         <p className="text-2xl font-semibold text-foreground">Page not found</p>
         <a
@@ -27,7 +27,7 @@ export async function PageDetail({
   }
 
   return (
-    <article className="container mx-auto px-6 py-16 sm:py-20">
+    <article className="container px-6 py-16 sm:py-20">
       <div className="dkit-shell--narrow">
       <header className="border-b border-border pb-10">
         <h1 className="text-4xl font-semibold leading-[1.15] tracking-tight text-foreground sm:text-5xl">

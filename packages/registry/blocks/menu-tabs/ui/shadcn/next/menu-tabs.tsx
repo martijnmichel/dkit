@@ -81,7 +81,7 @@ export async function MenuTabs({ defaultSlug }: { defaultSlug?: string } = {}) {
 
   if (menus.length === 0) {
     return (
-      <div className="container mx-auto px-6 py-16">
+      <div className="container px-6 py-16">
       <div className="dkit-shell--narrow">
         <p className="rounded-xl border border-dashed border-border px-6 py-12 text-center text-muted-foreground">
           No menus published yet.
@@ -103,7 +103,7 @@ export async function MenuTabs({ defaultSlug }: { defaultSlug?: string } = {}) {
   const defaultValue = defaultSlug ?? trees[0]?.slug ?? String(trees[0]?.id);
 
   return (
-    <div className="container mx-auto px-6 py-16 sm:py-20">
+    <div className="container px-6 py-16 sm:py-20">
       <div className="dkit-shell--narrow">
       <header className="mb-12 border-b border-border pb-10">
         <h1 className="text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">

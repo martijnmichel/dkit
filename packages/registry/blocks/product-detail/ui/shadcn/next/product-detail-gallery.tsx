@@ -339,7 +339,7 @@ export function ProductDetailGallery({
 
             {multi ? (
               <div className="shrink-0 border-t border-white/10 bg-black/80 px-4 py-3 sm:px-6">
-                <div className="container mx-auto flex flex-col gap-2">
+                <div className="container flex flex-col gap-2">
                   <p className="text-center text-xs text-white/70">
                     {index + 1} / {displayImages.length}
                     <span className="mx-2 text-white/30">·</span>

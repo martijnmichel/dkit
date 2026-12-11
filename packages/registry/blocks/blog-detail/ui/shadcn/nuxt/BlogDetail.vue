@@ -31,7 +31,7 @@ const categories = computed(() =>
 <template>
   <div
     v-if="!post"
-    class="mx-auto max-w-2xl px-6 py-20 text-center text-muted-foreground"
+    class="max-w-2xl px-6 py-20 text-center text-muted-foreground"
   >
     <p class="text-2xl font-semibold text-foreground">Post not found</p>
     <Button
@@ -45,7 +45,7 @@ const categories = computed(() =>
 
   <article
     v-else
-    class="mx-auto max-w-2xl px-6 py-16 sm:py-20"
+    class="max-w-2xl px-6 py-16 sm:py-20"
   >
     <Button
       as-child

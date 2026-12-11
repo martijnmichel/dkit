@@ -14,7 +14,7 @@ export async function JobDetail({
   const job = await getCareersJobBySlug(slug);
   if (!job) {
     return (
-      <div className="container mx-auto px-6 py-20 text-center text-muted-foreground">
+      <div className="container px-6 py-20 text-center text-muted-foreground">
       <div className="dkit-shell--narrow">
         <p className="text-2xl font-semibold text-foreground">
           Position not found
@@ -31,7 +31,7 @@ export async function JobDetail({
   }
 
   return (
-    <article className="container mx-auto px-6 py-16 sm:py-20">
+    <article className="container px-6 py-16 sm:py-20">
       <div className="dkit-shell--narrow">
       <a
         href={basePath}

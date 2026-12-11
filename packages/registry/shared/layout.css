@@ -3,11 +3,11 @@
  * Import once in your app CSS. Override tokens below to match your brand.
  *
  * Contract:
- * - `.container` — site content width (minimal kit; stepped like Tailwind v4)
- * - `.dkit-shell--narrow` — reading column as a % of the container
- *
- * Shadcn kits use Tailwind’s stock `container` utility for steps, plus
- * `mx-auto px-6` on the block. This file still provides `dkit-shell--narrow`.
+ * - `.container` — site content width (stepped like Tailwind’s container).
+ *   Does **not** center. Minimal kit adds `margin-inline: auto` in minimal.css.
+ *   Shadcn/Tailwind: project decides via `@utility container { margin-inline: auto }`
+ *   (or class `mx-auto`) — examples/recipes may demonstrate that; shipped blocks do not.
+ * - `.dkit-shell--narrow` — reading/intro column as a % of the container (width only).
  */
 
 :root {
@@ -17,7 +17,6 @@
 
 .container {
   width: 100%;
-  margin-inline: auto;
   padding-inline: var(--dkit-container-pad);
 }
 
@@ -51,9 +50,8 @@
   }
 }
 
-/* Nested inside `.container` — % of the site shell (intros, reading columns) */
+/* Nested inside `.container` — width only */
 .dkit-shell--narrow {
   width: var(--dkit-shell-narrow);
   max-width: 100%;
-  margin-inline: auto;
 }

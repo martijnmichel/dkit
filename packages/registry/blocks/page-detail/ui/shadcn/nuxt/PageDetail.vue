@@ -17,7 +17,7 @@ const { data: page } = await useAsyncData(`dkit-page-${props.slug}`, () =>
 </script>
 
 <template>
-  <div v-if="!page" class="mx-auto max-w-2xl px-6 py-20 text-center text-muted-foreground">
+  <div v-if="!page" class="max-w-2xl px-6 py-20 text-center text-muted-foreground">
     <p class="text-2xl font-semibold text-foreground">Page not found</p>
     <NuxtLink
       :to="resolvedBase === '/' ? '/' : resolvedBase"
@@ -27,7 +27,7 @@ const { data: page } = await useAsyncData(`dkit-page-${props.slug}`, () =>
     </NuxtLink>
   </div>
 
-  <article v-else class="mx-auto max-w-2xl px-6 py-16 sm:py-20">
+  <article v-else class="max-w-2xl px-6 py-16 sm:py-20">
     <header class="border-b border-border pb-10">
       <h1 class="text-4xl font-semibold leading-[1.15] tracking-tight text-foreground sm:text-5xl">
         {{ page.title }}

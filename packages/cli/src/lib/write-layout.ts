@@ -14,7 +14,8 @@ const GLOBAL_CSS_CANDIDATES = [
 
 /**
  * Install shared page shell styles (idempotent overwrite of generated file).
- * Blocks use `.container` (minimal) and `.dkit-shell--narrow`.
+ * Blocks use `.container` + `.dkit-shell--narrow`. Centering is not in this
+ * file: minimal.css centers `.container`; shadcn projects opt in themselves.
  */
 export function writeSharedLayout(
   projectRoot: string,

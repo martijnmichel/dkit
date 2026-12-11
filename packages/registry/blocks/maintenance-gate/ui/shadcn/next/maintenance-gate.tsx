@@ -43,7 +43,7 @@ export async function MaintenanceGate({
 
   return (
     <div className="flex min-h-svh flex-col items-center justify-center bg-background px-6 py-16 text-center">
-      <div className="mx-auto flex w-full max-w-md flex-col items-center gap-6">
+      <div className="flex w-full max-w-md flex-col items-center gap-6">
         {logo ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={logo} alt="" className="h-10 w-auto" />

@@ -33,7 +33,7 @@ export function ProjectsCarouselClient({
 
   return (
     <section className="w-full overflow-x-clip bg-muted/40 py-16 sm:py-24">
-      <div className="container mx-auto mb-12 px-6">
+      <div className="container mb-12 px-6">
         <div className="dkit-shell--narrow text-center">
         <p className="mb-3 text-xs font-medium tracking-[0.2em] text-primary uppercase">
           Portfolio
@@ -46,14 +46,14 @@ export function ProjectsCarouselClient({
 
       <Carousel
         opts={{ align: "center", loop: slides.length > 1 }}
-        className="container mx-auto px-12 sm:px-16"
+        className="container px-12 sm:px-16"
       >
         <CarouselContent className="-ml-0">
           {slides.map((project) => (
             <CarouselItem key={project.id} className="pl-0 basis-full">
               <a
                 href={project.href}
-                className="group mx-auto flex max-w-4xl flex-col no-underline"
+                className="group flex max-w-4xl flex-col no-underline"
               >
                 {project.imageUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -79,7 +79,7 @@ export function ProjectsCarouselClient({
                     {project.title}
                   </h3>
                   {project.summary ? (
-                    <p className="mx-auto mt-3 dkit-shell--narrow text-base leading-relaxed text-muted-foreground">
+                    <p className="mt-3 dkit-shell--narrow text-base leading-relaxed text-muted-foreground">
                       {project.summary}
                     </p>
                   ) : null}

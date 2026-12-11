@@ -27,7 +27,7 @@ export function ProductCarouselCategoryClient({
 
   return (
     <section className="w-full py-12 sm:py-16">
-      <div className="container mx-auto mb-8 px-6">
+      <div className="container mb-8 px-6">
         <div className="dkit-shell--narrow">
         <h2 className="text-2xl font-semibold tracking-tight text-foreground">
           More in this category
@@ -37,7 +37,7 @@ export function ProductCarouselCategoryClient({
 
       <Carousel
         opts={{ align: "start", loop: slides.length > 2 }}
-        className="container mx-auto px-12 sm:px-16"
+        className="container px-12 sm:px-16"
       >
         <CarouselContent>
           {slides.map((slide) => (

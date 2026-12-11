@@ -28,7 +28,7 @@ const { data: posts } = await useAsyncData('dkit-blog-list-cards', () => getBlog
 </script>
 
 <template>
-  <div class="mx-auto max-w-5xl px-6 py-16 sm:py-20">
+  <div class="max-w-5xl px-6 py-16 sm:py-20">
     <header class="mb-12 max-w-xl">
       <p class="mb-3 text-xs font-medium tracking-[0.2em] text-primary uppercase">
         Journal

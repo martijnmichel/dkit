@@ -17,7 +17,7 @@ export async function LocationListCards() {
   );
 
   return (
-    <div className="container mx-auto px-6 py-16 sm:py-20">
+    <div className="container px-6 py-16 sm:py-20">
       <header className="mb-12 text-center">
         <p className="mb-3 text-xs font-medium tracking-[0.2em] text-primary uppercase">
           Find us

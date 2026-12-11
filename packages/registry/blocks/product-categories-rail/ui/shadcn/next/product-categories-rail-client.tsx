@@ -20,7 +20,7 @@ export function ProductCategoriesRailClient({
 
   return (
     <section className="w-full border-b border-border py-3">
-      <div className="container mx-auto px-6">
+      <div className="container px-6">
         <ScrollArea className="w-full whitespace-nowrap">
           <div className="flex w-max gap-2 pb-3">
             {items.map((item) => (
