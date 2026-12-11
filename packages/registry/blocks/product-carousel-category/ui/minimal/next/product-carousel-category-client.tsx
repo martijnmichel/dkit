@@ -86,7 +86,9 @@ export function ProductCarouselCategoryClient({
         }
       `}</style>
       <div className="dkit-product-carousel-category__intro container">
+        <div className="dkit-shell--narrow">
         <h2>More in this category</h2>
+        </div>
       </div>
       <div className="dkit-product-carousel-category__frame container">
         <div

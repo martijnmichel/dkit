@@ -95,8 +95,10 @@ export function ProductCarouselRecommendedClient({
         }
       `}</style>
       <div className="dkit-product-carousel-recommended__intro container">
+        <div className="dkit-shell--narrow">
         <p className="dkit-product-carousel-recommended__eyebrow">Recommended</p>
         <h2>Featured products</h2>
+        </div>
       </div>
       <div className="dkit-product-carousel-recommended__frame container">
         <div

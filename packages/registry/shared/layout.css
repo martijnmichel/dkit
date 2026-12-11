@@ -51,18 +51,9 @@
   }
 }
 
-/* Nested inside `.container` — % of the site shell */
+/* Nested inside `.container` — % of the site shell (intros, reading columns) */
 .dkit-shell--narrow {
   width: var(--dkit-shell-narrow);
   max-width: 100%;
   margin-inline: auto;
-}
-
-/*
- * Same node as `.container` (intro strips): can't be % of self, so cap at a
- * reading measure (~65% of the lg container step / classic max-w-2xl).
- */
-.container.dkit-shell--narrow {
-  width: 100%;
-  max-width: 42rem;
 }

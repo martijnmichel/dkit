@@ -11,7 +11,7 @@ export async function MenuIndex() {
         <h1 className="text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
           Menus
         </h1>
-        <p className="mt-4 max-w-md text-base leading-relaxed text-muted-foreground">
+        <p className="mt-4 text-base leading-relaxed text-muted-foreground">
           Explore our menus.
         </p>
       </header>

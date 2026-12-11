@@ -39,9 +39,8 @@ export function ProjectsCarouselClient({
           background: #f5f5f5;
         }
         .dkit-projects-carousel__intro {
-          max-width: 40rem;
           margin: 0 auto 2.5rem;
-          padding: 0 1.5rem;
+          padding: 0; /* pad via .container */
           text-align: center;
         }
         .dkit-projects-carousel__intro h2 {
@@ -56,9 +55,8 @@ export function ProjectsCarouselClient({
         }
         .dkit-projects-carousel__frame {
           position: relative;
-          max-width: 64rem;
           margin: 0 auto;
-          padding: 0 3rem;
+          padding: 0; /* pad via .container */
         }
         .dkit-projects-carousel__track {
           display: flex;
@@ -154,12 +152,14 @@ export function ProjectsCarouselClient({
         }
       `}</style>
 
-      <header className="dkit-projects-carousel__intro">
+      <header className="dkit-projects-carousel__intro container">
+        <div className="dkit-shell--narrow">
         <p className="dkit-projects-carousel__eyebrow">Portfolio</p>
         <h2>Selected work</h2>
+        </div>
       </header>
 
-      <div className="dkit-projects-carousel__frame">
+      <div className="dkit-projects-carousel__frame container">
         <div
           ref={scrollerRef}
           className="dkit-projects-carousel__track"

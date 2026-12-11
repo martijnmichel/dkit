@@ -38,9 +38,8 @@ export function TestimonialsCarouselClient({
           background: #f5f5f5;
         }
         .dkit-testimonials-carousel__intro {
-          max-width: 40rem;
           margin: 0 auto 2.5rem;
-          padding: 0 1.5rem;
+          padding: 0; /* pad via .container */
           text-align: center;
         }
         .dkit-testimonials-carousel__intro h2 {
@@ -55,9 +54,8 @@ export function TestimonialsCarouselClient({
         }
         .dkit-testimonials-carousel__frame {
           position: relative;
-          max-width: 56rem;
           margin: 0 auto;
-          padding: 0 3rem;
+          padding: 0; /* pad via .container */
         }
         .dkit-testimonials-carousel__track {
           display: flex;
@@ -150,12 +148,14 @@ export function TestimonialsCarouselClient({
         }
       `}</style>
 
-      <header className="dkit-testimonials-carousel__intro">
+      <header className="dkit-testimonials-carousel__intro container">
+        <div className="dkit-shell--narrow">
         <p className="dkit-testimonials-carousel__eyebrow">Testimonials</p>
         <h2>What our clients say</h2>
+        </div>
       </header>
 
-      <div className="dkit-testimonials-carousel__frame">
+      <div className="dkit-testimonials-carousel__frame container">
         <div
           ref={scrollerRef}
           className="dkit-testimonials-carousel__track"

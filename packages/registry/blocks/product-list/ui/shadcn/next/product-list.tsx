@@ -49,7 +49,7 @@ export async function ProductList({
         <h1 className="text-4xl font-semibold leading-tight tracking-tight text-foreground sm:text-5xl">
           Products
         </h1>
-        <p className="mt-4 max-w-md text-base leading-relaxed text-muted-foreground">
+        <p className="mt-4 text-base leading-relaxed text-muted-foreground">
           Browse products.
         </p>
       </header>

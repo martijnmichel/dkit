@@ -110,7 +110,7 @@ export async function MenuPage({ slug }: { slug: string }) {
           {tree.title}
         </h1>
         {tree.summary ? (
-          <p className="mt-4 max-w-md text-base leading-relaxed text-muted-foreground">
+          <p className="mt-4 text-base leading-relaxed text-muted-foreground">
             {tree.summary}
           </p>
         ) : null}

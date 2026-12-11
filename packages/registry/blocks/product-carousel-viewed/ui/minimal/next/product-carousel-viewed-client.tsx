@@ -134,7 +134,9 @@ export function ProductCarouselViewedClient({
         }
       `}</style>
       <div className="dkit-product-carousel-viewed__intro container">
+        <div className="dkit-shell--narrow">
         <h2>Previously viewed</h2>
+        </div>
       </div>
       <div className="dkit-product-carousel-viewed__frame container">
         <div ref={scrollerRef} className="dkit-product-carousel-viewed__track">

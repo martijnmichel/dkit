@@ -13,19 +13,21 @@ export default async function HomePage({
 
   return (
     <>
-      <main className="mx-auto max-w-2xl px-6 py-16">
-        <h1 className="font-serif text-4xl tracking-tight text-stone-900">
-          {t("title")}
-        </h1>
-        <p className="mt-3 text-stone-500">{t("description")}</p>
-        <p className="mt-8 flex flex-wrap gap-4">
-          <Link
-            href="/blog"
-            className="text-sm font-medium text-teal-800 underline-offset-4 hover:underline"
-          >
-            {t("openBlog")}
-          </Link>
-        </p>
+      <main className="container mx-auto px-6 py-16">
+        <div className="dkit-shell--narrow">
+          <h1 className="font-serif text-4xl tracking-tight text-stone-900">
+            {t("title")}
+          </h1>
+          <p className="mt-3 text-stone-500">{t("description")}</p>
+          <p className="mt-8 flex flex-wrap gap-4">
+            <Link
+              href="/blog"
+              className="text-sm font-medium text-teal-800 underline-offset-4 hover:underline"
+            >
+              {t("openBlog")}
+            </Link>
+          </p>
+        </div>
       </main>
       <HomeSections />
     </>
