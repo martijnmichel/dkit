@@ -75,7 +75,7 @@ export type ProductRow = {
   id: string;
   status: "published" | "draft" | "archived";
   featured_image?: string | DirectusFileRef | null;
-  gallery?: Array<string | DirectusFileRef | ProductGalleryItem> | null;
+  gallery?: ProductGalleryItem[] | null;
   category?: string | ProductCategoryRow | null;
   price?: number | null;
   featured?: boolean | null;
@@ -93,7 +93,7 @@ export type Product = {
   summary?: string | null;
   body?: string | null;
   featured_image?: string | DirectusFileRef | null;
-  gallery?: Array<string | DirectusFileRef | ProductGalleryItem> | null;
+  gallery?: ProductGalleryItem[] | null;
   category?: string | ProductCategory | null;
   price?: number | null;
   price_label?: string | null;
