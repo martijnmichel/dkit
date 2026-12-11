@@ -74,6 +74,17 @@ export type CartLineMoney = {
   unitPrice: number | null;
 };
 
+/** Flattened cart line for UI blocks (page / drawer / rail). */
+export type CartLineView = {
+  id: string;
+  qty: number;
+  title: string;
+  variantLabel: string | null;
+  unitPrice: number | null;
+  priceLabel: string | null;
+  productId: string | null;
+};
+
 export const DEFAULT_CART_SETTINGS: CartSettings = {
   currency: "EUR",
   prices_include_tax: true,
@@ -99,6 +110,48 @@ export function unitPriceOf(item: CartItem): number | null {
     if (item.product.price != null) return Number(item.product.price);
   }
   return null;
+}
+
+export function cartItemProduct(
+  item: CartItem,
+): CartItemProduct | null {
+  return typeof item.product === "object" ? item.product : null;
+}
+
+export function cartItemVariant(
+  item: CartItem,
+): CartItemVariant | null {
+  return item.variant && typeof item.variant === "object" ? item.variant : null;
+}
+
+/** Featured image file ref — variant wins over product. */
+export function cartItemImageRef(
+  item: CartItem,
+): string | { id: string } | null {
+  const variant = cartItemVariant(item);
+  const product = cartItemProduct(item);
+  return variant?.featured_image ?? product?.featured_image ?? null;
+}
+
+export function cartLineView(item: CartItem): CartLineView {
+  const product = cartItemProduct(item);
+  const variant = cartItemVariant(item);
+  return {
+    id: item.id,
+    qty: item.qty,
+    title: product?.title ?? "Product",
+    variantLabel: variant?.label ?? null,
+    unitPrice: unitPriceOf(item),
+    priceLabel: variant?.price_label ?? product?.price_label ?? null,
+    productId: product?.id ?? null,
+  };
+}
+
+/** Stable key so clients can sync after `router.refresh()`. */
+export function cartLinesSignature(
+  items: Array<{ id: string; qty: number }>,
+): string {
+  return items.map((item) => `${item.id}:${item.qty}`).join("|");
 }
 
 export function formatCartMoney(

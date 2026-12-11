@@ -4,25 +4,16 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { removeCartItem, updateCartItemQty } from "@/lib/dkit/cart";
 import {
+  cartLinesSignature,
   computeCartTotals,
   formatCartMoney,
+  type CartLineView,
   type CartSettings,
 } from "@/lib/dkit/cart.types";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-type Line = {
-  id: string;
-  qty: number;
-  title: string;
-  variantLabel: string | null;
-  unitPrice: number | null;
-  imageUrl: string | null;
-};
-
-function itemsSignature(items: Line[]): string {
-  return items.map((item) => `${item.id}:${item.qty}`).join("|");
-}
+type Line = CartLineView & { imageUrl: string | null };
 
 function TrashIcon({ className }: { className?: string }) {
   return (
@@ -54,12 +45,13 @@ export function CartSidebarRailClient({
 }) {
   const router = useRouter();
   const [items, setItems] = useState(serverItems);
-  const [serverSig, setServerSig] = useState(() => itemsSignature(serverItems));
+  const [serverSig, setServerSig] = useState(() =>
+    cartLinesSignature(serverItems),
+  );
   const [pending, startTransition] = useTransition();
   const refresh = () => router.refresh();
 
-  // Keep rail in sync when layout refresh sends new cart props (add-to-cart).
-  const nextSig = itemsSignature(serverItems);
+  const nextSig = cartLinesSignature(serverItems);
   if (nextSig !== serverSig) {
     setServerSig(nextSig);
     setItems(serverItems);

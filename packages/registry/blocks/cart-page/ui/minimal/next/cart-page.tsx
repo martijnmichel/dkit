@@ -1,4 +1,5 @@
 import { getCart, getCartSettings } from "@/lib/dkit/cart";
+import { cartLineView } from "@/lib/dkit/cart.types";
 import { moduleHref } from "@/lib/dkit/paths";
 import { ProductCarouselRecommended } from "@/components/dkit/products/carousel-recommended";
 import { ProductCarouselViewed } from "@/components/dkit/products/carousel-viewed";
@@ -7,27 +8,7 @@ import { CartPageClient } from "./cart-page-client";
 export async function CartPage() {
   const [cart, settings] = await Promise.all([getCart(), getCartSettings()]);
   const productsPath = await moduleHref("products");
-  const items = (cart?.items ?? []).map((item) => {
-    const product =
-      typeof item.product === "object" ? item.product : null;
-    const variant =
-      item.variant && typeof item.variant === "object" ? item.variant : null;
-    const unit =
-      variant?.price != null
-        ? Number(variant.price)
-        : product?.price != null
-          ? Number(product.price)
-          : null;
-    return {
-      id: item.id,
-      qty: item.qty,
-      title: product?.title ?? "Product",
-      variantLabel: variant?.label ?? null,
-      unitPrice: unit,
-      priceLabel: variant?.price_label ?? product?.price_label ?? null,
-      productId: product?.id ?? null,
-    };
-  });
+  const items = (cart?.items ?? []).map(cartLineView);
 
   const excludeIds = items
     .map((item) => item.productId)

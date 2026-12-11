@@ -4,6 +4,7 @@ import { useState } from "react";
 import {
   computeCartTotals,
   formatCartMoney,
+  type CartLineView,
   type CartSettings,
 } from "@/lib/dkit/cart.types";
 import { buttonVariants } from "@/components/ui/button";
@@ -17,13 +18,7 @@ export function CartDrawerClient({
 }: {
   cartPath: string;
   count: number;
-  items: Array<{
-    id: string;
-    qty: number;
-    title: string;
-    variantLabel: string | null;
-    unitPrice: number | null;
-  }>;
+  items: CartLineView[];
   settings: CartSettings;
 }) {
   const [open, setOpen] = useState(false);

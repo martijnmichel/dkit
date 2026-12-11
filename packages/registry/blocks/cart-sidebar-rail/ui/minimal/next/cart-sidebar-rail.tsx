@@ -3,6 +3,7 @@ import {
   directusFileId,
 } from "@/lib/dkit/client";
 import { getCart, getCartSettings } from "@/lib/dkit/cart";
+import { cartItemImageRef, cartLineView } from "@/lib/dkit/cart.types";
 import { moduleHref } from "@/lib/dkit/paths";
 import { CartSidebarRailClient } from "./cart-sidebar-rail-client";
 
@@ -10,25 +11,10 @@ export async function CartSidebarRail() {
   const [cart, settings] = await Promise.all([getCart(), getCartSettings()]);
   const cartPath = await moduleHref("cart");
   const lines = (cart?.items ?? []).map((item) => {
-    const product =
-      typeof item.product === "object" ? item.product : null;
-    const variant =
-      item.variant && typeof item.variant === "object" ? item.variant : null;
-    const unit =
-      variant?.price != null
-        ? Number(variant.price)
-        : product?.price != null
-          ? Number(product.price)
-          : null;
-    const imageRef =
-      variant?.featured_image ?? product?.featured_image ?? null;
-    const imageId = directusFileId(imageRef);
+    const line = cartLineView(item);
+    const imageId = directusFileId(cartItemImageRef(item));
     return {
-      id: item.id,
-      qty: item.qty,
-      title: product?.title ?? "Product",
-      variantLabel: variant?.label ?? null,
-      unitPrice: unit,
+      ...line,
       imageUrl: imageId ? directusAssetUrl(imageId) : null,
     };
   });

@@ -773,7 +773,6 @@ export type Paginated<T> = {
 export function buildCartMockSource(): string {
   return `import {
   DEFAULT_CART_SETTINGS,
-  computeCartTotalsFromItems,
   type CartSettings,
 } from "./cart.types";
 
@@ -820,11 +819,6 @@ export async function getCart() {
         : null,
     })),
   };
-}
-
-export async function getCartTotals(cart?: Awaited<ReturnType<typeof getCart>>) {
-  const resolved = cart === undefined ? await getCart() : cart;
-  return computeCartTotalsFromItems(resolved?.items, await getCartSettings());
 }
 
 export async function addCartItem(input: {

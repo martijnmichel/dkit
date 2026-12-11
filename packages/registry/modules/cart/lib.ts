@@ -17,7 +17,6 @@ import type {
   Cart,
   CartItem,
   CartSettings,
-  CartTotals,
   CheckoutResult,
   OrderCustomer,
 } from "./types";
@@ -32,6 +31,7 @@ export type {
   CartItem,
   CartItemProduct,
   CartItemVariant,
+  CartLineView,
   CartSettings,
   CartStatus,
   CartTotals,
@@ -163,16 +163,6 @@ export async function getCartSettings(): Promise<CartSettings> {
     queryFailed("getCartSettings failed", err);
     return { ...DEFAULT_CART_SETTINGS };
   }
-}
-
-export async function getCartTotals(
-  cart?: Cart | null,
-): Promise<CartTotals> {
-  const [resolved, settings] = await Promise.all([
-    cart === undefined ? getCart() : Promise.resolve(cart),
-    getCartSettings(),
-  ]);
-  return computeCartTotalsFromItems(resolved?.items, settings);
 }
 
 export async function getCart(): Promise<Cart | null> {

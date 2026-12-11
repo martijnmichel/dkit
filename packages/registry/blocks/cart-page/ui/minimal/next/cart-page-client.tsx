@@ -5,37 +5,38 @@ import { useState, useTransition } from "react";
 import { removeCartItem, updateCartItemQty } from "@/lib/dkit/cart";
 import { checkoutAction } from "@/lib/dkit/cart-checkout";
 import {
+  cartLinesSignature,
   computeCartTotals,
   formatCartMoney,
+  type CartLineView,
   type CartSettings,
 } from "@/lib/dkit/cart.types";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-type Line = {
-  id: string;
-  qty: number;
-  title: string;
-  variantLabel: string | null;
-  unitPrice: number | null;
-  priceLabel: string | null;
-  productId?: string | null;
-};
-
 export function CartPageClient({
-  items: initialItems,
+  items: serverItems,
   productsPath,
   settings,
 }: {
-  items: Line[];
+  items: CartLineView[];
   productsPath: string;
   settings: CartSettings;
 }) {
   const router = useRouter();
-  const [items, setItems] = useState(initialItems);
+  const [items, setItems] = useState(serverItems);
+  const [serverSig, setServerSig] = useState(() =>
+    cartLinesSignature(serverItems),
+  );
   const [pending, startTransition] = useTransition();
   const [status, setStatus] = useState<string | null>(null);
   const refresh = () => router.refresh();
+
+  const nextSig = cartLinesSignature(serverItems);
+  if (nextSig !== serverSig) {
+    setServerSig(nextSig);
+    setItems(serverItems);
+  }
 
   const totals = computeCartTotals(
     items.map((item) => ({ qty: item.qty, unitPrice: item.unitPrice })),
