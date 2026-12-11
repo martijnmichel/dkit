@@ -27,9 +27,11 @@ const MIME: Record<string, string> = {
 const INLINE_ASSET_MAX_BYTES = 4_000;
 
 /** Public HTTPS origin for Sandpack seed assets (never localhost). */
-export function previewAssetOrigin(_override?: string): string {
-  const fromEnv = process.env.NEXT_PUBLIC_PREVIEW_ORIGIN?.replace(/\/$/, "");
-  if (fromEnv && !/localhost|127\.0\.0\.1/i.test(fromEnv)) return fromEnv;
+export function previewAssetOrigin(override?: string): string {
+  const candidate = (override || process.env.NEXT_PUBLIC_PREVIEW_ORIGIN || "")
+    .trim()
+    .replace(/\/$/, "");
+  if (candidate && !/localhost|127\.0\.0\.1/i.test(candidate)) return candidate;
   return SITE.url.replace(/\/$/, "");
 }
 

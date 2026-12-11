@@ -125,13 +125,27 @@ async function startPreviewTunnel(localPort) {
     return null;
   }
 
+  // Ignore ~/.cloudflared/config.yml — named tunnels often end in http_status:404
+  // and would hijack the quick tunnel hostname.
+  const emptyConfig = process.platform === "win32" ? "NUL" : "/dev/null";
   log(`starting preview tunnel → http://127.0.0.1:${localPort}`);
   const child = spawn(
     "cloudflared",
-    ["tunnel", "--url", `http://127.0.0.1:${localPort}`],
+    [
+      "tunnel",
+      "--config",
+      emptyConfig,
+      "--url",
+      `http://127.0.0.1:${localPort}`,
+    ],
     {
       cwd: root,
-      env: process.env,
+      // Drop CF credential env so a named tunnel isn't forced in.
+      env: Object.fromEntries(
+        Object.entries(process.env).filter(
+          ([k]) => !/^TUNNEL_|^CLOUDFLARE_/i.test(k),
+        ),
+      ),
       stdio: ["ignore", "pipe", "pipe"],
     },
   );
