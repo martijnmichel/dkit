@@ -29,6 +29,19 @@ export function ProductBrowseControlsClient({
   const currentSort = searchParams.get("sort") ?? "";
   const currentCategory = categorySlug;
 
+  // Base UI Select shows the raw value unless Root gets `items` with labels.
+  const categoryItems = [
+    { value: "all", label: "All categories" },
+    ...categories.map((c) => ({ value: c.slug, label: c.title })),
+  ];
+  const sortItems = [
+    { value: "manual", label: "Manual" },
+    { value: "title", label: "Title" },
+    { value: "price_asc", label: "Price: low → high" },
+    { value: "price_desc", label: "Price: high → low" },
+    { value: "newest", label: "Newest first" },
+  ];
+
   const pushPath = useCallback(
     (path: string, overrides: Record<string, string>) => {
       const params = new URLSearchParams(searchParams.toString());
@@ -82,6 +95,7 @@ export function ProductBrowseControlsClient({
             Category
           </label>
           <Select
+            items={categoryItems}
             value={currentCategory || "all"}
             onValueChange={(value) => {
               const slug = value === "all" ? "" : String(value ?? "");
@@ -92,10 +106,9 @@ export function ProductBrowseControlsClient({
               <SelectValue placeholder="All categories" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All categories</SelectItem>
-              {categories.map((cat) => (
-                <SelectItem key={cat.slug} value={cat.slug}>
-                  {cat.title}
+              {categoryItems.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -108,6 +121,7 @@ export function ProductBrowseControlsClient({
           Sort
         </label>
         <Select
+          items={sortItems}
           value={currentSort || "manual"}
           onValueChange={(value) =>
             pushPath(catalogPath(currentCategory), {
@@ -119,11 +133,11 @@ export function ProductBrowseControlsClient({
             <SelectValue placeholder="Sort by" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="manual">Manual</SelectItem>
-            <SelectItem value="title">Title</SelectItem>
-            <SelectItem value="price_asc">Price: low → high</SelectItem>
-            <SelectItem value="price_desc">Price: high → low</SelectItem>
-            <SelectItem value="newest">Newest first</SelectItem>
+            {sortItems.map((item) => (
+              <SelectItem key={item.value} value={item.value}>
+                {item.label}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
       </div>
