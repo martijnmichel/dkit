@@ -295,6 +295,20 @@ function walkFiles(dir: string, visit: (abs: string) => void): void {
   }
 }
 
+export type InstallPlan = {
+  modules: string[];
+  blocks: string[];
+  /** registryDependency modules already in dkit.json — not re-installed. */
+  skippedInstalled: string[];
+};
+
+/**
+ * Build the install set for `dkit add <id>`.
+ *
+ * Dependency modules already listed in `installedModules` (dkit.json) are
+ * skipped entirely — no schema, UI, routes, or path prompts. Re-install /
+ * repair only via an explicit `dkit add <that-module>`.
+ */
 export function resolveInstallPlan(
   id: string,
   index: RegistryIndex,
@@ -304,13 +318,31 @@ export function resolveInstallPlan(
     uiOnly?: boolean;
     withBlocks?: string[];
     templateOverrides?: TemplateOverrides;
-  },
-): { modules: string[]; blocks: string[] } {
+    /** Module ids already recorded in dkit.json `modules`. */
+    installedModules?: Iterable<string>;
+  } = {},
+): InstallPlan {
   const entry = index.items.find((i) => i.id === id);
   if (!entry) throw new Error(`Unknown item "${id}"`);
 
+  const installed = new Set(opts.installedModules ?? []);
   const modules = new Set<string>();
   const blocks = new Set<string>();
+  const skippedInstalled = new Set<string>();
+
+  const takeModule = (moduleId: string) => {
+    // Primary is always installed/refreshed when explicitly requested.
+    if (moduleId === id) {
+      modules.add(moduleId);
+      return true;
+    }
+    if (installed.has(moduleId)) {
+      skippedInstalled.add(moduleId);
+      return false;
+    }
+    modules.add(moduleId);
+    return true;
+  };
 
   if (entry.type === "dkit:module") {
     // Always include the module itself so --ui-only still writes lib/types
@@ -320,7 +352,7 @@ export function resolveInstallPlan(
     if (!opts.uiOnly) {
       for (const dep of entry.registryDependencies ?? []) {
         const depEntry = index.items.find((i) => i.id === dep);
-        if (depEntry?.type === "dkit:module") modules.add(dep);
+        if (depEntry?.type === "dkit:module") takeModule(dep);
         else if (depEntry?.type === "dkit:block" && !opts.schemaOnly) {
           blocks.add(dep);
         }
@@ -341,7 +373,7 @@ export function resolveInstallPlan(
     for (const dep of entry.registryDependencies ?? []) {
       const depEntry = index.items.find((i) => i.id === dep);
       if (depEntry?.type === "dkit:module" && !opts.uiOnly) {
-        modules.add(dep);
+        takeModule(dep);
       } else if (depEntry?.type === "dkit:block") {
         blocks.add(dep);
       }
@@ -355,11 +387,11 @@ export function resolveInstallPlan(
     if (me?.type !== "dkit:module") continue;
     for (const dep of me.registryDependencies ?? []) {
       const depEntry = index.items.find((i) => i.id === dep);
-      if (depEntry?.type === "dkit:module") modules.add(dep);
+      if (depEntry?.type === "dkit:module") takeModule(dep);
     }
   }
 
-  // Also install default UI for dependency modules (cart → products catalog blocks).
+  // Also install default UI for dependency modules that are actually being installed.
   if (!opts.schemaOnly) {
     for (const moduleId of [...modules]) {
       if (moduleId === entry.id) continue;
@@ -383,7 +415,7 @@ export function resolveInstallPlan(
       for (const dep of be?.registryDependencies ?? []) {
         const depEntry = index.items.find((i) => i.id === dep);
         if (depEntry?.type === "dkit:module" && !opts.uiOnly) {
-          modules.add(dep);
+          takeModule(dep);
         } else if (
           depEntry?.type === "dkit:block" &&
           !opts.schemaOnly &&
@@ -397,7 +429,11 @@ export function resolveInstallPlan(
     blockFrontier = next;
   }
 
-  return { modules: [...modules], blocks: [...blocks] };
+  return {
+    modules: [...modules],
+    blocks: [...blocks],
+    skippedInstalled: [...skippedInstalled],
+  };
 }
 
 export type { RegistryItem };

@@ -245,11 +245,15 @@ export function addCommand(): Command {
           }
         }
 
+        const installedModules = new Set(
+          Object.keys(existingConfig?.modules ?? {}),
+        );
         const plan = resolveInstallPlan(id, index, root, {
           schemaOnly: opts.schemaOnly,
           uiOnly: opts.uiOnly,
           withBlocks,
           templateOverrides,
+          installedModules,
         });
 
         try {
@@ -266,17 +270,17 @@ export function addCommand(): Command {
         p.log.info(
           `Plan: modules [${plan.modules.join(", ") || "—"}] · components [${plan.blocks.join(", ") || "—"}] · framework ${framework} · ui kit ${config.uiAdapter}`,
         );
-        if (registryEntry.type === "dkit:module") {
-          for (const dep of registryEntry.registryDependencies ?? []) {
-            const depEntry = index.items.find((i) => i.id === dep);
-            if (
-              depEntry?.type === "dkit:module" &&
-              plan.modules.includes(dep) &&
-              dep !== id
-            ) {
-              p.log.step(`also installing ${dep} (required by ${id})`);
-            }
-          }
+        for (const dep of plan.skippedInstalled) {
+          const kept = existingConfig?.modules?.[dep]?.basePath;
+          p.log.step(
+            kept
+              ? `${dep} already installed — skipping (${kept})`
+              : `${dep} already installed — skipping`,
+          );
+        }
+        for (const moduleId of plan.modules) {
+          if (moduleId === id) continue;
+          p.log.step(`also installing ${moduleId} (required by ${id})`);
         }
 
         // —— Collection prefix (always ask unless --yes) ——
@@ -339,21 +343,20 @@ export function addCommand(): Command {
               config.modules?.[moduleId]?.basePath;
             if (!defaultPath) continue;
 
-            // Component-only add on an already-installed module: keep its path
+            // `--path` only overrides the primary module being added.
             const existingBase = config.modules?.[moduleId]?.basePath;
-            if (
-              primaryIsBlock &&
-              existingBase &&
-              !opts.path
-            ) {
+            const pathOverride =
+              opts.path && moduleId === id && !primaryIsBlock
+                ? normalizeBasePath(opts.path)
+                : undefined;
+            // Already in dkit.json (re-add primary, or edge cases): keep path.
+            if (existingBase && !pathOverride) {
               moduleBasePaths[moduleId] = normalizeBasePath(existingBase);
               continue;
             }
 
             const preferred = normalizeBasePath(
-              opts.path ??
-                config.modules?.[moduleId]?.basePath ??
-                defaultPath,
+              pathOverride ?? existingBase ?? defaultPath,
             );
             const conflicts = routeConflictPaths(
               projectRoot,
@@ -509,6 +512,8 @@ export function addCommand(): Command {
         const { url, token } = getDirectusCreds(projectRoot);
         const modulesNeedingSchema = plan.modules.filter((moduleId) => {
           if (opts.uiOnly) return false;
+          // Plan already omits installed deps; skip schema on block-only refresh
+          // when the owning module is already recorded.
           if (primaryIsBlock && existingConfig?.modules?.[moduleId]) {
             return false;
           }
@@ -609,10 +614,10 @@ export function addCommand(): Command {
           const alreadyInstalled = Boolean(
             existingConfig?.modules?.[moduleId],
           );
-          // One-off component add: install module schema only when missing
+          // Block-only add: don't re-apply schema for modules already in config.
+          // Explicit `dkit add <module>` still refreshes schema for that primary.
           const skipSchema =
-            opts.uiOnly ||
-            (primaryIsBlock && alreadyInstalled);
+            opts.uiOnly || (primaryIsBlock && alreadyInstalled);
 
           if (skipSchema && primaryIsBlock && alreadyInstalled) {
             p.log.step(
@@ -788,6 +793,7 @@ export function addCommand(): Command {
 
         // Record / merge installed components on each affected module
         if (!opts.schemaOnly && plan.blocks.length) {
+          const skipped = new Set(plan.skippedInstalled);
           const touchedModules = new Set<string>([
             ...plan.modules,
             ...(await modulesNeedingPathFromBlocks(plan.blocks, index, root)),
@@ -796,9 +802,13 @@ export function addCommand(): Command {
             const be = index.items.find((i) => i.id === blockId);
             for (const dep of be?.registryDependencies ?? []) {
               const d = index.items.find((i) => i.id === dep);
-              if (d?.type === "dkit:module") touchedModules.add(dep);
+              // Soft cross-deps (cart-page → products): don't rewrite skipped modules
+              if (d?.type === "dkit:module" && !skipped.has(dep)) {
+                touchedModules.add(dep);
+              }
             }
           }
+          for (const dep of skipped) touchedModules.delete(dep);
           for (const moduleId of touchedModules) {
             const forModule = plan.blocks.filter((b) => {
               const be = index.items.find((i) => i.id === b);
@@ -834,14 +844,16 @@ export function addCommand(): Command {
 
         // Scaffold routes that import the chosen block file directly (no barrel).
         if (!opts.dryRun && !opts.schemaOnly && installedBlocks.length) {
+          const skipped = new Set(plan.skippedInstalled);
           const moduleIds = new Set<string>([
             ...plan.modules,
             ...(await modulesNeedingPathFromBlocks(plan.blocks, index, root)),
           ]);
+          for (const dep of skipped) moduleIds.delete(dep);
           if (moduleIds.size === 0) {
             for (const b of installedBlocks) {
               const dep = b.manifest.registryDependencies?.[0];
-              if (dep) moduleIds.add(dep);
+              if (dep && !skipped.has(dep)) moduleIds.add(dep);
             }
           }
           for (const moduleId of moduleIds) {
