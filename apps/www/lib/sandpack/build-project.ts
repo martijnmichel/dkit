@@ -739,6 +739,8 @@ function buildNextProject(
 
   /** Sticky topbar shell so absolute mobile panel anchors like a real layout. */
   const navHeaderShell = blockId === "nav-header";
+  /** Rail is `hidden lg:flex` + fixed — force visible in the narrow Sandpack iframe. */
+  const cartRailShell = blockId === "cart-sidebar-rail";
 
   const appAsync = navHeaderShell
     ? `import { useEffect, useState, type ReactNode } from "react";
@@ -772,6 +774,46 @@ export default function App() {
       <main className="px-4 py-8 text-sm text-muted-foreground sm:px-6">
         Page content sits under the topbar. Resize the preview narrower to use the hamburger.
       </main>
+    </div>
+  );
+}
+`
+    : cartRailShell
+      ? `import { useEffect, useState, type ReactNode } from "react";
+import { ${meta.exportName} } from "./components/Block";
+import "./styles.css";
+
+export default function App() {
+  const [ui, setUi] = useState<ReactNode>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    void Promise.resolve(${meta.exportName}(${invokeProps} as any))
+      .then(setUi)
+      .catch((err) => {
+        setError(err instanceof Error ? err.message : String(err));
+      });
+  }, []);
+  if (error) {
+    return (
+      <pre style={{ padding: 16, color: "#b91c1c", whiteSpace: "pre-wrap" }}>
+        {error}
+      </pre>
+    );
+  }
+  return (
+    <div className="flex min-h-[28rem]">
+      <style>{\`
+        aside[aria-label="Cart summary"] {
+          display: flex !important;
+          position: relative !important;
+          inset: auto !important;
+          height: 28rem;
+        }
+      \`}</style>
+      <main className="flex-1 px-4 py-6 text-sm text-muted-foreground">
+        Page content — in a real layout the rail is fixed on the right from lg up.
+      </main>
+      {ui ?? <p style={{ color: "#111", opacity: 0.55 }}>Loading…</p>}
     </div>
   );
 }
@@ -906,10 +948,11 @@ export default function App() {
 
   /**
    * Product list/detail compose browse-controls + card/row + carousel embeds.
+   * Cart page pulls recommended/viewed carousels the same way.
    * Multi-pass: carousel clients import `card` only after the carousel embed is
    * loaded, so a single scan misses transitive UI blocks.
    */
-  if (meta.module === "products") {
+  if (meta.module === "products" || meta.module === "cart") {
     const productEmbeds: Array<{ id: string; short: string }> = [
       { id: "product-card", short: "card" },
       { id: "product-row", short: "row" },
