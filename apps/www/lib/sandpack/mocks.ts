@@ -856,10 +856,6 @@ export async function removeCartItem(itemId: string) {
   return updateCartItemQty(itemId, 0);
 }
 
-export async function createOrderFromCart() {
-  return { ok: true as const, orderId: "preview-order" };
-}
-
 export async function markCartConverted() {}
 `;
 }
@@ -1697,8 +1693,6 @@ export function buildConfigMockSource(): string {
   cart_settings: "cart_settings",
   carts: "carts",
   cart_items: "cart_items",
-  orders: "orders",
-  order_items: "order_items",
   block_hero: "block_hero",
   block_richtext: "block_richtext",
   block_cta: "block_cta",

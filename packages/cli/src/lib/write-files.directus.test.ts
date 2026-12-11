@@ -403,7 +403,6 @@ describe(suiteLabel, { skip: !enabled, concurrency: false }, () => {
       for (const name of [
         "crt_carts",
         "crt_cart_items",
-        "crt_orders",
         "crt_products",
       ]) {
         assert.ok(collections.includes(name), `missing collection ${name}`);

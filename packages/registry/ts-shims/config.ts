@@ -38,8 +38,6 @@ export const collections = {
   cart_settings: "cart_settings",
   carts: "carts",
   cart_items: "cart_items",
-  orders: "orders",
-  order_items: "order_items",
 } as const;
 
 export const modules = {} as const;

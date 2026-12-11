@@ -1749,9 +1749,7 @@
         "cart",
         "cart_settings",
         "carts",
-        "cart_items",
-        "orders",
-        "order_items"
+        "cart_items"
       ],
       "defaultBasePath": "/cart",
       "category": "commerce"
