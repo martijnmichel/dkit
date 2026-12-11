@@ -27,6 +27,7 @@ import {
 } from "./registry.js";
 import {
   groupBlockIdsBySlot,
+  isPagePrimarySlot,
   mergeBlockIds,
   pickDefaultSlotPrimary,
   type TemplateOverrides,
@@ -131,8 +132,14 @@ function resolveSlotPrimariesYes(opts: {
 }): Record<string, string> {
   const bySlot = groupBlockIdsBySlot(opts.mergedBlocks, opts.index);
   const next: Record<string, string> = { ...(opts.existingSlots ?? {}) };
+  const slotOpts = {
+    moduleId: opts.moduleId,
+    index: opts.index,
+    registryRoot: opts.registryRoot,
+  };
   for (const [slot, candidates] of Object.entries(bySlot)) {
     if (!candidates.length) continue;
+    if (!isPagePrimarySlot(slot, slotOpts)) continue;
     next[slot] = pickDefaultSlotPrimary(slot, candidates, {
       existing: next[slot],
       templateOverrides: opts.templateOverrides,
@@ -142,7 +149,9 @@ function resolveSlotPrimariesYes(opts: {
     });
   }
   for (const slot of Object.keys(next)) {
-    if (!bySlot[slot]?.length) delete next[slot];
+    if (!bySlot[slot]?.length || !isPagePrimarySlot(slot, slotOpts)) {
+      delete next[slot];
+    }
   }
   return next;
 }

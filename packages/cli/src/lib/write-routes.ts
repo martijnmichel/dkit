@@ -221,21 +221,7 @@ function writeStaticBasePathPage(opts: {
           heading,
           localeAdapter: config.localeAdapter,
         })
-      : `import { ${exportName} } from "${importPath}";
-
-export default function Page() {
-${
-  heading != null
-    ? `  return (
-    <main className="mx-auto w-full max-w-6xl px-6 py-16">
-      <h1 className="mb-8 text-2xl font-semibold tracking-tight">${heading}</h1>
-      <${exportName} />
-    </main>
-  );`
-    : `  return <${exportName} />;`
-}
-}
-`;
+      : nextIndexPage({ importPath, exportName, heading });
     fs.writeFileSync(file, contents, "utf8");
     return {
       written: file,
@@ -469,6 +455,35 @@ function localeParamName(segment: string): string {
   return m?.[1] ?? "locale";
 }
 
+/** App Router index — forward searchParams so list/browse filters work. */
+function nextIndexPage(opts: {
+  importPath: string;
+  exportName: string;
+  heading?: string;
+}): string {
+  const { importPath, exportName, heading } = opts;
+  const render =
+    heading != null
+      ? `  return (
+    <main className="mx-auto w-full max-w-6xl px-6 py-16">
+      <h1 className="mb-8 text-2xl font-semibold tracking-tight">${heading}</h1>
+      <${exportName} searchParams={searchParams} />
+    </main>
+  );`
+      : `  return <${exportName} searchParams={searchParams} />;`;
+
+  return `import { ${exportName} } from "${importPath}";
+
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+${render}
+}
+`;
+}
+
 function nextLocaleIndexPage(opts: {
   projectRoot: string;
   importPath: string;
@@ -494,17 +509,19 @@ function nextLocaleIndexPage(opts: {
       ? `  return (
     <main className="mx-auto w-full max-w-6xl px-6 py-16">
       <h1 className="mb-8 text-2xl font-semibold tracking-tight">${heading}</h1>
-      <${exportName} />
+      <${exportName} searchParams={searchParams} />
     </main>
   );`
-      : `  return <${exportName} />;`;
+      : `  return <${exportName} searchParams={searchParams} />;`;
 
   return `${withSetLocale ? `import { setRequestLocale } from "next-intl/server";\n` : ""}import { ${exportName} } from "${importPath}";
 
 export default async function Page({
   params,
+  searchParams,
 }: {
   params: Promise<{ ${localeParam}: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { ${localeParam} } = await params;
 ${withSetLocale ? `  setRequestLocale(${localeParam});\n` : ""}${render}

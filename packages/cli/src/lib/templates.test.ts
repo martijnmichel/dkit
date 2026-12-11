@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { loadRegistryIndex } from "./registry.js";
 import {
+  isPagePrimarySlot,
   listModuleUiOptions,
   mergeBlockIds,
   pickDefaultSlotPrimary,
@@ -94,5 +95,15 @@ describe("pickDefaultSlotPrimary", () => {
       },
     );
     assert.equal(picked, "blog-list-cards");
+  });
+});
+
+describe("isPagePrimarySlot", () => {
+  it("treats products list/detail as page slots, not embed", async () => {
+    const { index, root } = await loadRegistryIndex(registryRoot);
+    const opts = { moduleId: "products", index, registryRoot: root };
+    assert.equal(isPagePrimarySlot("list", opts), true);
+    assert.equal(isPagePrimarySlot("detail", opts), true);
+    assert.equal(isPagePrimarySlot("embed", opts), false);
   });
 });

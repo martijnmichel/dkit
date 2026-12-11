@@ -26,7 +26,7 @@
     ],
     "products": [
       {
-        "id": "pr0d0000-0000-4000-8000-000000000001",
+        "id": "a10d0000-0000-4000-8000-000000000001",
         "status": "published",
         "title": "Sample: Wireless headphones",
         "slug": "sample-wireless-headphones",
@@ -41,7 +41,7 @@
         "body": "<p>This is <strong>sample seed data</strong> from the products module. Replace or delete it once your own catalog is ready.</p><h2>What to verify</h2><p>Use this product to confirm the public API, price field, variant rendering, and rich-text layout in your app.</p><blockquote><p>Sample HTML includes headings, quotes, and lists so you can judge layout and <code>.dkit-prose</code> immediately after install.</p></blockquote><h3>Features</h3><ul><li>Active noise cancellation</li><li>40-hour battery life</li><li>Bluetooth 5.3</li><li>Foldable design with carrying case</li></ul><h3>Next steps</h3><ol><li>Open this item in Directus to edit fields</li><li>Confirm list and detail views render correctly</li><li>Replace every sample field before going to production</li></ol><p>Safe to delete after verifying the install.</p>"
       },
       {
-        "id": "pr0d0000-0000-4000-8000-000000000002",
+        "id": "a10d0000-0000-4000-8000-000000000002",
         "status": "published",
         "title": "Sample: USB-C charging cable",
         "slug": "sample-usb-c-charging-cable",
@@ -56,7 +56,7 @@
         "body": "<p>A second sample product to test card layouts and sorting. Confirm <code>price</code> formatting and category filtering work as expected.</p><h3>Specifications</h3><ul><li>Length: 2 m</li><li>Material: braided nylon</li><li>Max output: 100 W PD</li></ul><p>Safe to delete once you have verified the install.</p>"
       },
       {
-        "id": "pr0d0000-0000-4000-8000-000000000003",
+        "id": "a10d0000-0000-4000-8000-000000000003",
         "status": "published",
         "title": "Sample: Project management tool",
         "slug": "sample-project-management-tool",
@@ -71,7 +71,7 @@
         "body": "<p>This sample demonstrates <code>price_label</code> and <code>external_url</code> fields. The numeric price is null — the label text is shown instead.</p><h2>Plans</h2><p>Variants below show tiered pricing. Confirm variant display in the detail view.</p><p>Safe to delete after verifying the install.</p>"
       },
       {
-        "id": "pr0d0000-0000-4000-8000-000000000004",
+        "id": "a10d0000-0000-4000-8000-000000000004",
         "status": "published",
         "title": "Sample: Portable speaker",
         "slug": "sample-portable-speaker",
@@ -86,7 +86,7 @@
         "body": "<p>Sample product <strong>#4</strong> — safe to delete after verifying pagination.</p>"
       },
       {
-        "id": "pr0d0000-0000-4000-8000-000000000005",
+        "id": "a10d0000-0000-4000-8000-000000000005",
         "status": "published",
         "title": "Sample: Laptop sleeve",
         "slug": "sample-laptop-sleeve",
@@ -101,7 +101,7 @@
         "body": "<p>Sample product <strong>#5</strong> — safe to delete after verifying pagination.</p>"
       },
       {
-        "id": "pr0d0000-0000-4000-8000-000000000006",
+        "id": "a10d0000-0000-4000-8000-000000000006",
         "status": "published",
         "title": "Sample: Cloud storage plan",
         "slug": "sample-cloud-storage-plan",
@@ -118,8 +118,8 @@
     ],
     "product_variants": [
       {
-        "id": "pv000000-0000-4000-8000-000000000001",
-        "product": "pr0d0000-0000-4000-8000-000000000001",
+        "id": "b1000000-0000-4000-8000-000000000001",
+        "product": "a10d0000-0000-4000-8000-000000000001",
         "label": "Black",
         "price": 149.99,
         "price_label": null,
@@ -127,8 +127,8 @@
         "sort": 1
       },
       {
-        "id": "pv000000-0000-4000-8000-000000000002",
-        "product": "pr0d0000-0000-4000-8000-000000000001",
+        "id": "b1000000-0000-4000-8000-000000000002",
+        "product": "a10d0000-0000-4000-8000-000000000001",
         "label": "Silver",
         "price": 159.99,
         "price_label": null,
@@ -136,8 +136,8 @@
         "sort": 2
       },
       {
-        "id": "pv000000-0000-4000-8000-000000000003",
-        "product": "pr0d0000-0000-4000-8000-000000000003",
+        "id": "b1000000-0000-4000-8000-000000000003",
+        "product": "a10d0000-0000-4000-8000-000000000003",
         "label": "Starter",
         "price": 9,
         "price_label": "$9/seat/mo",
@@ -145,8 +145,8 @@
         "sort": 1
       },
       {
-        "id": "pv000000-0000-4000-8000-000000000004",
-        "product": "pr0d0000-0000-4000-8000-000000000003",
+        "id": "b1000000-0000-4000-8000-000000000004",
+        "product": "a10d0000-0000-4000-8000-000000000003",
         "label": "Pro",
         "price": 19,
         "price_label": "$19/seat/mo",
@@ -154,8 +154,8 @@
         "sort": 2
       },
       {
-        "id": "pv000000-0000-4000-8000-000000000005",
-        "product": "pr0d0000-0000-4000-8000-000000000003",
+        "id": "b1000000-0000-4000-8000-000000000005",
+        "product": "a10d0000-0000-4000-8000-000000000003",
         "label": "Enterprise",
         "price": null,
         "price_label": "Contact us",
@@ -163,8 +163,8 @@
         "sort": 3
       },
       {
-        "id": "pv000000-0000-4000-8000-000000000006",
-        "product": "pr0d0000-0000-4000-8000-000000000006",
+        "id": "b1000000-0000-4000-8000-000000000006",
+        "product": "a10d0000-0000-4000-8000-000000000006",
         "label": "100 GB",
         "price": 4.99,
         "price_label": "$4.99/mo",
@@ -172,8 +172,8 @@
         "sort": 1
       },
       {
-        "id": "pv000000-0000-4000-8000-000000000007",
-        "product": "pr0d0000-0000-4000-8000-000000000006",
+        "id": "b1000000-0000-4000-8000-000000000007",
+        "product": "a10d0000-0000-4000-8000-000000000006",
         "label": "1 TB",
         "price": 9.99,
         "price_label": "$9.99/mo",

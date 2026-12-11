@@ -34,8 +34,10 @@ import {
   type LoadedBlock,
 } from "../lib/registry.js";
 import { writeLocaleBridge } from "../lib/write-locale.js";
+import { multiselect } from "../lib/multiselect.js";
 import {
   groupBlockIdsBySlot,
+  isPagePrimarySlot,
   listModuleUiOptions,
   mergeBlockIds,
   parseTemplateFlag,
@@ -217,7 +219,7 @@ export function addCommand(): Command {
         ) {
           const uiOptions = listModuleUiOptions(id, index, root);
           if (uiOptions.length) {
-            const selected = await p.multiselect({
+            const selected = await multiselect({
               message: `UI components for "${id}"`,
               options: uiOptions.map((o) => ({
                 value: o.id,
@@ -1036,9 +1038,16 @@ async function resolveSlotPrimaries(opts: {
 }): Promise<Record<string, string>> {
   const bySlot = groupBlockIdsBySlot(opts.mergedBlocks, opts.index);
   const next: Record<string, string> = { ...(opts.existingSlots ?? {}) };
+  const slotOpts = {
+    moduleId: opts.moduleId,
+    index: opts.index,
+    registryRoot: opts.registryRoot,
+  };
 
   for (const [slot, candidates] of Object.entries(bySlot)) {
     if (candidates.length === 0) continue;
+    // Companion slots (embed, …) are not pages — skip primary picker
+    if (!isPagePrimarySlot(slot, slotOpts)) continue;
 
     if (candidates.length === 1) {
       next[slot] = candidates[0]!;
@@ -1092,9 +1101,11 @@ async function resolveSlotPrimaries(opts: {
     next[slot] = picked as string;
   }
 
-  // Drop primaries for slots that no longer have installed blocks
+  // Drop primaries for slots that no longer have installed blocks / aren't page slots
   for (const slot of Object.keys(next)) {
-    if (!bySlot[slot]?.length) delete next[slot];
+    if (!bySlot[slot]?.length || !isPagePrimarySlot(slot, slotOpts)) {
+      delete next[slot];
+    }
   }
 
   return next;

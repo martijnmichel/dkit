@@ -7,7 +7,7 @@
   "frameworks": ["next"],
   "uiKits": ["shadcn", "minimal"],
   "shadcnComponents": ["carousel"],
-  "slot": "list",
+  "slot": "embed",
   "route": { "kind": "static" },
   "registryDependencies": ["products"],
   "dependencies": ["@directus/sdk", "embla-carousel-react"],

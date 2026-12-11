@@ -399,8 +399,8 @@ const BLOCK_META: Record<
     nextFile: "cart-add-button.tsx",
     exportName: "CartAddButton",
     props: {
-      productId: '"pr0d0000-0000-4000-8000-000000000001"',
-      variants: '[{ id: "pv000000-0000-4000-8000-000000000001", label: "Black" }, { id: "pv000000-0000-4000-8000-000000000002", label: "Silver" }]',
+      productId: '"a10d0000-0000-4000-8000-000000000001"',
+      variants: '[{ id: "b1000000-0000-4000-8000-000000000001", label: "Black" }, { id: "b1000000-0000-4000-8000-000000000002", label: "Silver" }]',
     },
   },
   "testimonials-list": {

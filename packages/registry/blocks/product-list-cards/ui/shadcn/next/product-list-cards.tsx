@@ -18,17 +18,14 @@ import { ProductCategoriesRail } from "@/components/dkit/products/categories-rai
 export async function ProductListCards({
   searchParams,
 }: {
-  searchParams?: Record<string, string | string[] | undefined>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const search =
-    typeof searchParams?.search === "string" ? searchParams.search : undefined;
-  const category =
-    typeof searchParams?.category === "string"
-      ? searchParams.category
-      : undefined;
+  const sp = (await searchParams) ?? {};
+  const search = typeof sp.search === "string" ? sp.search : undefined;
+  const category = typeof sp.category === "string" ? sp.category : undefined;
   const sort =
-    typeof searchParams?.sort === "string"
-      ? (searchParams.sort as
+    typeof sp.sort === "string"
+      ? (sp.sort as
           | "manual"
           | "title"
           | "price_asc"

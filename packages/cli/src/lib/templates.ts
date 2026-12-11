@@ -139,6 +139,37 @@ export function groupBlockIdsBySlot(
   return out;
 }
 
+/** Slots that own a scaffolded page (need exactly one primary). */
+const PAGE_PRIMARY_SLOTS = new Set(["list", "detail", "form", "page"]);
+
+/**
+ * Whether installing multiple blocks in this slot requires picking a primary.
+ * Companion slots (`embed`, `fragment`, `action`, …) coexist — no “X page” prompt.
+ */
+export function isPagePrimarySlot(
+  slot: string,
+  opts?: {
+    moduleId?: string;
+    index?: RegistryIndex;
+    registryRoot?: string;
+  },
+): boolean {
+  if (
+    opts?.moduleId &&
+    opts.index &&
+    opts.registryRoot
+  ) {
+    const meta = readModuleTemplateManifest(
+      opts.moduleId,
+      opts.index,
+      opts.registryRoot,
+    );
+    const templateSlots = Object.keys(meta?.templates ?? {});
+    if (templateSlots.length > 0) return templateSlots.includes(slot);
+  }
+  return PAGE_PRIMARY_SLOTS.has(slot);
+}
+
 /**
  * Pick a primary block for a slot when not prompting.
  * Prefer: explicit `--template` override → existing primary (if still installed) →

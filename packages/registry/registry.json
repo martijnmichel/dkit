@@ -1613,7 +1613,7 @@
       "registryDependencies": [
         "products"
       ],
-      "slot": "list",
+      "slot": "embed",
       "route": {
         "kind": "static"
       },
@@ -1635,7 +1635,7 @@
       "registryDependencies": [
         "products"
       ],
-      "slot": "list",
+      "slot": "embed",
       "route": {
         "kind": "static"
       },
