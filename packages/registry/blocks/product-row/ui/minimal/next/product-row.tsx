@@ -58,6 +58,9 @@ export function ProductRow({
           font-size: 0.875rem;
           font-weight: 600;
           color: var(--dkit-accent, #0F766E);
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
         }
         .dkit-product-row__summary {
           margin: 0.5rem 0 0;
