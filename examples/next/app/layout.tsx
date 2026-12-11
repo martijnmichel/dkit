@@ -18,7 +18,7 @@ const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
 
 export async function generateMetadata(): Promise<Metadata> {
   if (settingsInstalled) {
-    return getSiteMetadata({ path: "/" }) as Metadata;
+    return getSiteMetadata() as Metadata;
   }
   return {
     title: "dkit example (Next.js)",

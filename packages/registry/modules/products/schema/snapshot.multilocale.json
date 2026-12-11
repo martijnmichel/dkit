@@ -44,6 +44,27 @@
       },
       "fields": [
         {
+          "field": "image",
+          "type": "uuid",
+          "meta": {
+            "interface": "file-image",
+            "special": [
+              "file"
+            ],
+            "display": "image",
+            "width": "half",
+            "sort": 6,
+            "translations": [
+              {
+                "language": "en-US",
+                "translation": "Image"
+              }
+            ],
+            "note": "Optional image for category navigation and cards"
+          },
+          "schema": {}
+        },
+        {
           "field": "id",
           "type": "uuid",
           "meta": {
@@ -169,7 +190,7 @@
               "date-created"
             ],
             "width": "half",
-            "sort": 6,
+            "sort": 7,
             "translations": [
               {
                 "language": "en-US",
@@ -191,7 +212,7 @@
               "date-updated"
             ],
             "width": "half",
-            "sort": 7,
+            "sort": 8,
             "translations": [
               {
                 "language": "en-US",
@@ -517,7 +538,7 @@
           "schema": {}
         },
         {
-          "field": "image",
+          "field": "featured_image",
           "type": "uuid",
           "meta": {
             "interface": "file-image",
@@ -530,12 +551,36 @@
             "translations": [
               {
                 "language": "en-US",
-                "translation": "Image"
+                "translation": "Featured image"
               }
             ],
             "note": "Cover image shown on list and detail pages"
           },
           "schema": {}
+        },
+        {
+          "field": "gallery",
+          "type": "alias",
+          "meta": {
+            "interface": "files",
+            "special": [
+              "files"
+            ],
+            "width": "full",
+            "sort": 8,
+            "options": {
+              "folder": null,
+              "template": "{{directus_files_id.title}}"
+            },
+            "translations": [
+              {
+                "language": "en-US",
+                "translation": "Gallery"
+              }
+            ],
+            "note": "Additional product images for the detail page"
+          },
+          "schema": null
         },
         {
           "field": "category",
@@ -550,7 +595,7 @@
               "template": "{{title}}"
             },
             "width": "half",
-            "sort": 8,
+            "sort": 9,
             "translations": [
               {
                 "language": "en-US",
@@ -567,7 +612,7 @@
           "meta": {
             "interface": "input",
             "width": "half",
-            "sort": 9,
+            "sort": 10,
             "options": {
               "step": 0.01
             },
@@ -610,7 +655,7 @@
             "interface": "boolean",
             "display": "boolean",
             "width": "half",
-            "sort": 11,
+            "sort": 12,
             "special": [
               "cast-boolean"
             ],
@@ -632,7 +677,7 @@
           "meta": {
             "interface": "input",
             "width": "half",
-            "sort": 12,
+            "sort": 13,
             "options": {
               "trim": true
             },
@@ -681,9 +726,9 @@
               "o2m"
             ],
             "width": "full",
-            "sort": 14,
+            "sort": 15,
             "options": {
-              "template": "{{label}} \u2014 {{price_label}}{{price}}"
+              "template": "{{label}} — {{price_label}}{{price}}"
             },
             "translations": [
               {
@@ -706,7 +751,7 @@
               "date-created"
             ],
             "width": "half",
-            "sort": 15,
+            "sort": 16,
             "translations": [
               {
                 "language": "en-US",
@@ -728,7 +773,7 @@
               "date-updated"
             ],
             "width": "half",
-            "sort": 16,
+            "sort": 17,
             "translations": [
               {
                 "language": "en-US",
@@ -748,7 +793,7 @@
               "translations"
             ],
             "width": "full",
-            "sort": 20,
+            "sort": 21,
             "translations": [
               {
                 "language": "en-US",
@@ -968,7 +1013,7 @@
                 "translation": "Price label"
               }
             ],
-            "note": "Short pricing text (e.g. \"From $29\" or \"Contact us\") \u2014 overrides numeric price in display",
+            "note": "Short pricing text (e.g. \"From $29\" or \"Contact us\") — overrides numeric price in display",
             "validation": {
               "_and": [
                 {
@@ -1401,16 +1446,118 @@
           }
         }
       ]
+    },
+    {
+      "collection": "products_files",
+      "schema": {},
+      "meta": {
+        "hidden": true,
+        "icon": "import_export",
+        "accountability": "all",
+        "translations": [
+          {
+            "language": "en-US",
+            "translation": "Product files",
+            "singular": "Product file",
+            "plural": "Product files"
+          }
+        ]
+      },
+      "fields": [
+        {
+          "field": "id",
+          "type": "integer",
+          "meta": {
+            "hidden": true,
+            "interface": "input",
+            "sort": 1,
+            "width": "full",
+            "translations": [
+              {
+                "language": "en-US",
+                "translation": "ID"
+              }
+            ]
+          },
+          "schema": {
+            "is_primary_key": true,
+            "has_auto_increment": true
+          }
+        },
+        {
+          "field": "products_id",
+          "type": "uuid",
+          "meta": {
+            "hidden": true,
+            "sort": 2,
+            "width": "half",
+            "translations": [
+              {
+                "language": "en-US",
+                "translation": "Product"
+              }
+            ]
+          },
+          "schema": {}
+        },
+        {
+          "field": "directus_files_id",
+          "type": "uuid",
+          "meta": {
+            "hidden": true,
+            "sort": 3,
+            "width": "half",
+            "translations": [
+              {
+                "language": "en-US",
+                "translation": "File"
+              }
+            ]
+          },
+          "schema": {}
+        },
+        {
+          "field": "sort",
+          "type": "integer",
+          "meta": {
+            "hidden": true,
+            "interface": "input",
+            "sort": 4,
+            "width": "full",
+            "translations": [
+              {
+                "language": "en-US",
+                "translation": "Sort"
+              }
+            ]
+          },
+          "schema": {}
+        }
+      ]
     }
   ],
   "relations": [
     {
-      "collection": "products",
+      "collection": "product_categories",
       "field": "image",
       "related_collection": "directus_files",
       "meta": {
-        "many_collection": "products",
+        "many_collection": "product_categories",
         "many_field": "image",
+        "one_collection": "directus_files",
+        "one_field": null
+      },
+      "schema": {
+        "on_delete": "SET NULL"
+      }
+    },
+    {
+      "collection": "products",
+      "field": "featured_image",
+      "related_collection": "directus_files",
+      "meta": {
+        "many_collection": "products",
+        "many_field": "featured_image",
         "one_collection": "directus_files",
         "one_field": null
       },
@@ -1532,6 +1679,37 @@
         "one_collection": "languages",
         "one_field": null,
         "junction_field": "product_variants_id"
+      },
+      "schema": {
+        "on_delete": "CASCADE"
+      }
+    },
+    {
+      "collection": "products_files",
+      "field": "products_id",
+      "related_collection": "products",
+      "meta": {
+        "many_collection": "products_files",
+        "many_field": "products_id",
+        "one_collection": "products",
+        "one_field": "gallery",
+        "junction_field": "directus_files_id",
+        "sort_field": "sort"
+      },
+      "schema": {
+        "on_delete": "CASCADE"
+      }
+    },
+    {
+      "collection": "products_files",
+      "field": "directus_files_id",
+      "related_collection": "directus_files",
+      "meta": {
+        "many_collection": "products_files",
+        "many_field": "directus_files_id",
+        "one_collection": "directus_files",
+        "one_field": null,
+        "junction_field": "products_id"
       },
       "schema": {
         "on_delete": "CASCADE"

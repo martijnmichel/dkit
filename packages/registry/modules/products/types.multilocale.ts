@@ -4,6 +4,12 @@ export type DirectusFileRef = {
   id: string;
 };
 
+export type ProductGalleryItem = {
+  id?: number;
+  directus_files_id?: string | DirectusFileRef | null;
+  sort?: number | null;
+};
+
 export type ProductCategoryTranslation = {
   id: number;
   product_categories_id?: string;
@@ -15,6 +21,7 @@ export type ProductCategoryTranslation = {
 export type ProductCategoryRow = {
   id: string;
   status: "published" | "draft" | "archived";
+  image?: string | DirectusFileRef | null;
   sort?: number | null;
   translations?: ProductCategoryTranslation[] | null;
 };
@@ -24,6 +31,7 @@ export type ProductCategory = {
   status: "published" | "draft" | "archived";
   title: string;
   slug: string;
+  image?: string | DirectusFileRef | null;
   sort?: number | null;
 };
 
@@ -66,7 +74,8 @@ export type ProductTranslation = {
 export type ProductRow = {
   id: string;
   status: "published" | "draft" | "archived";
-  image?: string | DirectusFileRef | null;
+  featured_image?: string | DirectusFileRef | null;
+  gallery?: Array<string | DirectusFileRef | ProductGalleryItem> | null;
   category?: string | ProductCategoryRow | null;
   price?: number | null;
   featured?: boolean | null;
@@ -83,7 +92,8 @@ export type Product = {
   slug: string;
   summary?: string | null;
   body?: string | null;
-  image?: string | DirectusFileRef | null;
+  featured_image?: string | DirectusFileRef | null;
+  gallery?: Array<string | DirectusFileRef | ProductGalleryItem> | null;
   category?: string | ProductCategory | null;
   price?: number | null;
   price_label?: string | null;

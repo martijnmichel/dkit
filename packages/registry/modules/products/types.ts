@@ -4,11 +4,18 @@ export type DirectusFileRef = {
   id: string;
 };
 
+export type ProductGalleryItem = {
+  id?: number;
+  directus_files_id?: string | DirectusFileRef | null;
+  sort?: number | null;
+};
+
 export type ProductCategory = {
   id: string;
   status: "published" | "draft" | "archived";
   title: string;
   slug: string;
+  image?: string | DirectusFileRef | null;
   sort?: number | null;
 };
 
@@ -28,7 +35,8 @@ export type Product = {
   slug: string;
   summary?: string | null;
   body?: string | null;
-  image?: string | DirectusFileRef | null;
+  featured_image?: string | DirectusFileRef | null;
+  gallery?: Array<string | DirectusFileRef | ProductGalleryItem> | null;
   category?: string | ProductCategory | null;
   price?: number | null;
   price_label?: string | null;

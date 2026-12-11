@@ -8,6 +8,7 @@ export type CategoryRailItem = {
   id: string;
   title: string;
   href: string;
+  imageUrl?: string | null;
 };
 
 export function ProductCategoriesRailClient({
@@ -28,9 +29,17 @@ export function ProductCategoriesRailClient({
                 href={item.href}
                 className={cn(
                   buttonVariants({ variant: "outline", size: "sm" }),
-                  "rounded-full no-underline",
+                  "gap-2 rounded-full no-underline",
                 )}
               >
+                {item.imageUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={item.imageUrl}
+                    alt=""
+                    className="size-5 rounded-full object-cover"
+                  />
+                ) : null}
                 {item.title}
               </a>
             ))}

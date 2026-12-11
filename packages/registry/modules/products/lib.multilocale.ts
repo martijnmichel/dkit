@@ -33,6 +33,7 @@ import type {
   Product,
   ProductCategory,
   ProductCategoryRow,
+  ProductGalleryItem,
   ProductRow,
   ProductVariant,
   ProductVariantRow,
@@ -49,6 +50,7 @@ export type {
   ProductCategory,
   ProductCategoryRow,
   ProductCategoryTranslation,
+  ProductGalleryItem,
   ProductRow,
   ProductTranslation,
   ProductVariant,
@@ -69,6 +71,7 @@ function flattenCategory(
       status: r.status,
       title: t.title,
       slug: t.slug,
+      image: r.image ?? null,
       sort: r.sort ?? null,
     }),
     { required: ["title", "slug"] },
@@ -121,7 +124,8 @@ function flattenProduct(row: ProductRow, locale: string): Product | null {
         slug: t.slug,
         summary: t.summary ?? null,
         body: t.body ?? null,
-        image: r.image,
+        featured_image: r.featured_image ?? null,
+        gallery: r.gallery ?? null,
         category,
         price: r.price ?? null,
         price_label: t.price_label ?? null,
@@ -146,14 +150,17 @@ const VARIANT_FIELDS = [
 const CATEGORY_FIELDS = [
   "id",
   "status",
+  "image",
   "sort",
   { translations: ["id", "languages_code", "title", "slug"] },
 ] as const;
 
+const GALLERY_FIELDS = ["id", "directus_files_id", "sort"] as const;
+
 const PRODUCT_LIST_FIELDS = [
   "id",
   "status",
-  "image",
+  "featured_image",
   "price",
   "featured",
   "external_url",
@@ -176,7 +183,7 @@ const PRODUCT_LIST_FIELDS = [
 const PRODUCT_DETAIL_FIELDS = [
   "id",
   "status",
-  "image",
+  "featured_image",
   "price",
   "featured",
   "external_url",
@@ -184,6 +191,7 @@ const PRODUCT_DETAIL_FIELDS = [
   "date_created",
   { category: [...CATEGORY_FIELDS] },
   { variants: [...VARIANT_FIELDS] },
+  { gallery: [...GALLERY_FIELDS] },
   {
     translations: [
       "id",
@@ -254,6 +262,7 @@ function variantsDeep(locale: string) {
       _sort: ["sort"],
       translations: { _filter: { languages_code: { _eq: locale } } },
     },
+    gallery: { _sort: ["sort"] },
     category: {
       translations: { _filter: { languages_code: { _eq: locale } } },
     },
@@ -263,9 +272,42 @@ function variantsDeep(locale: string) {
 
 export function productImageUrl(product: Product): string | null {
   const id = directusFileId(
-    product.image as string | DirectusFileRef | null | undefined,
+    product.featured_image as string | DirectusFileRef | null | undefined,
   );
   return id ? directusAssetUrl(id) : null;
+}
+
+export function productCategoryImageUrl(
+  category: ProductCategory,
+): string | null {
+  const id = directusFileId(
+    category.image as string | DirectusFileRef | null | undefined,
+  );
+  return id ? directusAssetUrl(id) : null;
+}
+
+function galleryFileId(
+  entry: string | DirectusFileRef | ProductGalleryItem | null | undefined,
+): string | null {
+  if (!entry) return null;
+  if (typeof entry === "string") return directusFileId(entry);
+  if ("directus_files_id" in entry) {
+    return directusFileId(
+      entry.directus_files_id as string | DirectusFileRef | null | undefined,
+    );
+  }
+  return directusFileId(entry);
+}
+
+/** Ordered asset URLs for the product gallery (excludes the featured image). */
+export function productGalleryUrls(product: Product): string[] {
+  const urls: string[] = [];
+  for (const entry of product.gallery ?? []) {
+    const id = galleryFileId(entry);
+    const url = id ? directusAssetUrl(id) : null;
+    if (url) urls.push(url);
+  }
+  return urls;
 }
 
 /** Format price display: variants win, else price_label, else formatted price. */

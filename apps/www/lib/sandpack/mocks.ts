@@ -547,22 +547,47 @@ function categories() {
 function variants() {
   return [...(SEED.items?.product_variants ?? [])] as any[];
 }
+function productFiles() {
+  return [...(SEED.items?.products_files ?? [])] as any[];
+}
 
 function withRelations(row: any) {
   const cats = categories();
   const vars = variants()
     .filter((v) => v.product === row.id)
     .sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0));
+  const gallery = productFiles()
+    .filter((f) => f.products_id === row.id)
+    .sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0));
   const category =
     typeof row.category === "string"
       ? cats.find((c) => c.id === row.category) ?? row.category
       : row.category;
-  return { ...row, category, variants: vars };
+  return { ...row, category, variants: vars, gallery };
 }
 
 export function productImageUrl(product: any): string | null {
-  const id = directusFileId(product?.image);
+  const id = directusFileId(product?.featured_image ?? product?.image);
   return id ? directusAssetUrl(id) : null;
+}
+
+export function productCategoryImageUrl(category: any): string | null {
+  const id = directusFileId(category?.image);
+  return id ? directusAssetUrl(id) : null;
+}
+
+export function productGalleryUrls(product: any): string[] {
+  const urls: string[] = [];
+  for (const entry of product?.gallery ?? []) {
+    const file =
+      typeof entry === "string" || entry?.id
+        ? entry
+        : entry?.directus_files_id;
+    const id = directusFileId(file);
+    const url = id ? directusAssetUrl(id) : null;
+    if (url) urls.push(url);
+  }
+  return urls;
 }
 
 export function formatProductPrice(product: any): string | null {

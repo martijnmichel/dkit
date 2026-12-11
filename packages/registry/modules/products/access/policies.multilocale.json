@@ -35,12 +35,21 @@
     },
     {
       "policy": "dkit Products Public Read",
+      "collection": "products_files",
+      "action": "read",
+      "fields": [
+        "*"
+      ]
+    },
+    {
+      "policy": "dkit Products Public Read",
       "collection": "directus_files",
       "action": "read",
       "fields": [
         "*"
       ]
     },
+
     {
       "policy": "dkit Products Public Read",
       "collection": "products_translations",

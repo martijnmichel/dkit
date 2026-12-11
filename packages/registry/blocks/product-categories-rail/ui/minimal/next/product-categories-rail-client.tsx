@@ -6,6 +6,7 @@ export type CategoryRailItem = {
   id: string;
   title: string;
   href: string;
+  imageUrl?: string | null;
 };
 
 export function ProductCategoriesRailClient({
@@ -68,6 +69,7 @@ export function ProductCategoriesRailClient({
           scroll-snap-align: start;
           display: inline-flex;
           align-items: center;
+          gap: 0.4rem;
           height: 2rem;
           padding: 0 1rem;
           border: 1px solid var(--dkit-border, #ddd);
@@ -76,6 +78,12 @@ export function ProductCategoriesRailClient({
           color: inherit;
           font-size: 0.875rem;
           white-space: nowrap;
+        }
+        .dkit-categories-rail__chip img {
+          width: 1.25rem;
+          height: 1.25rem;
+          border-radius: 999px;
+          object-fit: cover;
         }
         .dkit-categories-rail__chip:hover {
           border-color: var(--dkit-accent, #0F766E);
@@ -113,6 +121,10 @@ export function ProductCategoriesRailClient({
       <div ref={scrollerRef} className="dkit-categories-rail__viewport">
         {items.map((item) => (
           <a key={item.id} href={item.href} className="dkit-categories-rail__chip">
+            {item.imageUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={item.imageUrl} alt="" />
+            ) : null}
             {item.title}
           </a>
         ))}

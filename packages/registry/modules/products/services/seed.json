@@ -1,5 +1,48 @@
 {
-  "files": [],
+  "files": [
+    {
+      "id": "f11e0000-0000-4000-8000-000000000001",
+      "filename_download": "product-cover.jpg",
+      "title": "Sample product cover",
+      "type": "image/jpeg",
+      "path": "assets/product-cover.jpg"
+    },
+    {
+      "id": "f11e0000-0000-4000-8000-000000000002",
+      "filename_download": "product-gallery-1.jpg",
+      "title": "Sample product gallery 1",
+      "type": "image/jpeg",
+      "path": "assets/product-gallery-1.jpg"
+    },
+    {
+      "id": "f11e0000-0000-4000-8000-000000000003",
+      "filename_download": "product-gallery-2.jpg",
+      "title": "Sample product gallery 2",
+      "type": "image/jpeg",
+      "path": "assets/product-gallery-2.jpg"
+    },
+    {
+      "id": "f11e0000-0000-4000-8000-000000000004",
+      "filename_download": "category-electronics.jpg",
+      "title": "Sample electronics category",
+      "type": "image/jpeg",
+      "path": "assets/category-electronics.jpg"
+    },
+    {
+      "id": "f11e0000-0000-4000-8000-000000000005",
+      "filename_download": "category-accessories.jpg",
+      "title": "Sample accessories category",
+      "type": "image/jpeg",
+      "path": "assets/category-accessories.jpg"
+    },
+    {
+      "id": "f11e0000-0000-4000-8000-000000000006",
+      "filename_download": "category-software.jpg",
+      "title": "Sample software category",
+      "type": "image/jpeg",
+      "path": "assets/category-software.jpg"
+    }
+  ],
   "items": {
     "product_categories": [
       {
@@ -7,21 +50,24 @@
         "status": "published",
         "title": "Sample: Electronics",
         "slug": "sample-electronics",
-        "sort": 1
+        "sort": 1,
+        "image": "f11e0000-0000-4000-8000-000000000004"
       },
       {
         "id": "ca710000-0000-4000-8000-000000000002",
         "status": "published",
         "title": "Sample: Accessories",
         "slug": "sample-accessories",
-        "sort": 2
+        "sort": 2,
+        "image": "f11e0000-0000-4000-8000-000000000005"
       },
       {
         "id": "ca710000-0000-4000-8000-000000000003",
         "status": "published",
         "title": "Sample: Software",
         "slug": "sample-software",
-        "sort": 3
+        "sort": 3,
+        "image": "f11e0000-0000-4000-8000-000000000006"
       }
     ],
     "products": [
@@ -36,9 +82,9 @@
         "featured": true,
         "external_url": null,
         "category": "ca710000-0000-4000-8000-000000000001",
-        "image": null,
         "sort": 1,
-        "body": "<p>This is <strong>sample seed data</strong> from the products module. Replace or delete it once your own catalog is ready.</p><h2>What to verify</h2><p>Use this product to confirm the public API, price field, variant rendering, and rich-text layout in your app.</p><blockquote><p>Sample HTML includes headings, quotes, and lists so you can judge layout and <code>.dkit-prose</code> immediately after install.</p></blockquote><h3>Features</h3><ul><li>Active noise cancellation</li><li>40-hour battery life</li><li>Bluetooth 5.3</li><li>Foldable design with carrying case</li></ul><h3>Next steps</h3><ol><li>Open this item in Directus to edit fields</li><li>Confirm list and detail views render correctly</li><li>Replace every sample field before going to production</li></ol><p>Safe to delete after verifying the install.</p>"
+        "body": "<p>This is <strong>sample seed data</strong> from the products module. Replace or delete it once your own catalog is ready.</p><h2>What to verify</h2><p>Use this product to confirm the public API, price field, variant rendering, and rich-text layout in your app.</p><blockquote><p>Sample HTML includes headings, quotes, and lists so you can judge layout and <code>.dkit-prose</code> immediately after install.</p></blockquote><h3>Features</h3><ul><li>Active noise cancellation</li><li>40-hour battery life</li><li>Bluetooth 5.3</li><li>Foldable design with carrying case</li></ul><h3>Next steps</h3><ol><li>Open this item in Directus to edit fields</li><li>Confirm list and detail views render correctly</li><li>Replace every sample field before going to production</li></ol><p>Safe to delete after verifying the install.</p>",
+        "featured_image": "f11e0000-0000-4000-8000-000000000001"
       },
       {
         "id": "a10d0000-0000-4000-8000-000000000002",
@@ -51,9 +97,9 @@
         "featured": false,
         "external_url": null,
         "category": "ca710000-0000-4000-8000-000000000002",
-        "image": null,
         "sort": 2,
-        "body": "<p>A second sample product to test card layouts and sorting. Confirm <code>price</code> formatting and category filtering work as expected.</p><h3>Specifications</h3><ul><li>Length: 2 m</li><li>Material: braided nylon</li><li>Max output: 100 W PD</li></ul><p>Safe to delete once you have verified the install.</p>"
+        "body": "<p>A second sample product to test card layouts and sorting. Confirm <code>price</code> formatting and category filtering work as expected.</p><h3>Specifications</h3><ul><li>Length: 2 m</li><li>Material: braided nylon</li><li>Max output: 100 W PD</li></ul><p>Safe to delete once you have verified the install.</p>",
+        "featured_image": "f11e0000-0000-4000-8000-000000000002"
       },
       {
         "id": "a10d0000-0000-4000-8000-000000000003",
@@ -66,9 +112,9 @@
         "featured": true,
         "external_url": "https://example.com/sample-tool",
         "category": "ca710000-0000-4000-8000-000000000003",
-        "image": null,
         "sort": 3,
-        "body": "<p>This sample demonstrates <code>price_label</code> and <code>external_url</code> fields. The numeric price is null — the label text is shown instead.</p><h2>Plans</h2><p>Variants below show tiered pricing. Confirm variant display in the detail view.</p><p>Safe to delete after verifying the install.</p>"
+        "body": "<p>This sample demonstrates <code>price_label</code> and <code>external_url</code> fields. The numeric price is null — the label text is shown instead.</p><h2>Plans</h2><p>Variants below show tiered pricing. Confirm variant display in the detail view.</p><p>Safe to delete after verifying the install.</p>",
+        "featured_image": "f11e0000-0000-4000-8000-000000000003"
       },
       {
         "id": "a10d0000-0000-4000-8000-000000000004",
@@ -76,14 +122,14 @@
         "title": "Sample: Portable speaker",
         "slug": "sample-portable-speaker",
         "summary": "Sample product — waterproof Bluetooth speaker with 12-hour playback.",
-        "price": 79.00,
+        "price": 79,
         "price_label": null,
         "featured": false,
         "external_url": null,
         "category": "ca710000-0000-4000-8000-000000000001",
-        "image": null,
         "sort": 4,
-        "body": "<p>Sample product <strong>#4</strong> — safe to delete after verifying pagination.</p>"
+        "body": "<p>Sample product <strong>#4</strong> — safe to delete after verifying pagination.</p>",
+        "featured_image": "f11e0000-0000-4000-8000-000000000001"
       },
       {
         "id": "a10d0000-0000-4000-8000-000000000005",
@@ -96,9 +142,9 @@
         "featured": false,
         "external_url": null,
         "category": "ca710000-0000-4000-8000-000000000002",
-        "image": null,
         "sort": 5,
-        "body": "<p>Sample product <strong>#5</strong> — safe to delete after verifying pagination.</p>"
+        "body": "<p>Sample product <strong>#5</strong> — safe to delete after verifying pagination.</p>",
+        "featured_image": "f11e0000-0000-4000-8000-000000000002"
       },
       {
         "id": "a10d0000-0000-4000-8000-000000000006",
@@ -111,9 +157,9 @@
         "featured": true,
         "external_url": null,
         "category": "ca710000-0000-4000-8000-000000000003",
-        "image": null,
         "sort": 6,
-        "body": "<p>Sample product <strong>#6</strong> — demonstrates subscription-style pricing. Safe to delete after verifying the install.</p>"
+        "body": "<p>Sample product <strong>#6</strong> — demonstrates subscription-style pricing. Safe to delete after verifying the install.</p>",
+        "featured_image": "f11e0000-0000-4000-8000-000000000003"
       }
     ],
     "product_variants": [
@@ -178,6 +224,28 @@
         "price": 9.99,
         "price_label": "$9.99/mo",
         "sku": null,
+        "sort": 2
+      }
+    ],
+    "products_files": [
+      {
+        "products_id": "a10d0000-0000-4000-8000-000000000001",
+        "directus_files_id": "f11e0000-0000-4000-8000-000000000002",
+        "sort": 1
+      },
+      {
+        "products_id": "a10d0000-0000-4000-8000-000000000001",
+        "directus_files_id": "f11e0000-0000-4000-8000-000000000003",
+        "sort": 2
+      },
+      {
+        "products_id": "a10d0000-0000-4000-8000-000000000004",
+        "directus_files_id": "f11e0000-0000-4000-8000-000000000002",
+        "sort": 1
+      },
+      {
+        "products_id": "a10d0000-0000-4000-8000-000000000004",
+        "directus_files_id": "f11e0000-0000-4000-8000-000000000003",
         "sort": 2
       }
     ]

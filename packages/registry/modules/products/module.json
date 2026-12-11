@@ -48,7 +48,8 @@
     "catalog",
     "products",
     "product_categories",
-    "product_variants"
+    "product_variants",
+    "products_files"
   ],
   "defaultBasePath": "/products",
   "multilocale": {

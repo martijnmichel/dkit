@@ -1,6 +1,7 @@
 import {
   getProductBySlug,
   productImageUrl,
+  productGalleryUrls,
   formatProductPrice,
 } from "@/lib/dkit/products";
 import { moduleHref } from "@/lib/dkit/paths";
@@ -30,6 +31,7 @@ export async function ProductDetail({ slug }: { slug: string }) {
   }
 
   const imageUrl = productImageUrl(product);
+  const galleryUrls = productGalleryUrls(product);
   const priceText = formatProductPrice(product);
   const categoryName =
     product.category && typeof product.category === "object"
@@ -85,6 +87,18 @@ export async function ProductDetail({ slug }: { slug: string }) {
             object-fit: cover;
             margin: 1rem 0;
           }
+          .dkit-product-detail__gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 0.75rem;
+            max-width: 640px;
+            margin: 0 0 1.5rem;
+          }
+          .dkit-product-detail__gallery img {
+            width: 100%;
+            aspect-ratio: 1;
+            object-fit: cover;
+          }
           .dkit-product-detail__actions {
             display: flex;
             gap: 0.75rem;
@@ -111,6 +125,14 @@ export async function ProductDetail({ slug }: { slug: string }) {
             src={imageUrl}
             alt=""
           />
+        ) : null}
+        {galleryUrls.length > 0 ? (
+          <div className="dkit-product-detail__gallery">
+            {galleryUrls.map((url) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={url} src={url} alt="" />
+            ))}
+          </div>
         ) : null}
 
         <header>

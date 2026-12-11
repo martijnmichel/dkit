@@ -25,6 +25,7 @@ import type {
   GetProductsPageOptions,
   Product,
   ProductCategory,
+  ProductGalleryItem,
   ProductVariant,
 } from "./types";
 
@@ -37,11 +38,16 @@ export type {
   GetProductsPageOptions,
   Product,
   ProductCategory,
+  ProductGalleryItem,
   ProductVariant,
 } from "./types";
 export type { Paginated } from "@/lib/dkit/helpers";
 
 const VARIANT_FIELDS = ["id", "label", "price", "price_label", "sku", "sort"] as const;
+
+const CATEGORY_FIELDS = ["id", "title", "slug", "status", "image", "sort"] as const;
+
+const GALLERY_FIELDS = ["id", "directus_files_id", "sort"] as const;
 
 const PRODUCT_LIST_FIELDS = [
   "id",
@@ -49,14 +55,14 @@ const PRODUCT_LIST_FIELDS = [
   "title",
   "slug",
   "summary",
-  "image",
+  "featured_image",
   "price",
   "price_label",
   "featured",
   "external_url",
   "sort",
   "date_created",
-  { category: ["id", "title", "slug", "status"] },
+  { category: [...CATEGORY_FIELDS] },
   { variants: [...VARIANT_FIELDS] },
 ] as const;
 
@@ -67,16 +73,22 @@ const PRODUCT_DETAIL_FIELDS = [
   "slug",
   "summary",
   "body",
-  "image",
+  "featured_image",
   "price",
   "price_label",
   "featured",
   "external_url",
   "sort",
   "date_created",
-  { category: ["id", "title", "slug", "status"] },
+  { category: [...CATEGORY_FIELDS] },
   { variants: [...VARIANT_FIELDS] },
+  { gallery: [...GALLERY_FIELDS] },
 ] as const;
+
+const PRODUCT_DEEP = {
+  variants: { _sort: ["sort"] },
+  gallery: { _sort: ["sort"] },
+} as const;
 
 function productSort(sort?: GetProductsOptions["sort"]): string[] {
   switch (sort) {
@@ -117,9 +129,42 @@ function buildProductFilter(options: GetProductsOptions): Record<string, unknown
 
 export function productImageUrl(product: Product): string | null {
   const id = directusFileId(
-    product.image as string | DirectusFileRef | null | undefined,
+    product.featured_image as string | DirectusFileRef | null | undefined,
   );
   return id ? directusAssetUrl(id) : null;
+}
+
+export function productCategoryImageUrl(
+  category: ProductCategory,
+): string | null {
+  const id = directusFileId(
+    category.image as string | DirectusFileRef | null | undefined,
+  );
+  return id ? directusAssetUrl(id) : null;
+}
+
+function galleryFileId(
+  entry: string | DirectusFileRef | ProductGalleryItem | null | undefined,
+): string | null {
+  if (!entry) return null;
+  if (typeof entry === "string") return directusFileId(entry);
+  if ("directus_files_id" in entry) {
+    return directusFileId(
+      entry.directus_files_id as string | DirectusFileRef | null | undefined,
+    );
+  }
+  return directusFileId(entry);
+}
+
+/** Ordered asset URLs for the product gallery (excludes the featured image). */
+export function productGalleryUrls(product: Product): string[] {
+  const urls: string[] = [];
+  for (const entry of product.gallery ?? []) {
+    const id = galleryFileId(entry);
+    const url = id ? directusAssetUrl(id) : null;
+    if (url) urls.push(url);
+  }
+  return urls;
 }
 
 /** Format price display: variants win, else price_label, else formatted price. */
@@ -168,7 +213,7 @@ export async function getProducts(
         filter,
         fields: [...PRODUCT_LIST_FIELDS],
         sort: productSort(options.sort),
-        deep: { variants: { _sort: ["sort"] } },
+        deep: PRODUCT_DEEP,
         ...(limit !== undefined ? { limit } : {}),
       }),
     );
@@ -204,7 +249,7 @@ export async function getProductsPage(
           sort,
           limit,
           page,
-          deep: { variants: { _sort: ["sort"] } },
+          deep: PRODUCT_DEEP,
         }),
       ),
       client.request(
@@ -246,7 +291,7 @@ export async function getProductBySlug(
         filter,
         fields: [...PRODUCT_DETAIL_FIELDS],
         limit: 1,
-        deep: { variants: { _sort: ["sort"] } },
+        deep: PRODUCT_DEEP,
       }),
     );
     return rows[0] ?? null;
@@ -267,7 +312,7 @@ export async function getProductById(id: string): Promise<Product | null> {
     return await client.request(
       readItem(collections.products, id, {
         fields: [...PRODUCT_DETAIL_FIELDS],
-        deep: { variants: { _sort: ["sort"] } },
+        deep: PRODUCT_DEEP,
       }),
     );
   } catch (err) {
@@ -293,7 +338,7 @@ export async function getProductCategories(
     return await client.request(
       readItems(collections.product_categories, {
         filter: status,
-        fields: ["id", "status", "title", "slug", "sort"],
+        fields: [...CATEGORY_FIELDS],
         sort: ["sort", "title"],
         ...(limit !== undefined ? { limit } : {}),
       }),
@@ -319,7 +364,7 @@ export async function getProductCategoryBySlug(
     const rows = await client.request(
       readItems(collections.product_categories, {
         filter,
-        fields: ["id", "status", "title", "slug", "sort"],
+        fields: [...CATEGORY_FIELDS],
         limit: 1,
       }),
     );
@@ -339,7 +384,7 @@ export async function getProductCategoryById(
   try {
     return await client.request(
       readItem(collections.product_categories, id, {
-        fields: ["id", "status", "title", "slug", "sort"],
+        fields: [...CATEGORY_FIELDS],
       }),
     );
   } catch (err) {
@@ -379,7 +424,7 @@ export async function getProductsByIds(ids: string[]): Promise<Product[]> {
         },
         fields: [...PRODUCT_LIST_FIELDS],
         limit: ids.length,
-        deep: { variants: { _sort: ["sort"] } },
+        deep: PRODUCT_DEEP,
       }),
     );
   } catch (err) {
