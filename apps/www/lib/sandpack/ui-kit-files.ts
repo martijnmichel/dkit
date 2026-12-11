@@ -9,6 +9,7 @@ const UI_TRANSITIVE: Record<string, string[]> = {
   sheet: ["button"],
   carousel: ["button"],
   pagination: ["button"],
+  dialog: ["button"],
 };
 
 /** shadcn-vue folders under ui-kits/shadcn/nuxt. */
