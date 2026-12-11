@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "../styles/dkit/prose.css";
+@import "../styles/dkit/layout.css";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
@@ -59,12 +60,10 @@
   --sidebar-ring: oklch(0.708 0 0);
 }
 
-/* v4: container has no center/padding by default — make it a real page wrapper */
+/* v4: container is stepped max-width only — extend with center + pad (example DX) */
 @utility container {
-  width: 100%;
   margin-inline: auto;
   padding-inline: 1.5rem;
-  max-width: 64rem;
 }
 
 @theme inline {

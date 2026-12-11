@@ -13,7 +13,8 @@ export async function ServiceDetail({
   const service = await getServiceBySlug(slug);
   if (!service) {
     return (
-      <div className="mx-auto max-w-2xl px-6 py-20 text-center text-muted-foreground">
+      <div className="container mx-auto px-6 py-20 text-center text-muted-foreground">
+      <div className="dkit-shell--narrow">
         <p className="text-2xl font-semibold text-foreground">
           Service not found
         </p>
@@ -24,13 +25,15 @@ export async function ServiceDetail({
           ← Back to services
         </a>
       </div>
+    </div>
     );
   }
 
   const imageUrl = serviceImageUrl(service);
 
   return (
-    <article className="mx-auto max-w-2xl px-6 py-16 sm:py-20">
+    <article className="container mx-auto px-6 py-16 sm:py-20">
+      <div className="dkit-shell--narrow">
       <a
         href={basePath}
         className={cn(buttonVariants({ variant: "ghost" }), "mb-10")}
@@ -69,6 +72,7 @@ export async function ServiceDetail({
           dangerouslySetInnerHTML={{ __html: service.body }}
         />
       ) : null}
+    </div>
     </article>
   );
 }

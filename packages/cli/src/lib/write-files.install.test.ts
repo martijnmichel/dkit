@@ -80,6 +80,7 @@ describe("dkit add blog --ui-only (next fixture)", () => {
     );
 
     assert.ok(exists(root, "styles/dkit/prose.css"));
+    assert.ok(exists(root, "styles/dkit/layout.css"));
     assert.ok(exists(root, "styles/dkit/minimal.css"));
 
     const config = readJson<InstalledConfig>(root, "dkit.json");
@@ -127,6 +128,7 @@ describe("dkit add blog --ui-only (next-intl fixture)", () => {
     assert.match(indexPage, /setRequestLocale|params/);
 
     assert.ok(exists(root, "styles/dkit/prose.css"));
+    assert.ok(exists(root, "styles/dkit/layout.css"));
     assert.ok(exists(root, "styles/dkit/minimal.css"));
 
     const config = readJson<InstalledConfig>(root, "dkit.json");

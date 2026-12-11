@@ -73,6 +73,7 @@ import {
   writeModuleSlugRoute,
 } from "../lib/write-routes.js";
 import { DKIT_PROSE_REL, writeSharedProse } from "../lib/write-prose.js";
+import { DKIT_LAYOUT_REL, writeSharedLayout } from "../lib/write-layout.js";
 import {
   DKIT_MINIMAL_REL,
   writeSharedMinimal,
@@ -735,6 +736,13 @@ export function addCommand(): Command {
                 `Import once: @import "../${DKIT_PROSE_REL.replace(/\\/g, "/")}"; (adjust path) — use class "dkit-prose" on rich text`,
               );
             }
+            const layout = writeSharedLayout(projectRoot, true);
+            if (layout.written) {
+              p.log.step(`wrote ${layout.written}`);
+              p.log.info(
+                `Import once: @import "../${DKIT_LAYOUT_REL.replace(/\\/g, "/")}"; (adjust path) — use .container / .dkit-shell--narrow`,
+              );
+            }
             const minimal = writeSharedMinimal(projectRoot, true);
             if (minimal.written) {
               p.log.step(`wrote ${minimal.written}`);
@@ -744,6 +752,7 @@ export function addCommand(): Command {
             }
           } else if (opts.dryRun && pendingBlocks.length) {
             p.log.info(`ui: would write ${DKIT_PROSE_REL}`);
+            p.log.info(`ui: would write ${DKIT_LAYOUT_REL}`);
             p.log.info(`ui: would write ${DKIT_MINIMAL_REL}`);
           }
 

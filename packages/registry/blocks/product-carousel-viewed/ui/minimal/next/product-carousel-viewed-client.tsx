@@ -83,18 +83,14 @@ export function ProductCarouselViewedClient({
           padding: 3rem 0;
         }
         .dkit-product-carousel-viewed__intro {
-          max-width: 40rem;
           margin: 0 auto 1.5rem;
-          padding: 0 1.5rem;
         }
         .dkit-product-carousel-viewed__intro h2 {
           margin: 0;
           font-size: 1.5rem;
         }
         .dkit-product-carousel-viewed__frame {
-          max-width: 64rem;
           margin: 0 auto;
-          padding: 0 1.5rem;
         }
         .dkit-product-carousel-viewed__track {
           display: flex;
@@ -137,10 +133,10 @@ export function ProductCarouselViewedClient({
           }
         }
       `}</style>
-      <div className="dkit-product-carousel-viewed__intro">
+      <div className="dkit-product-carousel-viewed__intro container">
         <h2>Previously viewed</h2>
       </div>
-      <div className="dkit-product-carousel-viewed__frame">
+      <div className="dkit-product-carousel-viewed__frame container">
         <div ref={scrollerRef} className="dkit-product-carousel-viewed__track">
           {slides.map((slide) => (
             <div

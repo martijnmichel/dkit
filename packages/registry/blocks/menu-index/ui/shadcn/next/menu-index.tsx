@@ -5,7 +5,8 @@ export async function MenuIndex() {
   const menus = await getMenus();
 
   return (
-    <div className="mx-auto max-w-2xl px-6 py-16 sm:py-20">
+    <div className="container mx-auto px-6 py-16 sm:py-20">
+      <div className="dkit-shell--narrow">
       <header className="mb-12 border-b border-border pb-10">
         <h1 className="text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
           Menus
@@ -50,6 +51,7 @@ export async function MenuIndex() {
           )}
         </ul>
       )}
+    </div>
     </div>
   );
 }

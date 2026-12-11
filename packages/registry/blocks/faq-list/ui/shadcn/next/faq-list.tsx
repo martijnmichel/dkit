@@ -25,11 +25,13 @@ export async function FaqList() {
 
   if (items.length === 0) {
     return (
-      <div className="mx-auto max-w-2xl px-6 py-16">
+      <div className="container mx-auto px-6 py-16">
+      <div className="dkit-shell--narrow">
         <p className="rounded-xl border border-dashed border-border px-6 py-12 text-center text-muted-foreground">
           No FAQ items published yet.
         </p>
       </div>
+    </div>
     );
   }
 
@@ -37,7 +39,8 @@ export async function FaqList() {
   const hasCategories = !(groups.size === 1 && groups.has(""));
 
   return (
-    <div className="mx-auto max-w-2xl px-6 py-16 sm:py-20">
+    <div className="container mx-auto px-6 py-16 sm:py-20">
+      <div className="dkit-shell--narrow">
       <header className="mb-12 border-b border-border pb-10">
         <h1 className="text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
           Frequently asked questions
@@ -71,6 +74,7 @@ export async function FaqList() {
           </Accordion>
         </section>
       ))}
+    </div>
     </div>
   );
 }

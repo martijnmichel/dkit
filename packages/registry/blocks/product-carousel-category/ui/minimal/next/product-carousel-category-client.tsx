@@ -35,18 +35,14 @@ export function ProductCarouselCategoryClient({
           padding: 3rem 0;
         }
         .dkit-product-carousel-category__intro {
-          max-width: 40rem;
           margin: 0 auto 1.5rem;
-          padding: 0 1.5rem;
         }
         .dkit-product-carousel-category__intro h2 {
           margin: 0;
           font-size: 1.5rem;
         }
         .dkit-product-carousel-category__frame {
-          max-width: 64rem;
           margin: 0 auto;
-          padding: 0 1.5rem;
         }
         .dkit-product-carousel-category__track {
           display: flex;
@@ -89,10 +85,10 @@ export function ProductCarouselCategoryClient({
           }
         }
       `}</style>
-      <div className="dkit-product-carousel-category__intro">
+      <div className="dkit-product-carousel-category__intro container">
         <h2>More in this category</h2>
       </div>
-      <div className="dkit-product-carousel-category__frame">
+      <div className="dkit-product-carousel-category__frame container">
         <div
           ref={scrollerRef}
           className="dkit-product-carousel-category__track"

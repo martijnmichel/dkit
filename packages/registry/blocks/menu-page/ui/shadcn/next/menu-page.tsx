@@ -76,10 +76,12 @@ export async function MenuPage({ slug }: { slug: string }) {
 
   if (!tree) {
     return (
-      <div className="mx-auto max-w-2xl px-6 py-20 text-center text-muted-foreground">
+      <div className="container mx-auto px-6 py-20 text-center text-muted-foreground">
+      <div className="dkit-shell--narrow">
         <p className="text-2xl font-semibold text-foreground">Menu not found</p>
         <p className="mt-2">The menu you're looking for doesn't exist.</p>
       </div>
+    </div>
     );
   }
 
@@ -87,7 +89,8 @@ export async function MenuPage({ slug }: { slug: string }) {
 
   if (sections.length === 0) {
     return (
-      <div className="mx-auto max-w-2xl px-6 py-16">
+      <div className="container mx-auto px-6 py-16">
+      <div className="dkit-shell--narrow">
         <h1 className="mb-6 text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
           {tree.title}
         </h1>
@@ -95,11 +98,13 @@ export async function MenuPage({ slug }: { slug: string }) {
           No menu items published yet.
         </p>
       </div>
+    </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-2xl px-6 py-16 sm:py-20">
+    <div className="container mx-auto px-6 py-16 sm:py-20">
+      <div className="dkit-shell--narrow">
       <header className="mb-12 border-b border-border pb-10">
         <h1 className="text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
           {tree.title}
@@ -131,6 +136,7 @@ export async function MenuPage({ slug }: { slug: string }) {
           <SectionBlock key={section.id} section={section} currency={tree.currency} />
         ))}
       </div>
+    </div>
     </div>
   );
 }

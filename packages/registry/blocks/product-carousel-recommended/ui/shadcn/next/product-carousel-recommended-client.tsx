@@ -27,7 +27,7 @@ export function ProductCarouselRecommendedClient({
 
   return (
     <section className="w-full bg-muted/40 py-12 sm:py-16">
-      <div className="mx-auto mb-8 max-w-2xl px-6 text-center">
+      <div className="container mx-auto mb-8 px-6 text-center dkit-shell--narrow">
         <p className="mb-2 text-xs font-medium tracking-[0.2em] text-primary uppercase">
           Recommended
         </p>
@@ -38,7 +38,7 @@ export function ProductCarouselRecommendedClient({
 
       <Carousel
         opts={{ align: "start", loop: slides.length > 2 }}
-        className="mx-auto w-full max-w-5xl px-12 sm:px-16"
+        className="container mx-auto px-12 sm:px-16"
       >
         <CarouselContent>
           {slides.map((slide) => (

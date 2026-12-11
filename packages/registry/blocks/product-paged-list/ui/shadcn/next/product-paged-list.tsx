@@ -57,7 +57,8 @@ export async function ProductPagedList({
   const browseControls = await ProductBrowseControls({ categorySlug: category });
 
   return (
-    <div className="mx-auto max-w-2xl px-6 py-16 sm:py-20">
+    <div className="container mx-auto px-6 py-16 sm:py-20">
+      <div className="dkit-shell--narrow">
       <header className="mb-10 border-b border-border pb-10">
         <p className="mb-3 text-xs font-medium tracking-[0.2em] text-primary uppercase">
           Catalog
@@ -116,6 +117,7 @@ export async function ProductPagedList({
           ) : null}
         </>
       )}
+    </div>
     </div>
   );
 }

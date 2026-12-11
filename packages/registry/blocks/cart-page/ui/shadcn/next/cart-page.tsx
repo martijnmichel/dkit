@@ -27,7 +27,8 @@ export async function CartPage() {
   });
 
   return (
-    <div className="mx-auto max-w-2xl px-6 py-16 sm:py-20">
+    <div className="container mx-auto px-6 py-16 sm:py-20">
+      <div className="dkit-shell--narrow">
       <header className="mb-10 border-b border-border pb-10">
         <p className="mb-3 text-xs font-medium tracking-[0.2em] text-primary uppercase">
           Shop
@@ -37,6 +38,7 @@ export async function CartPage() {
         </h1>
       </header>
       <CartPageClient items={items} productsPath={productsPath} />
+    </div>
     </div>
   );
 }

@@ -14,7 +14,8 @@ export async function JobDetail({
   const job = await getCareersJobBySlug(slug);
   if (!job) {
     return (
-      <div className="mx-auto max-w-2xl px-6 py-20 text-center text-muted-foreground">
+      <div className="container mx-auto px-6 py-20 text-center text-muted-foreground">
+      <div className="dkit-shell--narrow">
         <p className="text-2xl font-semibold text-foreground">
           Position not found
         </p>
@@ -25,11 +26,13 @@ export async function JobDetail({
           ← Back to careers
         </a>
       </div>
+    </div>
     );
   }
 
   return (
-    <article className="mx-auto max-w-2xl px-6 py-16 sm:py-20">
+    <article className="container mx-auto px-6 py-16 sm:py-20">
+      <div className="dkit-shell--narrow">
       <a
         href={basePath}
         className={cn(buttonVariants({ variant: "ghost" }), "mb-10")}
@@ -71,6 +74,7 @@ export async function JobDetail({
         </h2>
         <CareersApplyForm jobId={job.id} />
       </section>
+    </div>
     </article>
   );
 }

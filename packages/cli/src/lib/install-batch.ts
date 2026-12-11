@@ -55,6 +55,7 @@ import {
 import { writeLocaleBridge } from "./write-locale.js";
 import { writeSharedProse } from "./write-prose.js";
 import { writeSharedMinimal } from "./write-minimal.js";
+import { writeSharedLayout } from "./write-layout.js";
 import {
   applyPageBuilderCompanions,
   writePageBuilderPeers,
@@ -421,6 +422,8 @@ export async function installModulesBatch(
     if (!opts.dryRun && pendingBlocks.length) {
       const prose = writeSharedProse(opts.projectRoot, true);
       if (prose.written) logStep(log, `wrote ${prose.written}`);
+      const layout = writeSharedLayout(opts.projectRoot, true);
+      if (layout.written) logStep(log, `wrote ${layout.written}`);
       const minimal = writeSharedMinimal(opts.projectRoot, true);
       if (minimal.written) logStep(log, `wrote ${minimal.written}`);
       if (pendingBlocks.some((b) => blockNeedsInfiniteList(b.manifest.id))) {

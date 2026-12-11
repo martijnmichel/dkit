@@ -36,9 +36,7 @@ export function ProductCarouselRecommendedClient({
           background: var(--dkit-muted-bg, #f5f5f5);
         }
         .dkit-product-carousel-recommended__intro {
-          max-width: 40rem;
           margin: 0 auto 1.5rem;
-          padding: 0 1.5rem;
           text-align: center;
         }
         .dkit-product-carousel-recommended__eyebrow {
@@ -53,9 +51,7 @@ export function ProductCarouselRecommendedClient({
           font-size: 1.5rem;
         }
         .dkit-product-carousel-recommended__frame {
-          max-width: 64rem;
           margin: 0 auto;
-          padding: 0 1.5rem;
         }
         .dkit-product-carousel-recommended__track {
           display: flex;
@@ -98,11 +94,11 @@ export function ProductCarouselRecommendedClient({
           }
         }
       `}</style>
-      <div className="dkit-product-carousel-recommended__intro">
+      <div className="dkit-product-carousel-recommended__intro container">
         <p className="dkit-product-carousel-recommended__eyebrow">Recommended</p>
         <h2>Featured products</h2>
       </div>
-      <div className="dkit-product-carousel-recommended__frame">
+      <div className="dkit-product-carousel-recommended__frame container">
         <div
           ref={scrollerRef}
           className="dkit-product-carousel-recommended__track"

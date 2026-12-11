@@ -46,6 +46,7 @@ import { normalizeBasePath } from "../lib/routes.js";
 import { installDependency } from "../lib/install-dep.js";
 import { patchNextConfigForDirectus } from "../lib/patch-next-config.js";
 import { ensureProseCssImport } from "../lib/write-prose.js";
+import { ensureLayoutCssImport } from "../lib/write-layout.js";
 import { writeSharedUi } from "../lib/write-shared-ui.js";
 import { ensureLocaleRuntime } from "../lib/locale-setup.js";
 import { fetchDirectusLanguageLocales } from "../lib/ensure-languages.js";
@@ -770,6 +771,10 @@ export function createCommand(): Command {
         const proseImport = ensureProseCssImport(projectRoot);
         if (proseImport.patched) {
           p.log.step(`imported prose.css in ${proseImport.patched}`);
+        }
+        const layoutImport = ensureLayoutCssImport(projectRoot);
+        if (layoutImport.patched) {
+          p.log.step(`imported layout.css in ${layoutImport.patched}`);
         }
 
         // schema-dts — typed JSON-LD (Next.js JSON-LD guide)

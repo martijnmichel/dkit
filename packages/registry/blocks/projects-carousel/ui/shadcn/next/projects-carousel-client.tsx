@@ -33,7 +33,7 @@ export function ProjectsCarouselClient({
 
   return (
     <section className="w-full overflow-x-clip bg-muted/40 py-16 sm:py-24">
-      <div className="mx-auto mb-12 max-w-2xl px-6 text-center">
+      <div className="container mx-auto mb-12 px-6 text-center dkit-shell--narrow">
         <p className="mb-3 text-xs font-medium tracking-[0.2em] text-primary uppercase">
           Portfolio
         </p>
@@ -44,7 +44,7 @@ export function ProjectsCarouselClient({
 
       <Carousel
         opts={{ align: "center", loop: slides.length > 1 }}
-        className="mx-auto w-full max-w-5xl px-12 sm:px-16"
+        className="container mx-auto px-12 sm:px-16"
       >
         <CarouselContent className="-ml-0">
           {slides.map((project) => (
@@ -77,7 +77,7 @@ export function ProjectsCarouselClient({
                     {project.title}
                   </h3>
                   {project.summary ? (
-                    <p className="mx-auto mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground">
+                    <p className="mx-auto mt-3 dkit-shell--narrow text-base leading-relaxed text-muted-foreground">
                       {project.summary}
                     </p>
                   ) : null}
