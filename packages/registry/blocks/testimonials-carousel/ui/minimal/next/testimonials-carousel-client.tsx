@@ -149,10 +149,8 @@ export function TestimonialsCarouselClient({
       `}</style>
 
       <header className="dkit-testimonials-carousel__intro container">
-        <div className="dkit-shell--narrow">
         <p className="dkit-testimonials-carousel__eyebrow">Testimonials</p>
         <h2>What our clients say</h2>
-        </div>
       </header>
 
       <div className="dkit-testimonials-carousel__frame container">
