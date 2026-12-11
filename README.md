@@ -181,3 +181,4 @@ pnpm premium:pack                         # tarballs for /api/registry
 pnpm dev:www                              # www (docs+/api) + stripe listen + preview tunnel
 pnpm dev:www:only                         # www + preview tunnel (no Stripe)
 ```
+
