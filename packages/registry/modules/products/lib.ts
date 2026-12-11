@@ -224,20 +224,25 @@ const AVAILABILITY_LABELS: Record<ProductAvailability, string> = {
   discontinued: "Discontinued",
 };
 
-/** Resolve availability: variant override when set, else product. */
+/**
+ * Resolve availability: variant override when set, else product.
+ * `null` means availability is unused (not a stocked product / no override).
+ */
 export function resolveProductAvailability(
   product: Product,
   variant?: ProductVariant | null,
-): ProductAvailability {
+): ProductAvailability | null {
   if (variant?.availability) return variant.availability;
-  return product.availability ?? "in_stock";
+  return product.availability ?? null;
 }
 
+/** Human label, or `null` when availability is unused. */
 export function formatProductAvailability(
   product: Product,
   variant?: ProductVariant | null,
-): string {
-  return AVAILABILITY_LABELS[resolveProductAvailability(product, variant)];
+): string | null {
+  const value = resolveProductAvailability(product, variant);
+  return value ? AVAILABILITY_LABELS[value] : null;
 }
 
 /** Format price display: variants win, else price_label, else formatted price. */

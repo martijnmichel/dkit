@@ -1014,10 +1014,10 @@
               {
                 "language": "en-US",
                 "translation": "Availability",
-                "note": "Storefront availability for this product (variants can override)"
+                "note": "Leave empty if this is not a stocked product (variants can still set their own)"
               }
             ],
-            "note": "Storefront availability for this product (variants can override)",
+            "note": "Leave empty if this is not a stocked product (variants can still set their own)",
             "validation": {
               "_and": [
                 {
@@ -1042,11 +1042,12 @@
                 }
               ]
             },
-            "validation_message": "Choose a valid availability status."
+            "validation_message": "Choose a valid availability status.",
+            "required": false
           },
           "schema": {
-            "default_value": "in_stock",
-            "is_nullable": false
+            "default_value": null,
+            "is_nullable": true
           }
         },
         {

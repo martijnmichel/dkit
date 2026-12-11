@@ -93,6 +93,7 @@ export type ProductRow = {
   price?: number | null;
   featured?: boolean | null;
   external_url?: string | null;
+  /** `null`/omitted = not a stocked product (don't show availability). */
   availability?: ProductAvailability | null;
   sort?: number | null;
   variants?: ProductVariantRow[] | null;
@@ -113,6 +114,7 @@ export type Product = {
   price_label?: string | null;
   featured?: boolean | null;
   external_url?: string | null;
+  /** `null`/omitted = not a stocked product (don't show availability). */
   availability?: ProductAvailability | null;
   sort?: number | null;
   variants?: ProductVariant[] | null;

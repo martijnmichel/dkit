@@ -135,7 +135,7 @@ export async function ProductDetail({ slug }: { slug: string }) {
           {priceText ? (
             <p className="dkit-product-detail__price">{priceText}</p>
           ) : null}
-          {variants.length === 0 ? (
+          {variants.length === 0 && availabilityText ? (
             <p className="dkit-product-detail__meta">{availabilityText}</p>
           ) : null}
           {product.summary ? (

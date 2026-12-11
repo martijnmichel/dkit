@@ -176,12 +176,14 @@ async function upsertFields(
     if (isAliasField(field) !== opts.aliases) continue;
     if (existingFields.has(field.field)) {
       log(`→ Updating field ${col.collection}.${field.field}…`);
+      // Only sync safe schema knobs (nullability / default). Avoid type/length fights.
+      const schemaPatch = pickSafeSchemaPatch(field.schema);
       await http(client, {
         path: `/fields/${col.collection}/${field.field}`,
         method: "PATCH",
         body: {
           meta: field.meta ?? undefined,
-          // Don't patch schema on existing columns unless needed — avoid type fights
+          ...(schemaPatch ? { schema: schemaPatch } : {}),
         },
       });
     } else {
@@ -218,6 +220,17 @@ async function updateRelationMeta(
       body: { meta: rel.meta },
     });
   }
+}
+
+/** Nullability + default only — never data type / max_length on existing columns. */
+function pickSafeSchemaPatch(
+  schema: Record<string, unknown> | null | undefined,
+): Record<string, unknown> | null {
+  if (!schema || typeof schema !== "object") return null;
+  const next: Record<string, unknown> = {};
+  if ("is_nullable" in schema) next.is_nullable = schema.is_nullable;
+  if ("default_value" in schema) next.default_value = schema.default_value;
+  return Object.keys(next).length ? next : null;
 }
 
 async function listCollections(client: DkitDirectusClient): Promise<string[]> {

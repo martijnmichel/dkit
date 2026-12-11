@@ -94,7 +94,7 @@ export async function ProductDetail({ slug }: { slug: string }) {
             {product.featured ? (
               <Badge variant="default">Featured</Badge>
             ) : null}
-            {variants.length === 0 ? (
+            {variants.length === 0 && availabilityText ? (
               <Badge variant="secondary">{availabilityText}</Badge>
             ) : null}
           </div>

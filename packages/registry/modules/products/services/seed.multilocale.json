@@ -210,7 +210,7 @@
           }
         ],
         "featured_image": "f11e0000-0000-4000-8000-000000000003",
-        "availability": "in_stock"
+        "availability": null
       },
       {
         "id": "a10d0000-0000-4000-8000-000000000004",
@@ -273,7 +273,7 @@
           }
         ],
         "featured_image": "f11e0000-0000-4000-8000-000000000003",
-        "availability": "preorder"
+        "availability": null
       },
       {
         "id": "a10d0000-0000-4000-8000-000000000007",
@@ -336,7 +336,7 @@
           }
         ],
         "featured_image": "f11e0000-0000-4000-8000-000000000003",
-        "availability": "in_stock"
+        "availability": null
       },
       {
         "id": "a10d0000-0000-4000-8000-000000000010",
@@ -399,7 +399,7 @@
           }
         ],
         "featured_image": "f11e0000-0000-4000-8000-000000000003",
-        "availability": "in_stock"
+        "availability": null
       },
       {
         "id": "a10d0000-0000-4000-8000-000000000013",
@@ -462,7 +462,7 @@
           }
         ],
         "featured_image": "f11e0000-0000-4000-8000-000000000003",
-        "availability": "in_stock"
+        "availability": null
       },
       {
         "id": "a10d0000-0000-4000-8000-000000000016",
@@ -525,7 +525,7 @@
           }
         ],
         "featured_image": "f11e0000-0000-4000-8000-000000000003",
-        "availability": "in_stock"
+        "availability": null
       },
       {
         "id": "a10d0000-0000-4000-8000-000000000019",
@@ -588,7 +588,7 @@
           }
         ],
         "featured_image": "f11e0000-0000-4000-8000-000000000003",
-        "availability": "in_stock"
+        "availability": null
       },
       {
         "id": "a10d0000-0000-4000-8000-000000000022",
@@ -651,7 +651,7 @@
           }
         ],
         "featured_image": "f11e0000-0000-4000-8000-000000000003",
-        "availability": "in_stock"
+        "availability": null
       },
       {
         "id": "a10d0000-0000-4000-8000-000000000025",
@@ -741,7 +741,7 @@
             "price_label": "$9/seat/mo"
           }
         ],
-        "availability": "in_stock"
+        "availability": null
       },
       {
         "id": "b1000000-0000-4000-8000-000000000004",
@@ -756,7 +756,7 @@
             "price_label": "$19/seat/mo"
           }
         ],
-        "availability": "in_stock"
+        "availability": null
       },
       {
         "id": "b1000000-0000-4000-8000-000000000005",
@@ -771,7 +771,7 @@
             "price_label": "Contact us"
           }
         ],
-        "availability": "preorder"
+        "availability": null
       },
       {
         "id": "b1000000-0000-4000-8000-000000000006",
@@ -786,7 +786,7 @@
             "price_label": "$4.99/mo"
           }
         ],
-        "availability": "in_stock"
+        "availability": null
       },
       {
         "id": "b1000000-0000-4000-8000-000000000007",
@@ -801,7 +801,7 @@
             "price_label": "$9.99/mo"
           }
         ],
-        "availability": "out_of_stock"
+        "availability": null
       }
     ],
     "products_files": [

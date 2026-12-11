@@ -642,17 +642,17 @@ const AVAILABILITY_LABELS: Record<string, string> = {
 export function resolveProductAvailability(
   product: any,
   variant?: any,
-): string {
+): string | null {
   if (variant?.availability) return variant.availability;
-  return product?.availability ?? "in_stock";
+  return product?.availability ?? null;
 }
 
 export function formatProductAvailability(
   product: any,
   variant?: any,
-): string {
+): string | null {
   const key = resolveProductAvailability(product, variant);
-  return AVAILABILITY_LABELS[key] ?? "In stock";
+  return key ? (AVAILABILITY_LABELS[key] ?? null) : null;
 }
 
 export function getProducts(options: {
