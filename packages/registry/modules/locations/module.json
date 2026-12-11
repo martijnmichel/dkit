@@ -3,6 +3,7 @@
   "id": "locations",
   "title": "Locations",
   "description": "Offices / branches with address and contact fields",
+  "category": "people-places",
   "version": "0.1.0",
   "directus": {
     "min": "11.0.0"

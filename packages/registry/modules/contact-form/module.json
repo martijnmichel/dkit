@@ -3,6 +3,7 @@
   "id": "contact-form",
   "title": "Contact form",
   "description": "Public form → Directus inbox. Optional email notify if Directus mail is configured.",
+  "category": "forms",
   "version": "0.1.0",
   "directus": {
     "min": "11.0.0"

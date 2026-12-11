@@ -58,10 +58,34 @@ export type ModuleMultilocale = z.infer<typeof ModuleMultilocaleSchema>;
 /** Commercial gate for registry items (open-core). Omit or tier free = MIT/public. */
 export const AccessProductSchema = z.enum([
   "page-builder",
+  "cart",
   "ui-pro",
   "recipe-restaurant",
 ]);
 export type AccessProduct = z.infer<typeof AccessProductSchema>;
+
+/** Docs sidebar / catalog grouping for modules (single primary home). */
+export const ModuleCategorySchema = z.enum([
+  "site-chrome",
+  "content",
+  "commerce",
+  "hospitality",
+  "people-places",
+  "forms",
+]);
+export type ModuleCategory = z.infer<typeof ModuleCategorySchema>;
+
+export const MODULE_CATEGORY_META: Record<
+  ModuleCategory,
+  { title: string; order: number }
+> = {
+  "site-chrome": { title: "Site chrome", order: 0 },
+  content: { title: "Content", order: 1 },
+  commerce: { title: "Commerce", order: 2 },
+  hospitality: { title: "Hospitality", order: 3 },
+  "people-places": { title: "People & places", order: 4 },
+  forms: { title: "Forms", order: 5 },
+};
 
 export const ItemAccessSchema = z.object({
   tier: z.enum(["free", "premium"]).default("free"),
@@ -95,6 +119,8 @@ export const ModuleManifestSchema = z.object({
   title: z.string(),
   description: z.string(),
   version: z.string(),
+  /** Docs sidebar group (one primary category) */
+  category: ModuleCategorySchema.optional(),
   directus: DirectusRangeSchema.default({ min: "11.0.0" }),
   dependencies: z.array(z.string()).default([]),
   registryDependencies: z.array(z.string()).default([]),
@@ -223,6 +249,8 @@ export const RegistryIndexItemSchema = z.object({
   /** When true, CLI fetches the item from the authenticated registry API */
   remote: z.boolean().optional(),
   access: ItemAccessSchema.optional(),
+  /** Module docs sidebar group */
+  category: ModuleCategorySchema.optional(),
   defaultBlocks: z.array(z.string()).optional(),
   templates: z
     .record(

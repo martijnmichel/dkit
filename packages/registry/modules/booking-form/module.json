@@ -3,6 +3,7 @@
   "id": "booking-form",
   "title": "Booking request",
   "description": "Public booking request → Directus inbox. Optional email notify if Directus mail is configured.",
+  "category": "hospitality",
   "version": "0.1.0",
   "directus": {
     "min": "11.0.0"

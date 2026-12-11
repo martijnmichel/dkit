@@ -30,7 +30,8 @@
             "blog-detail"
           ]
         }
-      }
+      },
+      "category": "content"
     },
     {
       "id": "blog-list",
@@ -162,7 +163,8 @@
             "page-detail"
           ]
         }
-      }
+      },
+      "category": "site-chrome"
     },
     {
       "id": "page-detail",
@@ -196,7 +198,8 @@
       "path": "modules/contact-form",
       "defaultBlocks": [
         "contact-form-ui"
-      ]
+      ],
+      "category": "forms"
     },
     {
       "id": "contact-form-ui",
@@ -235,7 +238,8 @@
       },
       "defaultBlocks": [
         "page-renderer"
-      ]
+      ],
+      "category": "site-chrome"
     },
     {
       "id": "page-renderer",
@@ -277,7 +281,8 @@
         "site-brand",
         "social-links",
         "maintenance-gate"
-      ]
+      ],
+      "category": "site-chrome"
     },
     {
       "id": "site-logo",
@@ -379,7 +384,8 @@
             "nav-footer"
           ]
         }
-      }
+      },
+      "category": "site-chrome"
     },
     {
       "id": "nav-header",
@@ -447,7 +453,8 @@
             "project-detail"
           ]
         }
-      }
+      },
+      "category": "content"
     },
     {
       "id": "project-list",
@@ -608,7 +615,8 @@
             "service-detail"
           ]
         }
-      }
+      },
+      "category": "content"
     },
     {
       "id": "service-list",
@@ -739,7 +747,8 @@
             "testimonials-carousel"
           ]
         }
-      }
+      },
+      "category": "content"
     },
     {
       "id": "testimonials-list",
@@ -832,7 +841,8 @@
             "team-detail"
           ]
         }
-      }
+      },
+      "category": "people-places"
     },
     {
       "id": "team-list",
@@ -925,7 +935,8 @@
             "location-detail"
           ]
         }
-      }
+      },
+      "category": "people-places"
     },
     {
       "id": "location-list",
@@ -1025,7 +1036,8 @@
             "careers-apply-form"
           ]
         }
-      }
+      },
+      "category": "people-places"
     },
     {
       "id": "job-list",
@@ -1122,7 +1134,8 @@
       "path": "modules/booking-form",
       "defaultBlocks": [
         "booking-form-ui"
-      ]
+      ],
+      "category": "hospitality"
     },
     {
       "id": "booking-form-ui",
@@ -1155,7 +1168,8 @@
       "path": "modules/faq",
       "defaultBlocks": [
         "faq-list"
-      ]
+      ],
+      "category": "content"
     },
     {
       "id": "faq-list",
@@ -1190,7 +1204,8 @@
         "menu-page",
         "menu-tabs",
         "menu-featured"
-      ]
+      ],
+      "category": "hospitality"
     },
     {
       "id": "menu-page",
@@ -1387,7 +1402,8 @@
         "product_categories",
         "product_variants"
       ],
-      "defaultBasePath": "/products"
+      "defaultBasePath": "/products",
+      "category": "commerce"
     },
     {
       "id": "product-card",
@@ -1737,7 +1753,8 @@
         "orders",
         "order_items"
       ],
-      "defaultBasePath": "/cart"
+      "defaultBasePath": "/cart",
+      "category": "commerce"
     },
     {
       "id": "cart-add-button",

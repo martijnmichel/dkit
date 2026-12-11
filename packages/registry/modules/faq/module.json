@@ -3,6 +3,7 @@
   "id": "faq",
   "title": "FAQ",
   "description": "Frequently asked questions for public sites",
+  "category": "content",
   "version": "0.1.0",
   "directus": {
     "min": "11.0.0"

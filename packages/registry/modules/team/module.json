@@ -3,6 +3,7 @@
   "id": "team",
   "title": "Team",
   "description": "People / staff profiles",
+  "category": "people-places",
   "version": "0.1.0",
   "directus": {
     "min": "11.0.0"

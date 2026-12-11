@@ -71,7 +71,7 @@ export default function RecipesPage() {
                   <CardTitle className="text-base">{r.title}</CardTitle>
                   <div className="flex shrink-0 items-center gap-1.5">
                     {isPremiumRecipe(r) ? (
-                      <Badge variant="secondary">Pro</Badge>
+                      <Badge variant="secondary">Premium</Badge>
                     ) : null}
                     <Badge variant="outline">v{r.version}</Badge>
                   </div>

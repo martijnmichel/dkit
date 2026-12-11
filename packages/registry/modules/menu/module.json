@@ -3,6 +3,7 @@
   "id": "menu",
   "title": "Restaurant Menu",
   "description": "Menus, sections, and dishes with allergens, dietary labels, and price variants",
+  "category": "hospitality",
   "version": "0.1.0",
   "directus": {
     "min": "11.0.0"

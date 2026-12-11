@@ -3,6 +3,7 @@
   "id": "projects",
   "title": "Projects",
   "description": "Portfolio / case studies for makers, builders, and studios",
+  "category": "content",
   "version": "0.1.0",
   "directus": {
     "min": "11.0.0"

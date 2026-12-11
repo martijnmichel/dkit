@@ -173,7 +173,7 @@ npx @kurbo/dkit add blog --dry-run`}</CodeBlock>
       <DocsSection id="list" title="list" icon={List}>
         <p>
           Prints registry modules, slots, and components. Premium items show a
-          Pro badge.
+          Premium badge.
         </p>
         <CodeBlock>{`npx @kurbo/dkit list`}</CodeBlock>
       </DocsSection>

@@ -3,6 +3,7 @@
   "id": "careers",
   "title": "Careers",
   "description": "Job openings with public apply → Directus inbox; optional email if Directus mail is configured",
+  "category": "people-places",
   "version": "0.1.0",
   "directus": {
     "min": "11.0.0"

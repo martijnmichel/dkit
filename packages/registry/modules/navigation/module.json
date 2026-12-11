@@ -3,6 +3,7 @@
   "id": "navigation",
   "title": "Navigation",
   "description": "Named menus and link trees for headers, footers, and inline nav",
+  "category": "site-chrome",
   "version": "0.1.0",
   "directus": {
     "min": "11.0.0"

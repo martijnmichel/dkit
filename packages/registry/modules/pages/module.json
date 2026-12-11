@@ -3,6 +3,7 @@
   "id": "pages",
   "title": "Pages (WYSIWYG)",
   "description": "Simple published pages with a rich-text body — not the M2A page-builder",
+  "category": "site-chrome",
   "version": "0.1.0",
   "directus": {
     "min": "11.0.0"

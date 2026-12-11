@@ -3,6 +3,7 @@
   "id": "products",
   "title": "Products",
   "description": "Product catalog with categories, variants, and prices",
+  "category": "commerce",
   "version": "0.1.0",
   "directus": {
     "min": "11.0.0"

@@ -3,6 +3,7 @@
   "id": "services",
   "title": "Services",
   "description": "Service offerings with optional pricing labels",
+  "category": "content",
   "version": "0.1.0",
   "directus": {
     "min": "11.0.0"

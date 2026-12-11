@@ -3,6 +3,7 @@
   "id": "testimonials",
   "title": "Testimonials",
   "description": "Client quotes for social proof",
+  "category": "content",
   "version": "0.1.0",
   "directus": {
     "min": "11.0.0"

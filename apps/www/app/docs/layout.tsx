@@ -1,6 +1,6 @@
 import { DocsSidebar } from "@/components/docs-sidebar";
-import { listRecipes } from "@/lib/recipes";
-import { getModuleIcon, getRegistry } from "@/lib/registry";
+import { isPremiumRecipe, listRecipes } from "@/lib/recipes";
+import { getModuleIcon, getRegistry, isPremiumItem } from "@/lib/registry";
 
 export default function DocsLayout({
   children,
@@ -13,10 +13,13 @@ export default function DocsLayout({
       id: m.id,
       title: m.title,
       icon: getModuleIcon(m.id),
+      category: m.category,
+      premium: isPremiumItem(m),
     }));
   const recipes = listRecipes().map((r) => ({
     id: r.id,
     title: r.title,
+    premium: isPremiumRecipe(r),
   }));
 
   return (

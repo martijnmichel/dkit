@@ -3,6 +3,7 @@
   "id": "blog",
   "title": "Blog & Authors",
   "description": "Posts, authors, and categories with M2O/M2M relations",
+  "category": "content",
   "version": "0.1.0",
   "directus": {
     "min": "11.0.0"

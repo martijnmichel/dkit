@@ -76,7 +76,7 @@ export default function ModulesPage() {
                   <DirectusIcon name={m.icon} size="md" className="text-primary" />
                   <CardTitle className="text-base">{m.title}</CardTitle>
                   {isPremiumItem(m) ? (
-                    <Badge variant="secondary">Pro</Badge>
+                    <Badge variant="secondary">Premium</Badge>
                   ) : null}
                 </div>
                 <CardDescription>{m.description}</CardDescription>
@@ -112,7 +112,7 @@ export default function ModulesPage() {
                   </div>
                   <div className="flex shrink-0 items-center gap-1.5">
                     {isPremiumItem(m) ? (
-                      <Badge variant="secondary">Pro</Badge>
+                      <Badge variant="secondary">Premium</Badge>
                     ) : null}
                     <Badge variant="outline">v{m.version}</Badge>
                   </div>

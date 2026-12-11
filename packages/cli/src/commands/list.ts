@@ -28,8 +28,8 @@ export function listCommand(): Command {
           const pro = isPremiumAccess(r.access)
             ? pc.yellow(
                 r.access?.priceUsd != null
-                  ? ` Pro $${r.access.priceUsd}`
-                  : " Pro",
+                  ? ` Premium $${r.access.priceUsd}`
+                  : " Premium",
               )
             : "";
           const mods = r.modules?.length
@@ -47,8 +47,8 @@ export function listCommand(): Command {
         const pro = isPremiumAccess(m.access)
           ? pc.yellow(
               m.access?.priceUsd != null
-                ? ` Pro $${m.access.priceUsd}`
-                : " Pro",
+                ? ` Premium $${m.access.priceUsd}`
+                : " Premium",
             )
           : "";
         console.log(
@@ -84,7 +84,7 @@ export function listCommand(): Command {
       console.log(pc.cyan("\nComponents / templates"));
       for (const b of blocks) {
         const slot = b.slot ? pc.dim(` [${b.slot}]`) : "";
-        const pro = isPremiumAccess(b.access) ? pc.yellow(" Pro") : "";
+        const pro = isPremiumAccess(b.access) ? pc.yellow(" Premium") : "";
         console.log(
           `  ${pc.green(b.id.padEnd(22))} ${b.description}${slot}${pro} ${pc.dim(`v${b.version}`)}`,
         );

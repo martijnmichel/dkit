@@ -3,6 +3,7 @@
   "id": "settings",
   "title": "Settings",
   "description": "Site brand and config singleton — name, logo, contact, socials, feature flags",
+  "category": "site-chrome",
   "version": "0.1.0",
   "directus": {
     "min": "11.0.0"

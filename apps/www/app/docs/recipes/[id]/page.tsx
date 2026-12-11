@@ -73,7 +73,7 @@ export default async function RecipeDetailPage({
         <h1 className="text-3xl font-semibold tracking-tight text-foreground">
           {recipe.title}
         </h1>
-        {premium ? <Badge variant="secondary">Pro</Badge> : null}
+        {premium ? <Badge variant="secondary">Premium</Badge> : null}
         <Badge variant="outline">v{recipe.version}</Badge>
       </div>
       <p className="mt-2 max-w-2xl text-muted-foreground">

@@ -119,7 +119,7 @@ export default async function ModulePage({
             <Badge variant="outline">dkit:module</Badge>
             {premium ? (
               <Badge className="bg-primary text-primary-foreground hover:bg-primary">
-                Pro · ${priceUsd}
+                Premium · ${priceUsd}
               </Badge>
             ) : null}
           </div>

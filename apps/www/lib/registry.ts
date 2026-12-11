@@ -21,6 +21,8 @@ export type RegistryItem = {
   path?: string;
   remote?: boolean;
   access?: ItemAccess;
+  /** Docs sidebar group */
+  category?: string;
   defaultBlocks?: string[];
   registryDependencies?: string[];
   modules?: string[];
