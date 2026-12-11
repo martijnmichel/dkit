@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { addCartItem } from "@/lib/dkit/cart";
 
@@ -11,6 +12,7 @@ export function CartAddButton({
   /** Selected variant from product-detail pills (`?variant=`). */
   variantId?: string | null;
 }) {
+  const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState<string | null>(null);
 
@@ -28,6 +30,7 @@ export function CartAddButton({
               qty: 1,
             });
             setMessage(result.ok ? "Added to cart" : result.error);
+            if (result.ok) router.refresh();
           });
         }}
       >
