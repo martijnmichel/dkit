@@ -47,8 +47,6 @@ const VARIANT_FIELDS = ["id", "label", "price", "price_label", "sku", "sort"] as
 
 const CATEGORY_FIELDS = ["id", "title", "slug", "status", "image", "sort"] as const;
 
-const GALLERY_FIELDS = ["id", "directus_files_id", "sort"] as const;
-
 const PRODUCT_LIST_FIELDS = [
   "id",
   "status",
@@ -74,6 +72,7 @@ const PRODUCT_DETAIL_FIELDS = [
   "summary",
   "body",
   "featured_image",
+  "gallery",
   "price",
   "price_label",
   "featured",
@@ -82,7 +81,6 @@ const PRODUCT_DETAIL_FIELDS = [
   "date_created",
   { category: [...CATEGORY_FIELDS] },
   { variants: [...VARIANT_FIELDS] },
-  { gallery: [...GALLERY_FIELDS] },
 ] as const;
 
 const PRODUCT_DEEP = {

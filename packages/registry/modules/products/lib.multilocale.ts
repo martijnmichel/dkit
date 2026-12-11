@@ -155,8 +155,6 @@ const CATEGORY_FIELDS = [
   { translations: ["id", "languages_code", "title", "slug"] },
 ] as const;
 
-const GALLERY_FIELDS = ["id", "directus_files_id", "sort"] as const;
-
 const PRODUCT_LIST_FIELDS = [
   "id",
   "status",
@@ -184,6 +182,7 @@ const PRODUCT_DETAIL_FIELDS = [
   "id",
   "status",
   "featured_image",
+  "gallery",
   "price",
   "featured",
   "external_url",
@@ -191,7 +190,6 @@ const PRODUCT_DETAIL_FIELDS = [
   "date_created",
   { category: [...CATEGORY_FIELDS] },
   { variants: [...VARIANT_FIELDS] },
-  { gallery: [...GALLERY_FIELDS] },
   {
     translations: [
       "id",
