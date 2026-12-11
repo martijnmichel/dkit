@@ -136,7 +136,9 @@ const BLOCK_META: Record<
       | "careers"
       | "booking-form"
       | "faq"
-      | "menu";
+      | "menu"
+      | "products"
+      | "cart";
     uiKits: PreviewUiKit[];
     nextFile?: string;
     nuxtFile?: string;
