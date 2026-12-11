@@ -579,10 +579,12 @@ export function productCategoryImageUrl(category: any): string | null {
 export function productGalleryUrls(product: any): string[] {
   const urls: string[] = [];
   for (const entry of product?.gallery ?? []) {
+    if (entry == null || typeof entry === "number") continue;
     const file =
-      typeof entry === "string" || entry?.id
+      typeof entry === "string"
         ? entry
-        : entry?.directus_files_id;
+        : entry.directus_files_id ??
+          (typeof entry.id === "string" ? entry : null);
     const id = directusFileId(file);
     const url = id ? directusAssetUrl(id) : null;
     if (url) urls.push(url);

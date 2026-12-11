@@ -72,7 +72,6 @@ const PRODUCT_DETAIL_FIELDS = [
   "summary",
   "body",
   "featured_image",
-  "gallery",
   "price",
   "price_label",
   "featured",
@@ -81,6 +80,8 @@ const PRODUCT_DETAIL_FIELDS = [
   "date_created",
   { category: [...CATEGORY_FIELDS] },
   { variants: [...VARIANT_FIELDS] },
+  // Nested so Directus returns file UUIDs, not junction row ids
+  { gallery: ["id", "directus_files_id", "sort"] },
 ] as const;
 
 const PRODUCT_DEEP = {
@@ -143,17 +144,21 @@ export function productCategoryImageUrl(
   return id ? directusAssetUrl(id) : null;
 }
 
-function galleryFileId(
-  entry: string | DirectusFileRef | ProductGalleryItem | null | undefined,
-): string | null {
-  if (!entry) return null;
+function galleryFileId(entry: unknown): string | null {
+  if (entry == null) return null;
   if (typeof entry === "string") return directusFileId(entry);
-  if ("directus_files_id" in entry) {
+  // Bare junction ids (number) are useless without a nested query — skip
+  if (typeof entry !== "object") return null;
+  const row = entry as ProductGalleryItem & DirectusFileRef;
+  if ("directus_files_id" in row && row.directus_files_id != null) {
     return directusFileId(
-      entry.directus_files_id as string | DirectusFileRef | null | undefined,
+      row.directus_files_id as string | DirectusFileRef | null | undefined,
     );
   }
-  return directusFileId(entry as DirectusFileRef);
+  if ("id" in row && typeof row.id === "string") {
+    return directusFileId(row);
+  }
+  return null;
 }
 
 /** Ordered asset URLs for the product gallery (excludes the featured image). */
@@ -289,12 +294,14 @@ export async function getProductBySlug(
     const rows = await client.request(
       readItems(collections.products, {
         filter,
-        fields: [...PRODUCT_DETAIL_FIELDS],
+        // SDK QueryFields does not expand files-M2M `gallery` nested keys
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        fields: [...PRODUCT_DETAIL_FIELDS] as any,
         limit: 1,
         deep: PRODUCT_DEEP,
       }),
     );
-    return rows[0] ?? null;
+    return ((rows as unknown as Product[])[0] ?? null);
   } catch (err) {
     queryFailed(
       `getProductBySlug(${slug}) failed (collection=${collections.products})`,
@@ -309,12 +316,14 @@ export async function getProductById(id: string): Promise<Product | null> {
   if (!client) return null;
   if (!collections.products) return null;
   try {
-    return await client.request(
+    const row = await client.request(
       readItem(collections.products, id, {
-        fields: [...PRODUCT_DETAIL_FIELDS],
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        fields: [...PRODUCT_DETAIL_FIELDS] as any,
         deep: PRODUCT_DEEP,
       }),
     );
+    return row as unknown as Product;
   } catch (err) {
     queryFailed(`getProductById(${id}) failed`, err);
     return null;
