@@ -1,7 +1,9 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useTransition } from "react";
+import { useCallback, useEffect, useState, useTransition } from "react";
+
+const SEARCH_DEBOUNCE_MS = 350;
 
 export function ProductBrowseControlsClient({
   basePath,
@@ -19,9 +21,18 @@ export function ProductBrowseControlsClient({
   const currentSearch = searchParams.get("search") ?? "";
   const currentSort = searchParams.get("sort") ?? "";
   const currentCategory = categorySlug;
+  const [searchDraft, setSearchDraft] = useState(currentSearch);
 
-  const pushPath = useCallback(
-    (path: string, overrides: Record<string, string>) => {
+  useEffect(() => {
+    setSearchDraft(currentSearch);
+  }, [currentSearch]);
+
+  const navigate = useCallback(
+    (
+      path: string,
+      overrides: Record<string, string>,
+      mode: "push" | "replace" = "push",
+    ) => {
       const params = new URLSearchParams(searchParams.toString());
       params.delete("category");
       params.delete("page");
@@ -30,15 +41,29 @@ export function ProductBrowseControlsClient({
         else params.delete(key);
       }
       const qs = params.toString();
+      const href = qs ? `${path}?${qs}` : path;
       startTransition(() => {
-        router.push(qs ? `${path}?${qs}` : path);
+        if (mode === "replace") router.replace(href);
+        else router.push(href);
       });
     },
     [router, searchParams],
   );
 
   const catalogPath = (slug: string) =>
-    slug ? `${basePath.replace(/\/$/, "")}/category/${encodeURIComponent(slug)}` : basePath;
+    slug
+      ? `${basePath.replace(/\/$/, "")}/category/${encodeURIComponent(slug)}`
+      : basePath;
+
+  useEffect(() => {
+    const next = searchDraft.trim();
+    if (next === currentSearch) return;
+    const timer = window.setTimeout(() => {
+      navigate(catalogPath(currentCategory), { search: next }, "replace");
+    }, SEARCH_DEBOUNCE_MS);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- debounce only on draft
+  }, [searchDraft, currentSearch, currentCategory, basePath, navigate]);
 
   return (
     <div
@@ -62,12 +87,16 @@ export function ProductBrowseControlsClient({
           id="product-search"
           type="search"
           placeholder="Search products…"
-          defaultValue={currentSearch}
+          value={searchDraft}
+          onChange={(e) => setSearchDraft(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter") {
-              pushPath(catalogPath(currentCategory), {
-                search: (e.target as HTMLInputElement).value,
-              });
+              e.preventDefault();
+              navigate(
+                catalogPath(currentCategory),
+                { search: searchDraft.trim() },
+                "replace",
+              );
             }
           }}
           style={{
@@ -92,7 +121,7 @@ export function ProductBrowseControlsClient({
             value={currentCategory || "all"}
             onChange={(e) => {
               const slug = e.target.value === "all" ? "" : e.target.value;
-              pushPath(catalogPath(slug), {});
+              navigate(catalogPath(slug), { search: searchDraft.trim() });
             }}
             style={{
               padding: "0.375rem 0.5rem",
@@ -122,7 +151,8 @@ export function ProductBrowseControlsClient({
           id="product-sort"
           value={currentSort || "manual"}
           onChange={(e) =>
-            pushPath(catalogPath(currentCategory), {
+            navigate(catalogPath(currentCategory), {
+              search: searchDraft.trim(),
               sort: e.target.value === "manual" ? "" : e.target.value,
             })
           }
@@ -141,9 +171,12 @@ export function ProductBrowseControlsClient({
         </select>
       </div>
 
-      {currentSearch || currentCategory || currentSort ? (
+      {currentSearch || currentCategory || currentSort || searchDraft ? (
         <button
-          onClick={() => pushPath(basePath, { search: "", sort: "" })}
+          onClick={() => {
+            setSearchDraft("");
+            navigate(basePath, { search: "", sort: "" });
+          }}
           style={{
             padding: "0.375rem 0.75rem",
             border: "1px solid var(--dkit-border, #ddd)",

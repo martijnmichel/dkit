@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useTransition } from "react";
+import { useCallback, useEffect, useState, useTransition } from "react";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -11,6 +11,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
+
+const SEARCH_DEBOUNCE_MS = 350;
 
 export function ProductBrowseControlsClient({
   basePath,
@@ -28,6 +30,11 @@ export function ProductBrowseControlsClient({
   const currentSearch = searchParams.get("search") ?? "";
   const currentSort = searchParams.get("sort") ?? "";
   const currentCategory = categorySlug;
+  const [searchDraft, setSearchDraft] = useState(currentSearch);
+
+  useEffect(() => {
+    setSearchDraft(currentSearch);
+  }, [currentSearch]);
 
   // Base UI Select shows the raw value unless Root gets `items` with labels.
   const categoryItems = [
@@ -42,8 +49,12 @@ export function ProductBrowseControlsClient({
     { value: "newest", label: "Newest first" },
   ];
 
-  const pushPath = useCallback(
-    (path: string, overrides: Record<string, string>) => {
+  const navigate = useCallback(
+    (
+      path: string,
+      overrides: Record<string, string>,
+      mode: "push" | "replace" = "push",
+    ) => {
       const params = new URLSearchParams(searchParams.toString());
       params.delete("category");
       params.delete("page");
@@ -52,15 +63,30 @@ export function ProductBrowseControlsClient({
         else params.delete(key);
       }
       const qs = params.toString();
+      const href = qs ? `${path}?${qs}` : path;
       startTransition(() => {
-        router.push(qs ? `${path}?${qs}` : path);
+        if (mode === "replace") router.replace(href);
+        else router.push(href);
       });
     },
     [router, searchParams],
   );
 
   const catalogPath = (slug: string) =>
-    slug ? `${basePath.replace(/\/$/, "")}/category/${encodeURIComponent(slug)}` : basePath;
+    slug
+      ? `${basePath.replace(/\/$/, "")}/category/${encodeURIComponent(slug)}`
+      : basePath;
+
+  useEffect(() => {
+    const next = searchDraft.trim();
+    if (next === currentSearch) return;
+    const timer = window.setTimeout(() => {
+      navigate(catalogPath(currentCategory), { search: next }, "replace");
+    }, SEARCH_DEBOUNCE_MS);
+    return () => window.clearTimeout(timer);
+    // catalogPath/navigate are stable enough via deps below
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- debounce only on draft
+  }, [searchDraft, currentSearch, currentCategory, basePath, navigate]);
 
   return (
     <div
@@ -78,12 +104,16 @@ export function ProductBrowseControlsClient({
           id="product-search"
           type="search"
           placeholder="Search products…"
-          defaultValue={currentSearch}
+          value={searchDraft}
+          onChange={(e) => setSearchDraft(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter") {
-              pushPath(catalogPath(currentCategory), {
-                search: (e.target as HTMLInputElement).value,
-              });
+              e.preventDefault();
+              navigate(
+                catalogPath(currentCategory),
+                { search: searchDraft.trim() },
+                "replace",
+              );
             }
           }}
         />
@@ -99,7 +129,7 @@ export function ProductBrowseControlsClient({
             value={currentCategory || "all"}
             onValueChange={(value) => {
               const slug = value === "all" ? "" : String(value ?? "");
-              pushPath(catalogPath(slug), {});
+              navigate(catalogPath(slug), { search: searchDraft.trim() });
             }}
           >
             <SelectTrigger className="w-full min-w-[160px]">
@@ -124,7 +154,8 @@ export function ProductBrowseControlsClient({
           items={sortItems}
           value={currentSort || "manual"}
           onValueChange={(value) =>
-            pushPath(catalogPath(currentCategory), {
+            navigate(catalogPath(currentCategory), {
+              search: searchDraft.trim(),
               sort: value === "manual" ? "" : String(value ?? ""),
             })
           }
@@ -142,13 +173,14 @@ export function ProductBrowseControlsClient({
         </Select>
       </div>
 
-      {currentSearch || currentCategory || currentSort ? (
+      {currentSearch || currentCategory || currentSort || searchDraft ? (
         <Button
           variant="ghost"
           size="sm"
-          onClick={() =>
-            pushPath(basePath, { search: "", sort: "" })
-          }
+          onClick={() => {
+            setSearchDraft("");
+            navigate(basePath, { search: "", sort: "" });
+          }}
         >
           Clear
         </Button>
