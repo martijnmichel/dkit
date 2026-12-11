@@ -60,6 +60,7 @@ import {
   writePageBuilderPeers,
 } from "./page-builder-companions.js";
 import { writeProductsCartPeers } from "./products-cart-peers.js";
+import { writeSiteShellPeerStubs } from "./write-ui-entry.js";
 import { blockBelongsToModule } from "./block-paths.js";
 import {
   ensureCollectionHeadroom,
@@ -563,6 +564,7 @@ export async function installModulesBatch(
     writeLocaleBridge(opts.projectRoot, config);
     writePageBuilderPeers(opts.projectRoot, config);
     writeProductsCartPeers(opts.projectRoot, config);
+    writeSiteShellPeerStubs(opts.projectRoot, config);
     writeProjectConfig(opts.projectRoot, config);
     logStep(log, "updated dkit.json + lib/dkit config");
   }

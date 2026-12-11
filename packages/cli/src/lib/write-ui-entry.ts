@@ -78,8 +78,8 @@ const NAVIGATION_STUBS: StubComponent[] = [
 ];
 
 /**
- * Optional no-op component files for modules not yet installed (example apps).
- * Writes individual files — never a barrel index.
+ * Optional no-op component files for modules not yet installed (example apps /
+ * recipe site shells). Writes individual files — never a barrel index.
  */
 export function writeModuleUiStubs(
   projectRoot: string,
@@ -102,10 +102,44 @@ export function writeModuleUiStubs(
     );
     written.push(file);
   }
-  // Remove legacy barrel if present
+  // Remove legacy barrel if present (imports are per-file)
   for (const name of ["index.tsx", "index.ts"]) {
     const barrel = path.join(moduleDir, name);
     if (fs.existsSync(barrel)) fs.unlinkSync(barrel);
   }
   return written;
+}
+
+const CART_DRAWER_STUB = `/** Stub — run \`dkit add cart\` to replace with real UI. */
+export async function CartDrawer() {
+  return null;
+}
+`;
+
+/** Cart drawer stub so site shells can import it before cart is installed. */
+export function writeCartDrawerStub(
+  projectRoot: string,
+  config: DkitProjectConfig,
+): string | null {
+  const componentsDir = resolveAliasPath(config.aliases.components, projectRoot);
+  const file = path.join(componentsDir, "cart", "drawer.tsx");
+  if (fs.existsSync(file)) return null;
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, CART_DRAWER_STUB, "utf8");
+  return file;
+}
+
+/**
+ * Ensure site-shell peer stubs exist (settings / navigation / cart drawer).
+ * Safe to call on every add — never overwrites real installed UI.
+ */
+export function writeSiteShellPeerStubs(
+  projectRoot: string,
+  config: DkitProjectConfig,
+): string[] {
+  return [
+    ...writeModuleUiStubs(projectRoot, config, "settings"),
+    ...writeModuleUiStubs(projectRoot, config, "navigation"),
+    writeCartDrawerStub(projectRoot, config),
+  ].filter((p): p is string => Boolean(p));
 }

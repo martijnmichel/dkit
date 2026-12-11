@@ -18,9 +18,11 @@ import {
 export function ProductInfiniteListCardsClient({
   initialRows,
   initialPagination,
+  loadPage = loadProductInfiniteCardPage,
 }: {
   initialRows: ProductInfiniteCardRow[];
   initialPagination: Pagination;
+  loadPage?: typeof loadProductInfiniteCardPage;
 }) {
   return (
     <InfiniteList

@@ -41,58 +41,70 @@ function writeStub(rel, contents) {
   console.log(`restored ${rel} stub`);
 }
 
+// Per-file stubs — site-shell imports these paths, not barrels.
 writeStub(
-  "components/dkit/blog/index.tsx",
-  `/** Stub — run \`dkit add blog\` to generate real UI exports. */
-export const installed = false;
-export const moduleId = "blog" as const;
-export const blocks = [] as const;
-
-export function List() {
-  return null;
-}
-
-export function Detail(_props: { slug: string }) {
+  "components/dkit/settings/site-brand.tsx",
+  `/** Stub — run \`dkit add settings\` to replace with real UI. */
+export async function SiteBrand(_props?: {
+  showTagline?: boolean;
+  homeHref?: string;
+}) {
   return null;
 }
 `,
 );
 
 writeStub(
-  "components/dkit/settings/index.tsx",
-  `/** Stub — run \`dkit add settings\` to generate real UI exports. */
-import type { ReactNode } from "react";
-
-export const installed = false;
-export const moduleId = "settings" as const;
-export const blocks = [] as const;
-
-export async function SocialLinks() {
-  return null;
-}
-export async function MaintenanceGate({ children }: { children: ReactNode }) {
-  return children;
-}
+  "components/dkit/settings/site-logo.tsx",
+  `/** Stub — run \`dkit add settings\` to replace with real UI. */
 export async function SiteLogo() {
   return null;
 }
-export async function SiteBrand() {
+`,
+);
+
+writeStub(
+  "components/dkit/settings/social-links.tsx",
+  `/** Stub — run \`dkit add settings\` to replace with real UI. */
+export async function SocialLinks() {
   return null;
 }
 `,
 );
 
 writeStub(
-  "components/dkit/navigation/index.tsx",
-  `/** Stub — run \`dkit add navigation\` to generate real UI exports. */
-export const installed = false;
-export const moduleId = "navigation" as const;
-export const blocks = [] as const;
+  "components/dkit/settings/maintenance-gate.tsx",
+  `/** Stub — run \`dkit add settings\` to replace with real UI. */
+import type { ReactNode } from "react";
 
+export async function MaintenanceGate({ children }: { children: ReactNode }) {
+  return children;
+}
+`,
+);
+
+writeStub(
+  "components/dkit/navigation/nav-header.tsx",
+  `/** Stub — run \`dkit add navigation\` to replace with real UI. */
 export async function NavHeader() {
   return null;
 }
+`,
+);
+
+writeStub(
+  "components/dkit/navigation/nav-footer.tsx",
+  `/** Stub — run \`dkit add navigation\` to replace with real UI. */
 export async function NavFooter() {
+  return null;
+}
+`,
+);
+
+writeStub(
+  "components/dkit/cart/drawer.tsx",
+  `/** Stub — run \`dkit add cart\` to replace with real UI. */
+export async function CartDrawer() {
   return null;
 }
 `,
@@ -106,15 +118,6 @@ export async function getSiteMetadata() {
     title: "dkit example (Next.js)",
     description: "Playground for testing dkit installs",
   };
-}
-`,
-);
-
-writeStub(
-  "components/dkit/cart/drawer.tsx",
-  `/** Stub — run \`dkit add cart\` to generate the real drawer. */
-export async function CartDrawer() {
-  return null;
 }
 `,
 );

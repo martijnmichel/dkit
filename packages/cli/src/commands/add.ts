@@ -82,6 +82,7 @@ import {
   writePageBuilderPeers,
 } from "../lib/page-builder-companions.js";
 import { writeProductsCartPeers } from "../lib/products-cart-peers.js";
+import { writeSiteShellPeerStubs } from "../lib/write-ui-entry.js";
 import { blockBelongsToModule } from "../lib/block-paths.js";
 import { formatCollectionHeadroomError } from "@dkit/schema";
 import {
@@ -969,6 +970,7 @@ export function addCommand(): Command {
           const localeFile = writeLocaleBridge(projectRoot, config);
           const peers = writePageBuilderPeers(projectRoot, config);
           const cartPeers = writeProductsCartPeers(projectRoot, config);
+          const shellStubs = writeSiteShellPeerStubs(projectRoot, config);
           p.log.step(`wrote ${helpersFile}`);
           p.log.step(`wrote ${pathsFile}`);
           p.log.step(`wrote ${localeFile}`);
@@ -978,6 +980,11 @@ export function addCommand(): Command {
           p.log.step(`wrote ${schema}`);
           if (peers) p.log.step(`wrote ${peers}`);
           if (cartPeers) p.log.step(`wrote ${cartPeers}`);
+          if (shellStubs.length) {
+            p.log.step(
+              `wrote ${shellStubs.length} site-shell peer stub(s)`,
+            );
+          }
           p.log.step(`updated dkit.json (prefix + module paths)`);
         }
 

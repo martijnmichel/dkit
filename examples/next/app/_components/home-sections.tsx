@@ -29,14 +29,10 @@ export async function HomeSections() {
       "service-list",
     ]);
     if (block === "service-list-cards") {
-      const { ServiceListCards } = await import(
-        "@/components/dkit/services/service-list-cards"
-      );
+      const { ServiceListCards } = await import("@/components/dkit/services/service-list-cards" as string);
       sections.push(<ServiceListCards key="services" />);
     } else if (block === "service-list") {
-      const { ServiceList } = await import(
-        "@/components/dkit/services/service-list"
-      );
+      const { ServiceList } = await import("@/components/dkit/services/service-list" as string);
       sections.push(<ServiceList key="services" />);
     }
   }
@@ -49,19 +45,13 @@ export async function HomeSections() {
       "project-list",
     ]);
     if (block === "projects-carousel") {
-      const { ProjectsCarousel } = await import(
-        "@/components/dkit/projects/carousel"
-      );
+      const { ProjectsCarousel } = await import("@/components/dkit/projects/carousel" as string);
       sections.push(<ProjectsCarousel key="projects" />);
     } else if (block === "project-list-cards") {
-      const { ProjectListCards } = await import(
-        "@/components/dkit/projects/project-list-cards"
-      );
+      const { ProjectListCards } = await import("@/components/dkit/projects/project-list-cards" as string);
       sections.push(<ProjectListCards key="projects" />);
     } else if (block === "project-list") {
-      const { ProjectList } = await import(
-        "@/components/dkit/projects/project-list"
-      );
+      const { ProjectList } = await import("@/components/dkit/projects/project-list" as string);
       sections.push(<ProjectList key="projects" />);
     }
   }
@@ -70,12 +60,10 @@ export async function HomeSections() {
   if (team) {
     const block = pickBlock(team, ["team-list-cards", "team-list"]);
     if (block === "team-list-cards") {
-      const { TeamListCards } = await import(
-        "@/components/dkit/team/list-cards"
-      );
+      const { TeamListCards } = await import("@/components/dkit/team/list-cards" as string);
       sections.push(<TeamListCards key="team" />);
     } else if (block === "team-list") {
-      const { TeamList } = await import("@/components/dkit/team/list");
+      const { TeamList } = await import("@/components/dkit/team/list" as string);
       sections.push(<TeamList key="team" />);
     }
   }
@@ -88,19 +76,13 @@ export async function HomeSections() {
       "testimonials-list",
     ]);
     if (block === "testimonials-carousel") {
-      const { TestimonialsCarousel } = await import(
-        "@/components/dkit/testimonials/carousel"
-      );
+      const { TestimonialsCarousel } = await import("@/components/dkit/testimonials/carousel" as string);
       sections.push(<TestimonialsCarousel key="testimonials" />);
     } else if (block === "testimonials-list-cards") {
-      const { TestimonialsListCards } = await import(
-        "@/components/dkit/testimonials/list-cards"
-      );
+      const { TestimonialsListCards } = await import("@/components/dkit/testimonials/list-cards" as string);
       sections.push(<TestimonialsListCards key="testimonials" />);
     } else if (block === "testimonials-list") {
-      const { TestimonialsList } = await import(
-        "@/components/dkit/testimonials/list"
-      );
+      const { TestimonialsList } = await import("@/components/dkit/testimonials/list" as string);
       sections.push(<TestimonialsList key="testimonials" />);
     }
   }
@@ -109,7 +91,7 @@ export async function HomeSections() {
   if (faq) {
     const block = pickBlock(faq, ["faq-list"]);
     if (block === "faq-list") {
-      const { FaqList } = await import("@/components/dkit/faq/list");
+      const { FaqList } = await import("@/components/dkit/faq/list" as string);
       sections.push(<FaqList key="faq" />);
     }
   }
@@ -122,17 +104,13 @@ export async function HomeSections() {
       "blog-list",
     ]);
     if (block === "blog-list-cards") {
-      const { BlogListCards } = await import(
-        "@/components/dkit/blog/list-cards"
-      );
+      const { BlogListCards } = await import("@/components/dkit/blog/list-cards" as string);
       sections.push(<BlogListCards key="blog" />);
     } else if (block === "blog-infinite-list") {
-      const { BlogInfiniteList } = await import(
-        "@/components/dkit/blog/infinite-list"
-      );
+      const { BlogInfiniteList } = await import("@/components/dkit/blog/infinite-list" as string);
       sections.push(<BlogInfiniteList key="blog" />);
     } else if (block === "blog-list") {
-      const { BlogList } = await import("@/components/dkit/blog/list");
+      const { BlogList } = await import("@/components/dkit/blog/list" as string);
       sections.push(<BlogList key="blog" />);
     }
   }
@@ -141,9 +119,7 @@ export async function HomeSections() {
   if (contact) {
     const block = pickBlock(contact, ["contact-form-ui"]);
     if (block === "contact-form-ui") {
-      const { ContactForm } = await import(
-        "@/components/dkit/contact-form/ui"
-      );
+      const { ContactForm } = await import("@/components/dkit/contact-form/ui" as string);
       sections.push(
         <section key="contact" className="mx-auto max-w-2xl px-6 py-16">
           <ContactForm />
