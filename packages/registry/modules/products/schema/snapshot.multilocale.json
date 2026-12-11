@@ -797,7 +797,7 @@
             ],
             "display": "related-values",
             "display_options": {
-              "template": "{{title}}"
+              "template": "{{translations.title}}"
             },
             "width": "half",
             "sort": 14,
@@ -1000,7 +1000,7 @@
             "width": "full",
             "sort": 18,
             "options": {
-              "template": "{{label}} — {{price_label}}{{price}}"
+              "template": "{{translations.label}} — {{translations.price_label}}{{price}}"
             },
             "translations": [
               {
