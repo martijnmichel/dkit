@@ -1009,12 +1009,35 @@
           }
         },
         {
+          "field": "sku",
+          "type": "string",
+          "meta": {
+            "interface": "input",
+            "width": "half",
+            "sort": 7,
+            "options": {
+              "trim": true
+            },
+            "translations": [
+              {
+                "language": "en-US",
+                "translation": "SKU",
+                "note": "Copied from variant at order time"
+              }
+            ],
+            "note": "Copied from variant at order time"
+          },
+          "schema": {
+            "max_length": 100
+          }
+        },
+        {
           "field": "unit_price",
           "type": "decimal",
           "meta": {
             "interface": "input",
             "width": "half",
-            "sort": 7,
+            "sort": 8,
             "translations": [
               {
                 "language": "en-US",
@@ -1034,7 +1057,7 @@
             "interface": "input",
             "required": true,
             "width": "half",
-            "sort": 8,
+            "sort": 9,
             "translations": [
               {
                 "language": "en-US",

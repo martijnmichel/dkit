@@ -17,6 +17,11 @@ import type {
   SchemaSnapshot,
   SeedBundle,
 } from "./types.js";
+import {
+  accessUsesServerRole,
+  DKIT_SERVER_ROLE_SENTINEL,
+  ensureDkitServerIdentity,
+} from "./server-access.js";
 
 export type ModulePayload = {
   snapshot?: SchemaSnapshot | RestSchema;
@@ -89,6 +94,7 @@ export async function applyModule(
     const plan = await applyAccess(client, payload.access, options, log);
     dryRunPlan.push(...plan.lines);
     result.policiesApplied = plan.applied;
+    if (plan.serverToken) result.serverToken = plan.serverToken;
   }
 
   if (payload.flows?.flows?.length) {
@@ -185,10 +191,11 @@ async function applyAccess(
   access: PolicyBundle,
   options: ApplyOptions,
   log: (m: string) => void,
-): Promise<{ applied: boolean; lines: string[] }> {
+): Promise<{ applied: boolean; lines: string[]; serverToken?: string }> {
   const lines: string[] = [];
   const policies = access.policies ?? [];
   const permissions = access.permissions ?? [];
+  const needsServer = accessUsesServerRole(access);
 
   for (const policy of policies) {
     lines.push(`policy: upsert ${policy.name}`);
@@ -198,8 +205,22 @@ async function applyAccess(
       `permission: ${perm.action} on ${perm.collection} (${perm.policy ?? "policy"})`,
     );
   }
+  if (needsServer) {
+    lines.push("server: ensure dkit Server role + DIRECTUS_SERVER_TOKEN");
+  }
 
   if (options.dryRun) return { applied: false, lines };
+
+  let serverRoleId: string | undefined;
+  let serverToken: string | undefined;
+  if (needsServer) {
+    const identity = await ensureDkitServerIdentity(client, {
+      preferredToken: options.existingServerToken,
+      onLog: log,
+    });
+    serverRoleId = identity.roleId;
+    serverToken = identity.token;
+  }
 
   // fields must be a comma string — array form can return an incomplete policy list on Directus 12
   const existing = await http<
@@ -256,6 +277,10 @@ async function applyAccess(
         body,
       });
     } catch (err) {
+      const msg = toError(err).message.toLowerCase();
+      if (msg.includes("unique") || msg.includes("already")) {
+        continue;
+      }
       if (
         isCustomPermissionRulesRestricted(err) ||
         permissionHasCustomRules(rest as Record<string, unknown>)
@@ -273,6 +298,10 @@ async function applyAccess(
             body: toCoreFlatPermission(body as Record<string, unknown>),
           });
         } catch (flatErr) {
+          const flatMsg = toError(flatErr).message.toLowerCase();
+          if (flatMsg.includes("unique") || flatMsg.includes("already")) {
+            continue;
+          }
           throw toError(
             flatErr,
             `Failed to create flat permission on ${perm.collection}/${perm.action}`,
@@ -291,8 +320,24 @@ async function applyAccess(
     const policyId =
       policyIds.get(row.policy) ?? byName.get(row.policy) ?? row.policy;
     // Directus 12: public = access row with role=null + user=null (no Public role entity)
-    const role = row.role === "$public" ? null : (row.role ?? null);
-    const user = row.role === "$public" ? null : (row.user ?? null);
+    // `$server` → shared least-privilege role (DIRECTUS_SERVER_TOKEN).
+    let role: string | null;
+    let user: string | null;
+    if (row.role === "$public") {
+      role = null;
+      user = null;
+    } else if (row.role === DKIT_SERVER_ROLE_SENTINEL) {
+      if (!serverRoleId) {
+        throw new Error(
+          `Access row for ${row.policy} uses $server but server identity was not provisioned`,
+        );
+      }
+      role = serverRoleId;
+      user = null;
+    } else {
+      role = row.role ?? null;
+      user = row.user ?? null;
+    }
     try {
       await http(client, {
         path: "/access",
@@ -311,7 +356,7 @@ async function applyAccess(
   }
 
   log("✓ Access policies applied");
-  return { applied: true, lines };
+  return { applied: true, lines, serverToken };
 }
 
 async function applyFlows(

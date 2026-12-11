@@ -9,6 +9,7 @@ import {
   applyCollectionPrefixToSeed,
   buildCollectionMap,
   createTokenClient,
+  DIRECTUS_SERVER_TOKEN_ENV,
   isRestSchema,
   remapSeedTranslationLocales,
   type ModulePayload,
@@ -20,7 +21,7 @@ import {
   type Framework,
 } from "@dkit/shared";
 import { findProjectRoot } from "../lib/paths.js";
-import { getDirectusCreds } from "../lib/env.js";
+import { getDirectusCreds, readEnvLocal, upsertEnvLocal } from "../lib/env.js";
 import {
   assertPublicFramework,
   detectFramework,
@@ -688,12 +689,22 @@ export function addCommand(): Command {
                 dryRun: opts.dryRun,
                 seed: opts.seed,
                 confirmReducedSafety: opts.yes,
+                existingServerToken:
+                  readEnvLocal(projectRoot)[DIRECTUS_SERVER_TOKEN_ENV],
                 onLog: (m) => p.log.step(m),
               });
               if (opts.dryRun) {
                 for (const line of result.dryRunPlan) p.log.info(line);
               }
               for (const w of result.warnings) p.log.warn(w);
+              if (!opts.dryRun && result.serverToken) {
+                upsertEnvLocal(projectRoot, {
+                  [DIRECTUS_SERVER_TOKEN_ENV]: result.serverToken,
+                });
+                p.log.step(
+                  `Wrote ${DIRECTUS_SERVER_TOKEN_ENV} to .env.local (dkit Server role)`,
+                );
+              }
             } catch (e) {
               const msg =
                 e instanceof Error

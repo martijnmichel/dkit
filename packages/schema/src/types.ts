@@ -104,6 +104,11 @@ export type ApplyOptions = {
   forceSchema?: boolean;
   confirmReducedSafety?: boolean;
   onLog?: (message: string) => void;
+  /**
+   * Existing `DIRECTUS_SERVER_TOKEN` from the project env.
+   * When set, `$server` provisioning keeps/syncs this token instead of rotating.
+   */
+  existingServerToken?: string;
 };
 
 export type ApplyResult = {
@@ -113,4 +118,9 @@ export type ApplyResult = {
   seedApplied: boolean;
   warnings: string[];
   dryRunPlan: string[];
+  /**
+   * Static token for the shared `dkit Server` role when access used `$server`.
+   * CLI writes this to `.env.local` as `DIRECTUS_SERVER_TOKEN`.
+   */
+  serverToken?: string;
 };

@@ -14,6 +14,10 @@ export function getDirectus(): Client | null {
   return null;
 }
 
+export function getDirectusServer(): Client | null {
+  return null;
+}
+
 export function queryFailed(_context: string, _err?: unknown): void {
   // no-op in registry authoring shim
 }

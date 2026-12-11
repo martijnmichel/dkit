@@ -13,6 +13,7 @@ export type CartItemVariant = {
   label: string;
   price?: number | null;
   price_label?: string | null;
+  sku?: string | null;
 };
 
 export type CartItem = {

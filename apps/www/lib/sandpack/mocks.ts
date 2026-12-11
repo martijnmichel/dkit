@@ -82,6 +82,10 @@ export function getDirectus() {
   return null;
 }
 
+export function getDirectusServer() {
+  return null;
+}
+
 export function directusFileId(
   value: string | DirectusFileRef | null | undefined,
 ): string | null {

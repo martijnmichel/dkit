@@ -5,7 +5,7 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import {
   createItem,
-  getDirectus,
+  getDirectusServer,
   queryFailed,
   readItems,
   updateItem,
@@ -46,7 +46,7 @@ const CART_FIELDS = [
         product: ["id", "title", "slug", "price", "price_label"],
       },
       {
-        variant: ["id", "label", "price", "price_label"],
+        variant: ["id", "label", "price", "price_label", "sku"],
       },
     ],
   },
@@ -90,7 +90,7 @@ function variantIdOf(item: CartItem): string | null {
 }
 
 export async function getCart(): Promise<Cart | null> {
-  const client = getDirectus();
+  const client = getDirectusServer();
   if (!client || !collections.carts) return null;
   const token = await readCartToken();
   if (!token) return null;
@@ -118,9 +118,11 @@ export async function getOrCreateCart(): Promise<Cart | null> {
   const existing = await getCart();
   if (existing) return existing;
 
-  const client = getDirectus();
+  const client = getDirectusServer();
   if (!client || !collections.carts) {
-    queryFailed("collections.carts missing — re-run `dkit add cart`");
+    queryFailed(
+      "collections.carts missing or DIRECTUS_TOKEN unset — re-run `dkit add cart` and set DIRECTUS_TOKEN",
+    );
     return null;
   }
 
@@ -149,7 +151,7 @@ export async function addCartItem(input: {
   const qty = Math.max(1, input.qty ?? 1);
   const cart = await getOrCreateCart();
   if (!cart) return { ok: false, error: "Could not open cart" };
-  const client = getDirectus();
+  const client = getDirectusServer();
   if (!client || !collections.cart_items) {
     return { ok: false, error: "Cart not configured" };
   }
@@ -191,7 +193,7 @@ export async function updateCartItemQty(
   itemId: string,
   qty: number,
 ): Promise<{ ok: true; cart: Cart | null } | { ok: false; error: string }> {
-  const client = getDirectus();
+  const client = getDirectusServer();
   if (!client || !collections.cart_items) {
     return { ok: false, error: "Cart not configured" };
   }
@@ -220,7 +222,7 @@ export async function removeCartItem(
 }
 
 export async function markCartConverted(cartId: string): Promise<void> {
-  const client = getDirectus();
+  const client = getDirectusServer();
   if (!client || !collections.carts) return;
   try {
     await client.request(
@@ -262,7 +264,7 @@ export async function createOrderFromCart(
       error: parsed.error.issues[0]?.message ?? "Invalid input",
     };
   }
-  const client = getDirectus();
+  const client = getDirectusServer();
   if (!client || !collections.orders || !collections.order_items) {
     return { ok: false, error: "Orders not configured" };
   }
@@ -295,6 +297,7 @@ export async function createOrderFromCart(
           product: product?.id ?? null,
           product_title: product?.title ?? "Product",
           variant_label: variant?.label ?? null,
+          sku: variant?.sku ?? null,
           unit_price: unitPrice(item),
           qty: item.qty,
           sort: sort++,

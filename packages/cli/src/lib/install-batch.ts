@@ -6,6 +6,7 @@ import {
   applyCollectionPrefixToSeed,
   buildCollectionMap,
   createTokenClient,
+  DIRECTUS_SERVER_TOKEN_ENV,
   isRestSchema,
   remapSeedTranslationLocales,
   type ModulePayload,
@@ -16,7 +17,7 @@ import type {
   RegistryIndex,
 } from "@dkit/shared";
 import { resolveProjectLocales } from "@dkit/shared";
-import { getDirectusCreds } from "./env.js";
+import { getDirectusCreds, readEnvLocal, upsertEnvLocal } from "./env.js";
 import { ensureLanguagesCollection } from "./ensure-languages.js";
 import {
   inlineSeedFiles,
@@ -383,6 +384,8 @@ export async function installModulesBatch(
         dryRun: opts.dryRun,
         seed: opts.seed,
         confirmReducedSafety: opts.yes,
+        existingServerToken:
+          readEnvLocal(opts.projectRoot)[DIRECTUS_SERVER_TOKEN_ENV],
         onLog: (m) => logStep(log, m),
       });
       if (opts.dryRun) {
@@ -391,6 +394,15 @@ export async function installModulesBatch(
       for (const w of result.warnings) {
         warnings.push(w);
         logWarn(log, w);
+      }
+      if (!opts.dryRun && result.serverToken) {
+        upsertEnvLocal(opts.projectRoot, {
+          [DIRECTUS_SERVER_TOKEN_ENV]: result.serverToken,
+        });
+        logStep(
+          log,
+          `Wrote ${DIRECTUS_SERVER_TOKEN_ENV} to .env.local (dkit Server role)`,
+        );
       }
     }
 

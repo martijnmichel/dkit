@@ -106,6 +106,7 @@ ${nextNoStoreImport}import {
   readItems,
   readSingleton,
   rest,
+  staticToken,
   updateItem,
 } from "@directus/sdk";
 import type { Schema } from "./schema";
@@ -115,6 +116,7 @@ export type { Schema } from "./schema";
 export type DirectusFileRef = { id: string };
 
 export type Client = ReturnType<typeof createClient>;
+export type ServerClient = ReturnType<typeof createServerClient>;
 
 function directusBaseUrl(): string | undefined {
   return (
@@ -139,6 +141,10 @@ function createClient(url: string) {
   return createDirectus<Schema>(url).with(rest());
 }
 
+function createServerClient(url: string, token: string) {
+  return createDirectus<Schema>(url).with(staticToken(token)).with(rest());
+}
+
 /**
  * Log soft-fail query problems in development.
  * Production stays quiet so empty lists don’t spam logs.
@@ -154,7 +160,7 @@ export function queryFailed(context: string, err?: unknown): void {
 
 /**
  * Server-side Directus client (public role / no admin token).
- * Returns null when DIRECTUS_URL is unset so pages can fail soft.
+ * Use for published CMS reads. Returns null when DIRECTUS_URL is unset.
  */
 export function getDirectus(): Client | null {
 ${nextNoStoreCall}  const url = directusBaseUrl();
@@ -165,6 +171,31 @@ ${nextNoStoreCall}  const url = directusBaseUrl();
     return null;
   }
   return createClient(url);
+}
+
+/**
+ * Authenticated server client for module writes (cart, etc.).
+ * Prefers \`DIRECTUS_SERVER_TOKEN\` (least-privilege dkit Server role from
+ * access JSON \`$server\`). Falls back to \`DIRECTUS_TOKEN\` until re-install.
+ */
+export function getDirectusServer(): ServerClient | null {
+${nextNoStoreCall}  const url = directusBaseUrl();
+  const token =
+    process.env.DIRECTUS_SERVER_TOKEN?.trim() ||
+    process.env.DIRECTUS_TOKEN?.trim();
+  if (!url) {
+    queryFailed(
+      "DIRECTUS_URL is unset — server helpers return empty. Set DIRECTUS_URL in .env.local.",
+    );
+    return null;
+  }
+  if (!token) {
+    queryFailed(
+      "DIRECTUS_SERVER_TOKEN is unset — re-run \`dkit add\` for a module that uses $server (e.g. cart), or set DIRECTUS_SERVER_TOKEN in .env.local.",
+    );
+    return null;
+  }
+  return createServerClient(url, token);
 }
 
 /** Normalize a string id or expanded file object to a file id. */
