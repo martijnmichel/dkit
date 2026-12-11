@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="420" viewBox="0 0 960 420" role="img" aria-labelledby="title desc">
+  <title id="title">Directus CLI landscape</title>
+  <desc id="desc">Three tools people mean by Directus CLI: environment sync, template starters, and dkit modules.</desc>
+  <rect width="960" height="420" fill="#0a0a0b"/>
+  <text x="48" y="48" fill="#fafafa" font-family="ui-sans-serif, system-ui, sans-serif" font-size="22" font-weight="650">What people mean by “Directus CLI”</text>
+  <text x="48" y="76" fill="#a1a1aa" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14">Same search phrase · three different jobs</text>
+
+  <g>
+    <rect x="48" y="112" width="280" height="240" rx="16" fill="#18181b" stroke="#27272a"/>
+    <text x="72" y="152" fill="#00c769" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13">@directus/cli</text>
+    <text x="72" y="180" fill="#fafafa" font-family="ui-sans-serif, system-ui, sans-serif" font-size="18" font-weight="600">d6s sync</text>
+    <text x="72" y="220" fill="#a1a1aa" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14">Move schema + config</text>
+    <text x="72" y="242" fill="#a1a1aa" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14">between environments</text>
+    <text x="72" y="286" fill="#71717a" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">pull · diff · push</text>
+  </g>
+
+  <g>
+    <rect x="348" y="112" width="280" height="240" rx="16" fill="#18181b" stroke="#27272a"/>
+    <text x="372" y="152" fill="#00c769" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13">template-cli</text>
+    <text x="372" y="180" fill="#fafafa" font-family="ui-sans-serif, system-ui, sans-serif" font-size="18" font-weight="600">Starters</text>
+    <text x="372" y="220" fill="#a1a1aa" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14">Greenfield project from</text>
+    <text x="372" y="242" fill="#a1a1aa" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14">a handful of templates</text>
+    <text x="372" y="286" fill="#71717a" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">init · apply · extract</text>
+  </g>
+
+  <g>
+    <rect x="648" y="112" width="264" height="240" rx="16" fill="#052e1a" stroke="#00c769"/>
+    <text x="672" y="152" fill="#00c769" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13">@kurbo/dkit</text>
+    <text x="672" y="180" fill="#fafafa" font-family="ui-sans-serif, system-ui, sans-serif" font-size="18" font-weight="600">Modules</text>
+    <text x="672" y="220" fill="#a1a1aa" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14">Schema, access, services,</text>
+    <text x="672" y="242" fill="#a1a1aa" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14">UI into your Next.js app</text>
+    <text x="672" y="286" fill="#71717a" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">init · add · create</text>
+  </g>
+</svg>

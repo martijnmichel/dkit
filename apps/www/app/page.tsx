@@ -52,9 +52,9 @@ const FEATURES = [
     icon: Code2,
   },
   {
-    title: "CLI",
-    body: "init, add, list, doctor — interactive prompts or --yes for CI.",
-    href: "/docs/cli/",
+    title: "Directus CLI",
+    body: "d6s, template-cli, and where dkit fits.",
+    href: "/docs/directus-cli/",
     icon: Terminal,
   },
   {

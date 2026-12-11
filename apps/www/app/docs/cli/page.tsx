@@ -8,9 +8,9 @@ import {
 } from "@/lib/seo";
 import { List, Plus, Stethoscope, Terminal } from "lucide-react";
 
-const TITLE = "CLI reference";
+const TITLE = "dkit CLI reference";
 const DESCRIPTION =
-  "Commander flags plus interactive prompts. Use --yes for non-interactive CI.";
+  "dkit Directus CLI commands — create, setup, init, add, list, doctor. Flags plus interactive prompts; use --yes for CI.";
 const PATH = "/docs/cli/";
 
 export const metadata = pageMetadata({
@@ -51,7 +51,10 @@ export default function CliPage() {
         <code className="font-mono">npx @kurbo/dkit</code> so you do not need a
         global install. After{" "}
         <code className="font-mono">npm i -g @kurbo/dkit</code>, the short{" "}
-        <code className="font-mono">dkit</code> command works the same.
+        <code className="font-mono">dkit</code> command works the same. For how
+        dkit fits next to <code className="font-mono">d6s</code> and{" "}
+        <code className="font-mono">directus-template-cli</code>, see{" "}
+        <a href="/docs/directus-cli/">Directus CLI</a>.
       </p>
       <DocsSection id="create" title="create" icon={Terminal}>
         <p>
