@@ -51,9 +51,17 @@ export function ProductRow({
             {summary}
           </span>
         ) : null}
-        <span className="mt-3 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
-          {categoryName ? <Badge variant="outline">{categoryName}</Badge> : null}
-          {priceText ? <Badge variant="secondary">{priceText}</Badge> : null}
+        <span className="mt-3 flex min-w-0 flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
+          {categoryName ? (
+            <Badge variant="outline" className="max-w-full truncate">
+              {categoryName}
+            </Badge>
+          ) : null}
+          {priceText ? (
+            <Badge variant="secondary" className="max-w-full truncate">
+              {priceText}
+            </Badge>
+          ) : null}
           <span className="ml-auto text-primary opacity-0 transition group-hover:opacity-100">
             View product →
           </span>

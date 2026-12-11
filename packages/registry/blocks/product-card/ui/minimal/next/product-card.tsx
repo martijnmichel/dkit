@@ -60,12 +60,19 @@ export function ProductCard({
         .dkit-product-card__title {
           margin: 0 0 0.25rem;
           font-size: 1.125rem;
+          display: -webkit-box;
+          -webkit-line-clamp: 2;
+          -webkit-box-orient: vertical;
+          overflow: hidden;
         }
         .dkit-product-card__price {
           margin: 0.25rem 0;
           font-size: 0.875rem;
           font-weight: 600;
           color: var(--dkit-accent, #0F766E);
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
         }
         .dkit-product-card__summary {
           margin: 0.5rem 0 0;

@@ -245,7 +245,10 @@ export function formatProductAvailability(
   return value ? AVAILABILITY_LABELS[value] : null;
 }
 
-/** Format price display: variants win, else price_label, else formatted price. */
+/**
+ * Compact storefront price for cards/lists/detail header.
+ * Prefers editorial `price_label`, then product price, then “From …” over variants.
+ */
 export function formatProductPrice(
   product: Product,
   opts: { currency?: string; locale?: string } = {},
@@ -257,18 +260,21 @@ export function formatProductPrice(
       amount,
     );
 
-  const variants = product.variants ?? [];
-  if (variants.length > 0) {
-    return variants
-      .map((v) => {
-        if (v.price_label?.trim()) return `${v.label}: ${v.price_label.trim()}`;
-        if (v.price != null) return `${v.label}: ${formatMoney(Number(v.price))}`;
-        return v.label;
-      })
-      .join(" · ");
-  }
   if (product.price_label?.trim()) return product.price_label.trim();
   if (product.price != null) return formatMoney(Number(product.price));
+
+  const variants = product.variants ?? [];
+  if (variants.length > 0) {
+    const amounts = variants
+      .map((v) => (v.price != null ? Number(v.price) : null))
+      .filter((n): n is number => n != null && !Number.isNaN(n));
+    if (amounts.length > 0) {
+      return `From ${formatMoney(Math.min(...amounts))}`;
+    }
+    const labeled = variants.find((v) => v.price_label?.trim());
+    if (labeled?.price_label?.trim()) return labeled.price_label.trim();
+    return variants[0]?.label ?? null;
+  }
   return null;
 }
 

@@ -614,20 +614,18 @@ export function productMediaUrls(
 }
 
 export function formatProductPrice(product: any): string | null {
-  const vars = product?.variants ?? [];
-  if (vars.length) {
-    return vars
-      .map((v: any) =>
-        v.price_label
-          ? \`\${v.label}: \${v.price_label}\`
-          : v.price != null
-            ? \`\${v.label}: €\${v.price}\`
-            : v.label,
-      )
-      .join(" · ");
-  }
   if (product?.price_label) return product.price_label;
   if (product?.price != null) return \`€\${product.price}\`;
+  const vars = product?.variants ?? [];
+  if (vars.length) {
+    const amounts = vars
+      .map((v: any) => (v.price != null ? Number(v.price) : null))
+      .filter((n: number | null): n is number => n != null && !Number.isNaN(n));
+    if (amounts.length) return \`From €\${Math.min(...amounts)}\`;
+    const labeled = vars.find((v: any) => v.price_label);
+    if (labeled?.price_label) return labeled.price_label;
+    return vars[0]?.label ?? null;
+  }
   return null;
 }
 

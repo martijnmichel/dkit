@@ -46,16 +46,20 @@ export function ProductCard({
         ) : (
           <div className="aspect-[16/10] w-full bg-muted" />
         )}
-        <CardHeader>
-          <div className="mb-1 flex flex-wrap items-center gap-1">
+        <CardHeader className="min-w-0">
+          <div className="mb-1 flex min-w-0 flex-wrap items-center gap-1">
             {categoryName ? (
-              <Badge variant="outline" className="text-[10px]">
+              <Badge variant="outline" className="max-w-full truncate text-[10px]">
                 {categoryName}
               </Badge>
             ) : null}
-            {priceText ? <Badge variant="secondary">{priceText}</Badge> : null}
+            {priceText ? (
+              <Badge variant="secondary" className="max-w-full truncate">
+                {priceText}
+              </Badge>
+            ) : null}
           </div>
-          <CardTitle className="text-xl transition-colors group-hover:text-primary">
+          <CardTitle className="line-clamp-2 text-xl transition-colors group-hover:text-primary">
             {title}
           </CardTitle>
         </CardHeader>
