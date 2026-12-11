@@ -40,7 +40,17 @@ type PageMetaInput = {
   absoluteTitle?: boolean;
   noIndex?: boolean;
   type?: "website" | "article";
+  /** Absolute or site-relative OG image URL. Defaults to site opengraph-image. */
+  image?: string;
+  keywords?: string[];
 };
+
+const DEFAULT_OG_IMAGE = {
+  url: "/opengraph-image",
+  width: 1200,
+  height: 630,
+  alt: `${SITE.name} — ${SITE.tagline}`,
+} as const;
 
 /** Shared Next Metadata for indexable pages (canonical, OG, Twitter). */
 export function pageMetadata({
@@ -50,13 +60,24 @@ export function pageMetadata({
   absoluteTitle,
   noIndex,
   type = "website",
+  image,
+  keywords,
 }: PageMetaInput): Metadata {
   const url = absoluteUrl(path);
   const ogTitle = absoluteTitle ? title : `${title} — ${SITE.name}`;
+  const ogImage = image
+    ? {
+        url: image,
+        width: 1200,
+        height: 630,
+        alt: ogTitle,
+      }
+    : DEFAULT_OG_IMAGE;
 
   return {
     title: absoluteTitle ? { absolute: title } : title,
     description,
+    ...(keywords?.length ? { keywords } : {}),
     alternates: { canonical: url },
     openGraph: {
       title: ogTitle,
@@ -65,11 +86,13 @@ export function pageMetadata({
       siteName: SITE.name,
       locale: SITE.locale,
       type,
+      images: [ogImage],
     },
     twitter: {
       card: "summary_large_image",
       title: ogTitle,
       description,
+      images: [ogImage.url],
     },
     robots: noIndex
       ? { index: false, follow: false }

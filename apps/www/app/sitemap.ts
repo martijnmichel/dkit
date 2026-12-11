@@ -1,3 +1,4 @@
+import { listDocsGuides } from "@/lib/docs-content";
 import { DOCS_GUIDES } from "@/lib/docs-nav";
 import { getRegistry } from "@/lib/registry";
 import { absoluteUrl } from "@/lib/seo";
@@ -8,6 +9,8 @@ export const dynamic = "force-static";
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
   const modules = getRegistry().items.filter((i) => i.type === "dkit:module");
+  const mdGuides = listDocsGuides();
+  const mdHrefs = new Set(mdGuides.map((g) => g.href));
 
   const staticRoutes: MetadataRoute.Sitemap = [
     {
@@ -34,11 +37,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "yearly",
       priority: 0.3,
     },
-    ...DOCS_GUIDES.map((g) => ({
+    ...DOCS_GUIDES.filter((g) => !mdHrefs.has(g.href)).map((g) => ({
       url: absoluteUrl(g.href),
       lastModified: now,
       changeFrequency: "monthly" as const,
       priority: 0.8,
+    })),
+    ...mdGuides.map((g) => ({
+      url: absoluteUrl(g.href),
+      lastModified: g.lastModified,
+      changeFrequency: "monthly" as const,
+      priority: 0.85,
     })),
   ];
 

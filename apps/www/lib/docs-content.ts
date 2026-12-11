@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import type { ReactNode } from "react";
 
@@ -7,6 +7,8 @@ export type DocsGuideMeta = {
   description: string;
   /** Optional override for the visible H1 (defaults to title). */
   heading?: string;
+  /** Optional comma-separated keywords in frontmatter → string[]. */
+  keywords?: string[];
 };
 
 export type DocsGuide = DocsGuideMeta & {
@@ -56,11 +58,19 @@ function parseFrontmatter(raw: string): { meta: DocsGuideMeta; body: string } {
     throw new Error("Guide frontmatter requires title and description.");
   }
 
+  const keywords = meta.keywords
+    ? meta.keywords
+        .split(",")
+        .map((k) => k.trim())
+        .filter(Boolean)
+    : undefined;
+
   return {
     meta: {
       title: meta.title,
       description: meta.description,
       heading: meta.heading,
+      keywords,
     },
     body,
   };
@@ -75,6 +85,36 @@ function extractToc(body: string): Array<{ id: string; label: string }> {
     toc.push({ id: slugifyHeading(label), label });
   }
   return toc;
+}
+
+/**
+ * Markdown SEO / long guides: `content/guides/<slug>.md` → `/docs/<slug>/`.
+ * Not the same as sidebar `DOCS_GUIDES` (those can stay TSX-only).
+ */
+export function listDocsGuides(): Array<{
+  slug: string;
+  href: string;
+  lastModified: Date;
+}> {
+  let names: string[];
+  try {
+    names = readdirSync(CONTENT_DIR);
+  } catch {
+    return [];
+  }
+
+  return names
+    .filter((name) => name.endsWith(".md"))
+    .map((name) => {
+      const slug = name.slice(0, -3);
+      const file = join(CONTENT_DIR, name);
+      return {
+        slug,
+        href: `/docs/${slug}/`,
+        lastModified: statSync(file).mtime,
+      };
+    })
+    .sort((a, b) => a.slug.localeCompare(b.slug));
 }
 
 /** Load a markdown guide from `content/guides/<slug>.md` (build-time). */

@@ -2,6 +2,7 @@
 title: "Directus CLI: schema sync, templates, and modules"
 description: "Compare d6s, directus-template-cli, and dkit — the three tools people mean when they search Directus CLI."
 heading: "Directus CLI"
+keywords: "Directus CLI, d6s, @directus/cli, directus-template-cli, dkit, Next.js"
 ---
 
 ## Overview
