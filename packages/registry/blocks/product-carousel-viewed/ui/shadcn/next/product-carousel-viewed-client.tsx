@@ -87,18 +87,20 @@ export function ProductCarouselViewedClient({
         opts={{ align: "start", loop: slides.length > 2 }}
         className="mx-auto w-full max-w-5xl px-12 sm:px-16"
       >
-        <CarouselContent className="-ml-4">
+        <CarouselContent>
           {slides.map((slide) => (
             <CarouselItem
               key={slide.id}
-              className="pl-4 basis-full sm:basis-1/2 lg:basis-1/3"
+              className="basis-full sm:basis-1/2 lg:basis-1/3"
             >
-              <ProductCard
-                href={slide.href}
-                title={slide.title}
-                priceText={slide.price}
-                imageUrl={slide.imageUrl}
-              />
+              <div className="h-full p-1">
+                <ProductCard
+                  href={slide.href}
+                  title={slide.title}
+                  priceText={slide.price}
+                  imageUrl={slide.imageUrl}
+                />
+              </div>
             </CarouselItem>
           ))}
         </CarouselContent>

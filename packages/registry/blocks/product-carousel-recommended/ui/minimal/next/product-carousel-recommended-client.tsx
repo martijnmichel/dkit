@@ -31,7 +31,7 @@ export function ProductCarouselRecommendedClient({
     <section className="dkit-product-carousel-recommended">
       <style>{`
         .dkit-product-carousel-recommended h2 { margin: 0 0 1.25rem; font-size: 1.5rem; }
-        .dkit-product-carousel-recommended__track { display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; }
+        .dkit-product-carousel-recommended__track { display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; padding: 0.25rem; margin: -0.25rem; }
         .dkit-product-carousel-recommended__track::-webkit-scrollbar { display: none; }
         .dkit-product-carousel-recommended__slide { flex: 0 0 calc(33.333% - 0.667rem); scroll-snap-align: start; min-width: 200px; }
         .dkit-product-carousel-recommended__nav { display: flex; gap: 0.5rem; justify-content: flex-end; margin-top: 0.75rem; }
