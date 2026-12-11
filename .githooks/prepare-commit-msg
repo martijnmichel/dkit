@@ -33,6 +33,9 @@ prem_git() {
 }
 
 msg="$(sed '/^#/d' "$msg_file")"
+# Submodule commits must not carry AI co-author trailers (parent commit-msg
+# only cleans the parent). Strip before committing premium.
+msg="$(printf '%s\n' "$msg" | sed -E '/^[[:space:]]*[Cc]o-[Aa]uthored-[Bb]y:/d')"
 if [ -z "$(echo "$msg" | tr -d '[:space:]')" ]; then
   exit 0
 fi
