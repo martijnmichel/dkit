@@ -240,4 +240,118 @@ describe(suiteLabel, { skip: !enabled }, () => {
       );
     },
   );
+
+  it("init + add products --seed writes catalog files and collections", async () => {
+    const token = await prepareDirectus();
+    const root = copyFixture("next-minimal");
+
+    const init = runDkit(root, [
+      "init",
+      "--yes",
+      "--ui",
+      "minimal",
+      "--url",
+      DIRECTUS_URL,
+      "--token",
+      token,
+    ]);
+    assert.equal(
+      init.status,
+      0,
+      `init failed:\n${init.stdout}\n${init.stderr}`,
+    );
+
+    const add = runDkit(root, [
+      "add",
+      "products",
+      "--seed",
+      "--force",
+      "--yes",
+      "--path",
+      "/shop",
+      "--prefix",
+      "prd_",
+    ]);
+    assert.equal(
+      add.status,
+      0,
+      `add products failed:\n${add.stdout}\n${add.stderr}`,
+    );
+
+    assert.ok(exists(root, "lib/dkit/products.ts"));
+    assert.ok(exists(root, "lib/dkit/products.types.ts"));
+    assert.ok(exists(root, "components/dkit/products/list-cards.tsx"));
+    assert.ok(exists(root, "app/shop/page.tsx"));
+
+    // Seed + schema apply can bounce the process briefly.
+    await waitForDirectus();
+    const collections = await listCollectionNames(DIRECTUS_URL, token);
+    for (const name of ["prd_products", "prd_product_categories"]) {
+      assert.ok(collections.includes(name), `missing collection ${name}`);
+    }
+    assert.equal(
+      await collectionHasItems("prd_products", DIRECTUS_URL, token),
+      true,
+      "expected seeded products",
+    );
+  });
+
+  it(
+    "adds premium cart (with products peer) when local premium submodule is available",
+    { skip: !enabled || !localPremiumItemDir("cart") },
+    async () => {
+      const token = await prepareDirectus();
+      const root = copyFixture("next-minimal");
+      process.env.DKIT_ALLOW_LOCAL_PREMIUM = "1";
+
+      const init = runDkit(root, [
+        "init",
+        "--yes",
+        "--ui",
+        "minimal",
+        "--url",
+        DIRECTUS_URL,
+        "--token",
+        token,
+      ]);
+      assert.equal(
+        init.status,
+        0,
+        `init failed:\n${init.stdout}\n${init.stderr}`,
+      );
+
+      const add = runDkit(root, [
+        "add",
+        "cart",
+        "--seed",
+        "--force",
+        "--yes",
+        "--path",
+        "/cart",
+        "--prefix",
+        "crt_",
+      ]);
+      assert.equal(
+        add.status,
+        0,
+        `add cart failed:\n${add.stdout}\n${add.stderr}`,
+      );
+
+      assert.ok(exists(root, "lib/dkit/cart.ts"));
+      assert.ok(exists(root, "lib/dkit/products.ts"));
+      assert.ok(exists(root, "components/dkit/cart/page.tsx"));
+      assert.ok(exists(root, "app/cart/page.tsx"));
+
+      await waitForDirectus();
+      const collections = await listCollectionNames(DIRECTUS_URL, token);
+      for (const name of [
+        "crt_carts",
+        "crt_cart_items",
+        "crt_orders",
+        "crt_products",
+      ]) {
+        assert.ok(collections.includes(name), `missing collection ${name}`);
+      }
+    },
+  );
 });

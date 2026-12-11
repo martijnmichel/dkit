@@ -15,19 +15,25 @@ describe("resolveInstallPlan — installed deps", () => {
     const plan = resolveInstallPlan("cart", index, root, {});
     assert.ok(plan.modules.includes("cart"));
     assert.ok(plan.modules.includes("products"));
+    assert.ok(
+      plan.modules.indexOf("products") < plan.modules.indexOf("cart"),
+      "products schema must apply before cart relations",
+    );
     assert.deepEqual(plan.skippedInstalled, []);
     assert.ok(plan.blocks.some((b) => b.startsWith("product-")));
     assert.ok(plan.blocks.some((b) => b.startsWith("cart-")));
   });
 
-  it("skips products entirely when already in dkit.json", async () => {
+  it("skips products module when already in dkit.json (keeps carousel peers)", async () => {
     const { index, root } = await loadRegistryIndex(registryRoot);
     const plan = resolveInstallPlan("cart", index, root, {
       installedModules: ["products"],
     });
     assert.deepEqual(plan.modules, ["cart"]);
     assert.deepEqual(plan.skippedInstalled, ["products"]);
-    assert.ok(plan.blocks.every((b) => !b.startsWith("product-")));
+    // cart-page still pulls product carousel/card UI even when the products
+    // module itself is skipped (already installed).
+    assert.ok(plan.blocks.some((b) => b.startsWith("product-carousel-")));
     assert.ok(plan.blocks.some((b) => b.startsWith("cart-")));
   });
 

@@ -1061,52 +1061,6 @@
           "schema": {
             "max_length": 500
           }
-        },
-        {
-          "field": "date_created",
-          "type": "timestamp",
-          "meta": {
-            "hidden": true,
-            "readonly": true,
-            "interface": "datetime",
-            "special": [
-              "date-created"
-            ],
-            "width": "half",
-            "sort": 20,
-            "translations": [
-              {
-                "language": "en-US",
-                "translation": "Date created"
-              }
-            ],
-            "note": "Managed automatically",
-            "group": null
-          },
-          "schema": {}
-        },
-        {
-          "field": "date_updated",
-          "type": "timestamp",
-          "meta": {
-            "hidden": true,
-            "readonly": true,
-            "interface": "datetime",
-            "special": [
-              "date-updated"
-            ],
-            "width": "half",
-            "sort": 21,
-            "translations": [
-              {
-                "language": "en-US",
-                "translation": "Date updated"
-              }
-            ],
-            "note": "Managed automatically",
-            "group": null
-          },
-          "schema": {}
         }
       ]
     },

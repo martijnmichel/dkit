@@ -11,8 +11,9 @@ export type DirectusE2ETarget = {
 };
 
 export const DIRECTUS_E2E_TARGETS: Record<11 | 12, DirectusE2ETarget> = {
-  12: { major: 12, url: "http://localhost:8010" },
-  11: { major: 11, url: "http://localhost:8011", profile: "v11" },
+  // Prefer IPv4 — `localhost` → ::1 is flaky with undici ("other side closed").
+  12: { major: 12, url: "http://127.0.0.1:8010" },
+  11: { major: 11, url: "http://127.0.0.1:8011", profile: "v11" },
 };
 
 export const DIRECTUS_URL =

@@ -430,10 +430,39 @@ export function resolveInstallPlan(
   }
 
   return {
-    modules: [...modules],
+    // Dependencies before dependents so schema relations resolve (cart → products).
+    modules: sortModulesDepsFirst([...modules], index),
     blocks: [...blocks],
     skippedInstalled: [...skippedInstalled],
   };
+}
+
+/** Stable topo order: registryDependency modules first, then the rest. */
+function sortModulesDepsFirst(
+  moduleIds: string[],
+  index: RegistryIndex,
+): string[] {
+  const set = new Set(moduleIds);
+  const visiting = new Set<string>();
+  const done = new Set<string>();
+  const out: string[] = [];
+
+  const visit = (id: string) => {
+    if (done.has(id) || !set.has(id)) return;
+    if (visiting.has(id)) return;
+    visiting.add(id);
+    const entry = index.items.find((i) => i.id === id);
+    for (const dep of entry?.registryDependencies ?? []) {
+      const depEntry = index.items.find((i) => i.id === dep);
+      if (depEntry?.type === "dkit:module") visit(dep);
+    }
+    visiting.delete(id);
+    done.add(id);
+    out.push(id);
+  };
+
+  for (const id of moduleIds) visit(id);
+  return out;
 }
 
 export type { RegistryItem };
