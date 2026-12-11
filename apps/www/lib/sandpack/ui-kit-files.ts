@@ -8,6 +8,7 @@ import { rewriteAtImports } from "@/lib/sandpack/rewrite-at-imports";
 const UI_TRANSITIVE: Record<string, string[]> = {
   sheet: ["button"],
   carousel: ["button"],
+  pagination: ["button"],
 };
 
 /** shadcn-vue folders under ui-kits/shadcn/nuxt. */
