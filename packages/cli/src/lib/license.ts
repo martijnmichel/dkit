@@ -105,6 +105,9 @@ export const BUY_PAGE_BUILDER_URL =
   "https://dkit.run/docs/modules/page-builder/";
 
 export function buyUrlForProduct(product?: string): string {
+  if (product === "cart") {
+    return "https://dkit.run/docs/modules/cart/";
+  }
   if (product === "recipe-restaurant") {
     return "https://dkit.run/docs/recipes/restaurant/";
   }

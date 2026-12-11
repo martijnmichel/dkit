@@ -663,10 +663,14 @@ function sharedLibFiles(
   if (moduleId === "cart") {
     files[`${prefix}/dkit/products.ts`] = buildProductsMockSource();
     files[`${prefix}/dkit/cart.ts`] = buildCartMockSource();
-    files[`${prefix}/dkit/cart.types.ts`] = fs.readFileSync(
-      path.join(registryRoot(), "modules/cart/types.ts"),
-      "utf8",
+    const cartTypes = path.join(
+      itemSourceRoot("modules", "cart") ?? "",
+      "types.ts",
     );
+    if (!fs.existsSync(cartTypes)) {
+      throw new Error("cart types.ts missing from premium registry");
+    }
+    files[`${prefix}/dkit/cart.types.ts`] = fs.readFileSync(cartTypes, "utf8");
     files[`${prefix}/dkit/cart-checkout.ts`] = buildCartCheckoutMockSource();
     files[`${prefix}/dkit/products-cart-peers.tsx`] =
       buildProductsCartPeersMockSource(true);

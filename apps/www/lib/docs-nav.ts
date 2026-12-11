@@ -69,7 +69,7 @@ export const DOCS_GUIDES: DocsNavLink[] = [
   {
     href: "/docs/premium/",
     title: "Premium modules",
-    description: "Open core + page-builder license",
+    description: "Open core + page-builder, cart, and recipes",
     icon: "library",
   },
 ];

@@ -1,4 +1,5 @@
 import {
+  PRODUCT_CART,
   PRODUCT_PAGE_BUILDER,
   PRODUCT_RECIPE_RESTAURANT,
   STRIPE_PRODUCT_CATALOG,
@@ -33,6 +34,10 @@ ${DKIT_NPX} create restaurant my-restaurant`;
   if (product === PRODUCT_PAGE_BUILDER) {
     return `${login}
 ${DKIT_NPX} add page-builder --seed`;
+  }
+  if (product === PRODUCT_CART) {
+    return `${login}
+${DKIT_NPX} add cart --seed`;
   }
   if (product && isDkitStripeProduct(product)) {
     const docs = STRIPE_PRODUCT_CATALOG[product].docsPath;

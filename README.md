@@ -171,7 +171,7 @@ Unit/file-writer tests stay offline (`pnpm --filter @kurbo/dkit test`).
 
 **Open core.** The public repository, CLI (`@kurbo/dkit`), and free modules/blocks are **MIT**.
 
-Premium modules (starting with **page-builder**, $99 one-time / lifetime) live in the private [`dkit-registry-premium`](https://github.com/martijnmichel/dkit-registry-premium) repo (commercial license), mounted here as the `packages/registry-premium` submodule. Buyers get one durable key; later products merge onto it. See [docs/premium](https://dkit.run/docs/premium/).
+Premium modules (**page-builder**, **cart**, restaurant recipe — one-time / lifetime) live in the private [`dkit-registry-premium`](https://github.com/martijnmichel/dkit-registry-premium) repo (commercial license), mounted here as the `packages/registry-premium` submodule. Buyers get one durable key; later products merge onto it. See [docs/premium](https://dkit.run/docs/premium/).
 
 ```bash
 git submodule update --init --recursive   # maintainers

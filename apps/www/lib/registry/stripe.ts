@@ -18,10 +18,12 @@ function stripeLivemode(): boolean {
 }
 
 export const PRODUCT_PAGE_BUILDER = "page-builder";
+export const PRODUCT_CART = "cart";
 export const PRODUCT_RECIPE_RESTAURANT = "recipe-restaurant";
 
 export type DkitStripeProduct =
   | typeof PRODUCT_PAGE_BUILDER
+  | typeof PRODUCT_CART
   | typeof PRODUCT_RECIPE_RESTAURANT;
 
 type StripeProductCatalogEntry = {
@@ -53,6 +55,23 @@ export const STRIPE_PRODUCT_CATALOG: Record<
     testPriceId: "price_1Uhmi72SDcqEFoN0eWBeUr12",
     livePriceId: "price_1UhnK4E5Bfi1psJZmKPyA8vH",
   },
+  [PRODUCT_CART]: {
+    id: PRODUCT_CART,
+    title: "Cart",
+    description:
+      "Guest cart, order inbox, shipping/tax settings, and cart UI blocks.",
+    priceUsd: 99,
+    docsPath: "/docs/modules/cart/",
+    includes: [
+      "cart",
+      "cart-page",
+      "cart-drawer",
+      "cart-sidebar-rail",
+      "cart-add-button",
+    ],
+    testPriceId: "price_1UlSDk2SDcqEFoN00VBjrBhw",
+    livePriceId: "price_1UlSHZE5Bfi1psJZ15kFVECd",
+  },
   [PRODUCT_RECIPE_RESTAURANT]: {
     id: PRODUCT_RECIPE_RESTAURANT,
     title: "Restaurant recipe",
@@ -72,7 +91,13 @@ export function isDkitStripeProduct(id: string): id is DkitStripeProduct {
 
 export function priceIdForProduct(product: DkitStripeProduct): string {
   const entry = STRIPE_PRODUCT_CATALOG[product];
-  return stripeLivemode() ? entry.livePriceId : entry.testPriceId;
+  const id = stripeLivemode() ? entry.livePriceId : entry.testPriceId;
+  if (!id) {
+    throw new Error(
+      `Stripe price missing for ${product} (${stripeLivemode() ? "live" : "test"})`,
+    );
+  }
+  return id;
 }
 
 /** @deprecated Prefer priceIdForProduct(PRODUCT_PAGE_BUILDER) */

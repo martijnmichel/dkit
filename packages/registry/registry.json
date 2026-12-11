@@ -1702,7 +1702,12 @@
       "title": "Cart",
       "description": "Guest cart in Directus with pluggable checkout",
       "version": "0.1.0",
-      "path": "modules/cart",
+      "remote": true,
+      "access": {
+        "tier": "premium",
+        "product": "cart",
+        "priceUsd": 99
+      },
       "registryDependencies": [
         "products"
       ],
@@ -1740,7 +1745,12 @@
       "title": "Add to cart",
       "description": "Button to add a product (and optional variant) to the guest cart",
       "version": "0.1.0",
-      "path": "blocks/cart-add-button",
+      "remote": true,
+      "access": {
+        "tier": "premium",
+        "product": "cart",
+        "priceUsd": 99
+      },
       "registryDependencies": [
         "cart",
         "products"
@@ -1760,7 +1770,12 @@
       "title": "Cart drawer",
       "description": "Header cart summary with line items and link to cart page",
       "version": "0.1.0",
-      "path": "blocks/cart-drawer",
+      "remote": true,
+      "access": {
+        "tier": "premium",
+        "product": "cart",
+        "priceUsd": 99
+      },
       "registryDependencies": [
         "cart",
         "products"
@@ -1780,7 +1795,12 @@
       "title": "Cart page",
       "description": "Full cart with line items and checkout action",
       "version": "0.1.0",
-      "path": "blocks/cart-page",
+      "remote": true,
+      "access": {
+        "tier": "premium",
+        "product": "cart",
+        "priceUsd": 99
+      },
       "registryDependencies": [
         "cart",
         "products",
@@ -1805,7 +1825,12 @@
       "title": "Cart sidebar rail",
       "description": "Amazon-style right-side cart rail with subtotal, shipping, and quantity controls",
       "version": "0.1.0",
-      "path": "blocks/cart-sidebar-rail",
+      "remote": true,
+      "access": {
+        "tier": "premium",
+        "product": "cart",
+        "priceUsd": 99
+      },
       "registryDependencies": [
         "cart",
         "products"

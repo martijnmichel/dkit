@@ -40,6 +40,7 @@ export default function PremiumDocsPage() {
         toc={[
           { id: "open-core", label: "Open core" },
           { id: "page-builder", label: "Page builder" },
+          { id: "cart", label: "Cart" },
           { id: "license", label: "License key" },
           { id: "ui-pro", label: "Premium UI" },
         ]}
@@ -51,10 +52,11 @@ export default function PremiumDocsPage() {
               dkit repository
             </a>{" "}
             and npm package <code>@kurbo/dkit</code> remain MIT for the CLI and
-            free modules. Premium modules (starting with{" "}
-            <a href="/docs/modules/page-builder/">page-builder</a>) use a
-            commercial license and are not shipped in the public vendor
-            registry.
+            free modules. Premium modules (including{" "}
+            <a href="/docs/modules/page-builder/">page-builder</a> and{" "}
+            <a href="/docs/modules/cart/">cart</a>) use a commercial license and
+            are not shipped in the public vendor registry. Products catalog stays
+            free; cart is the checkout layer you unlock separately.
           </p>
         </DocsSection>
 
@@ -66,6 +68,17 @@ export default function PremiumDocsPage() {
           </p>
           <CodeBlock>{`npx @kurbo/dkit login
 npx @kurbo/dkit add page-builder --seed`}</CodeBlock>
+        </DocsSection>
+
+        <DocsSection id="cart" title="Cart — $99">
+          <p>
+            One-time purchase unlocks <code>cart</code> and the cart UI blocks
+            (page, drawer, sidebar rail, add button). Depends on the free{" "}
+            <code>products</code> module. Buy on the{" "}
+            <a href="/docs/modules/cart/">module page</a>, then:
+          </p>
+          <CodeBlock>{`npx @kurbo/dkit login
+npx @kurbo/dkit add cart --seed`}</CodeBlock>
         </DocsSection>
 
         <DocsSection id="license" title="License key">
