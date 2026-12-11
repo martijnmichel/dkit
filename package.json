@@ -26,7 +26,7 @@
 
     "seed:bulk": "node ./scripts/seed-bulk.mjs",
     "dev:www": "node ./scripts/dev-www-premium.mjs",
-    "dev:www:only": "pnpm --filter @dkit/www dev",
+    "dev:www:only": "DKIT_WWW_ONLY=1 node ./scripts/dev-www-premium.mjs",
     "typecheck": "pnpm -r --filter=./packages/* typecheck",
     "test": "pnpm -r --filter=./packages/* test",
     "test:e2e:directus": "pnpm --filter @kurbo/dkit test:e2e:directus",

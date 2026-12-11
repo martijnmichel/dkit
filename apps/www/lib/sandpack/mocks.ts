@@ -15,14 +15,18 @@ const MIME: Record<string, string> = {
 
 /**
  * Map seed file ids → URLs for Sandpack.
- * Inline only tiny SVGs/icons. Raster seed photos are loaded from the public
- * site (`SITE.url` / dkit.run) — Sandpack runs on `*.codesandbox.io` and
- * cannot fetch localhost (Private Network Access), and inlining JPEGs blanks
- * the Nodebox worker (payload too large).
+ * Inline only tiny SVGs/icons. Raster seed photos must be a **public HTTPS**
+ * origin — Sandpack runs on `*.codesandbox.io` and cannot fetch localhost
+ * (Private Network Access); inlining JPEGs blanks the Nodebox worker.
+ *
+ * Origin resolution (first match):
+ * 1. `opts.origin` / `NEXT_PUBLIC_PREVIEW_ORIGIN` (non-localhost) — set by
+ *    `pnpm dev:www` via Cloudflare quick tunnel, or manually
+ * 2. `SITE.url` (production `dkit.run`)
  */
 const INLINE_ASSET_MAX_BYTES = 4_000;
 
-/** Public origin for Sandpack seed assets (always the published site). */
+/** Public HTTPS origin for Sandpack seed assets (never localhost). */
 export function previewAssetOrigin(_override?: string): string {
   const fromEnv = process.env.NEXT_PUBLIC_PREVIEW_ORIGIN?.replace(/\/$/, "");
   if (fromEnv && !/localhost|127\.0\.0\.1/i.test(fromEnv)) return fromEnv;

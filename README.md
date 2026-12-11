@@ -178,6 +178,6 @@ git submodule update --init --recursive   # maintainers
 pnpm premium:push                         # push premium submodule (parent commit already syncs it)
 pnpm premium:pack                         # tarballs for /api/registry
 # apps/www/.env.local from .env.example (Stripe test keys)
-pnpm dev:www                              # www (docs+/api) + stripe listen
-pnpm dev:www:only                         # www only
+pnpm dev:www                              # www (docs+/api) + stripe listen + preview tunnel
+pnpm dev:www:only                         # www + preview tunnel (no Stripe)
 ```
