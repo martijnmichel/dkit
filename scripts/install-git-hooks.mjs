@@ -23,6 +23,7 @@ if (!existsSync(join(root, ".git")) || !existsSync(hooks)) {
 for (const name of [
   "pre-commit",
   "prepare-commit-msg",
+  "post-commit",
   "commit-msg",
   "pre-push",
 ]) {
@@ -36,5 +37,5 @@ execFileSync("git", ["config", "core.hooksPath", ".githooks"], {
 });
 
 console.log(
-  "git hooks: core.hooksPath=.githooks (AI co-author blocked; premium auto-commit)",
+  "git hooks: core.hooksPath=.githooks (AI co-author blocked; premium auto-commit via prepare-commit-msg + post-commit amend)",
 );

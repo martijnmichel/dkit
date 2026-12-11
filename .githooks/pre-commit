@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
-# Premium submodule sync lives in prepare-commit-msg (needs the real commit
-# message from `git commit -m` / GitHub Desktop). Keep this hook for other
-# pre-commit checks later; premium skip still honored here for clarity.
+# Premium sync: prepare-commit-msg (submodule commit) + post-commit (pointer amend).
+# Kept so core.hooksPath installs stay consistent.
 set -euo pipefail
-
 exit 0

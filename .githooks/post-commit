@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# After a parent commit, if registry-premium HEAD moved, amend this commit to
+# record the new submodule pointer. Hooks disabled on amend to avoid recursion.
+set -euo pipefail
+
+if [ "${DKIT_SKIP_PREMIUM_COMMIT:-}" = "1" ]; then
+  exit 0
+fi
+if [ "${DKIT_PREMIUM_AMENDING:-}" = "1" ]; then
+  exit 0
+fi
+
+root="$(cd "$(dirname "$0")/.." && pwd)"
+prem="$root/packages/registry-premium"
+
+if [ ! -d "$prem" ] || [ ! -e "$prem/.git" ]; then
+  exit 0
+fi
+
+prem_git() {
+  env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE -u GIT_OBJECT_DIRECTORY \
+    -u GIT_ALTERNATE_OBJECT_DIRECTORIES \
+    git -C "$prem" "$@"
+}
+
+recorded="$(git -C "$root" ls-tree HEAD packages/registry-premium 2>/dev/null | awk '{print $3}' || true)"
+current="$(prem_git rev-parse HEAD 2>/dev/null || true)"
+
+if [ -z "$current" ] || [ "$current" = "$recorded" ]; then
+  exit 0
+fi
+
+# Never amend a commit that is already on the upstream branch tip history.
+if git -C "$root" rev-parse --abbrev-ref '@{upstream}' >/dev/null 2>&1; then
+  if git -C "$root" merge-base --is-ancestor HEAD '@{upstream}' 2>/dev/null; then
+    echo "premium: pointer outdated but HEAD is on upstream; skip amend (commit pointer manually)" >&2
+    exit 0
+  fi
+fi
+
+git -C "$root" add packages/registry-premium
+export DKIT_PREMIUM_AMENDING=1
+if git -C "$root" -c core.hooksPath=/dev/null commit --amend --no-edit -q; then
+  echo "premium: amended parent with submodule pointer $current" >&2
+fi
