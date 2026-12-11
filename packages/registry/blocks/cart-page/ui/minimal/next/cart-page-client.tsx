@@ -1,0 +1,155 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { removeCartItem, updateCartItemQty } from "@/lib/dkit/cart";
+import { checkoutAction } from "@/lib/dkit/cart-checkout";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
+type Line = {
+  id: string;
+  qty: number;
+  title: string;
+  variantLabel: string | null;
+  unitPrice: number | null;
+  priceLabel: string | null;
+};
+
+export function CartPageClient({
+  items: initialItems,
+  productsPath,
+}: {
+  items: Line[];
+  productsPath: string;
+}) {
+  const router = useRouter();
+  const [items, setItems] = useState(initialItems);
+  const [pending, startTransition] = useTransition();
+  const [status, setStatus] = useState<string | null>(null);
+  const refresh = () => router.refresh();
+
+  return (
+    <div>
+      {items.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-border px-6 py-12 text-center">
+          <p className="text-muted-foreground">Your cart is empty.</p>
+          <a
+            href={productsPath}
+            className={cn(buttonVariants({ variant: "link" }), "mt-4")}
+          >
+            Browse products
+          </a>
+        </div>
+      ) : (
+        <ul className="divide-y divide-border">
+          {items.map((item) => (
+            <li
+              key={item.id}
+              className="flex flex-col gap-3 py-5 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <div>
+                <p className="font-medium text-foreground">{item.title}</p>
+                {item.variantLabel ? (
+                  <p className="text-sm text-muted-foreground">
+                    {item.variantLabel}
+                  </p>
+                ) : null}
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {item.priceLabel ??
+                    (item.unitPrice != null
+                      ? new Intl.NumberFormat("en-GB", {
+                          style: "currency",
+                          currency: "EUR",
+                        }).format(item.unitPrice)
+                      : null)}
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <input
+                  type="number"
+                  min={1}
+                  className="h-9 w-16 rounded-md border border-input bg-background px-2 text-sm"
+                  defaultValue={item.qty}
+                  disabled={pending}
+                  onChange={(e) => {
+                    const qty = Number(e.target.value);
+                    startTransition(async () => {
+                      const result = await updateCartItemQty(item.id, qty);
+                      if (result.ok) {
+                        setItems((prev) =>
+                          prev
+                            .map((row) =>
+                              row.id === item.id ? { ...row, qty } : row,
+                            )
+                            .filter((row) => row.qty > 0),
+                        );
+                        refresh();
+                      }
+                    });
+                  }}
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  disabled={pending}
+                  onClick={() => {
+                    startTransition(async () => {
+                      const result = await removeCartItem(item.id);
+                      if (result.ok) {
+                        setItems((prev) =>
+                          prev.filter((row) => row.id !== item.id),
+                        );
+                        refresh();
+                      }
+                    });
+                  }}
+                >
+                  Remove
+                </Button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {items.length > 0 ? (
+        <div className="mt-10 flex flex-col gap-3 border-t border-border pt-8">
+          <Button
+            type="button"
+            size="lg"
+            disabled={pending}
+            onClick={() => {
+              setStatus(null);
+              startTransition(async () => {
+                const result = await checkoutAction();
+                if (result.status === "redirect" && result.url) {
+                  window.location.href = result.url;
+                  return;
+                }
+                if (result.status === "empty") {
+                  setStatus("Your cart is empty.");
+                  return;
+                }
+                if (result.status === "error") {
+                  setStatus(result.message);
+                  return;
+                }
+                if (result.status === "ok") {
+                  setItems([]);
+                  refresh();
+                }
+              });
+            }}
+          >
+            Checkout
+          </Button>
+          {status ? (
+            <p className="text-sm text-muted-foreground">{status}</p>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}

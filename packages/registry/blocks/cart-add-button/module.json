@@ -1,0 +1,31 @@
+{
+  "type": "dkit:block",
+  "id": "cart-add-button",
+  "title": "Cart add button",
+  "description": "Client-side button to add a product (with optional variant) to the cart",
+  "version": "0.1.0",
+  "frameworks": [
+    "next"
+  ],
+  "uiKits": [
+    "shadcn",
+    "minimal"
+  ],
+  "shadcnComponents": [
+    "button"
+  ],
+  "slot": "action",
+  "route": {
+    "kind": "static"
+  },
+  "registryDependencies": [
+    "cart",
+    "products"
+  ],
+  "dependencies": [
+    "@directus/sdk"
+  ],
+  "layers": [
+    "ui"
+  ]
+}

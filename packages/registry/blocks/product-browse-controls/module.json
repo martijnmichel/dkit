@@ -1,0 +1,15 @@
+{
+  "type": "dkit:block",
+  "id": "product-browse-controls",
+  "title": "Product browse controls",
+  "description": "Search, category filter, and sort controls for product listings",
+  "version": "0.1.0",
+  "frameworks": ["next"],
+  "uiKits": ["shadcn", "minimal"],
+  "shadcnComponents": ["input", "select", "button"],
+  "slot": "embed",
+  "route": { "kind": "static" },
+  "registryDependencies": ["products"],
+  "dependencies": ["@directus/sdk"],
+  "layers": ["ui"]
+}

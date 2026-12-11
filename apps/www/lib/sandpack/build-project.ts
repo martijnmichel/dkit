@@ -34,6 +34,10 @@ import {
   buildTestimonialsMockSource,
   buildLocationsMockSource,
   buildCareersMockSource,
+  buildProductsMockSource,
+  buildCartMockSource,
+  buildCartCheckoutMockSource,
+  buildProductsCartPeersMockSource,
 } from "@/lib/sandpack/mocks";
 import { rewriteAsChildToRender } from "@/lib/sandpack/rewrite-aschild-to-render";
 import { rewriteAtImports } from "@/lib/sandpack/rewrite-at-imports";
@@ -263,6 +267,96 @@ const BLOCK_META: Record<
     nextFile: "service-detail.tsx",
     exportName: "ServiceDetail",
     props: { slug: '"sample-strategy-consulting"' },
+  },
+  "product-list": {
+    module: "products",
+    uiKits: ["shadcn", "minimal"],
+    nextFile: "product-list.tsx",
+    exportName: "ProductList",
+  },
+  "product-list-cards": {
+    module: "products",
+    uiKits: ["shadcn", "minimal"],
+    nextFile: "product-list-cards.tsx",
+    exportName: "ProductListCards",
+  },
+  "product-infinite-list": {
+    module: "products",
+    uiKits: ["shadcn", "minimal"],
+    nextFile: "product-infinite-list.tsx",
+    exportName: "ProductInfiniteList",
+  },
+  "product-infinite-list-cards": {
+    module: "products",
+    uiKits: ["shadcn", "minimal"],
+    nextFile: "product-infinite-list-cards.tsx",
+    exportName: "ProductInfiniteListCards",
+  },
+  "product-paged-list": {
+    module: "products",
+    uiKits: ["shadcn", "minimal"],
+    nextFile: "product-paged-list.tsx",
+    exportName: "ProductPagedList",
+  },
+  "product-paged-list-cards": {
+    module: "products",
+    uiKits: ["shadcn", "minimal"],
+    nextFile: "product-paged-list-cards.tsx",
+    exportName: "ProductPagedListCards",
+  },
+  "product-detail": {
+    module: "products",
+    uiKits: ["shadcn", "minimal"],
+    nextFile: "product-detail.tsx",
+    exportName: "ProductDetail",
+    props: { slug: '"sample-wireless-headphones"' },
+  },
+  "product-browse-controls": {
+    module: "products",
+    uiKits: ["shadcn", "minimal"],
+    nextFile: "product-browse-controls.tsx",
+    exportName: "ProductBrowseControls",
+  },
+  "product-carousel-category": {
+    module: "products",
+    uiKits: ["shadcn", "minimal"],
+    nextFile: "product-carousel-category.tsx",
+    exportName: "ProductCarouselCategory",
+    props: { slug: '"sample-wireless-headphones"' },
+  },
+  "product-carousel-recommended": {
+    module: "products",
+    uiKits: ["shadcn", "minimal"],
+    nextFile: "product-carousel-recommended.tsx",
+    exportName: "ProductCarouselRecommended",
+  },
+  "product-carousel-viewed": {
+    module: "products",
+    uiKits: ["shadcn", "minimal"],
+    nextFile: "product-carousel-viewed.tsx",
+    exportName: "ProductCarouselViewed",
+  },
+  "cart-page": {
+    module: "cart",
+    uiKits: ["shadcn", "minimal"],
+    nextFile: "cart-page.tsx",
+    exportName: "CartPage",
+  },
+  "cart-drawer": {
+    module: "cart",
+    uiKits: ["shadcn", "minimal"],
+    nextFile: "cart-drawer.tsx",
+    exportName: "CartDrawer",
+  },
+  "cart-add-button": {
+    module: "cart",
+    uiKits: ["shadcn", "minimal"],
+    nextFile: "cart-add-button.tsx",
+    exportName: "CartAddButton",
+    props: {
+      productId: '"pr0d0000-0000-4000-8000-000000000001"',
+      variants: '[{ id: "pv000000-0000-4000-8000-000000000001", label: "Black" }, { id: "pv000000-0000-4000-8000-000000000002", label: "Silver" }]',
+    },
   },
   "testimonials-list": {
     module: "testimonials",
@@ -509,6 +603,18 @@ function sharedLibFiles(
   if (moduleId === "menu") {
     files[`${prefix}/dkit/menu.ts`] = buildMenuMockSource();
   }
+  if (moduleId === "products") {
+    files[`${prefix}/dkit/products.ts`] = buildProductsMockSource();
+    files[`${prefix}/dkit/products-cart-peers.tsx`] =
+      buildProductsCartPeersMockSource(false);
+  }
+  if (moduleId === "cart") {
+    files[`${prefix}/dkit/products.ts`] = buildProductsMockSource();
+    files[`${prefix}/dkit/cart.ts`] = buildCartMockSource();
+    files[`${prefix}/dkit/cart-checkout.ts`] = buildCartCheckoutMockSource();
+    files[`${prefix}/dkit/products-cart-peers.tsx`] =
+      buildProductsCartPeersMockSource(true);
+  }
   return files;
 }
 
@@ -734,6 +840,47 @@ export default function App() {
       const dest = "/components/dkit/careers/apply-form.tsx";
       siblingSources.push(applyRaw);
       siblingFiles[dest] = rewriteImports(applyRaw, dest, { baseUi });
+    }
+  }
+
+  /** Product list/detail compose browse-controls + carousel embed blocks. */
+  if (meta.module === "products") {
+    const productEmbeds: Array<{ id: string; short: string }> = [
+      { id: "product-browse-controls", short: "browse-controls" },
+      { id: "product-carousel-category", short: "carousel-category" },
+      { id: "product-carousel-recommended", short: "carousel-recommended" },
+      { id: "product-carousel-viewed", short: "carousel-viewed" },
+    ];
+    const joined = [raw, ...siblingSources].join("\n");
+    for (const embed of productEmbeds) {
+      if (!joined.includes(`@/components/dkit/products/${embed.short}`)) {
+        continue;
+      }
+      const embedDir = path.join(
+        registryRoot(),
+        "blocks",
+        embed.id,
+        "ui",
+        kit,
+        "next",
+      );
+      if (!fs.existsSync(embedDir)) continue;
+      for (const name of fs.readdirSync(embedDir)) {
+        if (!/\.(tsx?|jsx?)$/.test(name)) continue;
+        const abs = path.join(embedDir, name);
+        if (!fs.statSync(abs).isFile()) continue;
+        const source = fs.readFileSync(abs, "utf8");
+        siblingSources.push(source);
+        const stem = name.replace(/\.(tsx|ts|jsx|js)$/, "");
+        const shortStem = stem.startsWith(`${embed.id}-`)
+          ? `${embed.short}${stem.slice(embed.id.length)}`
+          : stem === embed.id
+            ? embed.short
+            : stem;
+        const ext = path.extname(name);
+        const dest = `/components/dkit/products/${shortStem}${ext}`;
+        siblingFiles[dest] = rewriteImports(source, dest, { baseUi });
+      }
     }
   }
 

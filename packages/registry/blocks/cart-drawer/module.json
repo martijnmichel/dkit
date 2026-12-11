@@ -1,0 +1,31 @@
+{
+  "type": "dkit:block",
+  "id": "cart-drawer",
+  "title": "Cart drawer",
+  "description": "Slide-out cart summary with quantity controls and checkout link",
+  "version": "0.1.0",
+  "frameworks": [
+    "next"
+  ],
+  "uiKits": [
+    "shadcn",
+    "minimal"
+  ],
+  "shadcnComponents": [
+    "button"
+  ],
+  "slot": "drawer",
+  "route": {
+    "kind": "static"
+  },
+  "registryDependencies": [
+    "cart",
+    "products"
+  ],
+  "dependencies": [
+    "@directus/sdk"
+  ],
+  "layers": [
+    "ui"
+  ]
+}

@@ -1,0 +1,265 @@
+{
+  "files": [],
+  "items": {
+    "product_categories": [
+      {
+        "id": "ca710000-0000-4000-8000-000000000001",
+        "status": "published",
+        "sort": 1,
+        "translations": [
+          {
+            "languages_code": "en-US",
+            "title": "Sample: Electronics",
+            "slug": "sample-electronics"
+          }
+        ]
+      },
+      {
+        "id": "ca710000-0000-4000-8000-000000000002",
+        "status": "published",
+        "sort": 2,
+        "translations": [
+          {
+            "languages_code": "en-US",
+            "title": "Sample: Accessories",
+            "slug": "sample-accessories"
+          }
+        ]
+      },
+      {
+        "id": "ca710000-0000-4000-8000-000000000003",
+        "status": "published",
+        "sort": 3,
+        "translations": [
+          {
+            "languages_code": "en-US",
+            "title": "Sample: Software",
+            "slug": "sample-software"
+          }
+        ]
+      }
+    ],
+    "products": [
+      {
+        "id": "pr0d0000-0000-4000-8000-000000000001",
+        "status": "published",
+        "price": 149.99,
+        "featured": true,
+        "external_url": null,
+        "category": "ca710000-0000-4000-8000-000000000001",
+        "image": null,
+        "sort": 1,
+        "translations": [
+          {
+            "languages_code": "en-US",
+            "title": "Sample: Wireless headphones",
+            "slug": "sample-wireless-headphones",
+            "summary": "Sample product \u2014 noise-canceling over-ear headphones with long battery life.",
+            "body": "<p>This is <strong>sample seed data</strong> from the products module. Replace or delete it once your own catalog is ready.</p><h2>What to verify</h2><p>Use this product to confirm the public API, price field, variant rendering, and rich-text layout in your app.</p><blockquote><p>Sample HTML includes headings, quotes, and lists so you can judge layout and <code>.dkit-prose</code> immediately after install.</p></blockquote><h3>Features</h3><ul><li>Active noise cancellation</li><li>40-hour battery life</li><li>Bluetooth 5.3</li><li>Foldable design with carrying case</li></ul><h3>Next steps</h3><ol><li>Open this item in Directus to edit fields</li><li>Confirm list and detail views render correctly</li><li>Replace every sample field before going to production</li></ol><p>Safe to delete after verifying the install.</p>",
+            "price_label": null
+          }
+        ]
+      },
+      {
+        "id": "pr0d0000-0000-4000-8000-000000000002",
+        "status": "published",
+        "price": 12.99,
+        "featured": false,
+        "external_url": null,
+        "category": "ca710000-0000-4000-8000-000000000002",
+        "image": null,
+        "sort": 2,
+        "translations": [
+          {
+            "languages_code": "en-US",
+            "title": "Sample: USB-C charging cable",
+            "slug": "sample-usb-c-charging-cable",
+            "summary": "Sample product \u2014 braided 2-meter cable with fast-charge support.",
+            "body": "<p>A second sample product to test card layouts and sorting. Confirm <code>price</code> formatting and category filtering work as expected.</p><h3>Specifications</h3><ul><li>Length: 2 m</li><li>Material: braided nylon</li><li>Max output: 100 W PD</li></ul><p>Safe to delete once you have verified the install.</p>",
+            "price_label": null
+          }
+        ]
+      },
+      {
+        "id": "pr0d0000-0000-4000-8000-000000000003",
+        "status": "published",
+        "price": null,
+        "featured": true,
+        "external_url": "https://example.com/sample-tool",
+        "category": "ca710000-0000-4000-8000-000000000003",
+        "image": null,
+        "sort": 3,
+        "translations": [
+          {
+            "languages_code": "en-US",
+            "title": "Sample: Project management tool",
+            "slug": "sample-project-management-tool",
+            "summary": "Sample product \u2014 SaaS tool with per-seat pricing variants.",
+            "body": "<p>This sample demonstrates <code>price_label</code> and <code>external_url</code> fields. The numeric price is null \u2014 the label text is shown instead.</p><h2>Plans</h2><p>Variants below show tiered pricing. Confirm variant display in the detail view.</p><p>Safe to delete after verifying the install.</p>",
+            "price_label": "From $9/seat"
+          }
+        ]
+      },
+      {
+        "id": "pr0d0000-0000-4000-8000-000000000004",
+        "status": "published",
+        "price": 79.0,
+        "featured": false,
+        "external_url": null,
+        "category": "ca710000-0000-4000-8000-000000000001",
+        "image": null,
+        "sort": 4,
+        "translations": [
+          {
+            "languages_code": "en-US",
+            "title": "Sample: Portable speaker",
+            "slug": "sample-portable-speaker",
+            "summary": "Sample product \u2014 waterproof Bluetooth speaker with 12-hour playback.",
+            "body": "<p>Sample product <strong>#4</strong> \u2014 safe to delete after verifying pagination.</p>",
+            "price_label": null
+          }
+        ]
+      },
+      {
+        "id": "pr0d0000-0000-4000-8000-000000000005",
+        "status": "published",
+        "price": 29.99,
+        "featured": false,
+        "external_url": null,
+        "category": "ca710000-0000-4000-8000-000000000002",
+        "image": null,
+        "sort": 5,
+        "translations": [
+          {
+            "languages_code": "en-US",
+            "title": "Sample: Laptop sleeve",
+            "slug": "sample-laptop-sleeve",
+            "summary": "Sample product \u2014 padded neoprene sleeve for 13\u201315\" laptops.",
+            "body": "<p>Sample product <strong>#5</strong> \u2014 safe to delete after verifying pagination.</p>",
+            "price_label": null
+          }
+        ]
+      },
+      {
+        "id": "pr0d0000-0000-4000-8000-000000000006",
+        "status": "published",
+        "price": null,
+        "featured": true,
+        "external_url": null,
+        "category": "ca710000-0000-4000-8000-000000000003",
+        "image": null,
+        "sort": 6,
+        "translations": [
+          {
+            "languages_code": "en-US",
+            "title": "Sample: Cloud storage plan",
+            "slug": "sample-cloud-storage-plan",
+            "summary": "Sample product \u2014 subscription plan with variant tiers.",
+            "body": "<p>Sample product <strong>#6</strong> \u2014 demonstrates subscription-style pricing. Safe to delete after verifying the install.</p>",
+            "price_label": "From $4.99/mo"
+          }
+        ]
+      }
+    ],
+    "product_variants": [
+      {
+        "id": "pv000000-0000-4000-8000-000000000001",
+        "product": "pr0d0000-0000-4000-8000-000000000001",
+        "price": 149.99,
+        "sku": "WH-BLK-001",
+        "sort": 1,
+        "translations": [
+          {
+            "languages_code": "en-US",
+            "label": "Black",
+            "price_label": null
+          }
+        ]
+      },
+      {
+        "id": "pv000000-0000-4000-8000-000000000002",
+        "product": "pr0d0000-0000-4000-8000-000000000001",
+        "price": 159.99,
+        "sku": "WH-SLV-001",
+        "sort": 2,
+        "translations": [
+          {
+            "languages_code": "en-US",
+            "label": "Silver",
+            "price_label": null
+          }
+        ]
+      },
+      {
+        "id": "pv000000-0000-4000-8000-000000000003",
+        "product": "pr0d0000-0000-4000-8000-000000000003",
+        "price": 9,
+        "sku": null,
+        "sort": 1,
+        "translations": [
+          {
+            "languages_code": "en-US",
+            "label": "Starter",
+            "price_label": "$9/seat/mo"
+          }
+        ]
+      },
+      {
+        "id": "pv000000-0000-4000-8000-000000000004",
+        "product": "pr0d0000-0000-4000-8000-000000000003",
+        "price": 19,
+        "sku": null,
+        "sort": 2,
+        "translations": [
+          {
+            "languages_code": "en-US",
+            "label": "Pro",
+            "price_label": "$19/seat/mo"
+          }
+        ]
+      },
+      {
+        "id": "pv000000-0000-4000-8000-000000000005",
+        "product": "pr0d0000-0000-4000-8000-000000000003",
+        "price": null,
+        "sku": null,
+        "sort": 3,
+        "translations": [
+          {
+            "languages_code": "en-US",
+            "label": "Enterprise",
+            "price_label": "Contact us"
+          }
+        ]
+      },
+      {
+        "id": "pv000000-0000-4000-8000-000000000006",
+        "product": "pr0d0000-0000-4000-8000-000000000006",
+        "price": 4.99,
+        "sku": null,
+        "sort": 1,
+        "translations": [
+          {
+            "languages_code": "en-US",
+            "label": "100 GB",
+            "price_label": "$4.99/mo"
+          }
+        ]
+      },
+      {
+        "id": "pv000000-0000-4000-8000-000000000007",
+        "product": "pr0d0000-0000-4000-8000-000000000006",
+        "price": 9.99,
+        "sku": null,
+        "sort": 2,
+        "translations": [
+          {
+            "languages_code": "en-US",
+            "label": "1 TB",
+            "price_label": "$9.99/mo"
+          }
+        ]
+      }
+    ]
+  }
+}

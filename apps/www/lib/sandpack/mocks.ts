@@ -530,6 +530,251 @@ export function getServiceById(id: string) {
 `;
 }
 
+export function buildProductsMockSource(): string {
+  const seed = loadModuleSeed("products");
+  const json = JSON.stringify(seed ?? { items: {} });
+
+  return `import { directusAssetUrl, directusFileId } from "@/lib/dkit/client";
+
+const SEED = ${json} as const;
+
+function products() {
+  return [...(SEED.items?.products ?? [])] as any[];
+}
+function categories() {
+  return [...(SEED.items?.product_categories ?? [])] as any[];
+}
+function variants() {
+  return [...(SEED.items?.product_variants ?? [])] as any[];
+}
+
+function withRelations(row: any) {
+  const cats = categories();
+  const vars = variants()
+    .filter((v) => v.product === row.id)
+    .sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0));
+  const category =
+    typeof row.category === "string"
+      ? cats.find((c) => c.id === row.category) ?? row.category
+      : row.category;
+  return { ...row, category, variants: vars };
+}
+
+export function productImageUrl(product: any): string | null {
+  const id = directusFileId(product?.image);
+  return id ? directusAssetUrl(id) : null;
+}
+
+export function formatProductPrice(product: any): string | null {
+  const vars = product?.variants ?? [];
+  if (vars.length) {
+    return vars
+      .map((v: any) =>
+        v.price_label
+          ? \`\${v.label}: \${v.price_label}\`
+          : v.price != null
+            ? \`\${v.label}: €\${v.price}\`
+            : v.label,
+      )
+      .join(" · ");
+  }
+  if (product?.price_label) return product.price_label;
+  if (product?.price != null) return \`€\${product.price}\`;
+  return null;
+}
+
+export function getProducts(options: {
+  status?: string | null;
+  limit?: number;
+  category?: string;
+  search?: string;
+  sort?: string;
+  featured?: boolean;
+} = {}) {
+  const status = options.status === null ? null : (options.status ?? "published");
+  let list = products().map(withRelations);
+  if (status !== null) list = list.filter((r) => r.status === status);
+  if (options.category) {
+    list = list.filter((r) => {
+      const slug = typeof r.category === "object" ? r.category?.slug : null;
+      const id = typeof r.category === "object" ? r.category?.id : r.category;
+      return slug === options.category || id === options.category;
+    });
+  }
+  if (options.search?.trim()) {
+    const q = options.search.trim().toLowerCase();
+    list = list.filter(
+      (r) =>
+        String(r.title ?? "").toLowerCase().includes(q) ||
+        String(r.summary ?? "").toLowerCase().includes(q),
+    );
+  }
+  if (options.featured === true) list = list.filter((r) => r.featured);
+  list.sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0) || String(a.title ?? "").localeCompare(String(b.title ?? "")));
+  if (options.limit != null) list = list.slice(0, options.limit);
+  return list;
+}
+
+export function getProductsPage(options: {
+  status?: string | null;
+  limit?: number;
+  page?: number;
+  category?: string;
+  search?: string;
+  sort?: string;
+} = {}) {
+  const page = Math.max(1, options.page ?? 1);
+  const limit = Math.max(1, options.limit ?? 12);
+  const all = getProducts(options);
+  const total = all.length;
+  const start = (page - 1) * limit;
+  return {
+    data: all.slice(start, start + limit),
+    pagination: { page, limit, total, hasMore: page * limit < total, totalPages: Math.max(1, Math.ceil(total / limit)) },
+  };
+}
+
+export function getProductBySlug(slug: string, options: { status?: string | null } = {}) {
+  const status = options.status === null ? null : (options.status ?? "published");
+  const row = products().map(withRelations).find((r) => {
+    if (r.slug !== slug) return false;
+    if (status === null) return true;
+    return r.status === status;
+  });
+  return row ?? null;
+}
+
+export function getProductById(id: string) {
+  return products().map(withRelations).find((r) => String(r.id) === id) ?? null;
+}
+
+export function getProductCategories(options: { status?: string | null; limit?: number } = {}) {
+  const status = options.status === null ? null : (options.status ?? "published");
+  let list = categories();
+  if (status !== null) list = list.filter((r) => r.status === status);
+  list.sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0));
+  if (options.limit != null) list = list.slice(0, options.limit);
+  return list;
+}
+
+export function getProductCategoryBySlug(slug: string) {
+  return categories().find((c) => c.slug === slug) ?? null;
+}
+
+export function getProductsByCategory(categorySlug: string, options: { limit?: number } = {}) {
+  return getProducts({ ...options, category: categorySlug });
+}
+
+export function getFeaturedProducts(options: { limit?: number } = {}) {
+  return getProducts({ ...options, featured: true });
+}
+
+export function getProductsByIds(ids: string[]) {
+  const set = new Set(ids);
+  return getProducts({ status: "published" }).filter((p) => set.has(p.id));
+}
+
+export type Product = any;
+export type Paginated<T> = {
+  data: T[];
+  pagination: { page: number; limit: number; total: number; hasMore: boolean; totalPages?: number };
+};
+`;
+}
+
+export function buildCartMockSource(): string {
+  return `export type CheckoutResult =
+  | { status: "noop" }
+  | { status: "empty" }
+  | { status: "ok" }
+  | { status: "redirect"; url: string }
+  | { status: "error"; message: string };
+
+let MEM: { id: string; qty: number; productId: string; variantId?: string | null; title: string; variantLabel?: string | null }[] = [];
+
+export async function getCart() {
+  if (!MEM.length) return null;
+  return {
+    id: "preview-cart",
+    token: "preview",
+    status: "open",
+    items: MEM.map((row) => ({
+      id: row.id,
+      qty: row.qty,
+      product: { id: row.productId, title: row.title, slug: "preview", price: 32 },
+      variant: row.variantId
+        ? { id: row.variantId, label: row.variantLabel ?? "Option", price: 32 }
+        : null,
+    })),
+  };
+}
+
+export async function addCartItem(input: {
+  productId: string;
+  variantId?: string | null;
+  qty?: number;
+}) {
+  const existing = MEM.find(
+    (r) => r.productId === input.productId && (r.variantId ?? null) === (input.variantId ?? null),
+  );
+  if (existing) existing.qty += input.qty ?? 1;
+  else {
+    MEM.push({
+      id: "item-" + String(MEM.length + 1),
+      qty: input.qty ?? 1,
+      productId: input.productId,
+      variantId: input.variantId ?? null,
+      title: "Sample product",
+      variantLabel: input.variantId ? "Option" : null,
+    });
+  }
+  return { ok: true as const, cart: await getCart() };
+}
+
+export async function updateCartItemQty(itemId: string, qty: number) {
+  if (qty < 1) MEM = MEM.filter((r) => r.id !== itemId);
+  else {
+    const row = MEM.find((r) => r.id === itemId);
+    if (row) row.qty = qty;
+  }
+  return { ok: true as const, cart: await getCart() };
+}
+
+export async function removeCartItem(itemId: string) {
+  return updateCartItemQty(itemId, 0);
+}
+
+export async function createOrderFromCart() {
+  return { ok: true as const, orderId: "preview-order" };
+}
+
+export async function markCartConverted() {}
+`;
+}
+
+export function buildCartCheckoutMockSource(): string {
+  return `"use server";
+import { getCart, type CheckoutResult } from "@/lib/dkit/cart";
+
+export async function checkoutAction(): Promise<CheckoutResult> {
+  const cart = await getCart();
+  if (!cart?.items?.length) return { status: "empty" };
+  return { status: "noop" };
+}
+`;
+}
+
+export function buildProductsCartPeersMockSource(cart = false): string {
+  if (cart) {
+    return `export { CartAddButton } from "@/components/dkit/cart/add-button";
+export const cartInstalled = true;
+`;
+  }
+  return `export function CartAddButton() { return null; }
+export const cartInstalled = false;
+`;
+}
+
 export function buildTestimonialsMockSource(): string {
   const seed = loadModuleSeed("testimonials");
   const json = JSON.stringify(seed ?? { items: {} });
@@ -1334,6 +1579,13 @@ export function buildConfigMockSource(): string {
   dietary: "dietary",
   menu_items_allergens: "menu_items_allergens",
   menu_items_dietary: "menu_items_dietary",
+  products: "products",
+  product_categories: "product_categories",
+  product_variants: "product_variants",
+  carts: "carts",
+  cart_items: "cart_items",
+  orders: "orders",
+  order_items: "order_items",
   block_hero: "block_hero",
   block_richtext: "block_richtext",
   block_cta: "block_cta",
@@ -1356,6 +1608,8 @@ export function moduleBasePath(moduleId: string, fallback = "/") {
   if (moduleId === "faq") return "/faq";
   if (moduleId === "menu") return "/menu";
   if (moduleId === "testimonials") return "/testimonials";
+  if (moduleId === "products") return "/products";
+  if (moduleId === "cart") return "/cart";
   return fallback;
 }
 

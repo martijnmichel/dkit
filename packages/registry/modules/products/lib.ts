@@ -1,0 +1,394 @@
+import {
+  aggregate,
+  directusAssetUrl,
+  directusFileId,
+  queryFailed,
+  getDirectus,
+  readItem,
+  readItems,
+} from "@/lib/dkit/client";
+import { collections } from "@/lib/dkit/config";
+import {
+  aggregateCount,
+  DEFAULT_PAGE_SIZE,
+  queryLimit,
+  statusFilter,
+  toPaginated,
+  type Paginated,
+} from "@/lib/dkit/helpers";
+import type {
+  DirectusFileRef,
+  GetProductBySlugOptions,
+  GetProductCategoriesOptions,
+  GetProductsByCategoryOptions,
+  GetProductsOptions,
+  GetProductsPageOptions,
+  Product,
+  ProductCategory,
+  ProductVariant,
+} from "./types";
+
+export type {
+  DirectusFileRef,
+  GetProductBySlugOptions,
+  GetProductCategoriesOptions,
+  GetProductsByCategoryOptions,
+  GetProductsOptions,
+  GetProductsPageOptions,
+  Product,
+  ProductCategory,
+  ProductVariant,
+} from "./types";
+export type { Paginated } from "@/lib/dkit/helpers";
+
+const VARIANT_FIELDS = ["id", "label", "price", "price_label", "sku", "sort"] as const;
+
+const PRODUCT_LIST_FIELDS = [
+  "id",
+  "status",
+  "title",
+  "slug",
+  "summary",
+  "image",
+  "price",
+  "price_label",
+  "featured",
+  "external_url",
+  "sort",
+  "date_created",
+  { category: ["id", "title", "slug", "status"] },
+  { variants: [...VARIANT_FIELDS] },
+] as const;
+
+const PRODUCT_DETAIL_FIELDS = [
+  "id",
+  "status",
+  "title",
+  "slug",
+  "summary",
+  "body",
+  "image",
+  "price",
+  "price_label",
+  "featured",
+  "external_url",
+  "sort",
+  "date_created",
+  { category: ["id", "title", "slug", "status"] },
+  { variants: [...VARIANT_FIELDS] },
+] as const;
+
+function productSort(sort?: GetProductsOptions["sort"]): string[] {
+  switch (sort) {
+    case "title":
+      return ["title"];
+    case "price_asc":
+      return ["price"];
+    case "price_desc":
+      return ["-price"];
+    case "newest":
+      return ["-date_created"];
+    case "manual":
+    default:
+      return ["sort", "title"];
+  }
+}
+
+function buildProductFilter(options: GetProductsOptions): Record<string, unknown> | undefined {
+  const parts: Record<string, unknown>[] = [];
+  const status = statusFilter(options.status);
+  if (status) parts.push(status);
+  if (options.category) {
+    parts.push({
+      _or: [
+        { category: { slug: { _eq: options.category } } },
+        { category: { id: { _eq: options.category } } },
+      ],
+    });
+  }
+  if (options.search?.trim()) {
+    const q = options.search.trim();
+    parts.push({
+      _or: [{ title: { _icontains: q } }, { summary: { _icontains: q } }],
+    });
+  }
+  if (options.featured === true) {
+    parts.push({ featured: { _eq: true } });
+  }
+  if (!parts.length) return undefined;
+  if (parts.length === 1) return parts[0];
+  return { _and: parts };
+}
+
+export function productImageUrl(product: Product): string | null {
+  const id = directusFileId(
+    product.image as string | DirectusFileRef | null | undefined,
+  );
+  return id ? directusAssetUrl(id) : null;
+}
+
+/** Format price display: variants win, else price_label, else formatted price. */
+export function formatProductPrice(
+  product: Product,
+  opts: { currency?: string; locale?: string } = {},
+): string | null {
+  const currency = opts.currency ?? "EUR";
+  const locale = opts.locale ?? "en-GB";
+  const formatMoney = (amount: number) =>
+    new Intl.NumberFormat(locale, { style: "currency", currency }).format(
+      amount,
+    );
+
+  const variants = product.variants ?? [];
+  if (variants.length > 0) {
+    return variants
+      .map((v) => {
+        if (v.price_label?.trim()) return `${v.label}: ${v.price_label.trim()}`;
+        if (v.price != null) return `${v.label}: ${formatMoney(Number(v.price))}`;
+        return v.label;
+      })
+      .join(" · ");
+  }
+  if (product.price_label?.trim()) return product.price_label.trim();
+  if (product.price != null) return formatMoney(Number(product.price));
+  return null;
+}
+
+export async function getProducts(
+  options: GetProductsOptions = {},
+): Promise<Product[]> {
+  const client = getDirectus();
+  if (!client) return [];
+  if (!collections.products) {
+    queryFailed(
+      "collections.products missing from lib/dkit/config — re-run `dkit add products`",
+    );
+    return [];
+  }
+  const filter = buildProductFilter(options);
+  const limit = queryLimit(options.limit);
+  try {
+    return await client.request(
+      readItems(collections.products, {
+        filter,
+        fields: [...PRODUCT_LIST_FIELDS],
+        sort: productSort(options.sort),
+        deep: { variants: { _sort: ["sort"] } },
+        ...(limit !== undefined ? { limit } : {}),
+      }),
+    );
+  } catch (err) {
+    queryFailed(
+      `getProducts failed (collection=${collections.products})`,
+      err,
+    );
+    return [];
+  }
+}
+
+export async function getProductsPage(
+  options: GetProductsPageOptions = {},
+): Promise<Paginated<Product>> {
+  const page = Math.max(1, options.page ?? 1);
+  const limit = Math.max(1, options.limit ?? DEFAULT_PAGE_SIZE);
+  const empty = toPaginated<Product>([], page, limit, 0);
+  const client = getDirectus();
+  if (!client) return empty;
+  if (!collections.products) {
+    queryFailed("collections.products missing — re-run `dkit add products`");
+    return empty;
+  }
+  const filter = buildProductFilter(options);
+  const sort = productSort(options.sort);
+  try {
+    const [rows, countRows] = await Promise.all([
+      client.request(
+        readItems(collections.products, {
+          filter,
+          fields: [...PRODUCT_LIST_FIELDS],
+          sort,
+          limit,
+          page,
+          deep: { variants: { _sort: ["sort"] } },
+        }),
+      ),
+      client.request(
+        aggregate(collections.products, {
+          aggregate: { count: "*" },
+          query: { filter },
+        }),
+      ),
+    ]);
+    return toPaginated(
+      rows as Product[],
+      page,
+      limit,
+      aggregateCount(countRows),
+    );
+  } catch (err) {
+    queryFailed("getProductsPage failed", err);
+    return empty;
+  }
+}
+
+export async function getProductBySlug(
+  slug: string,
+  options: GetProductBySlugOptions = {},
+): Promise<Product | null> {
+  const client = getDirectus();
+  if (!client) return null;
+  if (!collections.products) {
+    queryFailed("collections.products missing from lib/dkit/config");
+    return null;
+  }
+  const status = statusFilter(options.status);
+  const filter = status
+    ? { _and: [status, { slug: { _eq: slug } }] }
+    : { slug: { _eq: slug } };
+  try {
+    const rows = await client.request(
+      readItems(collections.products, {
+        filter,
+        fields: [...PRODUCT_DETAIL_FIELDS],
+        limit: 1,
+        deep: { variants: { _sort: ["sort"] } },
+      }),
+    );
+    return rows[0] ?? null;
+  } catch (err) {
+    queryFailed(
+      `getProductBySlug(${slug}) failed (collection=${collections.products})`,
+      err,
+    );
+    return null;
+  }
+}
+
+export async function getProductById(id: string): Promise<Product | null> {
+  const client = getDirectus();
+  if (!client) return null;
+  if (!collections.products) return null;
+  try {
+    return await client.request(
+      readItem(collections.products, id, {
+        fields: [...PRODUCT_DETAIL_FIELDS],
+        deep: { variants: { _sort: ["sort"] } },
+      }),
+    );
+  } catch (err) {
+    queryFailed(`getProductById(${id}) failed`, err);
+    return null;
+  }
+}
+
+export async function getProductCategories(
+  options: GetProductCategoriesOptions = {},
+): Promise<ProductCategory[]> {
+  const client = getDirectus();
+  if (!client) return [];
+  if (!collections.product_categories) {
+    queryFailed(
+      "collections.product_categories missing — re-run `dkit add products`",
+    );
+    return [];
+  }
+  const status = statusFilter(options.status);
+  const limit = queryLimit(options.limit);
+  try {
+    return await client.request(
+      readItems(collections.product_categories, {
+        filter: status,
+        fields: ["id", "status", "title", "slug", "sort"],
+        sort: ["sort", "title"],
+        ...(limit !== undefined ? { limit } : {}),
+      }),
+    );
+  } catch (err) {
+    queryFailed("getProductCategories failed", err);
+    return [];
+  }
+}
+
+export async function getProductCategoryBySlug(
+  slug: string,
+  options: GetProductCategoriesOptions = {},
+): Promise<ProductCategory | null> {
+  const client = getDirectus();
+  if (!client) return null;
+  if (!collections.product_categories) return null;
+  const status = statusFilter(options.status);
+  const filter = status
+    ? { _and: [status, { slug: { _eq: slug } }] }
+    : { slug: { _eq: slug } };
+  try {
+    const rows = await client.request(
+      readItems(collections.product_categories, {
+        filter,
+        fields: ["id", "status", "title", "slug", "sort"],
+        limit: 1,
+      }),
+    );
+    return rows[0] ?? null;
+  } catch (err) {
+    queryFailed(`getProductCategoryBySlug(${slug}) failed`, err);
+    return null;
+  }
+}
+
+export async function getProductCategoryById(
+  id: string,
+): Promise<ProductCategory | null> {
+  const client = getDirectus();
+  if (!client) return null;
+  if (!collections.product_categories) return null;
+  try {
+    return await client.request(
+      readItem(collections.product_categories, id, {
+        fields: ["id", "status", "title", "slug", "sort"],
+      }),
+    );
+  } catch (err) {
+    queryFailed(`getProductCategoryById(${id}) failed`, err);
+    return null;
+  }
+}
+
+export async function getProductsByCategory(
+  categorySlug: string,
+  options: GetProductsByCategoryOptions = {},
+): Promise<Product[]> {
+  return getProducts({
+    ...options,
+    category: categorySlug,
+  });
+}
+
+export async function getFeaturedProducts(
+  options: Omit<GetProductsOptions, "featured"> = {},
+): Promise<Product[]> {
+  return getProducts({ ...options, featured: true });
+}
+
+export async function getProductsByIds(ids: string[]): Promise<Product[]> {
+  const client = getDirectus();
+  if (!client || !ids.length) return [];
+  if (!collections.products) return [];
+  try {
+    return await client.request(
+      readItems(collections.products, {
+        filter: {
+          _and: [
+            { status: { _eq: "published" } },
+            { id: { _in: ids } },
+          ],
+        },
+        fields: [...PRODUCT_LIST_FIELDS],
+        limit: ids.length,
+        deep: { variants: { _sort: ["sort"] } },
+      }),
+    );
+  } catch (err) {
+    queryFailed("getProductsByIds failed", err);
+    return [];
+  }
+}

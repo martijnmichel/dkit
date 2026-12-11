@@ -57,6 +57,7 @@ import {
   applyPageBuilderCompanions,
   writePageBuilderPeers,
 } from "./page-builder-companions.js";
+import { writeProductsCartPeers } from "./products-cart-peers.js";
 import {
   ensureCollectionHeadroom,
   plannedTablesForModules,
@@ -539,6 +540,7 @@ export async function installModulesBatch(
     writePathHelpers(opts.projectRoot, config);
     writeLocaleBridge(opts.projectRoot, config);
     writePageBuilderPeers(opts.projectRoot, config);
+    writeProductsCartPeers(opts.projectRoot, config);
     writeProjectConfig(opts.projectRoot, config);
     logStep(log, "updated dkit.json + lib/dkit config");
   }

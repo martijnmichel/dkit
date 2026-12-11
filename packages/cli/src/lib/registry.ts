@@ -317,6 +317,15 @@ export function resolveInstallPlan(
     // while skipSchema in `add` omits Directus. Block-only --ui-only still
     // skips registryDependencies modules below (refresh UI without re-lib).
     modules.add(entry.id);
+    if (!opts.uiOnly) {
+      for (const dep of entry.registryDependencies ?? []) {
+        const depEntry = index.items.find((i) => i.id === dep);
+        if (depEntry?.type === "dkit:module") modules.add(dep);
+        else if (depEntry?.type === "dkit:block" && !opts.schemaOnly) {
+          blocks.add(dep);
+        }
+      }
+    }
     if (!opts.schemaOnly) {
       const names = resolveDefaultBlocksFromTemplates(
         entry.id,
@@ -339,12 +348,53 @@ export function resolveInstallPlan(
     }
   }
 
-  for (const b of [...blocks]) {
-    const be = index.items.find((i) => i.id === b);
-    for (const dep of be?.registryDependencies ?? []) {
+  // Walk module registryDependencies transitively (e.g. cart → products).
+  for (const moduleId of [...modules]) {
+    if (opts.uiOnly) break;
+    const me = index.items.find((i) => i.id === moduleId);
+    if (me?.type !== "dkit:module") continue;
+    for (const dep of me.registryDependencies ?? []) {
       const depEntry = index.items.find((i) => i.id === dep);
-      if (depEntry?.type === "dkit:module" && !opts.uiOnly) modules.add(dep);
+      if (depEntry?.type === "dkit:module") modules.add(dep);
     }
+  }
+
+  // Also install default UI for dependency modules (cart → products catalog blocks).
+  if (!opts.schemaOnly) {
+    for (const moduleId of [...modules]) {
+      if (moduleId === entry.id) continue;
+      const names = resolveDefaultBlocksFromTemplates(
+        moduleId,
+        index,
+        registryRoot,
+        opts.templateOverrides ?? {},
+        undefined,
+      );
+      for (const b of names) blocks.add(b);
+    }
+  }
+
+  // Pull modules and nested blocks from each selected block (e.g. detail → carousels).
+  let blockFrontier = [...blocks];
+  while (blockFrontier.length) {
+    const next: string[] = [];
+    for (const b of blockFrontier) {
+      const be = index.items.find((i) => i.id === b);
+      for (const dep of be?.registryDependencies ?? []) {
+        const depEntry = index.items.find((i) => i.id === dep);
+        if (depEntry?.type === "dkit:module" && !opts.uiOnly) {
+          modules.add(dep);
+        } else if (
+          depEntry?.type === "dkit:block" &&
+          !opts.schemaOnly &&
+          !blocks.has(dep)
+        ) {
+          blocks.add(dep);
+          next.push(dep);
+        }
+      }
+    }
+    blockFrontier = next;
   }
 
   return { modules: [...modules], blocks: [...blocks] };

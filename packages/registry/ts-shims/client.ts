@@ -42,6 +42,14 @@ export function readItems(..._args: unknown[]): unknown {
   return undefined;
 }
 
+export function updateItem(..._args: unknown[]): unknown {
+  return undefined;
+}
+
+export function deleteItem(..._args: unknown[]): unknown {
+  return undefined;
+}
+
 export function readSingleton(..._args: unknown[]): unknown {
   return undefined;
 }

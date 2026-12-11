@@ -1,0 +1,15 @@
+{
+  "type": "dkit:block",
+  "id": "product-carousel-viewed",
+  "title": "Product carousel (recently viewed)",
+  "description": "Client-side recently-viewed products carousel with localStorage tracking",
+  "version": "0.1.0",
+  "frameworks": ["next"],
+  "uiKits": ["shadcn", "minimal"],
+  "shadcnComponents": ["carousel"],
+  "slot": "list",
+  "route": { "kind": "static" },
+  "registryDependencies": ["products"],
+  "dependencies": ["@directus/sdk", "embla-carousel-react"],
+  "layers": ["ui"]
+}

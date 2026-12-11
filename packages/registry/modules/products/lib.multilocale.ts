@@ -1,0 +1,600 @@
+import {
+  aggregate,
+  directusAssetUrl,
+  directusFileId,
+  queryFailed,
+  getDirectus,
+  readItem,
+  readItems,
+} from "@/lib/dkit/client";
+import { collections } from "@/lib/dkit/config";
+import {
+  aggregateCount,
+  DEFAULT_PAGE_SIZE,
+  queryLimit,
+  statusFilter,
+  toPaginated,
+  type Paginated,
+} from "@/lib/dkit/helpers";
+import {
+  requireLocaleTranslation,
+  requireLocaleTranslationBySlug,
+  resolveLocale,
+  translationsDeepFilter,
+  withLocale,
+} from "@/lib/dkit/i18n";
+import type {
+  DirectusFileRef,
+  GetProductBySlugOptions,
+  GetProductCategoriesOptions,
+  GetProductsByCategoryOptions,
+  GetProductsOptions,
+  GetProductsPageOptions,
+  Product,
+  ProductCategory,
+  ProductCategoryRow,
+  ProductRow,
+  ProductVariant,
+  ProductVariantRow,
+} from "./types.multilocale";
+
+export type {
+  DirectusFileRef,
+  GetProductBySlugOptions,
+  GetProductCategoriesOptions,
+  GetProductsByCategoryOptions,
+  GetProductsOptions,
+  GetProductsPageOptions,
+  Product,
+  ProductCategory,
+  ProductCategoryRow,
+  ProductCategoryTranslation,
+  ProductRow,
+  ProductTranslation,
+  ProductVariant,
+  ProductVariantRow,
+  ProductVariantTranslation,
+} from "./types.multilocale";
+export type { Paginated } from "@/lib/dkit/helpers";
+
+function flattenCategory(
+  row: ProductCategoryRow,
+  locale: string,
+): ProductCategory | null {
+  return withLocale(
+    row,
+    locale,
+    (r, t) => ({
+      id: r.id,
+      status: r.status,
+      title: t.title,
+      slug: t.slug,
+      sort: r.sort ?? null,
+    }),
+    { required: ["title", "slug"] },
+  );
+}
+
+function flattenVariant(
+  row: ProductVariantRow,
+  locale: string,
+): ProductVariant | null {
+  return withLocale(
+    row,
+    locale,
+    (r, t) => ({
+      id: r.id,
+      label: t.label,
+      price: r.price ?? null,
+      price_label: t.price_label ?? null,
+      sku: r.sku ?? null,
+      sort: r.sort ?? null,
+    }),
+    { required: ["label"] },
+  );
+}
+
+function flattenProduct(row: ProductRow, locale: string): Product | null {
+  return withLocale(
+    row,
+    locale,
+    (r, t) => {
+      let category: Product["category"] = null;
+      if (r.category && typeof r.category === "object") {
+        category = flattenCategory(r.category, locale);
+      } else if (typeof r.category === "string") {
+        category = r.category;
+      }
+
+      const variants = (r.variants ?? [])
+        .map((v) => flattenVariant(v, locale))
+        .filter((v): v is ProductVariant => v != null)
+        .sort(
+          (a, b) =>
+            (a.sort ?? 0) - (b.sort ?? 0) || a.label.localeCompare(b.label),
+        );
+
+      return {
+        id: r.id,
+        status: r.status,
+        title: t.title,
+        slug: t.slug,
+        summary: t.summary ?? null,
+        body: t.body ?? null,
+        image: r.image,
+        category,
+        price: r.price ?? null,
+        price_label: t.price_label ?? null,
+        featured: r.featured ?? null,
+        external_url: r.external_url ?? null,
+        sort: r.sort ?? null,
+        variants,
+      };
+    },
+    { required: ["title", "slug"] },
+  );
+}
+
+const VARIANT_FIELDS = [
+  "id",
+  "price",
+  "sku",
+  "sort",
+  { translations: ["id", "languages_code", "label", "price_label"] },
+] as const;
+
+const CATEGORY_FIELDS = [
+  "id",
+  "status",
+  "sort",
+  { translations: ["id", "languages_code", "title", "slug"] },
+] as const;
+
+const PRODUCT_LIST_FIELDS = [
+  "id",
+  "status",
+  "image",
+  "price",
+  "featured",
+  "external_url",
+  "sort",
+  "date_created",
+  { category: [...CATEGORY_FIELDS] },
+  { variants: [...VARIANT_FIELDS] },
+  {
+    translations: [
+      "id",
+      "languages_code",
+      "title",
+      "slug",
+      "summary",
+      "price_label",
+    ],
+  },
+] as const;
+
+const PRODUCT_DETAIL_FIELDS = [
+  "id",
+  "status",
+  "image",
+  "price",
+  "featured",
+  "external_url",
+  "sort",
+  "date_created",
+  { category: [...CATEGORY_FIELDS] },
+  { variants: [...VARIANT_FIELDS] },
+  {
+    translations: [
+      "id",
+      "languages_code",
+      "title",
+      "slug",
+      "summary",
+      "body",
+      "price_label",
+    ],
+  },
+] as const;
+
+function productSort(sort?: GetProductsOptions["sort"]): string[] {
+  switch (sort) {
+    case "title":
+      // Title lives on translations — sort after flatten when needed.
+      return ["sort", "-date_created"];
+    case "price_asc":
+      return ["price"];
+    case "price_desc":
+      return ["-price"];
+    case "newest":
+      return ["-date_created"];
+    case "manual":
+    default:
+      return ["sort", "-date_created"];
+  }
+}
+
+function buildProductFilter(
+  options: GetProductsOptions,
+  locale: string,
+): Record<string, unknown> {
+  const parts: Record<string, unknown>[] = [requireLocaleTranslation(locale)];
+  const status = statusFilter(options.status);
+  if (status) parts.push(status);
+  if (options.category) {
+    parts.push({
+      _or: [
+        {
+          category: requireLocaleTranslationBySlug(locale, options.category),
+        },
+        { category: { id: { _eq: options.category } } },
+      ],
+    });
+  }
+  if (options.search?.trim()) {
+    const q = options.search.trim();
+    parts.push({
+      translations: {
+        _and: [
+          { languages_code: { _eq: locale } },
+          {
+            _or: [
+              { title: { _icontains: q } },
+              { summary: { _icontains: q } },
+            ],
+          },
+        ],
+      },
+    });
+  }
+  if (options.featured === true) {
+    parts.push({ featured: { _eq: true } });
+  }
+  return { _and: parts };
+}
+
+function variantsDeep(locale: string) {
+  return {
+    variants: {
+      _sort: ["sort"],
+      translations: { _filter: { languages_code: { _eq: locale } } },
+    },
+    category: {
+      translations: { _filter: { languages_code: { _eq: locale } } },
+    },
+    translations: { _filter: { languages_code: { _eq: locale } } },
+  };
+}
+
+export function productImageUrl(product: Product): string | null {
+  const id = directusFileId(
+    product.image as string | DirectusFileRef | null | undefined,
+  );
+  return id ? directusAssetUrl(id) : null;
+}
+
+/** Format price display: variants win, else price_label, else formatted price. */
+export function formatProductPrice(
+  product: Product,
+  opts: { currency?: string; locale?: string } = {},
+): string | null {
+  const currency = opts.currency ?? "EUR";
+  const locale = opts.locale ?? "en-GB";
+  const formatMoney = (amount: number) =>
+    new Intl.NumberFormat(locale, { style: "currency", currency }).format(
+      amount,
+    );
+
+  const variants = product.variants ?? [];
+  if (variants.length > 0) {
+    return variants
+      .map((v) => {
+        if (v.price_label?.trim()) return `${v.label}: ${v.price_label.trim()}`;
+        if (v.price != null) return `${v.label}: ${formatMoney(Number(v.price))}`;
+        return v.label;
+      })
+      .join(" · ");
+  }
+  if (product.price_label?.trim()) return product.price_label.trim();
+  if (product.price != null) return formatMoney(Number(product.price));
+  return null;
+}
+
+function sortProducts(
+  products: Product[],
+  sort?: GetProductsOptions["sort"],
+): Product[] {
+  if (sort !== "title") return products;
+  return [...products].sort((a, b) => a.title.localeCompare(b.title));
+}
+
+export async function getProducts(
+  options: GetProductsOptions = {},
+): Promise<Product[]> {
+  const client = getDirectus();
+  if (!client) return [];
+  if (!collections.products) {
+    queryFailed(
+      "collections.products missing from lib/dkit/config — re-run `dkit add products`",
+    );
+    return [];
+  }
+  const locale = await resolveLocale(options.locale);
+  const filter = buildProductFilter(options, locale);
+  const limit = queryLimit(options.limit);
+  try {
+    const rows = await client.request(
+      readItems(collections.products, {
+        filter,
+        fields: [...PRODUCT_LIST_FIELDS],
+        sort: productSort(options.sort),
+        deep: variantsDeep(locale),
+        ...(limit !== undefined ? { limit } : {}),
+      }),
+    );
+    const products = (rows as ProductRow[])
+      .map((r) => flattenProduct(r, locale))
+      .filter((p): p is Product => p != null);
+    return sortProducts(products, options.sort);
+  } catch (err) {
+    queryFailed(
+      `getProducts failed (collection=${collections.products})`,
+      err,
+    );
+    return [];
+  }
+}
+
+export async function getProductsPage(
+  options: GetProductsPageOptions = {},
+): Promise<Paginated<Product>> {
+  const page = Math.max(1, options.page ?? 1);
+  const limit = Math.max(1, options.limit ?? DEFAULT_PAGE_SIZE);
+  const empty = toPaginated<Product>([], page, limit, 0);
+  const client = getDirectus();
+  if (!client) return empty;
+  if (!collections.products) {
+    queryFailed("collections.products missing — re-run `dkit add products`");
+    return empty;
+  }
+  const locale = await resolveLocale(options.locale);
+  const filter = buildProductFilter(options, locale);
+  const sort = productSort(options.sort);
+  try {
+    const [rows, countRows] = await Promise.all([
+      client.request(
+        readItems(collections.products, {
+          filter,
+          fields: [...PRODUCT_LIST_FIELDS],
+          sort,
+          limit,
+          page,
+          deep: variantsDeep(locale),
+        }),
+      ),
+      client.request(
+        aggregate(collections.products, {
+          aggregate: { count: "*" },
+          query: { filter },
+        }),
+      ),
+    ]);
+    let products = (rows as ProductRow[])
+      .map((r) => flattenProduct(r, locale))
+      .filter((p): p is Product => p != null);
+    products = sortProducts(products, options.sort);
+    return toPaginated(products, page, limit, aggregateCount(countRows));
+  } catch (err) {
+    queryFailed("getProductsPage failed", err);
+    return empty;
+  }
+}
+
+export async function getProductBySlug(
+  slug: string,
+  options: GetProductBySlugOptions = {},
+): Promise<Product | null> {
+  const client = getDirectus();
+  if (!client) return null;
+  if (!collections.products) {
+    queryFailed("collections.products missing from lib/dkit/config");
+    return null;
+  }
+  const locale = await resolveLocale(options.locale);
+  const status = statusFilter(options.status);
+  const filter = {
+    _and: [
+      ...(status ? [status] : []),
+      requireLocaleTranslationBySlug(locale, slug),
+    ],
+  };
+  try {
+    const rows = await client.request(
+      readItems(collections.products, {
+        filter,
+        fields: [...PRODUCT_DETAIL_FIELDS],
+        limit: 1,
+        deep: variantsDeep(locale),
+      }),
+    );
+    const row = (rows as ProductRow[])[0];
+    return row ? flattenProduct(row, locale) : null;
+  } catch (err) {
+    queryFailed(
+      `getProductBySlug(${slug}) failed (collection=${collections.products})`,
+      err,
+    );
+    return null;
+  }
+}
+
+export async function getProductById(
+  id: string,
+  options: { locale?: string } = {},
+): Promise<Product | null> {
+  const client = getDirectus();
+  if (!client) return null;
+  if (!collections.products) return null;
+  const locale = await resolveLocale(options.locale);
+  try {
+    const row = await client.request(
+      readItem(collections.products, id, {
+        fields: [...PRODUCT_DETAIL_FIELDS],
+        deep: variantsDeep(locale),
+      }),
+    );
+    return flattenProduct(row as ProductRow, locale);
+  } catch (err) {
+    queryFailed(`getProductById(${id}) failed`, err);
+    return null;
+  }
+}
+
+export async function getProductCategories(
+  options: GetProductCategoriesOptions = {},
+): Promise<ProductCategory[]> {
+  const client = getDirectus();
+  if (!client) return [];
+  if (!collections.product_categories) {
+    queryFailed(
+      "collections.product_categories missing — re-run `dkit add products`",
+    );
+    return [];
+  }
+  const locale = await resolveLocale(options.locale);
+  const status = statusFilter(options.status);
+  const filter = {
+    _and: [
+      ...(status ? [status] : []),
+      requireLocaleTranslation(locale),
+    ],
+  };
+  const limit = queryLimit(options.limit);
+  try {
+    const rows = await client.request(
+      readItems(collections.product_categories, {
+        filter,
+        fields: [...CATEGORY_FIELDS],
+        sort: ["sort"],
+        deep: translationsDeepFilter(locale),
+        ...(limit !== undefined ? { limit } : {}),
+      }),
+    );
+    return (rows as ProductCategoryRow[])
+      .map((r) => flattenCategory(r, locale))
+      .filter((c): c is ProductCategory => c != null)
+      .sort(
+        (a, b) =>
+          (a.sort ?? 0) - (b.sort ?? 0) || a.title.localeCompare(b.title),
+      );
+  } catch (err) {
+    queryFailed("getProductCategories failed", err);
+    return [];
+  }
+}
+
+export async function getProductCategoryBySlug(
+  slug: string,
+  options: GetProductCategoriesOptions = {},
+): Promise<ProductCategory | null> {
+  const client = getDirectus();
+  if (!client) return null;
+  if (!collections.product_categories) return null;
+  const locale = await resolveLocale(options.locale);
+  const status = statusFilter(options.status);
+  const filter = {
+    _and: [
+      ...(status ? [status] : []),
+      requireLocaleTranslationBySlug(locale, slug),
+    ],
+  };
+  try {
+    const rows = await client.request(
+      readItems(collections.product_categories, {
+        filter,
+        fields: [...CATEGORY_FIELDS],
+        limit: 1,
+        deep: translationsDeepFilter(locale),
+      }),
+    );
+    const row = (rows as ProductCategoryRow[])[0];
+    return row ? flattenCategory(row, locale) : null;
+  } catch (err) {
+    queryFailed(`getProductCategoryBySlug(${slug}) failed`, err);
+    return null;
+  }
+}
+
+export async function getProductCategoryById(
+  id: string,
+  options: { locale?: string } = {},
+): Promise<ProductCategory | null> {
+  const client = getDirectus();
+  if (!client) return null;
+  if (!collections.product_categories) return null;
+  const locale = await resolveLocale(options.locale);
+  try {
+    const row = await client.request(
+      readItem(collections.product_categories, id, {
+        fields: [...CATEGORY_FIELDS],
+        deep: translationsDeepFilter(locale),
+      }),
+    );
+    return flattenCategory(row as ProductCategoryRow, locale);
+  } catch (err) {
+    queryFailed(`getProductCategoryById(${id}) failed`, err);
+    return null;
+  }
+}
+
+export async function getProductsByCategory(
+  categorySlug: string,
+  options: GetProductsByCategoryOptions = {},
+): Promise<Product[]> {
+  return getProducts({
+    ...options,
+    category: categorySlug,
+  });
+}
+
+export async function getFeaturedProducts(
+  options: Omit<GetProductsOptions, "featured"> = {},
+): Promise<Product[]> {
+  return getProducts({ ...options, featured: true });
+}
+
+export async function getProductsByIds(
+  ids: string[],
+  options: { locale?: string } = {},
+): Promise<Product[]> {
+  const client = getDirectus();
+  if (!client || !ids.length) return [];
+  if (!collections.products) return [];
+  const locale = await resolveLocale(options.locale);
+  try {
+    const rows = await client.request(
+      readItems(collections.products, {
+        filter: {
+          _and: [
+            { status: { _eq: "published" } },
+            { id: { _in: ids } },
+            requireLocaleTranslation(locale),
+          ],
+        },
+        fields: [...PRODUCT_LIST_FIELDS],
+        limit: ids.length,
+        deep: variantsDeep(locale),
+      }),
+    );
+    const byId = new Map(
+      (rows as ProductRow[])
+        .map((r) => flattenProduct(r, locale))
+        .filter((p): p is Product => p != null)
+        .map((p) => [p.id, p] as const),
+    );
+    return ids.map((id) => byId.get(id)).filter((p): p is Product => p != null);
+  } catch (err) {
+    queryFailed("getProductsByIds failed", err);
+    return [];
+  }
+}

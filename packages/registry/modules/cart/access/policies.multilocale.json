@@ -1,0 +1,35 @@
+{
+  "policies": [
+    {
+      "name": "dkit Orders Public Create",
+      "icon": "public",
+      "description": "Public create for order inbox only. Carts stay server-token only.",
+      "admin_access": false,
+      "app_access": false
+    }
+  ],
+  "permissions": [
+    {
+      "policy": "dkit Orders Public Create",
+      "collection": "orders",
+      "action": "create",
+      "fields": [
+        "*"
+      ]
+    },
+    {
+      "policy": "dkit Orders Public Create",
+      "collection": "order_items",
+      "action": "create",
+      "fields": [
+        "*"
+      ]
+    }
+  ],
+  "access": [
+    {
+      "role": "$public",
+      "policy": "dkit Orders Public Create"
+    }
+  ]
+}

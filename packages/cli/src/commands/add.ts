@@ -78,6 +78,7 @@ import {
   applyPageBuilderCompanions,
   writePageBuilderPeers,
 } from "../lib/page-builder-companions.js";
+import { writeProductsCartPeers } from "../lib/products-cart-peers.js";
 import { formatCollectionHeadroomError } from "@dkit/schema";
 import {
   ensureCollectionHeadroom,
@@ -259,6 +260,18 @@ export function addCommand(): Command {
         p.log.info(
           `Plan: modules [${plan.modules.join(", ") || "—"}] · components [${plan.blocks.join(", ") || "—"}] · framework ${framework} · ui kit ${config.uiAdapter}`,
         );
+        if (registryEntry.type === "dkit:module") {
+          for (const dep of registryEntry.registryDependencies ?? []) {
+            const depEntry = index.items.find((i) => i.id === dep);
+            if (
+              depEntry?.type === "dkit:module" &&
+              plan.modules.includes(dep) &&
+              dep !== id
+            ) {
+              p.log.step(`also installing ${dep} (required by ${id})`);
+            }
+          }
+        }
 
         // —— Collection prefix (always ask unless --yes) ——
         const prefixDefault =
@@ -940,6 +953,7 @@ export function addCommand(): Command {
           // Always write locale.ts — paths.moduleHref may import it when multilocales is on.
           const localeFile = writeLocaleBridge(projectRoot, config);
           const peers = writePageBuilderPeers(projectRoot, config);
+          const cartPeers = writeProductsCartPeers(projectRoot, config);
           p.log.step(`wrote ${helpersFile}`);
           p.log.step(`wrote ${pathsFile}`);
           p.log.step(`wrote ${localeFile}`);
@@ -948,6 +962,7 @@ export function addCommand(): Command {
           p.log.step(`wrote ${client}`);
           p.log.step(`wrote ${schema}`);
           if (peers) p.log.step(`wrote ${peers}`);
+          if (cartPeers) p.log.step(`wrote ${cartPeers}`);
           p.log.step(`updated dkit.json (prefix + module paths)`);
         }
 

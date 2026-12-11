@@ -1,0 +1,75 @@
+{
+  "policies": [
+    {
+      "name": "dkit Products Public Read",
+      "icon": "public",
+      "description": "Public read for product catalog collections (flat rules \u2014 Core-compatible). UI filters published status.",
+      "admin_access": false,
+      "app_access": false
+    }
+  ],
+  "permissions": [
+    {
+      "policy": "dkit Products Public Read",
+      "collection": "products",
+      "action": "read",
+      "fields": [
+        "*"
+      ]
+    },
+    {
+      "policy": "dkit Products Public Read",
+      "collection": "product_categories",
+      "action": "read",
+      "fields": [
+        "*"
+      ]
+    },
+    {
+      "policy": "dkit Products Public Read",
+      "collection": "product_variants",
+      "action": "read",
+      "fields": [
+        "*"
+      ]
+    },
+    {
+      "policy": "dkit Products Public Read",
+      "collection": "directus_files",
+      "action": "read",
+      "fields": [
+        "*"
+      ]
+    },
+    {
+      "policy": "dkit Products Public Read",
+      "collection": "products_translations",
+      "action": "read",
+      "fields": [
+        "*"
+      ]
+    },
+    {
+      "policy": "dkit Products Public Read",
+      "collection": "product_categories_translations",
+      "action": "read",
+      "fields": [
+        "*"
+      ]
+    },
+    {
+      "policy": "dkit Products Public Read",
+      "collection": "product_variants_translations",
+      "action": "read",
+      "fields": [
+        "*"
+      ]
+    }
+  ],
+  "access": [
+    {
+      "role": "$public",
+      "policy": "dkit Products Public Read"
+    }
+  ]
+}

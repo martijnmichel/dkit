@@ -55,6 +55,20 @@ export function writeModuleLib(
     written.push(dest);
   }
 
+  // Optional editable checkout stub (cart → lib/dkit/cart-checkout.ts)
+  const checkoutSrc = path.join(mod.dir, "checkout.ts");
+  if (fs.existsSync(checkoutSrc) && id === "cart") {
+    const dest = path.join(libDir, "cart-checkout.ts");
+    let source = fs.readFileSync(checkoutSrc, "utf8");
+    source = source
+      .replaceAll(`from "./types"`, `from "./cart.types"`)
+      .replaceAll(`from './types'`, `from './cart.types'`)
+      .replaceAll(`from "./lib"`, `from "./cart"`)
+      .replaceAll(`from './lib'`, `from './cart'`);
+    fs.writeFileSync(dest, source, "utf8");
+    written.push(dest);
+  }
+
   // Legacy: copy types/* into lib/dkit/{id}/ if present (prefer lib.ts)
   if (!mod.libFile && !mod.typesFile && mod.typesFiles.length) {
     const outDir = path.join(libDir, id);

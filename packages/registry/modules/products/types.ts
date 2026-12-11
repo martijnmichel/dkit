@@ -1,0 +1,76 @@
+type SortField<T extends string> = T | `-${T}`;
+
+export type DirectusFileRef = {
+  id: string;
+};
+
+export type ProductCategory = {
+  id: string;
+  status: "published" | "draft" | "archived";
+  title: string;
+  slug: string;
+  sort?: number | null;
+};
+
+export type ProductVariant = {
+  id: string;
+  label: string;
+  price?: number | null;
+  price_label?: string | null;
+  sku?: string | null;
+  sort?: number | null;
+};
+
+export type Product = {
+  id: string;
+  status: "published" | "draft" | "archived";
+  title: string;
+  slug: string;
+  summary?: string | null;
+  body?: string | null;
+  image?: string | DirectusFileRef | null;
+  category?: string | ProductCategory | null;
+  price?: number | null;
+  price_label?: string | null;
+  featured?: boolean | null;
+  external_url?: string | null;
+  sort?: number | null;
+  variants?: ProductVariant[] | null;
+};
+
+export type GetProductsOptions = {
+  /** Directus status filter. Default `"published"`. Pass `null` to skip. */
+  status?: Product["status"] | null;
+  limit?: number;
+  category?: string;
+  search?: string;
+  sort?: "manual" | "title" | "price_asc" | "price_desc" | "newest";
+  featured?: boolean;
+};
+
+export type GetProductsPageOptions = GetProductsOptions & {
+  /** 1-based page index. Default `1`. */
+  page?: number;
+};
+
+export type GetProductBySlugOptions = {
+  status?: Product["status"] | null;
+};
+
+export type GetProductCategoriesOptions = {
+  status?: ProductCategory["status"] | null;
+  limit?: number;
+};
+
+export type GetProductsByCategoryOptions = {
+  status?: Product["status"] | null;
+  limit?: number;
+  sort?: "manual" | "title" | "price_asc" | "price_desc" | "newest";
+};
+
+/** Logical collections → SDK schema shapes (no folder keys). */
+export type DirectusSchema = {
+  products: Product[];
+  product_categories: ProductCategory[];
+  product_variants: ProductVariant[];
+};

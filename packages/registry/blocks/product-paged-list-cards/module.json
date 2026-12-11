@@ -1,0 +1,32 @@
+{
+  "type": "dkit:block",
+  "id": "product-paged-list-cards",
+  "title": "Product paged list (cards)",
+  "description": "Card grid of products with numbered page navigation",
+  "version": "0.1.0",
+  "frameworks": [
+    "next"
+  ],
+  "uiKits": [
+    "shadcn",
+    "minimal"
+  ],
+  "shadcnComponents": [
+    "badge",
+    "card"
+  ],
+  "slot": "list",
+  "route": {
+    "kind": "index"
+  },
+  "registryDependencies": [
+    "products",
+    "product-browse-controls"
+  ],
+  "dependencies": [
+    "@directus/sdk"
+  ],
+  "layers": [
+    "ui"
+  ]
+}

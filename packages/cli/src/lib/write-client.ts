@@ -101,10 +101,12 @@ ${nextNoStoreImport}import {
   aggregate,
   createDirectus,
   createItem,
+  deleteItem,
   readItem,
   readItems,
   readSingleton,
   rest,
+  updateItem,
 } from "@directus/sdk";
 import type { Schema } from "./schema";
 
@@ -184,7 +186,7 @@ export function directusAssetUrl(
   return \`\${base}/assets/\${fileId}\`;
 }
 
-export { aggregate, createItem, readItem, readItems, readSingleton };
+export { aggregate, createItem, deleteItem, readItem, readItems, readSingleton, updateItem };
 `;
   fs.writeFileSync(clientFile, clientContents, "utf8");
 

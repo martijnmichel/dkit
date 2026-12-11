@@ -30,6 +30,10 @@ export const collections = {
   services: "services",
   team_members: "team_members",
   testimonials: "testimonials",
+  carts: "carts",
+  cart_items: "cart_items",
+  orders: "orders",
+  order_items: "order_items",
 } as const;
 
 export const modules = {} as const;

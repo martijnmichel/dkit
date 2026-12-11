@@ -1,0 +1,28 @@
+{
+  "type": "dkit:block",
+  "id": "product-paged-list",
+  "title": "Product paged list",
+  "description": "Stacked product list with numbered page navigation",
+  "version": "0.1.0",
+  "frameworks": [
+    "next"
+  ],
+  "uiKits": [
+    "shadcn",
+    "minimal"
+  ],
+  "slot": "list",
+  "route": {
+    "kind": "index"
+  },
+  "registryDependencies": [
+    "products",
+    "product-browse-controls"
+  ],
+  "dependencies": [
+    "@directus/sdk"
+  ],
+  "layers": [
+    "ui"
+  ]
+}

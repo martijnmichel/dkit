@@ -1,0 +1,57 @@
+{
+  "type": "dkit:module",
+  "id": "products",
+  "title": "Products",
+  "description": "Product catalog with categories, variants, and prices",
+  "version": "0.1.0",
+  "directus": {
+    "min": "11.0.0"
+  },
+  "dependencies": [
+    "@directus/sdk"
+  ],
+  "layers": [
+    "schema",
+    "access",
+    "services",
+    "types"
+  ],
+  "defaultBlocks": [
+    "product-list-cards",
+    "product-detail",
+    "product-browse-controls",
+    "product-carousel-category",
+    "product-carousel-recommended",
+    "product-carousel-viewed"
+  ],
+  "templates": {
+    "list": {
+      "default": "product-list-cards",
+      "options": [
+        "product-list",
+        "product-list-cards",
+        "product-infinite-list",
+        "product-infinite-list-cards",
+        "product-paged-list",
+        "product-paged-list-cards"
+      ]
+    },
+    "detail": {
+      "default": "product-detail",
+      "options": [
+        "product-detail"
+      ]
+    }
+  },
+  "collections": [
+    "catalog",
+    "products",
+    "product_categories",
+    "product_variants"
+  ],
+  "defaultBasePath": "/products",
+  "multilocale": {
+    "supported": true,
+    "mode": "translations"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "type": "dkit:block",
+  "id": "product-detail",
+  "title": "Product detail",
+  "description": "Product page with pricing, variants, image, and rich text",
+  "version": "0.1.0",
+  "frameworks": ["next"],
+  "uiKits": ["shadcn", "minimal"],
+  "shadcnComponents": ["badge", "button"],
+  "slot": "detail",
+  "route": { "kind": "slug" },
+  "registryDependencies": [
+    "products",
+    "product-carousel-category",
+    "product-carousel-recommended",
+    "product-carousel-viewed"
+  ],
+  "dependencies": ["@directus/sdk"],
+  "layers": ["ui"]
+}

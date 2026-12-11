@@ -1,0 +1,23 @@
+{
+  "flows": [
+    {
+      "name": "dkit Order Notify",
+      "icon": "mail",
+      "color": "#0F766E",
+      "description": "Optional: fires on new orders. Inactive by default — inbox works without mail. Enable and add a Send Email operation after configuring Directus email.",
+      "status": "inactive",
+      "trigger": "event",
+      "accountability": "all",
+      "options": {
+        "type": "action",
+        "scope": [
+          "items.create"
+        ],
+        "collections": [
+          "orders"
+        ]
+      }
+    }
+  ],
+  "operations": []
+}
