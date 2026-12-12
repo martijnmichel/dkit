@@ -314,11 +314,18 @@ export function createCommand(): Command {
 
         const recipe = await loadRecipe(recipeId, registryRoot, configStub);
 
-        // shadcn style — before scaffold / UI install (recipes are style-agnostic)
-        let shadcnPreset =
-          opts.preset?.trim() ||
-          (opts.yes ? DEFAULT_SHADCN_PRESET : "");
+        // shadcn style — recipe default, then --preset / prompt / --yes fallback
+        const recipePreset = recipe.manifest.shadcnPreset?.trim() || "";
+        let shadcnPreset = opts.preset?.trim() || "";
+        if (!shadcnPreset && opts.yes) {
+          shadcnPreset = recipePreset || DEFAULT_SHADCN_PRESET;
+        }
         if (!shadcnPreset) {
+          const initial =
+            (recipePreset &&
+            SHADCN_PRESET_OPTIONS.some((o) => o.value === recipePreset)
+              ? recipePreset
+              : DEFAULT_SHADCN_PRESET) as typeof DEFAULT_SHADCN_PRESET;
           const pick = await p.select({
             message: "shadcn style (components install with this preset)",
             options: SHADCN_PRESET_OPTIONS.map((o) => ({
@@ -326,7 +333,7 @@ export function createCommand(): Command {
               label: o.label,
               hint: "hint" in o ? (o.hint as string) : undefined,
             })),
-            initialValue: DEFAULT_SHADCN_PRESET,
+            initialValue: initial,
           });
           cancelIf(pick);
           shadcnPreset = pick as string;

@@ -4,6 +4,7 @@
   "title": "Blog",
   "description": "Editorial site — settings, nav, pages, blog, and contact",
   "version": "0.1.0",
+  "shadcnPreset": "sera",
   "multilocale": { "supported": true },
   "access": { "tier": "free" },
   "modules": [

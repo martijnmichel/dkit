@@ -212,6 +212,11 @@ export const RecipeManifestSchema = z.object({
     })
     .optional(),
   access: ItemAccessSchema.optional(),
+  /**
+   * Default shadcn style for `dkit create` / demos (`nova`, `sera`, …).
+   * `--preset` overrides; interactive create uses this as the select default.
+   */
+  shadcnPreset: z.string().min(1).optional(),
   /** Relative site overlay under the recipe dir (default site/next/shadcn) */
   sitePath: z.string().optional(),
 });
@@ -267,6 +272,8 @@ export const RegistryIndexItemSchema = z.object({
   frameworks: z.array(FrameworkSchema).optional(),
   /** Recipe module ids (index summary) */
   modules: z.array(z.string()).optional(),
+  /** Recipe default shadcn style (create / demos) */
+  shadcnPreset: z.string().min(1).optional(),
   multilocale: z
     .object({
       supported: z.boolean().optional(),

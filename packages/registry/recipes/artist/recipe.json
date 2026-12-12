@@ -4,6 +4,7 @@
   "title": "Artist",
   "description": "Portfolio / gallery — projects, testimonials, and contact",
   "version": "0.1.0",
+  "shadcnPreset": "luma",
   "multilocale": { "supported": true },
   "access": { "tier": "free" },
   "modules": [

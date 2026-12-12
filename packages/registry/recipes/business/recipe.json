@@ -4,6 +4,7 @@
   "title": "Business",
   "description": "Company / local service site — services, team, locations, careers, FAQ, testimonials, contact",
   "version": "0.1.0",
+  "shadcnPreset": "vega",
   "multilocale": { "supported": true },
   "access": { "tier": "free" },
   "modules": [

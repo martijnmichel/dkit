@@ -285,14 +285,14 @@ function shadcnFailureHint(
 
 /** Named shadcn create styles (pass to `shadcn init --preset`). */
 export const SHADCN_PRESET_OPTIONS = [
-  { value: "nova", label: "Nova", hint: "default · shadcn --defaults" },
-  { value: "rhea", label: "Rhea", hint: "rounded · clean" },
-  { value: "lyra", label: "Lyra" },
-  { value: "mira", label: "Mira" },
-  { value: "vega", label: "Vega" },
-  { value: "maia", label: "Maia" },
-  { value: "luma", label: "Luma" },
-  { value: "zen", label: "Zen" },
+  { value: "nova", label: "Nova", hint: "compact · shadcn --defaults" },
+  { value: "vega", label: "Vega", hint: "classic" },
+  { value: "sera", label: "Sera", hint: "editorial" },
+  { value: "maia", label: "Maia", hint: "rounded · spacious" },
+  { value: "luma", label: "Luma", hint: "soft · polished" },
+  { value: "rhea", label: "Rhea", hint: "compact Luma" },
+  { value: "lyra", label: "Lyra", hint: "boxy · mono" },
+  { value: "mira", label: "Mira", hint: "dense" },
 ] as const;
 
 export type ShadcnPresetId = (typeof SHADCN_PRESET_OPTIONS)[number]["value"];

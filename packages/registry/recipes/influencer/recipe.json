@@ -4,6 +4,7 @@
   "title": "Influencer",
   "description": "Creator / personal brand — blog, collabs, testimonials, booking, contact",
   "version": "0.1.0",
+  "shadcnPreset": "rhea",
   "multilocale": { "supported": true },
   "access": { "tier": "free" },
   "modules": [

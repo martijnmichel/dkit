@@ -193,7 +193,7 @@
       "id": "contact-form",
       "type": "dkit:module",
       "title": "Contact form",
-      "description": "Public form → Directus inbox; optional email if Directus mail is configured",
+      "description": "Public form \u2192 Directus inbox; optional email if Directus mail is configured",
       "version": "0.1.0",
       "path": "modules/contact-form",
       "defaultBlocks": [
@@ -228,7 +228,7 @@
       "id": "page-builder",
       "type": "dkit:module",
       "title": "Dynamic Page Builder",
-      "description": "Composable pages with M2A blocks — hero, rich text, CTA, FAQ, card grid, carousel; featured blog and contact unlock with peers",
+      "description": "Composable pages with M2A blocks \u2014 hero, rich text, CTA, FAQ, card grid, carousel; featured blog and contact unlock with peers",
       "version": "0.2.0",
       "remote": true,
       "access": {
@@ -273,7 +273,7 @@
       "id": "settings",
       "type": "dkit:module",
       "title": "Settings",
-      "description": "Site brand and config singleton — name, logo, contact, socials, feature flags",
+      "description": "Site brand and config singleton \u2014 name, logo, contact, socials, feature flags",
       "version": "0.1.0",
       "path": "modules/settings",
       "defaultBlocks": [
@@ -288,7 +288,7 @@
       "id": "site-logo",
       "type": "dkit:block",
       "title": "Site logo",
-      "description": "Renders the settings logo image only — optional link wrap",
+      "description": "Renders the settings logo image only \u2014 optional link wrap",
       "version": "0.1.0",
       "path": "blocks/site-logo",
       "registryDependencies": [
@@ -307,7 +307,7 @@
       "id": "site-brand",
       "type": "dkit:block",
       "title": "Site brand",
-      "description": "Logo, site name, and tagline from settings — compose into header/footer layouts",
+      "description": "Logo, site name, and tagline from settings \u2014 compose into header/footer layouts",
       "version": "0.1.0",
       "path": "blocks/site-brand",
       "registryDependencies": [
@@ -345,7 +345,7 @@
       "id": "maintenance-gate",
       "type": "dkit:block",
       "title": "Maintenance gate",
-      "description": "Wraps the app — shows a maintenance screen when settings.maintenance_mode is on",
+      "description": "Wraps the app \u2014 shows a maintenance screen when settings.maintenance_mode is on",
       "version": "0.1.0",
       "path": "blocks/maintenance-gate",
       "registryDependencies": [
@@ -391,7 +391,7 @@
       "id": "nav-header",
       "type": "dkit:block",
       "title": "Nav header",
-      "description": "Primary menu nav (desktop + mobile) — no brand; compose with site-brand yourself",
+      "description": "Primary menu nav (desktop + mobile) \u2014 no brand; compose with site-brand yourself",
       "version": "0.1.0",
       "path": "blocks/nav-header",
       "registryDependencies": [
@@ -410,7 +410,7 @@
       "id": "nav-footer",
       "type": "dkit:block",
       "title": "Nav footer",
-      "description": "Footer menu link row — no brand/socials; compose with site-brand / social-links yourself",
+      "description": "Footer menu link row \u2014 no brand/socials; compose with site-brand / social-links yourself",
       "version": "0.1.0",
       "path": "blocks/nav-footer",
       "registryDependencies": [
@@ -548,7 +548,7 @@
       "id": "projects-carousel",
       "type": "dkit:block",
       "title": "Projects carousel",
-      "description": "Full-bleed portfolio slider — one project per slide",
+      "description": "Full-bleed portfolio slider \u2014 one project per slide",
       "version": "0.1.0",
       "path": "blocks/projects-carousel",
       "registryDependencies": [
@@ -798,7 +798,7 @@
       "id": "testimonials-carousel",
       "type": "dkit:block",
       "title": "Testimonials carousel",
-      "description": "Full-bleed testimonial slider — one quote per slide",
+      "description": "Full-bleed testimonial slider \u2014 one quote per slide",
       "version": "0.1.0",
       "path": "blocks/testimonials-carousel",
       "registryDependencies": [
@@ -1008,7 +1008,7 @@
       "id": "careers",
       "type": "dkit:module",
       "title": "Careers",
-      "description": "Job openings with public apply → Directus inbox; optional email if Directus mail is configured",
+      "description": "Job openings with public apply \u2192 Directus inbox; optional email if Directus mail is configured",
       "version": "0.1.0",
       "path": "modules/careers",
       "defaultBlocks": [
@@ -1129,7 +1129,7 @@
       "id": "booking-form",
       "type": "dkit:module",
       "title": "Booking request",
-      "description": "Public booking request → Directus inbox; optional email if Directus mail is configured",
+      "description": "Public booking request \u2192 Directus inbox; optional email if Directus mail is configured",
       "version": "0.1.0",
       "path": "modules/booking-form",
       "defaultBlocks": [
@@ -1863,7 +1863,7 @@
       "id": "blog",
       "type": "dkit:recipe",
       "title": "Blog",
-      "description": "Editorial site — settings, nav, pages, blog, and contact",
+      "description": "Editorial site \u2014 settings, nav, pages, blog, and contact",
       "version": "0.1.0",
       "path": "recipes/blog",
       "access": {
@@ -1878,13 +1878,14 @@
       ],
       "multilocale": {
         "supported": true
-      }
+      },
+      "shadcnPreset": "sera"
     },
     {
       "id": "business",
       "type": "dkit:recipe",
       "title": "Business",
-      "description": "Company / local service site — services, team, locations, careers, FAQ, testimonials, contact",
+      "description": "Company / local service site \u2014 services, team, locations, careers, FAQ, testimonials, contact",
       "version": "0.1.0",
       "path": "recipes/business",
       "access": {
@@ -1904,13 +1905,14 @@
       ],
       "multilocale": {
         "supported": true
-      }
+      },
+      "shadcnPreset": "vega"
     },
     {
       "id": "artist",
       "type": "dkit:recipe",
       "title": "Artist",
-      "description": "Portfolio / gallery — projects, testimonials, and contact",
+      "description": "Portfolio / gallery \u2014 projects, testimonials, and contact",
       "version": "0.1.0",
       "path": "recipes/artist",
       "access": {
@@ -1926,13 +1928,14 @@
       ],
       "multilocale": {
         "supported": true
-      }
+      },
+      "shadcnPreset": "luma"
     },
     {
       "id": "restaurant",
       "type": "dkit:recipe",
       "title": "Restaurant",
-      "description": "Restaurant / café / bar — menu, booking, FAQ, and contact",
+      "description": "Restaurant / caf\u00e9 / bar \u2014 menu, booking, FAQ, and contact",
       "version": "0.1.0",
       "remote": true,
       "access": {
@@ -1951,13 +1954,14 @@
       ],
       "multilocale": {
         "supported": true
-      }
+      },
+      "shadcnPreset": "maia"
     },
     {
       "id": "influencer",
       "type": "dkit:recipe",
       "title": "Influencer",
-      "description": "Creator / personal brand — blog, collabs, testimonials, booking, contact",
+      "description": "Creator / personal brand \u2014 blog, collabs, testimonials, booking, contact",
       "version": "0.1.0",
       "path": "recipes/influencer",
       "access": {
@@ -1975,7 +1979,8 @@
       ],
       "multilocale": {
         "supported": true
-      }
+      },
+      "shadcnPreset": "rhea"
     }
   ]
 }
