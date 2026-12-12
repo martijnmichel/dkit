@@ -215,6 +215,8 @@ function writeStaticBasePathPage(opts: {
       return { skipped: file };
     }
     fs.mkdirSync(dir, { recursive: true });
+    // Only product list/browse blocks accept searchParams; others typecheck-fail.
+    const passSearchParams = opts.moduleId === "products";
     const contents = localeParam
       ? nextLocaleIndexPage({
           projectRoot: opts.projectRoot,
@@ -223,8 +225,9 @@ function writeStaticBasePathPage(opts: {
           localeParam,
           heading,
           localeAdapter: config.localeAdapter,
+          passSearchParams,
         })
-      : nextIndexPage({ importPath, exportName, heading });
+      : nextIndexPage({ importPath, exportName, heading, passSearchParams });
     fs.writeFileSync(file, contents, "utf8");
     return {
       written: file,
@@ -532,30 +535,44 @@ function localeParamName(segment: string): string {
   return m?.[1] ?? "locale";
 }
 
-/** App Router index — forward searchParams so list/browse filters work. */
+/** App Router index — optionally forward searchParams (product browse filters). */
 function nextIndexPage(opts: {
   importPath: string;
   exportName: string;
   heading?: string;
+  passSearchParams?: boolean;
 }): string {
-  const { importPath, exportName, heading } = opts;
+  const { importPath, exportName, heading, passSearchParams } = opts;
+  const child =
+    passSearchParams === true
+      ? `<${exportName} searchParams={searchParams} />`
+      : `<${exportName} />`;
   const render =
     heading != null
       ? `  return (
     <main className="container px-6 py-16">
       <h1 className="mb-8 text-2xl font-semibold tracking-tight">${heading}</h1>
-      <${exportName} searchParams={searchParams} />
+      ${child}
     </main>
   );`
-      : `  return <${exportName} searchParams={searchParams} />;`;
+      : `  return ${child};`;
 
-  return `import { ${exportName} } from "${importPath}";
+  if (passSearchParams === true) {
+    return `import { ${exportName} } from "${importPath}";
 
 export default async function Page({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+${render}
+}
+`;
+  }
+
+  return `import { ${exportName} } from "${importPath}";
+
+export default async function Page() {
 ${render}
 }
 `;
@@ -568,6 +585,7 @@ function nextLocaleIndexPage(opts: {
   localeParam: string;
   heading?: string;
   localeAdapter?: string;
+  passSearchParams?: boolean;
 }): string {
   const {
     projectRoot,
@@ -576,30 +594,44 @@ function nextLocaleIndexPage(opts: {
     localeParam,
     heading,
     localeAdapter,
+    passSearchParams,
   } = opts;
   const withSetLocale = shouldEmitSetRequestLocale(
     projectRoot,
     localeAdapter,
   );
+  const child =
+    passSearchParams === true
+      ? `<${exportName} searchParams={searchParams} />`
+      : `<${exportName} />`;
   const render =
     heading != null
       ? `  return (
     <main className="container px-6 py-16">
       <h1 className="mb-8 text-2xl font-semibold tracking-tight">${heading}</h1>
-      <${exportName} searchParams={searchParams} />
+      ${child}
     </main>
   );`
-      : `  return <${exportName} searchParams={searchParams} />;`;
+      : `  return ${child};`;
 
-  return `${withSetLocale ? `import { setRequestLocale } from "next-intl/server";\n` : ""}import { ${exportName} } from "${importPath}";
-
-export default async function Page({
+  const pageProps =
+    passSearchParams === true
+      ? `{
   params,
   searchParams,
 }: {
   params: Promise<{ ${localeParam}: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+}`
+      : `{
+  params,
+}: {
+  params: Promise<{ ${localeParam}: string }>;
+}`;
+
+  return `${withSetLocale ? `import { setRequestLocale } from "next-intl/server";\n` : ""}import { ${exportName} } from "${importPath}";
+
+export default async function Page(${pageProps}) {
   const { ${localeParam} } = await params;
 ${withSetLocale ? `  setRequestLocale(${localeParam});\n` : ""}${render}
 }

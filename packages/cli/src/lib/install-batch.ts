@@ -45,6 +45,7 @@ import {
   writeQueryHelpers,
 } from "./write-files.js";
 import { ensureShadcnComponents } from "./shadcn.js";
+import { installDependency } from "./install-dep.js";
 import { normalizeNavSeedItems } from "./nav-seed.js";
 import {
   routeTargetsFromBlocks,
@@ -191,6 +192,26 @@ export async function installModulesBatch(
         config,
       );
       if (loaded.kind === "block") pendingBlocks.push(loaded.item);
+    }
+
+    // Block npm deps (e.g. lucide-react) — not always pulled in by shadcn preset
+    if (!opts.dryRun && pendingBlocks.length) {
+      const npmDeps = new Set<string>();
+      for (const block of pendingBlocks) {
+        for (const dep of block.manifest.dependencies ?? []) {
+          if (dep.trim()) npmDeps.add(dep.trim());
+        }
+      }
+      for (const pkg of npmDeps) {
+        const inst = installDependency(opts.projectRoot, pkg);
+        if (inst.ok && !inst.skipped) {
+          logStep(log, `installed ${pkg}`);
+        } else if (!inst.ok) {
+          throw new Error(
+            `Could not install ${pkg} — run: ${inst.command || `pnpm add ${pkg}`}`,
+          );
+        }
+      }
     }
 
     if (
