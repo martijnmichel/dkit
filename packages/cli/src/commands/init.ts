@@ -47,6 +47,10 @@ import {
   setupDirectus,
   type DirectusSetupMode,
 } from "../lib/setup-directus.js";
+import {
+  DEFAULT_SHADCN_PRESET,
+  SHADCN_PRESET_OPTIONS,
+} from "../lib/shadcn.js";
 
 function cancelIf(value: unknown): asserts value is string {
   if (p.isCancel(value)) {
@@ -76,6 +80,10 @@ export function initCommand(): Command {
     .option(
       "--ui <adapter>",
       "UI kit: shadcn (shadcn/ui) | minimal",
+    )
+    .option(
+      "--preset <name>",
+      `shadcn style preset (${SHADCN_PRESET_OPTIONS.map((o) => o.value).join("|")})`,
     )
     .option(
       "--multilocale",
@@ -111,6 +119,7 @@ export function initCommand(): Command {
         token?: string;
         framework?: string;
         ui?: string;
+        preset?: string;
         multilocale?: boolean;
         localeAdapter?: string;
         defaultLocale?: string;
@@ -267,12 +276,17 @@ export function initCommand(): Command {
                     [defaultLocale]),
               })
             : [defaultLocale];
+          const uiAdapter = parseUiAdapterFlag(opts.ui) ?? "shadcn";
           await finishInit({
             projectRoot,
             url,
             token,
             framework,
-            uiAdapter: parseUiAdapterFlag(opts.ui) ?? "shadcn",
+            uiAdapter,
+            shadcnPreset:
+              uiAdapter === "shadcn"
+                ? opts.preset?.trim() || DEFAULT_SHADCN_PRESET
+                : undefined,
             collectionPrefix: "dkit_",
             multilocale,
             defaultLocale,
@@ -416,6 +430,25 @@ export function initCommand(): Command {
           uiAdapter = uiPick;
         }
 
+        let shadcnPreset: string | undefined;
+        if (uiAdapter === "shadcn") {
+          shadcnPreset = opts.preset?.trim() || "";
+          if (!shadcnPreset) {
+            const pick = await p.select({
+              message: "shadcn style (components install with this preset)",
+              options: SHADCN_PRESET_OPTIONS.map((o) => ({
+                value: o.value,
+                label: o.label,
+                hint: "hint" in o ? (o.hint as string) : undefined,
+              })),
+              initialValue: DEFAULT_SHADCN_PRESET,
+            });
+            cancelIf(pick);
+            shadcnPreset = pick as string;
+          }
+          p.log.info(`shadcn preset: ${shadcnPreset}`);
+        }
+
         const multilocalePick =
           opts.multilocale === true
             ? true
@@ -547,6 +580,7 @@ export function initCommand(): Command {
           token: finalToken,
           framework,
           uiAdapter,
+          shadcnPreset,
           collectionPrefix: normalizeCollectionPrefix(prefixAnswer),
           multilocale,
           defaultLocale,
@@ -703,6 +737,8 @@ async function finishInit(args: {
   token: string;
   framework: Framework;
   uiAdapter: UiAdapter;
+  /** Stored for first `shadcn init --preset` on `dkit add`. */
+  shadcnPreset?: string;
   collectionPrefix: string;
   multilocale: boolean;
   defaultLocale: string;
@@ -752,6 +788,9 @@ async function finishInit(args: {
     ...DEFAULT_PROJECT_CONFIG,
     framework: args.framework,
     uiAdapter: args.uiAdapter,
+    ...(args.uiAdapter === "shadcn" && args.shadcnPreset
+      ? { shadcnPreset: args.shadcnPreset }
+      : {}),
     collectionPrefix: args.collectionPrefix,
     multilocale: args.multilocale,
     defaultLocale: args.defaultLocale,
@@ -807,7 +846,9 @@ async function finishInit(args: {
     args.uiAdapter === "shadcn"
       ? args.framework === "nuxt"
         ? "UI kit shadcn: dkit add will auto-install missing shadcn-vue components."
-        : "UI kit shadcn: dkit add will auto-install missing shadcn/ui components."
+        : args.shadcnPreset
+          ? `UI kit shadcn (${args.shadcnPreset}): dkit add will init with this preset if needed.`
+          : "UI kit shadcn: dkit add will auto-install missing shadcn/ui components."
       : "Minimal kit: semantic HTML + dkit-prose / dkit-card (blocks fall back if they only ship shadcn).";
 
   const localeLines = args.multilocale
@@ -821,7 +862,11 @@ async function finishInit(args: {
   p.note(
     [
       `Framework: ${args.framework}`,
-      `UI kit:    ${args.uiAdapter}`,
+      `UI kit:    ${args.uiAdapter}${
+        args.uiAdapter === "shadcn" && args.shadcnPreset
+          ? ` (${args.shadcnPreset})`
+          : ""
+      }`,
       `Prefix:    ${args.collectionPrefix || "(none)"}`,
       ...localeLines,
       `Config:    ${path.join(args.projectRoot, "dkit.json")}`,

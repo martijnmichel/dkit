@@ -475,6 +475,7 @@ export function addCommand(): Command {
                 framework,
                 needed,
                 (msg) => p.log.step(msg),
+                { preset: config.shadcnPreset?.trim() || undefined },
               );
               if (!shadcn.ok) {
                 p.cancel(shadcn.error ?? "shadcn setup failed");
