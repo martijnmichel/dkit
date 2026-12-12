@@ -10,7 +10,7 @@ import { List, Plus, Stethoscope, Terminal } from "lucide-react";
 
 const TITLE = "dkit CLI reference";
 const DESCRIPTION =
-  "dkit Directus CLI commands — create, setup, init, add, list, doctor. Flags plus interactive prompts; use --yes for CI.";
+  "dkit Directus CLI commands — create, setup, init, add, deploy, list, doctor. Flags plus interactive prompts; use --yes for CI.";
 const PATH = "/docs/cli/";
 
 export const metadata = pageMetadata({
@@ -41,6 +41,7 @@ export default function CliPage() {
         { id: "setup", label: "setup" },
         { id: "init", label: "init" },
         { id: "add", label: "add" },
+        { id: "deploy", label: "deploy" },
         { id: "list", label: "list" },
         { id: "login", label: "login" },
         { id: "doctor", label: "doctor" },
@@ -171,6 +172,25 @@ npx @kurbo/dkit add blog --dry-run`}</CodeBlock>
           <code className="font-mono">--yes</code> skips prompts and installs
           the default components.
         </p>
+      </DocsSection>
+
+      <DocsSection id="deploy" title="deploy" icon={Terminal}>
+        <p>
+          Deploy the Next frontend to{" "}
+          <strong>Railway</strong> (separate from Directus). Uses the Railway
+          API + source upload — set{" "}
+          <code className="font-mono">RAILWAY_TOKEN</code> or run{" "}
+          <code className="font-mono">railway login</code> once so a session
+          token exists. Reads/writes{" "}
+          <code className="font-mono">dkit.json</code>{" "}
+          <code className="font-mono">host.services.web</code> (CMS stays in{" "}
+          <code className="font-mono">host.services.directus</code>). Syncs{" "}
+          <code className="font-mono">DIRECTUS_*</code> from{" "}
+          <code className="font-mono">.env.local</code> onto the web service.
+        </p>
+        <CodeBlock>{`npx @kurbo/dkit deploy
+npx @kurbo/dkit deploy --yes
+npx @kurbo/dkit deploy --name my-site`}</CodeBlock>
       </DocsSection>
 
       <DocsSection id="list" title="list" icon={List}>

@@ -61,7 +61,7 @@ export const DOCS_GUIDES: DocsNavLink[] = [
   {
     href: "/docs/cli/",
     title: "CLI reference",
-    description: "create, setup, init, add, list, doctor",
+    description: "create, setup, init, add, deploy, list, doctor",
     icon: "terminal",
   },
   {

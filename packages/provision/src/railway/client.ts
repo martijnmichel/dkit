@@ -20,7 +20,7 @@ export function createRailwayClient(token: string): RailwayGraphqlClient {
   const auth = token.trim();
   if (!auth) {
     throw new RailwayApiError(
-      "Missing Railway auth. Run: railway login",
+      "Missing Railway auth. Set RAILWAY_TOKEN or run: railway login",
     );
   }
 

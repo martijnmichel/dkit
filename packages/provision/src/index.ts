@@ -38,6 +38,29 @@ export {
 } from "./railway/token.js";
 export type { EnsureRailwayAuthOpts } from "./railway/token.js";
 export {
+  ensureRailwayCliAuth,
+  type EnsureRailwayCliAuthOpts,
+} from "./railway/cli-auth.js";
+export {
+  deployRailwayFront,
+  type DeployRailwayFrontOpts,
+  type DeployRailwayFrontResult,
+  type RailwayHostMeta,
+  type RailwayHostServices,
+} from "./railway/deploy-front.js";
+export { uploadRailwaySource } from "./railway/upload.js";
+export {
+  railwayApi,
+  railwayGetProject,
+  railwayProjectCreate,
+  railwayServiceCreate,
+  railwayListProjects,
+  railwayMeWorkspaces,
+  railwayVariableCollectionUpsert,
+  railwayServiceDomainCreate,
+  railwayListServiceDomains,
+} from "./railway/api.js";
+export {
   findRailwayBin,
   ensureRailwayBin,
   missingRailwayCliMessage,

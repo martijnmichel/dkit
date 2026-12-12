@@ -1,7 +1,7 @@
 import * as p from "@clack/prompts";
 import {
   createRailwayDirectusHost,
-  ensureRailwayAuth,
+  ensureRailwayCliAuth,
   listRailwayProjectNames,
   nextAvailableRailwayProjectName,
   railwayProjectNameTaken,
@@ -10,6 +10,8 @@ import {
 import fs from "node:fs";
 import path from "node:path";
 import { upsertEnvLocal } from "./env.js";
+import { readProjectConfig, writeProjectConfig } from "./write-files.js";
+import { DkitProjectConfigSchema } from "@dkit/shared";
 import {
   generateRailwayAdminCreds,
   type RailwayAdminCreds,
@@ -100,7 +102,7 @@ async function setupRailway(
   let bin: string;
   let taken: Set<string>;
   try {
-    const auth = await ensureRailwayAuth({
+    const auth = await ensureRailwayCliAuth({
       interactive: opts.yes !== true,
       cwd: opts.projectRoot,
       onProgress: (ev) => {
@@ -191,6 +193,13 @@ async function setupRailway(
       });
     }
 
+    writeRailwayHostToDkitJson(opts.projectRoot, {
+      projectId: provisioned.projectId,
+      environmentId: provisioned.environmentId,
+      serviceId: provisioned.serviceId,
+      dashboardUrl: provisioned.dashboardUrl,
+    });
+
     return {
       mode: "railway",
       provisioned,
@@ -250,6 +259,32 @@ async function resolveRailwayProjectName(opts: {
     initial = nextAvailableRailwayProjectName(name, opts.taken);
     p.log.warn(`"${name}" already exists — try "${initial}"`);
   }
+}
+
+function writeRailwayHostToDkitJson(
+  projectRoot: string,
+  ids: {
+    projectId: string;
+    environmentId: string;
+    serviceId: string;
+    dashboardUrl: string;
+  },
+): void {
+  const existing = readProjectConfig(projectRoot);
+  const config = DkitProjectConfigSchema.parse(existing ?? {});
+  writeProjectConfig(projectRoot, {
+    ...config,
+    host: {
+      provider: "railway",
+      projectId: ids.projectId,
+      environmentId: ids.environmentId,
+      services: {
+        ...config.host?.services,
+        directus: ids.serviceId,
+      },
+      dashboardUrl: ids.dashboardUrl,
+    },
+  });
 }
 
 export function railwaySetupNote(

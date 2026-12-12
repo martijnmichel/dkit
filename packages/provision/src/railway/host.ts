@@ -21,7 +21,7 @@ import {
   nextAvailableRailwayProjectName,
   sanitizeRailwayProjectName,
 } from "./projects.js";
-import { ensureRailwayAuth } from "./token.js";
+import { ensureRailwayCliAuth } from "./cli-auth.js";
 
 export type RailwayDirectusHostOpts = {
   templateCode?: string;
@@ -52,7 +52,7 @@ async function provisionRailwayDirectus(
   }
   fs.mkdirSync(workdir, { recursive: true });
 
-  const { bin } = await ensureRailwayAuth({
+  const { bin } = await ensureRailwayCliAuth({
     interactive: opts.interactiveAuth !== false,
     browserless: opts.browserlessAuth,
     onProgress: report,

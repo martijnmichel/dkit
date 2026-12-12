@@ -7,6 +7,7 @@ import { listCommand } from "./commands/list.js";
 import { loginCommand } from "./commands/login.js";
 import { licenseCommand } from "./commands/license.js";
 import { doctorCommand } from "./commands/doctor.js";
+import { deployCommand } from "./commands/deploy.js";
 import {
   beginCliCommand,
   finishCliCommand,
@@ -42,6 +43,7 @@ export async function run(argv: string[]): Promise<void> {
   program.addCommand(loginCommand());
   program.addCommand(licenseCommand());
   program.addCommand(doctorCommand());
+  program.addCommand(deployCommand());
 
   // Commander: thisCommand = hook owner (root `dkit`); actionCommand = subcommand.
   program.hook("preAction", (_thisCommand, actionCommand) => {

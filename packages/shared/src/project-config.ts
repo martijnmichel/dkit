@@ -94,6 +94,26 @@ export const DkitProjectConfigSchema = z.object({
     .optional(),
   /** Last installed recipe id (informational) */
   recipe: z.string().min(1).optional(),
+  /**
+   * Non-secret hosting pointer (Railway project + service ids).
+   * Secrets stay in `.env.local` / provider env — never put tokens here.
+   */
+  host: z
+    .object({
+      provider: z.literal("railway"),
+      projectId: z.string().min(1),
+      environmentId: z.string().min(1),
+      services: z
+        .object({
+          /** Directus (CMS) service id */
+          directus: z.string().min(1).optional(),
+          /** Next frontend service id */
+          web: z.string().min(1).optional(),
+        })
+        .default({}),
+      dashboardUrl: z.string().url().optional(),
+    })
+    .optional(),
 });
 
 export type DkitProjectConfig = z.infer<typeof DkitProjectConfigSchema>;
