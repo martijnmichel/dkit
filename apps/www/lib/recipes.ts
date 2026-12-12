@@ -1,12 +1,18 @@
 import fs from "node:fs";
 import path from "node:path";
 import {
+  DIRECTUS_CORE_COLLECTIONS_LIMIT,
+  DIRECTUS_OIG_URL,
+} from "@/lib/directus-limits";
+import {
   getRegistry,
   premiumRegistryRoot,
   registryRoot,
   type ItemAccess,
   type RegistryItem,
 } from "@/lib/registry";
+
+export { DIRECTUS_CORE_COLLECTIONS_LIMIT, DIRECTUS_OIG_URL };
 
 export type DemoRecipeMeta = {
   id: string;
@@ -17,11 +23,6 @@ export type DemoRecipeMeta = {
   host: string;
   cmsHost: string;
 };
-
-/** Directus 12 Core tier user-collection cap (translations + junctions count). */
-export const DIRECTUS_CORE_COLLECTIONS_LIMIT = 25;
-
-export const DIRECTUS_OIG_URL = "https://directus.com/oig";
 
 export type RecipeDoc = {
   id: string;

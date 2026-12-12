@@ -283,9 +283,36 @@ function shadcnFailureHint(
   return `${base} Install shadcn manually, then re-run.`;
 }
 
+/** Named shadcn create styles (pass to `shadcn init --preset`). */
+export const SHADCN_PRESET_OPTIONS = [
+  { value: "nova", label: "Nova", hint: "default · shadcn --defaults" },
+  { value: "rhea", label: "Rhea", hint: "rounded · clean" },
+  { value: "lyra", label: "Lyra" },
+  { value: "mira", label: "Mira" },
+  { value: "vega", label: "Vega" },
+  { value: "maia", label: "Maia" },
+  { value: "luma", label: "Luma" },
+  { value: "zen", label: "Zen" },
+] as const;
+
+export type ShadcnPresetId = (typeof SHADCN_PRESET_OPTIONS)[number]["value"];
+
+export const DEFAULT_SHADCN_PRESET: ShadcnPresetId = "nova";
+
+export function isKnownShadcnPreset(value: string): boolean {
+  const v = value.trim();
+  if (!v) return false;
+  return SHADCN_PRESET_OPTIONS.some((o) => o.value === v);
+}
+
+export type EnsureShadcnComponentsOpts = {
+  /** Named preset or opaque code for `shadcn init --preset` when config is missing. */
+  preset?: string;
+};
+
 /**
  * Ensure shadcn is initialized and required components exist.
- * Auto-runs `shadcn init --defaults` then `shadcn add … -y` when missing.
+ * Auto-runs `shadcn init --preset …` (or `--defaults`) then `shadcn add … -y` when missing.
  * Leaves installed components as-is (Base UI or Radix per components.json).
  */
 export function ensureShadcnComponents(
@@ -293,6 +320,7 @@ export function ensureShadcnComponents(
   framework: Framework,
   needed: string[],
   log: (message: string) => void,
+  opts: EnsureShadcnComponentsOpts = {},
 ): { ok: boolean; error?: string } {
   const unique = [...new Set(needed.map((c) => c.trim()).filter(Boolean))];
   if (!unique.length) return { ok: true };
@@ -319,16 +347,21 @@ export function ensureShadcnComponents(
   }
 
   if (!hasShadcnConfig(projectRoot)) {
+    const preset = opts.preset?.trim() || "";
+    const initArgs =
+      preset.length > 0
+        ? ["init", "--preset", preset, "--force", "--yes"]
+        : ["init", "--defaults", "--force"];
     log(
       framework === "nuxt"
-        ? "shadcn-vue not found — running init --defaults…"
-        : "shadcn/ui not found — running init --defaults…",
+        ? preset
+          ? `shadcn-vue not found — running init --preset ${preset}…`
+          : "shadcn-vue not found — running init --defaults…"
+        : preset
+          ? `shadcn/ui not found — running init --preset ${preset}…`
+          : "shadcn/ui not found — running init --defaults…",
     );
-    const init = runShadcn(projectRoot, framework, [
-      "init",
-      "--defaults",
-      "--force",
-    ]);
+    const init = runShadcn(projectRoot, framework, initArgs);
     if (!init.ok) {
       return {
         ok: false,

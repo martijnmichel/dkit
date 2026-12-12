@@ -59,6 +59,10 @@ import {
   setupDirectus,
   type DirectusSetupMode,
 } from "../lib/setup-directus.js";
+import {
+  DEFAULT_SHADCN_PRESET,
+  SHADCN_PRESET_OPTIONS,
+} from "../lib/shadcn.js";
 
 function cancelIf<T>(value: T | symbol): asserts value is T {
   if (p.isCancel(value)) {
@@ -194,6 +198,10 @@ export function createCommand(): Command {
       "--directus-license-key <key>",
       "Directus 12+ license key when Core collection limit is too low (or set DKIT_DIRECTUS_LICENSE_KEY)",
     )
+    .option(
+      "--preset <name>",
+      `shadcn style preset (${SHADCN_PRESET_OPTIONS.map((o) => o.value).join("|")})`,
+    )
     .action(
       async (
         recipeArg: string | undefined,
@@ -213,6 +221,7 @@ export function createCommand(): Command {
           continue?: boolean;
           force?: boolean;
           directusLicenseKey?: string;
+          preset?: string;
         },
       ) => {
         p.intro(pc.bgCyan(pc.black(" dkit create ")));
@@ -304,6 +313,25 @@ export function createCommand(): Command {
         }
 
         const recipe = await loadRecipe(recipeId, registryRoot, configStub);
+
+        // shadcn style — before scaffold / UI install (recipes are style-agnostic)
+        let shadcnPreset =
+          opts.preset?.trim() ||
+          (opts.yes ? DEFAULT_SHADCN_PRESET : "");
+        if (!shadcnPreset) {
+          const pick = await p.select({
+            message: "shadcn style (components install with this preset)",
+            options: SHADCN_PRESET_OPTIONS.map((o) => ({
+              value: o.value,
+              label: o.label,
+              hint: "hint" in o ? (o.hint as string) : undefined,
+            })),
+            initialValue: DEFAULT_SHADCN_PRESET,
+          });
+          cancelIf(pick);
+          shadcnPreset = pick as string;
+        }
+        p.log.info(`shadcn preset: ${shadcnPreset}`);
 
         // Directus source choice only — provision runs after create-next-app
         let setupMode: DirectusSetupMode | null = null;
@@ -603,6 +631,7 @@ export function createCommand(): Command {
         let config = DkitProjectConfigSchema.parse({
           framework: "next",
           uiAdapter: "shadcn",
+          shadcnPreset,
           collectionPrefix,
           multilocale,
           defaultLocale,
@@ -707,6 +736,7 @@ export function createCommand(): Command {
             seed: false,
             uiOnly: true,
             force: true,
+            shadcnPreset,
             log: {
               step: (m) => p.log.step(m),
               info: (m) => p.log.info(m),
@@ -717,6 +747,7 @@ export function createCommand(): Command {
             ...readProjectConfig(projectRoot)!,
             recipePending: { id: recipeId, seed },
             recipe: recipeId,
+            shadcnPreset,
           };
           writeProjectConfig(projectRoot, config);
         } else {
@@ -737,6 +768,7 @@ export function createCommand(): Command {
             registryRoot,
             templateOverridesByModule: expanded.templateOverridesByModule,
             seedOverlays: recipe.seedOverlays,
+            shadcnPreset,
             yes: true,
             seed,
             force: true,

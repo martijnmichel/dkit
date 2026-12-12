@@ -35,6 +35,11 @@ export const DkitProjectConfigSchema = z.object({
   framework: z.enum(["next", "nuxt"]).default("next"),
   /** How block UI maps to the host design system */
   uiAdapter: UiAdapterSchema.default("shadcn"),
+  /**
+   * shadcn preset used at create / first init (`nova`, `rhea`, opaque code, …).
+   * Passed to `shadcn init --preset` so UI components match the chosen style.
+   */
+  shadcnPreset: z.string().min(1).optional(),
   aliases: z
     .object({
       components: z.string().default("@/components/dkit"),

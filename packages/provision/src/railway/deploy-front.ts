@@ -40,6 +40,8 @@ export type DeployRailwayFrontOpts = {
   /** Sync DIRECTUS_* from .env.local onto the web service. */
   syncDirectusEnv?: boolean;
   interactiveAuth?: boolean;
+  /** Explicit API token (www jobs / Cloud). Else resolveRailwayToken. */
+  token?: string;
   onProgress?: ProgressReporter;
 };
 
@@ -60,12 +62,16 @@ export async function deployRailwayFront(
   const report = opts.onProgress ?? (() => undefined);
   const serviceName = opts.serviceName?.trim() || "web";
 
-  const { token } = await ensureRailwayAuth({
-    interactive: opts.interactiveAuth !== false,
-    projectRoot: opts.projectRoot,
-    cwd: opts.projectRoot,
-    onProgress: report,
-  });
+  const token =
+    opts.token?.trim() ||
+    (
+      await ensureRailwayAuth({
+        interactive: opts.interactiveAuth !== false,
+        projectRoot: opts.projectRoot,
+        cwd: opts.projectRoot,
+        onProgress: report,
+      })
+    ).token;
   const client = railwayApi(token);
 
   let projectId = opts.host?.projectId?.trim() || "";

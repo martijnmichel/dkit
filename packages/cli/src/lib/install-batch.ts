@@ -108,6 +108,8 @@ export type InstallModulesBatchOpts = {
   directusLicenseKey?: string | null;
   /** Offer “continue without multilocales” when over Core collection limit. */
   allowDisableMultilocale?: boolean;
+  /** Prefer over `config.shadcnPreset` for this install’s first `shadcn init`. */
+  shadcnPreset?: string | null;
   log?: InstallBatchLog;
 };
 
@@ -209,6 +211,12 @@ export async function installModulesBatch(
           framework,
           needed,
           (msg) => logStep(log, msg),
+          {
+            preset:
+              opts.shadcnPreset?.trim() ||
+              opts.config.shadcnPreset?.trim() ||
+              undefined,
+          },
         );
         if (!shadcn.ok) {
           throw new Error(shadcn.error ?? "shadcn setup failed");

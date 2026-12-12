@@ -7,7 +7,7 @@ const nextConfig: NextConfig = {
   // is dropped on redirects).
   trailingSlash: true,
   skipTrailingSlashRedirect: true,
-  transpilePackages: ["@codesandbox/sandpack-react"],
+  transpilePackages: ["@codesandbox/sandpack-react", "@dkit/provision"],
 };
 
 export default nextConfig;

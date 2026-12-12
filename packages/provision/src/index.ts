@@ -26,6 +26,16 @@ export {
   type RailwayDirectusHostOpts,
 } from "./railway/host.js";
 export {
+  provisionRailwayDirectusApi,
+  type ProvisionRailwayDirectusApiOpts,
+} from "./railway/provision-api.js";
+export {
+  railwayGetTemplate,
+  railwayTemplateDeployV2,
+  withDirectusBootstrapVars,
+} from "./railway/template.js";
+export type { RailwayTemplate } from "./railway/template.js";
+export {
   RAILWAY_DIRECTUS_TEMPLATE_CODE,
   patchDirectusTemplateConfig,
   findDirectusServiceId,
