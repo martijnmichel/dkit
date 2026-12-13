@@ -27,6 +27,8 @@
     "seed:bulk": "node ./scripts/seed-bulk.mjs",
     "dev:www": "node ./scripts/dev-www-premium.mjs",
     "dev:www:only": "DKIT_WWW_ONLY=1 node ./scripts/dev-www-premium.mjs",
+    "preview:generate-ui": "pnpm --filter @dkit/www preview:generate-ui",
+    "preview:sync-recipes": "pnpm --filter @dkit/www preview:sync-recipes",
     "typecheck": "pnpm -r --filter=./packages/* typecheck",
     "test": "pnpm -r --filter=./packages/* test",
     "test:e2e:directus": "pnpm --filter @kurbo/dkit test:e2e:directus",

@@ -1,0 +1,14 @@
+{
+  "style": "sera",
+  "source": "demo:blog",
+  "components": [
+    "button",
+    "badge",
+    "card",
+    "input",
+    "label",
+    "textarea",
+    "navigation-menu",
+    "accordion"
+  ]
+}

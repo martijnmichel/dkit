@@ -1,0 +1,14 @@
+{
+  "style": "nova",
+  "source": "fallback:sera",
+  "components": [
+    "button",
+    "badge",
+    "card",
+    "input",
+    "label",
+    "textarea",
+    "navigation-menu",
+    "accordion"
+  ]
+}

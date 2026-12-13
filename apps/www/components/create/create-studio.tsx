@@ -1,7 +1,7 @@
 "use client";
 
+import { MorphableRecipePreview } from "@/components/create/morphable-preview";
 import { ThemePanel } from "@/components/create/theme-panel";
-import { RecipeDemoBrowser } from "@/components/recipe-demo-browser";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,12 +26,14 @@ import {
   Rocket,
   TrainFront,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import {
   useCallback,
   useEffect,
   useMemo,
   useState,
   type CSSProperties,
+  type ReactNode,
 } from "react";
 
 export type CreateRecipeOption = {
@@ -48,6 +50,7 @@ export type CreateRecipeOption = {
   directusLicense: "required" | "multilocale" | null;
   collectionsMono: number;
   collectionsMultilocale: number;
+  shadcnPreset?: string;
 };
 
 type JobView = {
@@ -66,7 +69,17 @@ type JobView = {
   };
 };
 
-export function CreateStudio({ recipes }: { recipes: CreateRecipeOption[] }) {
+export function CreateStudio({
+  recipes,
+  previewRecipeId,
+  children,
+}: {
+  recipes: CreateRecipeOption[];
+  /** Server-synced recipe id for the morph mount (`?preview=`). */
+  previewRecipeId: string;
+  children: ReactNode;
+}) {
+  const router = useRouter();
   const [form, setForm] = useState<CreateFormState>(DEFAULT_CREATE_FORM);
   const [hydrated, setHydrated] = useState(false);
   const [railwayConfigured, setRailwayConfigured] = useState(true);
@@ -96,8 +109,31 @@ export function CreateStudio({ recipes }: { recipes: CreateRecipeOption[] }) {
 
   useEffect(() => {
     const saved = readCreateForm();
-    setForm(saved);
+    // URL `?preview=` wins when present; otherwise restore session recipe into the URL.
+    const fromUrl = previewRecipeId;
+    const next = {
+      ...saved,
+      recipeId: fromUrl || saved.recipeId,
+    };
+    if (saved.recipeId !== next.recipeId && fromUrl) {
+      // Keep theme style aligned with the previewed recipe when URL drove the pick.
+      const r = recipes.find((x) => x.id === next.recipeId);
+      if (r?.shadcnPreset) {
+        next.theme = {
+          ...next.theme,
+          style: r.shadcnPreset,
+          presetCode: r.shadcnPreset,
+        };
+      }
+    }
+    setForm(next);
     setHydrated(true);
+    if (!new URLSearchParams(window.location.search).get("preview") && next.recipeId) {
+      router.replace(`/create/?preview=${encodeURIComponent(next.recipeId)}`, {
+        scroll: false,
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- hydrate once
   }, []);
 
   useEffect(() => {
@@ -168,6 +204,11 @@ export function CreateStudio({ recipes }: { recipes: CreateRecipeOption[] }) {
     [form.recipeId, recipes],
   );
 
+  const previewRecipe = useMemo(
+    () => recipes.find((r) => r.id === previewRecipeId) ?? recipe,
+    [previewRecipeId, recipes, recipe],
+  );
+
   const previewVars = useMemo(
     () => buildPreviewVars(form.theme),
     [form.theme],
@@ -176,6 +217,24 @@ export function CreateStudio({ recipes }: { recipes: CreateRecipeOption[] }) {
   const patch = useCallback((partial: Partial<CreateFormState>) => {
     setForm((f) => ({ ...f, ...partial }));
   }, []);
+
+  const selectRecipe = useCallback(
+    (r: CreateRecipeOption) => {
+      setForm((f) => ({
+        ...f,
+        recipeId: r.id,
+        theme: {
+          ...f.theme,
+          style: r.shadcnPreset || f.theme.style,
+          presetCode: r.shadcnPreset || f.theme.presetCode,
+        },
+      }));
+      router.replace(`/create/?preview=${encodeURIComponent(r.id)}`, {
+        scroll: false,
+      });
+    },
+    [router],
+  );
 
   async function disconnectRailway() {
     await fetch("/api/create/railway/session", { method: "DELETE" });
@@ -343,17 +402,15 @@ export function CreateStudio({ recipes }: { recipes: CreateRecipeOption[] }) {
               </button>
             </div>
 
-            {recipe.demoUrl ? (
-              <RecipeDemoBrowser
-                title={recipe.title}
-                url={recipe.demoUrl}
-                host={recipe.demoHost || new URL(recipe.demoUrl).host}
-              />
-            ) : (
-              <div className="flex h-[50vh] items-center justify-center rounded-xl border border-dashed border-border text-sm text-muted-foreground">
-                No live demo for this recipe yet — deploy still works.
-              </div>
-            )}
+            <MorphableRecipePreview
+              recipeId={previewRecipe.id}
+              title={previewRecipe.title}
+              theme={form.theme}
+              liveDemoUrl={previewRecipe.demoUrl || undefined}
+              liveDemoHost={previewRecipe.demoHost || undefined}
+            >
+              {children}
+            </MorphableRecipePreview>
           </div>
 
           {job ? (
@@ -453,7 +510,7 @@ export function CreateStudio({ recipes }: { recipes: CreateRecipeOption[] }) {
                 <button
                   key={r.id}
                   type="button"
-                  onClick={() => patch({ recipeId: r.id })}
+                  onClick={() => selectRecipe(r)}
                   className={cn(
                     "rounded-lg border px-3 py-2 text-left transition-colors",
                     form.recipeId === r.id

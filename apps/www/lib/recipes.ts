@@ -45,6 +45,8 @@ export type RecipeDoc = {
    * - `multilocale` — only the translations install exceeds Core
    */
   directusLicense: "required" | "multilocale" | null;
+  /** Default shadcn style from recipe.json (create / preview). */
+  shadcnPreset?: string;
 };
 type RecipesFile = {
   domainSuffix: string;
@@ -72,11 +74,20 @@ export function loadDemoRecipes(): DemoRecipeMeta[] {
 
 function recipeManifest(
   id: string,
-): { title: string; description: string; version: string; access?: ItemAccess; modules: string[] } | null {
+): {
+  title: string;
+  description: string;
+  version: string;
+  access?: ItemAccess;
+  modules: string[];
+  shadcnPreset?: string;
+} | null {
   const index = getRegistry();
   const item = index.items.find(
     (i) => i.id === id && (i as { type?: string }).type === "dkit:recipe",
-  ) as (RegistryItem & { type: string; modules?: string[] }) | undefined;
+  ) as
+    | (RegistryItem & { type: string; modules?: string[]; shadcnPreset?: string })
+    | undefined;
 
   const freeDir = path.join(registryRoot(), "recipes", id);
   const premRoot = premiumRegistryRoot();
@@ -96,6 +107,7 @@ function recipeManifest(
       description?: string;
       version?: string;
       access?: ItemAccess;
+      shadcnPreset?: string;
       modules?: Array<string | { id: string }>;
     };
     return {
@@ -103,6 +115,7 @@ function recipeManifest(
       description: manifest.description ?? item?.description ?? "",
       version: manifest.version ?? item?.version ?? "0.1.0",
       access: manifest.access ?? item?.access,
+      shadcnPreset: manifest.shadcnPreset ?? item?.shadcnPreset,
       modules: (manifest.modules ?? []).map((m) =>
         typeof m === "string" ? m : m.id,
       ),
@@ -115,6 +128,7 @@ function recipeManifest(
     description: item.description,
     version: item.version,
     access: item.access,
+    shadcnPreset: item.shadcnPreset,
     modules: item.modules ?? [],
   };
 }
@@ -204,6 +218,7 @@ export function listRecipes(): RecipeDoc[] {
       version: manifest.version,
       access: manifest.access,
       modules: manifest.modules,
+      shadcnPreset: manifest.shadcnPreset,
       demo,
       demoUrl: origins.demoUrl,
       cmsUrl: origins.cmsUrl,

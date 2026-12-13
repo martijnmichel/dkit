@@ -13,6 +13,8 @@ import {
   pageMetadata,
   webPageJsonLd,
 } from "@/lib/seo";
+import { RecipePreviewMount } from "@/preview/recipe-mount";
+import { Suspense } from "react";
 
 const TITLE = "Create";
 const DESCRIPTION =
@@ -25,7 +27,12 @@ export const metadata = pageMetadata({
   path: PATH,
 });
 
-export default function CreatePage() {
+export default async function CreatePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ preview?: string }>;
+}) {
+  const sp = await searchParams;
   const recipes: CreateRecipeOption[] = listRecipes().map((r) => {
     const full = getRecipe(r.id) ?? r;
     const premium = isPremiumRecipe(full);
@@ -42,8 +49,12 @@ export default function CreatePage() {
       directusLicense: full.directusLicense,
       collectionsMono: full.collectionsMono,
       collectionsMultilocale: full.collectionsMultilocale,
+      shadcnPreset: full.shadcnPreset,
     };
   });
+
+  const previewRecipeId =
+    recipes.find((r) => r.id === sp.preview)?.id ?? recipes[0]?.id ?? "blog";
 
   return (
     <>
@@ -60,7 +71,17 @@ export default function CreatePage() {
           ]),
         ]}
       />
-      <CreateStudio recipes={recipes} />
+      <CreateStudio recipes={recipes} previewRecipeId={previewRecipeId}>
+        <Suspense
+          fallback={
+            <div className="flex h-[70vh] items-center justify-center text-sm text-muted-foreground">
+              Loading preview…
+            </div>
+          }
+        >
+          <RecipePreviewMount recipeId={previewRecipeId} />
+        </Suspense>
+      </CreateStudio>
     </>
   );
 }

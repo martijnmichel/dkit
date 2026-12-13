@@ -1,0 +1,14 @@
+{
+  "style": "maia",
+  "source": "demo:restaurant",
+  "components": [
+    "button",
+    "badge",
+    "card",
+    "input",
+    "label",
+    "textarea",
+    "navigation-menu",
+    "accordion"
+  ]
+}

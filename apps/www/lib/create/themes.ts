@@ -43,15 +43,13 @@ export const DEFAULT_CREATE_THEME: CreateThemeState = {
 /** Named styles from ui.shadcn.com/create (Next / current registry). */
 export const STYLE_OPTIONS = [
   "nova",
+  "vega",
+  "sera",
+  "maia",
+  "luma",
   "rhea",
   "lyra",
   "mira",
-  "vega",
-  "maia",
-  "luma",
-  "zen",
-  "new-york",
-  "default",
 ] as const;
 
 export const BASE_COLOR_OPTIONS = [
@@ -174,7 +172,25 @@ function tokensForBase(base: string): ThemeTokens {
   return { ...THEME_PRESETS.neutral.tokens };
 }
 
-/** CSS vars for preview chrome / swatches (not cross-origin iframe). */
+/** Rough luminance for hex (#rgb / #rrggbb); null if not parseable. */
+function hexLuminance(color: string): number | null {
+  const raw = color.trim();
+  const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(raw);
+  if (!m) return null;
+  let hex = m[1]!;
+  if (hex.length === 3) {
+    hex = hex
+      .split("")
+      .map((c) => c + c)
+      .join("");
+  }
+  const r = parseInt(hex.slice(0, 2), 16) / 255;
+  const g = parseInt(hex.slice(2, 4), 16) / 255;
+  const b = parseInt(hex.slice(4, 6), 16) / 255;
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** CSS vars for create chrome + morphable preview iframe. */
 export function buildPreviewVars(theme: CreateThemeState): Record<string, string> {
   const tokens = tokensForBase(theme.baseColor || theme.theme);
   const radius = RADIUS_CSS[theme.radius] ?? RADIUS_CSS.default!;
@@ -187,6 +203,11 @@ export function buildPreviewVars(theme: CreateThemeState): Record<string, string
     vars["--primary"] = primary;
     vars["--ring"] = primary;
     vars["--accent"] = primary;
+    const lum = hexLuminance(primary);
+    if (lum != null) {
+      vars["--primary-foreground"] = lum > 0.55 ? "#0a0a0a" : "#fafafa";
+      vars["--accent-foreground"] = vars["--primary-foreground"];
+    }
   }
   return vars;
 }

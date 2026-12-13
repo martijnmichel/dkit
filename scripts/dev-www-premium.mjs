@@ -341,10 +341,10 @@ if (previewOrigin) {
   log("Sandpack preview assets → https://dkit.run/preview/…");
 }
 
-log("starting www (docs + /api registry)");
+log("starting www (docs + /api registry + inline recipe morph)");
 spawnProc("www", "pnpm", ["--filter", "@dkit/www", "dev"], wwwEnv);
 
-log(`open ${wwwUrl.replace(/\/$/, "")}/docs/modules/page-builder/`);
+log(`open ${wwwUrl.replace(/\/$/, "")}/create/`);
 if (!wwwOnly) {
   log(`CLI: DKIT_REGISTRY_API=${wwwUrl.replace(/\/$/, "")}/api dkit login`);
 }

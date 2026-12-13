@@ -1,0 +1,14 @@
+{
+  "style": "luma",
+  "source": "demo:artist",
+  "components": [
+    "button",
+    "badge",
+    "card",
+    "input",
+    "label",
+    "textarea",
+    "navigation-menu",
+    "accordion"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "style": "vega",
+  "source": "demo:business",
+  "components": [
+    "button",
+    "badge",
+    "card",
+    "input",
+    "label",
+    "textarea",
+    "navigation-menu",
+    "accordion"
+  ]
+}

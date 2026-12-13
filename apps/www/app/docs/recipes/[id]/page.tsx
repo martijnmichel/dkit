@@ -2,7 +2,7 @@ import { BuyPremiumButton } from "@/components/buy-premium-button";
 import { CodeBlock } from "@/components/code-block";
 import { JsonLd } from "@/components/json-ld";
 import { LicenseSuccessBanner } from "@/components/license-success";
-import { RecipeDemoBrowser } from "@/components/recipe-demo-browser";
+import { RecipeStylePreview } from "@/components/docs/recipe-style-preview";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
@@ -17,8 +17,10 @@ import {
   pageMetadata,
   webPageJsonLd,
 } from "@/lib/seo";
+import { RecipePreviewMount } from "@/preview/recipe-mount";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 
 export function generateStaticParams() {
   return listRecipes().map((r) => ({ id: r.id }));
@@ -135,16 +137,25 @@ npx @kurbo/dkit create ${recipe.id} my-site`
         </ul>
       </section>
 
-      {recipe.demoUrl ? (
-        <section className="mt-10">
-          <h2 className="text-lg font-semibold tracking-tight">Live demo</h2>
-          <RecipeDemoBrowser
-            title={recipe.title}
-            url={recipe.demoUrl}
-            host={recipe.demo?.host ?? recipe.id}
-          />
-        </section>
-      ) : null}
+      <section className="mt-10">
+        <RecipeStylePreview
+          recipeId={recipe.id}
+          title={recipe.title}
+          defaultStyle={recipe.shadcnPreset}
+          liveDemoUrl={recipe.demoUrl || undefined}
+          liveDemoHost={recipe.demo?.host ?? recipe.id}
+        >
+          <Suspense
+            fallback={
+              <div className="flex h-[70vh] items-center justify-center text-sm text-muted-foreground">
+                Loading preview…
+              </div>
+            }
+          >
+            <RecipePreviewMount recipeId={recipe.id} />
+          </Suspense>
+        </RecipeStylePreview>
+      </section>
     </div>
   );
 }

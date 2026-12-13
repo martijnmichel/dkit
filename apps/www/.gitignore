@@ -2,3 +2,6 @@
 data/
 .data/
 out/
+preview/mounts/
+preview/recipes/
+preview/index.json

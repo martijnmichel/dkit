@@ -1,0 +1,299 @@
+#!/usr/bin/env node
+/**
+ * Mount packed demo sites into apps/www/preview for morphable create/docs previews.
+ * Strips components/ui → @/preview/ui proxies; scopes tokens to recipe root.
+ *
+ *   pnpm demos:pack && pnpm preview:sync-recipes
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
+const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const DIST = path.join(ROOT, "docker/demo/dist");
+const RECIPES_JSON = path.join(ROOT, "docker/demo/recipes.json");
+const PREVIEW = path.join(APP, "preview");
+const MOUNTS = path.join(PREVIEW, "mounts");
+const RECIPES = path.join(PREVIEW, "recipes");
+
+const SKIP_TOP = new Set([
+  "node_modules",
+  ".next",
+  ".git",
+  "pnpm-lock.yaml",
+  "package.json",
+  "components.json",
+  "README.md",
+  "AGENTS.md",
+  "eslint.config.mjs",
+  "next.config.ts",
+  "next.config.js",
+  "next.config.mjs",
+  "tsconfig.json",
+  "next-env.d.ts",
+  "app",
+]);
+
+function rmrf(p) {
+  fs.rmSync(p, { recursive: true, force: true });
+}
+
+function loadRecipeMeta(id) {
+  const data = JSON.parse(fs.readFileSync(RECIPES_JSON, "utf8"));
+  return (data.recipes ?? []).find((r) => r.id === id) ?? null;
+}
+
+function rewriteImports(source, recipeId) {
+  const mountPrefix = `@/preview/mounts/${recipeId}/`;
+  return source.replace(
+    /(from\s+|import\s*\()(["'])@\/([^"']+)\2/g,
+    (match, intro, quote, spec) => {
+      if (spec === "components/ui" || spec.startsWith("components/ui/")) {
+        const rest = spec === "components/ui" ? "" : spec.slice("components/ui".length);
+        return `${intro}${quote}@/preview/ui${rest}${quote}`;
+      }
+      if (spec.startsWith(`preview/mounts/${recipeId}/`)) return match;
+      if (spec.startsWith("preview/")) return match;
+      return `${intro}${quote}${mountPrefix}${spec}${quote}`;
+    },
+  );
+}
+
+function stripRootHtmlBody(src) {
+  return src
+    .replace(/<html([^>]*)>/, "<div data-dkit-recipe-root$1>")
+    .replace(/<\/html>/, "</div>")
+    .replace(/<body([^>]*)>/, "<div data-dkit-recipe-body$1>")
+    .replace(/<\/body>/, "</div>");
+}
+
+function patchDirectusUrls(src, recipeId) {
+  const meta = loadRecipeMeta(recipeId);
+  if (!meta?.cmsHost) return src;
+  const publicUrl = `https://${meta.cmsHost}`;
+  const marker = "/* dkit-www-preview-cms */";
+  if (src.includes(marker)) return src;
+  let out = src.replace(
+    /function directusBaseUrl\(\)[\s\S]*?\n\}/,
+    `function directusBaseUrl() {\n  return ${JSON.stringify(publicUrl)};\n}`,
+  );
+  out = out.replace(
+    /function directusPublicUrl\(\)[\s\S]*?\n\}/,
+    `function directusPublicUrl() {\n  return ${JSON.stringify(publicUrl)};\n}`,
+  );
+  return `${marker}\n${out}`;
+}
+
+function rewriteCssImports(content, recipeId) {
+  const rel = `../../mounts/${recipeId}/styles/`;
+  return content
+    .replaceAll(`@import "../styles/`, `@import "${rel}`)
+    .replaceAll(`@import '../styles/`, `@import '${rel}`);
+}
+
+/** Tokens + local CSS only — www app/globals.css owns Tailwind. */
+function demoteRecipeGlobals(content, recipeId) {
+  let out = rewriteCssImports(content, recipeId);
+
+  out = out
+    .replace(/@import\s+["']tailwindcss["']\s*;\s*/g, "")
+    .replace(/@import\s+["']tw-animate-css["']\s*;\s*/g, "")
+    .replace(/@import\s+["']shadcn\/tailwind\.css["']\s*;\s*/g, "")
+    .replace(/@custom-variant\s+dark[^;]*;\s*/g, "");
+
+  out = out.replace(/@theme\s+inline\s*\{[\s\S]*?\n\}\s*/g, "");
+  out = out.replace(/@layer\s+base\s*\{[\s\S]*?\n\}\s*/g, "");
+
+  // Don't leak recipe tokens onto www :root
+  out = out.replace(/:root\s*\{/g, "[data-dkit-recipe-root] {");
+  out = out.replace(/\.dark\s*\{/g, "[data-dkit-recipe-root].dark {");
+
+  const shell = `
+[data-dkit-recipe-root] {
+  color-scheme: light;
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  color: var(--foreground);
+  background: var(--background);
+}
+[data-dkit-recipe-root] .dkit-font-display {
+  font-family: var(--font-display), ui-serif, Georgia, serif;
+}
+[data-dkit-recipe-body] {
+  min-height: 100%;
+  background-color: var(--background);
+  color: var(--foreground);
+}
+`.trim();
+
+  return `${out.trim()}\n\n${shell}\n`;
+}
+
+function stripMetadataExports(src) {
+  // Preview embeds don't own the document head
+  let out = src
+    .replace(/^export\s+const\s+metadata\s*=\s*[\s\S]*?;\s*$/m, "")
+    .replace(
+      /^export\s+async\s+function\s+generateMetadata[\s\S]*?\n\}\s*$/m,
+      "",
+    )
+    .replace(/^export\s+const\s+dynamic\s*=\s*[^;]+;\s*$/m, "");
+  if (!/\bgenerateMetadata\b|\bmetadata\b/.test(out)) {
+    out = out.replace(/^import\s+type\s+\{\s*Metadata\s*\}\s+from\s+["']next["'];\s*$/m, "");
+  }
+  return out;
+}
+
+function rewriteDisplayFontClass(src) {
+  // Arbitrary Tailwind font class is fragile under nested CSS — use a stable hook.
+  return src.replaceAll(
+    "font-[family-name:var(--font-display)]",
+    "dkit-font-display",
+  );
+}
+
+function transformContent(content, recipeId, kind, relPosix) {
+  let out = rewriteImports(content, recipeId);
+  if (kind === "recipe" || kind === "mount") {
+    if (/\.(tsx|jsx|css)$/.test(relPosix) || relPosix.endsWith(".tsx")) {
+      out = rewriteDisplayFontClass(out);
+    }
+  }
+  if (kind === "recipe" && relPosix === "layout.tsx") {
+    out = stripRootHtmlBody(out);
+    out = stripMetadataExports(out);
+  }
+  if (kind === "recipe" && relPosix === "page.tsx") {
+    out = stripMetadataExports(out);
+  }
+  if (kind === "recipe" && relPosix === "globals.css") {
+    out = demoteRecipeGlobals(out, recipeId);
+  }
+  if (kind === "mount" && relPosix === "lib/dkit/client.ts") {
+    out = patchDirectusUrls(out, recipeId);
+  }
+  return out;
+}
+
+function copyTree(from, to, recipeId, kind, rel = "") {
+  fs.mkdirSync(to, { recursive: true });
+  for (const name of fs.readdirSync(from)) {
+    if (!rel && kind === "mount" && SKIP_TOP.has(name)) continue;
+    if (!rel && kind === "mount" && name === "components") {
+      const compFrom = path.join(from, "components");
+      const compTo = path.join(to, "components");
+      fs.mkdirSync(compTo, { recursive: true });
+      for (const c of fs.readdirSync(compFrom)) {
+        if (c === "ui") continue;
+        const child = path.join(compFrom, c);
+        const st = fs.statSync(child);
+        if (st.isDirectory()) {
+          copyTree(
+            child,
+            path.join(compTo, c),
+            recipeId,
+            kind,
+            path.posix.join("components", c),
+          );
+        } else if (/\.(tsx|ts|jsx|js|css)$/.test(c)) {
+          const raw = fs.readFileSync(child, "utf8");
+          fs.writeFileSync(
+            path.join(compTo, c),
+            transformContent(
+              raw,
+              recipeId,
+              kind,
+              path.posix.join("components", c),
+            ),
+            "utf8",
+          );
+        } else {
+          fs.copyFileSync(child, path.join(compTo, c));
+        }
+      }
+      continue;
+    }
+    const srcPath = path.join(from, name);
+    const destPath = path.join(to, name);
+    const relPosix = path.posix.join(rel, name);
+    const st = fs.statSync(srcPath);
+    if (st.isDirectory()) {
+      copyTree(srcPath, destPath, recipeId, kind, relPosix);
+      continue;
+    }
+    if (/\.(tsx|ts|jsx|js|css|mjs|cjs)$/.test(name)) {
+      const raw = fs.readFileSync(srcPath, "utf8");
+      fs.writeFileSync(
+        destPath,
+        transformContent(raw, recipeId, kind, relPosix),
+        "utf8",
+      );
+    } else {
+      fs.copyFileSync(srcPath, destPath);
+    }
+  }
+}
+
+function writeLoaders(ids) {
+  const lines = [
+    `/* auto-generated by preview-sync-recipes.mjs — do not edit */`,
+    `import type { ComponentType, ReactNode } from "react";`,
+    ``,
+    `export type RecipePreviewModule = {`,
+    `  Page: ComponentType;`,
+    `  Layout: ComponentType<{ children: ReactNode }>;`,
+    `};`,
+    ``,
+    `export const PREVIEW_RECIPE_IDS = ${JSON.stringify(ids)} as const;`,
+    `export type PreviewRecipeId = (typeof PREVIEW_RECIPE_IDS)[number];`,
+    ``,
+    `export async function loadRecipePreview(`,
+    `  id: string,`,
+    `): Promise<RecipePreviewModule | null> {`,
+    `  switch (id) {`,
+    ...ids.flatMap((id) => [
+      `    case ${JSON.stringify(id)}:`,
+      `      return {`,
+      `        Page: (await import("@/preview/recipes/${id}/page")).default,`,
+      `        Layout: (await import("@/preview/recipes/${id}/layout")).default,`,
+      `      };`,
+    ]),
+    `    default:`,
+    `      return null;`,
+    `  }`,
+    `}`,
+    ``,
+  ];
+  fs.writeFileSync(path.join(PREVIEW, "load-recipe.ts"), lines.join("\n"));
+}
+
+function main() {
+  if (!fs.existsSync(DIST)) {
+    throw new Error(`Missing ${DIST} — run pnpm demos:pack first`);
+  }
+  rmrf(MOUNTS);
+  rmrf(RECIPES);
+  fs.mkdirSync(MOUNTS, { recursive: true });
+  fs.mkdirSync(RECIPES, { recursive: true });
+
+  const ids = fs
+    .readdirSync(DIST)
+    .filter((id) => fs.existsSync(path.join(DIST, id, "site", "app")))
+    .sort();
+
+  for (const id of ids) {
+    const site = path.join(DIST, id, "site");
+    console.log(`[preview:sync] ${id}`);
+    copyTree(site, path.join(MOUNTS, id), id, "mount");
+    copyTree(path.join(site, "app"), path.join(RECIPES, id), id, "recipe");
+  }
+
+  writeLoaders(ids);
+  fs.writeFileSync(
+    path.join(PREVIEW, "index.json"),
+    JSON.stringify({ recipes: ids }, null, 2) + "\n",
+  );
+  console.log(`[preview:sync] done: ${ids.join(", ")}`);
+}
+
+main();

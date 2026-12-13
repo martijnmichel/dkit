@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "shadcn/tailwind.css";
 @import "../styles/dkit/prose.css";
 @import "../styles/dkit/minimal.css";
 
@@ -8,8 +9,18 @@
 @source "../components/**/*.{js,jsx,ts,tsx}";
 @source "./**/*.{js,jsx,ts,tsx}";
 @source "../lib/**/*.{js,jsx,ts,tsx}";
+/* Morph preview mounts (gitignored) — explicit so utilities like h-20 emit */
+@source "../preview/mounts";
+@source "../preview/recipes";
+@source "../preview/ui";
+@source "../preview/generated";
 
-@custom-variant dark (&:where(.dark, .dark *));
+/* Dark utilities must not pierce into recipe morph (www chrome may be .dark) */
+@custom-variant dark (
+  &:where(.dark, .dark *):not(
+    :where([data-dkit-recipe-root], [data-dkit-recipe-root] *)
+  )
+);
 
 /*
  * Near-white docs chrome + shadcn-compatible tokens for block previews.
@@ -86,12 +97,27 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
   --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Recipe morph: isolate from www chrome tokens / dark scheme */
+[data-dkit-preview-scope] {
+  color-scheme: light;
+  background: var(--background, #fff);
+  color: var(--foreground, #0a0a0a);
+}
+[data-dkit-preview-scope] [data-dkit-recipe-root] {
+  /* next/font vars + recipe tokens live here */
+  min-height: 100%;
 }
 
 @layer base {
@@ -114,11 +140,12 @@
   body {
     font-feature-settings: "ss01" on, "cv11" on;
   }
-}
 
-a {
-  color: inherit;
-  text-decoration: none;
+  /* Must stay in @layer base — unlayered `a` beats utility text-* colors */
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
 }
 
 .text-muted {
