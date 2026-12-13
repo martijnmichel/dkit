@@ -28,11 +28,20 @@ export default async function HomePage() {
             A curated look at recent commissions, studies, and exhibitions.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Button asChild size="lg">
-              <Link href="/work">View work</Link>
+            <Button
+              size="lg"
+              render={<Link href="/work" />}
+              nativeButton={false}
+            >
+              View work
             </Button>
-            <Button asChild variant="outline" size="lg">
-              <Link href="/contact">Commissions</Link>
+            <Button
+              variant="outline"
+              size="lg"
+              render={<Link href="/contact" />}
+              nativeButton={false}
+            >
+              Commissions
             </Button>
           </div>
         </div>

@@ -36,11 +36,20 @@ export default async function HomePage() {
             Practical services, a team you can trust, and outcomes that stick.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Button asChild size="lg">
-              <Link href="/contact">Talk to us</Link>
+            <Button
+              size="lg"
+              render={<Link href="/contact" />}
+              nativeButton={false}
+            >
+              Talk to us
             </Button>
-            <Button asChild variant="outline" size="lg">
-              <Link href="/services">Our services</Link>
+            <Button
+              variant="outline"
+              size="lg"
+              render={<Link href="/services" />}
+              nativeButton={false}
+            >
+              Our services
             </Button>
           </div>
         </div>

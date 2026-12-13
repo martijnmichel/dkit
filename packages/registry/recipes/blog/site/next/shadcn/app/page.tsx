@@ -28,11 +28,20 @@ export default async function HomePage() {
             Essays, notes, and long-form writing from the editorial desk.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Button asChild size="lg">
-              <Link href="/blog">Read the blog</Link>
+            <Button
+              size="lg"
+              render={<Link href="/blog" />}
+              nativeButton={false}
+            >
+              Read the blog
             </Button>
-            <Button asChild variant="outline" size="lg">
-              <Link href="/contact">Get in touch</Link>
+            <Button
+              variant="outline"
+              size="lg"
+              render={<Link href="/contact" />}
+              nativeButton={false}
+            >
+              Get in touch
             </Button>
           </div>
         </div>
