@@ -1,0 +1,14 @@
+{
+  "style": "lyra",
+  "source": "registry:base-lyra",
+  "components": [
+    "button",
+    "badge",
+    "card",
+    "input",
+    "label",
+    "textarea",
+    "navigation-menu",
+    "accordion"
+  ]
+}

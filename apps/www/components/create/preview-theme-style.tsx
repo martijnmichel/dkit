@@ -1,0 +1,35 @@
+"use client";
+
+/**
+ * Injects morph theme tokens as a scoped stylesheet with !important so they
+ * beat next/font variable classes and any leftover recipe token CSS.
+ */
+export function PreviewThemeStyle({
+  scopeId,
+  vars,
+}: {
+  scopeId: string;
+  vars: Record<string, string>;
+}) {
+  const entries = Object.entries(vars).filter(
+    ([k, v]) => k.startsWith("--") && Boolean(v),
+  );
+  if (!entries.length) return null;
+
+  const body = entries.map(([k, v]) => `  ${k}: ${v} !important;`).join("\n");
+  const css = `
+[data-dkit-preview-scope="${scopeId}"],
+[data-dkit-preview-scope="${scopeId}"] [data-dkit-recipe-root] {
+${body}
+}
+`.trim();
+
+  return (
+    <style
+      // Theme fingerprint in key forces replace when vars change
+      key={scopeId + ":" + entries.length}
+      data-dkit-preview-theme={scopeId}
+      dangerouslySetInnerHTML={{ __html: css }}
+    />
+  );
+}

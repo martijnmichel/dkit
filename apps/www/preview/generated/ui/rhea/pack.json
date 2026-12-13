@@ -1,6 +1,6 @@
 {
   "style": "rhea",
-  "source": "demo:influencer",
+  "source": "registry:base-rhea",
   "components": [
     "button",
     "badge",

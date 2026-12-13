@@ -1,6 +1,4 @@
-import { THEME_PRESETS, type ThemeTokens } from "@/lib/sandpack/themes";
-
-/** Fields from `shadcn preset decode --json` (+ optional primary override). */
+/** Fields from `shadcn preset decode --json`. */
 export type ShadcnPresetValues = {
   style: string;
   baseColor: string;
@@ -17,8 +15,11 @@ export type ShadcnPresetValues = {
 export type CreateThemeState = ShadcnPresetValues & {
   /** Opaque code when known (paste / decode). */
   presetCode: string;
-  /** Extra primary override (hex or oklch). Empty = use base palette. */
-  primaryOverride: string;
+  /**
+   * @deprecated Unused in preview — colors come from baseColor / theme / chartColor
+   * via ui.shadcn.com/init. Kept optional for older saved form state.
+   */
+  primaryOverride?: string;
 };
 
 export const DEFAULT_PRESET_VALUES: ShadcnPresetValues = {
@@ -37,10 +38,9 @@ export const DEFAULT_PRESET_VALUES: ShadcnPresetValues = {
 export const DEFAULT_CREATE_THEME: CreateThemeState = {
   ...DEFAULT_PRESET_VALUES,
   presetCode: "",
-  primaryOverride: "",
 };
 
-/** Named styles from ui.shadcn.com/create (Next / current registry). */
+/** Named styles from ui.shadcn.com/create. */
 export const STYLE_OPTIONS = [
   "nova",
   "vega",
@@ -52,6 +52,7 @@ export const STYLE_OPTIONS = [
   "mira",
 ] as const;
 
+/** Neutrals for surfaces (background, border, muted, …). */
 export const BASE_COLOR_OPTIONS = [
   "neutral",
   "zinc",
@@ -64,9 +65,30 @@ export const BASE_COLOR_OPTIONS = [
   "taupe",
 ] as const;
 
-export const THEME_COLOR_OPTIONS = BASE_COLOR_OPTIONS;
+/** Accent for primary / ring — neutrals or named hues. */
+export const ACCENT_COLOR_OPTIONS = [
+  ...BASE_COLOR_OPTIONS,
+  "amber",
+  "blue",
+  "cyan",
+  "emerald",
+  "fuchsia",
+  "green",
+  "indigo",
+  "lime",
+  "orange",
+  "pink",
+  "purple",
+  "red",
+  "rose",
+  "sky",
+  "teal",
+  "violet",
+  "yellow",
+] as const;
 
-export const CHART_COLOR_OPTIONS = BASE_COLOR_OPTIONS;
+export const THEME_COLOR_OPTIONS = ACCENT_COLOR_OPTIONS;
+export const CHART_COLOR_OPTIONS = ACCENT_COLOR_OPTIONS;
 
 export const FONT_OPTIONS = [
   "inter",
@@ -103,14 +125,6 @@ export const MENU_COLOR_OPTIONS = ["default", "inverted", "primary"] as const;
 
 export const MENU_ACCENT_OPTIONS = ["subtle", "bold"] as const;
 
-const RADIUS_CSS: Record<string, string> = {
-  none: "0",
-  small: "0.3rem",
-  default: "0.5rem",
-  medium: "0.75rem",
-  large: "1rem",
-};
-
 export function normalizePresetCode(raw: string): string {
   return raw
     .trim()
@@ -139,6 +153,7 @@ export function presetInitUrl(values: ShadcnPresetValues): string {
     radius: values.radius,
     menuColor: values.menuColor,
     menuAccent: values.menuAccent,
+    base: "base",
   });
   return `https://ui.shadcn.com/init?${q.toString()}`;
 }
@@ -164,52 +179,6 @@ export function shufflePresetValues(): ShadcnPresetValues {
     menuColor: pick(MENU_COLOR_OPTIONS),
     menuAccent: pick(MENU_ACCENT_OPTIONS),
   };
-}
-
-function tokensForBase(base: string): ThemeTokens {
-  const key = base as keyof typeof THEME_PRESETS;
-  if (key in THEME_PRESETS) return { ...THEME_PRESETS[key].tokens };
-  return { ...THEME_PRESETS.neutral.tokens };
-}
-
-/** Rough luminance for hex (#rgb / #rrggbb); null if not parseable. */
-function hexLuminance(color: string): number | null {
-  const raw = color.trim();
-  const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(raw);
-  if (!m) return null;
-  let hex = m[1]!;
-  if (hex.length === 3) {
-    hex = hex
-      .split("")
-      .map((c) => c + c)
-      .join("");
-  }
-  const r = parseInt(hex.slice(0, 2), 16) / 255;
-  const g = parseInt(hex.slice(2, 4), 16) / 255;
-  const b = parseInt(hex.slice(4, 6), 16) / 255;
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-
-/** CSS vars for create chrome + morphable preview iframe. */
-export function buildPreviewVars(theme: CreateThemeState): Record<string, string> {
-  const tokens = tokensForBase(theme.baseColor || theme.theme);
-  const radius = RADIUS_CSS[theme.radius] ?? RADIUS_CSS.default!;
-  const vars: Record<string, string> = {
-    ...tokens,
-    "--radius": radius,
-  };
-  const primary = theme.primaryOverride.trim();
-  if (primary) {
-    vars["--primary"] = primary;
-    vars["--ring"] = primary;
-    vars["--accent"] = primary;
-    const lum = hexLuminance(primary);
-    if (lum != null) {
-      vars["--primary-foreground"] = lum > 0.55 ? "#0a0a0a" : "#fafafa";
-      vars["--accent-foreground"] = vars["--primary-foreground"];
-    }
-  }
-  return vars;
 }
 
 export type DecodedPreset = {

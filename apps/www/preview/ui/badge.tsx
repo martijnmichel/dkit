@@ -8,6 +8,8 @@ import * as vega from "@/preview/generated/ui/vega";
 import * as maia from "@/preview/generated/ui/maia";
 import * as rhea from "@/preview/generated/ui/rhea";
 import * as nova from "@/preview/generated/ui/nova";
+import * as lyra from "@/preview/generated/ui/lyra";
+import * as mira from "@/preview/generated/ui/mira";
 
 const PACKS = {
   sera,
@@ -16,6 +18,8 @@ const PACKS = {
   maia,
   rhea,
   nova,
+  lyra,
+  mira,
 } as const;
 
 type Props = Record<string, unknown> & { children?: ReactNode };

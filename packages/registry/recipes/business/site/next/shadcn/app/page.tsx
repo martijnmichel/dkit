@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import { getServices } from "@/lib/dkit/services";
 import { getTeamMembers, teamMemberPhotoUrl } from "@/lib/dkit/team";
 import { getTestimonials } from "@/lib/dkit/testimonials";
@@ -35,18 +36,12 @@ export default async function HomePage() {
             Practical services, a team you can trust, and outcomes that stick.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link
-              href="/contact"
-              className="inline-flex h-11 items-center justify-center rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground transition hover:opacity-90"
-            >
-              Talk to us
-            </Link>
-            <Link
-              href="/services"
-              className="inline-flex h-11 items-center justify-center rounded-md border px-5 text-sm font-medium transition hover:bg-muted"
-            >
-              Our services
-            </Link>
+            <Button asChild size="lg">
+              <Link href="/contact">Talk to us</Link>
+            </Button>
+            <Button asChild variant="outline" size="lg">
+              <Link href="/services">Our services</Link>
+            </Button>
           </div>
         </div>
       </section>

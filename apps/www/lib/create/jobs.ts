@@ -438,9 +438,7 @@ function writeProjectBundle(
     cmsUrl: opts.cmsUrl,
   });
 
-  const primaryNote = opts.theme.primaryOverride.trim()
-    ? `\nPrimary override used in create preview: \`${opts.theme.primaryOverride}\` — set \`--primary\` in your CSS after apply if needed.\n`
-    : "";
+  const primaryNote = "";
 
   fs.writeFileSync(
     path.join(outDir, "README.md"),
@@ -505,7 +503,6 @@ DIRECTUS_TOKEN=${opts.token}
             menuColor: opts.theme.menuColor,
             menuAccent: opts.theme.menuAccent,
             presetCode: opts.theme.presetCode || undefined,
-            primaryOverride: opts.theme.primaryOverride || undefined,
           },
         },
         host: opts.host,

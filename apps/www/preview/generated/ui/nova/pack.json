@@ -1,6 +1,6 @@
 {
   "style": "nova",
-  "source": "fallback:sera",
+  "source": "registry:base-nova",
   "components": [
     "button",
     "badge",

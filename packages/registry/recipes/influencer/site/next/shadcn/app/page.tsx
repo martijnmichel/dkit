@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import {
   authorName,
   featuredImageUrl,
@@ -34,18 +35,12 @@ export default async function HomePage() {
             Stories, collaborations, and brand partnerships from the studio.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link
-              href="/book"
-              className="inline-flex h-11 items-center justify-center rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground transition hover:opacity-90"
-            >
-              Book a collab
-            </Link>
-            <Link
-              href="/blog"
-              className="inline-flex h-11 items-center justify-center rounded-md border px-5 text-sm font-medium transition hover:bg-muted"
-            >
-              Read the blog
-            </Link>
+            <Button asChild size="lg">
+              <Link href="/book">Book a collab</Link>
+            </Button>
+            <Button asChild variant="outline" size="lg">
+              <Link href="/blog">Read the blog</Link>
+            </Button>
           </div>
         </div>
       </section>

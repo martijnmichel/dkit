@@ -1,28 +1,17 @@
 #!/usr/bin/env node
 /**
- * Build preview/generated/ui/<style>/ from packed demos (+ nova via shadcn when missing).
+ * Build preview/generated/ui/<style>/ from ui.shadcn.com base-* registry.
  *   pnpm preview:generate-ui
  */
-import { spawnSync } from "node:child_process";
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = path.join(APP, "preview/generated/ui");
-const DIST = path.join(ROOT, "docker/demo/dist");
 
-const FROM_DEMO = {
-  sera: "blog",
-  luma: "artist",
-  vega: "business",
-  maia: "restaurant",
-  rhea: "influencer",
-};
-
-const EXTRA_STYLES = ["nova"];
+/** All shadcn create styles (base UI — matches packed demos). */
+const STYLES = ["vega", "nova", "maia", "lyra", "mira", "luma", "sera", "rhea"];
 
 const COMPONENTS = [
   "button",
@@ -39,24 +28,11 @@ function rmrf(p) {
   fs.rmSync(p, { recursive: true, force: true });
 }
 
-function copyDir(from, to) {
-  rmrf(to);
-  fs.mkdirSync(path.dirname(to), { recursive: true });
-  fs.cpSync(from, to, { recursive: true });
-}
-
 function writePackMeta(styleDir, style, source) {
   fs.writeFileSync(
     path.join(styleDir, "pack.json"),
     JSON.stringify({ style, source, components: COMPONENTS }, null, 2) + "\n",
   );
-}
-
-function extractRootCssVars(globalsPath) {
-  if (!fs.existsSync(globalsPath)) return "";
-  const src = fs.readFileSync(globalsPath, "utf8");
-  const m = src.match(/:root\s*\{[\s\S]*?\n\}/);
-  return m ? m[0] : "";
 }
 
 function writePackIndex(styleDir) {
@@ -70,130 +46,107 @@ function writePackIndex(styleDir) {
   );
 }
 
-function copyPackFromDemo(style, demoId) {
-  const site = path.join(DIST, demoId, "site");
-  const ui = path.join(site, "components/ui");
-  if (!fs.existsSync(ui)) {
-    throw new Error(
-      `Missing ${ui} — run pnpm demos:pack --only ${demoId} first`,
+async function fetchJson(url) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${url} → ${res.status}`);
+  return res.json();
+}
+
+function rewriteUtilsImport(src) {
+  return src
+    .replaceAll(`from "@/lib/utils"`, `from "cn"`)
+    .replaceAll(`from '@/lib/utils'`, `from "cn"`)
+    .replaceAll(`from "@/lib/utils.ts"`, `from "cn"`)
+    .replaceAll(
+      `from "@/app/(create)/components/icon-placeholder"`,
+      `from "@/preview/icon-placeholder"`,
+    )
+    .replaceAll(
+      `from '@/app/(create)/components/icon-placeholder'`,
+      `from "@/preview/icon-placeholder"`,
     );
-  }
-  const dest = path.join(OUT, style);
-  copyDir(ui, dest);
-  const utilsSrc = path.join(site, "lib/utils.ts");
-  if (fs.existsSync(utilsSrc)) {
-    fs.mkdirSync(path.join(dest, "_lib"), { recursive: true });
-    fs.copyFileSync(utilsSrc, path.join(dest, "_lib/utils.ts"));
-  }
-  const vars = extractRootCssVars(path.join(site, "app/globals.css"));
-  if (vars) fs.writeFileSync(path.join(dest, "tokens.css"), `${vars}\n`);
-  const cj = path.join(site, "components.json");
-  if (fs.existsSync(cj)) fs.copyFileSync(cj, path.join(dest, "components.json"));
-  writePackMeta(dest, style, `demo:${demoId}`);
-  writePackIndex(dest);
-  console.log(`[preview:ui] ${style} ← demo/${demoId}`);
 }
 
-function generateViaShadcn(style) {
-  const work = fs.mkdtempSync(path.join(os.tmpdir(), `dkit-ui-${style}-`));
-  console.log(`[preview:ui] ${style} ← shadcn init --preset ${style}`);
-  const run = (cmd, args) => {
-    const r = spawnSync(cmd, args, {
-      cwd: work,
-      stdio: "inherit",
-      env: process.env,
-    });
-    if (r.status !== 0) throw new Error(`${cmd} ${args.join(" ")} failed`);
-  };
-  fs.writeFileSync(
-    path.join(work, "package.json"),
-    JSON.stringify(
-      {
-        name: `dkit-ui-${style}`,
-        private: true,
-        type: "module",
-        dependencies: {
-          next: "15.1.0",
-          react: "19.0.0",
-          "react-dom": "19.0.0",
-        },
-      },
-      null,
-      2,
-    ),
-  );
-  fs.mkdirSync(path.join(work, "app"), { recursive: true });
-  fs.writeFileSync(path.join(work, "app/globals.css"), `@import "tailwindcss";\n`);
-  fs.writeFileSync(
-    path.join(work, "app/layout.tsx"),
-    `export default function R({ children }) { return children }\n`,
-  );
-  fs.writeFileSync(
-    path.join(work, "tsconfig.json"),
-    JSON.stringify(
-      {
-        compilerOptions: {
-          jsx: "preserve",
-          module: "esnext",
-          moduleResolution: "bundler",
-          paths: { "@/*": ["./*"] },
-        },
-        include: ["**/*.ts", "**/*.tsx"],
-      },
-      null,
-      2,
-    ),
-  );
-  run("pnpm", ["install"]);
-  run("pnpm", ["dlx", "shadcn@latest", "init", "--preset", style, "--force", "--yes"]);
-  run("pnpm", ["dlx", "shadcn@latest", "add", ...COMPONENTS, "-y"]);
-  const ui = path.join(work, "components/ui");
-  if (!fs.existsSync(ui)) throw new Error(`shadcn did not create ${ui}`);
-  const dest = path.join(OUT, style);
-  copyDir(ui, dest);
-  const utilsSrc = path.join(work, "lib/utils.ts");
-  if (fs.existsSync(utilsSrc)) {
-    fs.mkdirSync(path.join(dest, "_lib"), { recursive: true });
-    fs.copyFileSync(utilsSrc, path.join(dest, "_lib/utils.ts"));
-  }
-  const vars = extractRootCssVars(path.join(work, "app/globals.css"));
-  if (vars) fs.writeFileSync(path.join(dest, "tokens.css"), `${vars}\n`);
-  writePackMeta(dest, style, `shadcn:${style}`);
-  writePackIndex(dest);
-  rmrf(work);
-  console.log(`[preview:ui] ${style} done`);
+async function fetchComponent(style, name) {
+  const url = `https://ui.shadcn.com/r/styles/base-${style}/${name}.json`;
+  const json = await fetchJson(url);
+  const file = json.files?.[0];
+  if (!file?.content) throw new Error(`No file content for ${style}/${name}`);
+  return rewriteUtilsImport(file.content);
 }
 
-function main() {
-  fs.mkdirSync(OUT, { recursive: true });
-  for (const [style, demoId] of Object.entries(FROM_DEMO)) {
-    copyPackFromDemo(style, demoId);
+async function fetchStyleTokens(style) {
+  const qs = new URLSearchParams({
+    style,
+    baseColor: "neutral",
+    theme: "neutral",
+    chartColor: "neutral",
+    radius: "default",
+    font: "inter",
+    fontHeading: "inherit",
+    iconLibrary: "lucide",
+    menuColor: "default",
+    menuAccent: "subtle",
+    base: "base",
+  });
+  const json = await fetchJson(`https://ui.shadcn.com/init?${qs}`);
+  const light = json.cssVars?.light ?? {};
+  const lines = [":root {"];
+  for (const [k, v] of Object.entries(light)) {
+    lines.push(`  --${k}: ${v};`);
   }
-  for (const style of EXTRA_STYLES) {
-    const dest = path.join(OUT, style);
-    if (fs.existsSync(path.join(dest, "button.tsx"))) {
-      console.log(`[preview:ui] ${style} already present — skip`);
-      continue;
-    }
+  lines.push("}", "");
+  return lines.join("\n");
+}
+
+async function generateStyle(style) {
+  const dest = path.join(OUT, style);
+  rmrf(dest);
+  fs.mkdirSync(dest, { recursive: true });
+
+  for (const name of COMPONENTS) {
     try {
-      generateViaShadcn(style);
+      const content = await fetchComponent(style, name);
+      fs.writeFileSync(path.join(dest, `${name}.tsx`), content);
+      console.log(`[preview:ui] ${style}/${name}`);
     } catch (e) {
       console.warn(
-        `[preview:ui] ${style} failed (${e instanceof Error ? e.message : e}) — sera stand-in`,
+        `[preview:ui] skip ${style}/${name}: ${e instanceof Error ? e.message : e}`,
       );
-      copyDir(path.join(OUT, "sera"), dest);
-      writePackMeta(dest, style, "fallback:sera");
-      writePackIndex(dest);
     }
   }
-  const styles = fs
-    .readdirSync(OUT)
-    .filter((d) => fs.existsSync(path.join(OUT, d, "pack.json")));
+
+  fs.mkdirSync(path.join(dest, "_lib"), { recursive: true });
   fs.writeFileSync(
-    path.join(OUT, "styles.json"),
-    JSON.stringify({ styles }, null, 2) + "\n",
+    path.join(dest, "_lib/utils.ts"),
+    `export { cn } from "cn";\n`,
   );
-  console.log(`[preview:ui] styles: ${styles.join(", ")}`);
+
+  try {
+    fs.writeFileSync(path.join(dest, "tokens.css"), await fetchStyleTokens(style));
+  } catch (e) {
+    console.warn(
+      `[preview:ui] ${style} tokens: ${e instanceof Error ? e.message : e}`,
+    );
+  }
+
+  writePackMeta(dest, style, `registry:base-${style}`);
+  writePackIndex(dest);
 }
 
-main();
+async function main() {
+  fs.mkdirSync(OUT, { recursive: true });
+  for (const style of STYLES) {
+    await generateStyle(style);
+  }
+  fs.writeFileSync(
+    path.join(OUT, "styles.json"),
+    JSON.stringify({ styles: STYLES }, null, 2) + "\n",
+  );
+  console.log(`[preview:ui] styles: ${STYLES.join(", ")}`);
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

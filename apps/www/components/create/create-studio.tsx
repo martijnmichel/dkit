@@ -15,8 +15,10 @@ import {
   writeCreateForm,
   type CreateFormState,
 } from "@/lib/create/form-state";
-import { buildPreviewVars } from "@/lib/create/themes";
 import { SITE } from "@/lib/seo";
+import { useShadcnThemeVars } from "@/lib/create/use-theme-vars";
+import { Button as PreviewButton } from "@/preview/ui/button";
+import { PreviewStyleProvider } from "@/preview/style-context";
 import { cn } from "@/lib/utils";
 import {
   Check,
@@ -209,10 +211,7 @@ export function CreateStudio({
     [previewRecipeId, recipes, recipe],
   );
 
-  const previewVars = useMemo(
-    () => buildPreviewVars(form.theme),
-    [form.theme],
-  );
+  const previewVars = useShadcnThemeVars(form.theme);
 
   const patch = useCallback((partial: Partial<CreateFormState>) => {
     setForm((f) => ({ ...f, ...partial }));
@@ -389,17 +388,11 @@ export function CreateStudio({
               }}
             >
               <p className="text-xs text-muted-foreground">Theme preview</p>
-              <button
-                type="button"
-                className="mt-2 rounded-md px-3 py-1.5 text-sm font-medium"
-                style={{
-                  background: "var(--primary)",
-                  color: "var(--primary-foreground)",
-                  borderRadius: "var(--radius)",
-                }}
-              >
-                Primary button
-              </button>
+              <PreviewStyleProvider style={form.theme.style}>
+                <div className="mt-2">
+                  <PreviewButton type="button">Primary button</PreviewButton>
+                </div>
+              </PreviewStyleProvider>
             </div>
 
             <MorphableRecipePreview

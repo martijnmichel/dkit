@@ -1,10 +1,12 @@
 {
   "styles": [
-    "luma",
-    "maia",
+    "vega",
     "nova",
-    "rhea",
+    "maia",
+    "lyra",
+    "mira",
+    "luma",
     "sera",
-    "vega"
+    "rhea"
   ]
 }

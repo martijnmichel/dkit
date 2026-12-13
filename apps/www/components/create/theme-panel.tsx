@@ -183,33 +183,6 @@ export function ThemePanel({
           options={MENU_ACCENT_OPTIONS}
           onChange={(menuAccent) => patchValues({ menuAccent })}
         />
-
-        <div className="space-y-1.5">
-          <Label className="text-xs text-muted-foreground">
-            Primary override
-          </Label>
-          <div className="flex gap-2">
-            <Input
-              type="color"
-              className="h-9 w-12 cursor-pointer p-1"
-              value={
-                /^#[0-9a-fA-F]{6}$/.test(theme.primaryOverride)
-                  ? theme.primaryOverride
-                  : "#00c769"
-              }
-              onChange={(e) =>
-                onChange({ ...theme, primaryOverride: e.target.value })
-              }
-            />
-            <Input
-              placeholder="#00c769 or oklch(…)"
-              value={theme.primaryOverride}
-              onChange={(e) =>
-                onChange({ ...theme, primaryOverride: e.target.value })
-              }
-            />
-          </div>
-        </div>
       </div>
 
       <div className="space-y-2 rounded-lg border border-border bg-muted/20 p-3">

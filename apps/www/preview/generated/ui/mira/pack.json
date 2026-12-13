@@ -1,0 +1,14 @@
+{
+  "style": "mira",
+  "source": "registry:base-mira",
+  "components": [
+    "button",
+    "badge",
+    "card",
+    "input",
+    "label",
+    "textarea",
+    "navigation-menu",
+    "accordion"
+  ]
+}

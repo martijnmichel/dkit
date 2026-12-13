@@ -8,7 +8,7 @@ const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const UI = path.join(APP, "preview/generated/ui");
 const OUT = path.join(APP, "preview/ui");
 
-const STYLES = ["sera", "luma", "vega", "maia", "rhea", "nova"];
+const STYLES = ["sera", "luma", "vega", "maia", "rhea", "nova", "lyra", "mira"];
 
 function main() {
   fs.mkdirSync(OUT, { recursive: true });

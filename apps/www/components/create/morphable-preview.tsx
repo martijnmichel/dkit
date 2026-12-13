@@ -1,15 +1,13 @@
 "use client";
 
+import { PreviewThemeStyle } from "@/components/create/preview-theme-style";
 import { RecipeDemoBrowser } from "@/components/recipe-demo-browser";
-import {
-  buildPreviewVars,
-  type CreateThemeState,
-} from "@/lib/create/themes";
+import type { CreateThemeState } from "@/lib/create/themes";
+import { useShadcnThemeVars } from "@/lib/create/use-theme-vars";
 import { PreviewStyleProvider } from "@/preview/style-context";
 import {
-  useEffect,
+  useId,
   useMemo,
-  useRef,
   type MouseEvent,
   type ReactNode,
 } from "react";
@@ -30,6 +28,20 @@ function guardPreviewLinks(e: MouseEvent) {
   e.stopPropagation();
 }
 
+function themeFingerprint(theme: CreateThemeState): string {
+  return [
+    theme.style,
+    theme.baseColor,
+    theme.theme,
+    theme.chartColor,
+    theme.font,
+    theme.fontHeading,
+    theme.radius,
+    theme.menuColor,
+    theme.menuAccent,
+  ].join(":");
+}
+
 export function MorphableRecipePreview({
   recipeId,
   title,
@@ -41,48 +53,16 @@ export function MorphableRecipePreview({
   recipeId: string;
   title: string;
   theme: CreateThemeState;
-  /** Server-rendered recipe tree from RecipePreviewMount */
   children: ReactNode;
   liveDemoUrl?: string;
   liveDemoHost?: string;
 }) {
   const style = theme.style || "nova";
-  const vars = useMemo(() => buildPreviewVars(theme), [theme]);
+  const vars = useShadcnThemeVars(theme);
   const displayUrl = dummyPreviewUrl(recipeId, style);
-  const scopeRef = useRef<HTMLDivElement>(null);
-
-  // Recipe CSS sets tokens on [data-dkit-recipe-root] — apply morph overrides there
-  // so they win over the stylesheet (parent inline style cannot).
-  useEffect(() => {
-    const scope = scopeRef.current;
-    if (!scope) return;
-
-    function apply() {
-      const root = scope.querySelector(
-        "[data-dkit-recipe-root]",
-      ) as HTMLElement | null;
-      if (!root) return null;
-      for (const [k, v] of Object.entries(vars)) {
-        if (!k.startsWith("--") || !v) continue;
-        root.style.setProperty(k, v);
-      }
-      return root;
-    }
-
-    let root = apply();
-    const mo = new MutationObserver(() => {
-      root = apply();
-    });
-    mo.observe(scope, { childList: true, subtree: true });
-
-    return () => {
-      mo.disconnect();
-      if (!root) return;
-      for (const k of Object.keys(vars)) {
-        if (k.startsWith("--")) root.style.removeProperty(k);
-      }
-    };
-  }, [vars]);
+  const reactId = useId().replace(/:/g, "");
+  const scopeId = `p${reactId}`;
+  const fp = useMemo(() => themeFingerprint(theme), [theme]);
 
   return (
     <div className="space-y-3">
@@ -97,11 +77,11 @@ export function MorphableRecipePreview({
             {displayUrl}
           </div>
         </div>
+        <PreviewThemeStyle scopeId={scopeId} vars={vars} />
         <PreviewStyleProvider style={style}>
           <div
-            ref={scopeRef}
-            key={`${recipeId}:${style}`}
-            data-dkit-preview-scope
+            key={`${recipeId}:${fp}`}
+            data-dkit-preview-scope={scopeId}
             className="h-[70vh] overflow-auto"
             onClickCapture={guardPreviewLinks}
           >

@@ -1,6 +1,6 @@
 {
   "style": "luma",
-  "source": "demo:artist",
+  "source": "registry:base-luma",
   "components": [
     "button",
     "badge",

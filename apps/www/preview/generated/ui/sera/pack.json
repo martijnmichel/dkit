@@ -1,6 +1,6 @@
 {
   "style": "sera",
-  "source": "demo:blog",
+  "source": "registry:base-sera",
   "components": [
     "button",
     "badge",

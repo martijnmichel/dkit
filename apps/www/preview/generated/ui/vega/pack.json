@@ -1,6 +1,6 @@
 {
   "style": "vega",
-  "source": "demo:business",
+  "source": "registry:base-vega",
   "components": [
     "button",
     "badge",

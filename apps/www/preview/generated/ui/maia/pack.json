@@ -1,6 +1,6 @@
 {
   "style": "maia",
-  "source": "demo:restaurant",
+  "source": "registry:base-maia",
   "components": [
     "button",
     "badge",

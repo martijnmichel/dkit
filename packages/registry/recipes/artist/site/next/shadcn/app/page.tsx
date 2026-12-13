@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import { getProjects, projectImageUrl } from "@/lib/dkit/projects";
 import { getTestimonials } from "@/lib/dkit/testimonials";
 import { modulePath } from "@/lib/dkit/paths";
@@ -27,18 +28,12 @@ export default async function HomePage() {
             A curated look at recent commissions, studies, and exhibitions.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link
-              href="/work"
-              className="inline-flex h-11 items-center justify-center rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground transition hover:opacity-90"
-            >
-              View work
-            </Link>
-            <Link
-              href="/contact"
-              className="inline-flex h-11 items-center justify-center rounded-md border px-5 text-sm font-medium transition hover:bg-muted"
-            >
-              Commissions
-            </Link>
+            <Button asChild size="lg">
+              <Link href="/work">View work</Link>
+            </Button>
+            <Button asChild variant="outline" size="lg">
+              <Link href="/contact">Commissions</Link>
+            </Button>
           </div>
         </div>
       </section>

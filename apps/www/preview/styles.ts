@@ -5,6 +5,8 @@ export const PREVIEW_STYLES = [
   "vega",
   "maia",
   "rhea",
+  "lyra",
+  "mira",
 ] as const;
 
 export type PreviewStyle = (typeof PREVIEW_STYLES)[number];

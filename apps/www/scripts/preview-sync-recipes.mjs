@@ -68,6 +68,45 @@ function stripRootHtmlBody(src) {
     .replace(/<\/body>/, "</div>");
 }
 
+/**
+ * Preview morph owns --font-sans / --font-heading / --font-display via theme panel.
+ * Drop next/font variable classes that otherwise pin Geist/Fraunces on the root.
+ */
+function stripNextFontFromLayout(src) {
+  let out = src;
+  out = out.replace(
+    /^import\s+\{[^}]*\}\s+from\s+["']next\/font\/google["'];\s*\n/m,
+    "",
+  );
+  out = out.replace(
+    /^const\s+[A-Za-z_$][\w$]*\s*=\s*[A-Za-z_$][\w$]*\(\{[\s\S]*?variable:\s*["']--font-[^"']+["'][\s\S]*?\}\);\s*\n+/gm,
+    "",
+  );
+  // className={cn(display.variable, sans.variable, "font-sans")} → className="font-sans"
+  out = out.replace(
+    /className=\{cn\(([^)]*)\)\}/g,
+    (full, args) => {
+      const cleaned = String(args)
+        .replace(/\b[A-Za-z_$][\w$]*\.variable\b\s*,?\s*/g, "")
+        .replace(/,\s*,/g, ",")
+        .replace(/^\s*,\s*/, "")
+        .replace(/,\s*$/, "")
+        .trim();
+      const onlyString = cleaned.match(/^["']([^"']*)["']$/);
+      if (onlyString) return `className="${onlyString[1]}"`;
+      if (!cleaned) return `className="font-sans"`;
+      return `className={cn(${cleaned})}`;
+    },
+  );
+  if (!/\bcn\(/.test(out)) {
+    out = out.replace(
+      /^import\s+\{\s*cn\s*\}\s+from\s+["'][^"']+["'];\s*\n/m,
+      "",
+    );
+  }
+  return out;
+}
+
 function patchDirectusUrls(src, recipeId) {
   const meta = loadRecipeMeta(recipeId);
   if (!meta?.cmsHost) return src;
@@ -109,6 +148,13 @@ function demoteRecipeGlobals(content, recipeId) {
   out = out.replace(/:root\s*\{/g, "[data-dkit-recipe-root] {");
   out = out.replace(/\.dark\s*\{/g, "[data-dkit-recipe-root].dark {");
 
+  // Strip baked brand/token blocks — morph preview owns --primary / surfaces / fonts
+  // via inline vars on the recipe root (packed #BE185D etc. must not win).
+  out = out.replace(
+    /\[data-dkit-recipe-root\](?:\.dark)?\s*\{[^}]*--(?:background|primary|chart-1)[^}]*\}\s*/g,
+    "",
+  );
+
   const shell = `
 [data-dkit-recipe-root] {
   color-scheme: light;
@@ -117,7 +163,11 @@ function demoteRecipeGlobals(content, recipeId) {
   background: var(--background);
 }
 [data-dkit-recipe-root] .dkit-font-display {
-  font-family: var(--font-display), ui-serif, Georgia, serif;
+  font-family: var(--font-display, var(--font-heading)), ui-serif, Georgia, serif;
+}
+[data-dkit-recipe-root] .cn-font-heading,
+[data-dkit-recipe-root] .font-heading {
+  font-family: var(--font-heading), var(--font-sans), ui-sans-serif, system-ui, sans-serif;
 }
 [data-dkit-recipe-body] {
   min-height: 100%;
@@ -152,6 +202,69 @@ function rewriteDisplayFontClass(src) {
   );
 }
 
+/**
+ * Preview packs are Base UI (render), not Radix (asChild). Keep stock <Button>
+ * from the style pack — no extra className overrides on the primitive.
+ */
+function rewriteStockButtons(src) {
+  let out = src;
+
+  // Drop prior PreviewButtonLink rewrites if re-syncing
+  out = out.replace(
+    /<PreviewButtonLink\s+href=("\/[^"]+")(\s+variant="outline")?(\s+size="lg")?\s*>\s*([^<]+?)\s*<\/PreviewButtonLink>/g,
+    (_, href, variant, size, label) => {
+      const v = variant ? ` variant="outline"` : "";
+      const s = size ? ` size="lg"` : ` size="lg"`;
+      return `<Button nativeButton={false} render={<Link href=${href} />}${v}${s}>${label.trim()}</Button>`;
+    },
+  );
+
+  out = out.replace(
+    /<Button\s+asChild\s+size="lg">\s*<Link\s+href=("\/[^"]+")>\s*([^<]+?)\s*<\/Link>\s*<\/Button>/g,
+    `<Button nativeButton={false} render={<Link href=$1 />} size="lg">$2</Button>`,
+  );
+  out = out.replace(
+    /<Button\s+asChild\s+variant="outline"\s+size="lg">\s*<Link\s+href=("\/[^"]+")>\s*([^<]+?)\s*<\/Link>\s*<\/Button>/g,
+    `<Button nativeButton={false} render={<Link href=$1 />} variant="outline" size="lg">$2</Button>`,
+  );
+  out = out.replace(
+    /<Button\s+asChild\s+variant="outline">\s*<Link\s+href=("\/[^"]+")>\s*([^<]+?)\s*<\/Link>\s*<\/Button>/g,
+    `<Button nativeButton={false} render={<Link href=$1 />} variant="outline">$2</Button>`,
+  );
+
+  // Legacy hardcoded CTAs → stock Button (no className on the primitive)
+  out = out.replace(
+    /<Link\s+href=("\/[^"]+")\s*(?:\r?\n\s*)?className="([^"]*)"\s*>\s*([^<]+?)\s*<\/Link>/g,
+    (full, href, className, label) => {
+      if (!/\binline-flex\b/.test(className) || !/\bh-\d+\b/.test(className)) {
+        return full;
+      }
+      const text = label.trim();
+      if (/\bbg-primary\b/.test(className)) {
+        return `<Button nativeButton={false} render={<Link href=${href} />} size="lg">${text}</Button>`;
+      }
+      if (/\bborder\b/.test(className)) {
+        return `<Button nativeButton={false} render={<Link href=${href} />} variant="outline" size="lg">${text}</Button>`;
+      }
+      return full;
+    },
+  );
+
+  out = out.replace(
+    /^import\s+\{\s*PreviewButtonLink\s*\}\s+from\s+["']@\/preview\/button-link["'];\s*\n/m,
+    "",
+  );
+
+  if (
+    /nativeButton=\{false\}/.test(out) &&
+    !/from\s+["']@\/preview\/ui\/button["']/.test(out) &&
+    !/from\s+["']@\/components\/ui\/button["']/.test(out)
+  ) {
+    out = `import { Button } from "@/preview/ui/button";\n${out}`;
+  }
+  return out;
+}
+
 function transformContent(content, recipeId, kind, relPosix) {
   let out = rewriteImports(content, recipeId);
   if (kind === "recipe" || kind === "mount") {
@@ -159,8 +272,12 @@ function transformContent(content, recipeId, kind, relPosix) {
       out = rewriteDisplayFontClass(out);
     }
   }
+  if (kind === "recipe" && /\.(tsx|jsx)$/.test(relPosix)) {
+    out = rewriteStockButtons(out);
+  }
   if (kind === "recipe" && relPosix === "layout.tsx") {
     out = stripRootHtmlBody(out);
+    out = stripNextFontFromLayout(out);
     out = stripMetadataExports(out);
   }
   if (kind === "recipe" && relPosix === "page.tsx") {
