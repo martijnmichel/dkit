@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import {
   useId,
   useMemo,
+  type CSSProperties,
   type MouseEvent,
   type ReactNode,
 } from "react";
@@ -29,18 +30,13 @@ function guardPreviewLinks(e: MouseEvent) {
   e.stopPropagation();
 }
 
-function themeFingerprint(theme: CreateThemeState): string {
-  return [
-    theme.style,
-    theme.baseColor,
-    theme.theme,
-    theme.chartColor,
-    theme.font,
-    theme.fontHeading,
-    theme.radius,
-    theme.menuColor,
-    theme.menuAccent,
-  ].join(":");
+/**
+ * Only style packs need a remount (different generated UI).
+ * Colors / fonts / radius stream via CSS vars — remounting on those
+ * re-trips Suspense and races the theme-vars fetch.
+ */
+function stylePackKey(theme: CreateThemeState): string {
+  return theme.style || "nova";
 }
 
 export function MorphableRecipePreview({
@@ -70,7 +66,10 @@ export function MorphableRecipePreview({
   const displayUrl = dummyPreviewUrl(recipeId, style);
   const reactId = useId().replace(/:/g, "");
   const scopeId = `p${reactId}`;
-  const fp = useMemo(() => themeFingerprint(theme), [theme]);
+  const packKey = useMemo(() => stylePackKey(theme), [theme.style]);
+  const primary = vars["--primary"] || vars["--color-primary"];
+  const muted = vars["--muted"] || vars["--color-muted"];
+  const chart = vars["--chart-1"] || vars["--color-chart-1"];
 
   return (
     <div className={cn("flex flex-col gap-3", fill && "h-full min-h-0")}>
@@ -89,13 +88,33 @@ export function MorphableRecipePreview({
           <div className="min-w-0 flex-1 truncate rounded-md border border-border/80 bg-background px-3 py-1 font-mono text-xs text-muted-foreground">
             {displayUrl}
           </div>
+          <div
+            className="flex shrink-0 items-center gap-1"
+            title="Theme tokens (primary · muted · chart)"
+            aria-label="Theme color swatches"
+          >
+            <span
+              className="size-3.5 rounded-sm ring-1 ring-border"
+              style={primary ? { background: primary } : undefined}
+            />
+            <span
+              className="size-3.5 rounded-sm ring-1 ring-border"
+              style={muted ? { background: muted } : undefined}
+            />
+            <span
+              className="size-3.5 rounded-sm ring-1 ring-border"
+              style={chart ? { background: chart } : undefined}
+            />
+          </div>
         </div>
         <PreviewThemeStyle scopeId={scopeId} vars={vars} />
         <PreviewStyleProvider style={style}>
           <div
-            key={`${recipeId}:${fp}`}
+            key={`${recipeId}:${packKey}`}
             data-dkit-preview-scope={scopeId}
             className="min-h-0 flex-1 overflow-auto"
+            // Inline vars as a second channel — never inherit www --primary
+            style={vars as CSSProperties}
             onClickCapture={guardPreviewLinks}
           >
             {children}

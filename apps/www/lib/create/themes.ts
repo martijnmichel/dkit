@@ -1,4 +1,5 @@
 import { encodePreset, isPresetCode } from "shadcn/preset";
+import { coerceChartColorForBase } from "@/lib/create/coerce-init-params";
 
 /** Fields from `shadcn preset decode --json`. */
 export type ShadcnPresetValues = {
@@ -144,11 +145,16 @@ export function presetCreateUrl(code: string): string {
 
 /** Init URL from form values — used by theme-vars / create UI, not DIY CLI. */
 export function presetInitUrl(values: ShadcnPresetValues): string {
+  const chartColor = coerceChartColorForBase(
+    values.baseColor,
+    values.theme,
+    values.chartColor,
+  );
   const q = new URLSearchParams({
     style: values.style,
     baseColor: values.baseColor,
     theme: values.theme,
-    chartColor: values.chartColor,
+    chartColor,
     font: values.font,
     fontHeading: values.fontHeading,
     iconLibrary: values.iconLibrary,
@@ -162,11 +168,16 @@ export function presetInitUrl(values: ShadcnPresetValues): string {
 
 /** Short opaque shadcn create code for the current theme fields. */
 export function encodeThemePresetCode(values: ShadcnPresetValues): string {
+  const chartColor = coerceChartColorForBase(
+    values.baseColor,
+    values.theme,
+    values.chartColor,
+  );
   return encodePreset({
     style: values.style as never,
     baseColor: values.baseColor as never,
     theme: values.theme as never,
-    chartColor: values.chartColor as never,
+    chartColor: chartColor as never,
     font: values.font as never,
     fontHeading: values.fontHeading as never,
     iconLibrary: values.iconLibrary as never,
@@ -196,11 +207,18 @@ export type DecodedPreset = {
 export function valuesFromDecode(
   decoded: Partial<ShadcnPresetValues> & Record<string, unknown>,
 ): ShadcnPresetValues {
+  const baseColor = String(
+    decoded.baseColor ?? DEFAULT_PRESET_VALUES.baseColor,
+  );
+  const theme = String(decoded.theme ?? DEFAULT_PRESET_VALUES.theme);
+  const chartRaw = String(
+    decoded.chartColor ?? DEFAULT_PRESET_VALUES.chartColor,
+  );
   return {
     style: String(decoded.style ?? DEFAULT_PRESET_VALUES.style),
-    baseColor: String(decoded.baseColor ?? DEFAULT_PRESET_VALUES.baseColor),
-    theme: String(decoded.theme ?? DEFAULT_PRESET_VALUES.theme),
-    chartColor: String(decoded.chartColor ?? DEFAULT_PRESET_VALUES.chartColor),
+    baseColor,
+    theme,
+    chartColor: coerceChartColorForBase(baseColor, theme, chartRaw),
     font: String(decoded.font ?? DEFAULT_PRESET_VALUES.font),
     fontHeading: String(
       decoded.fontHeading ?? DEFAULT_PRESET_VALUES.fontHeading,

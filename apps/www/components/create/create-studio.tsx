@@ -23,7 +23,6 @@ import { useShadcnThemeVars } from "@/lib/create/use-theme-vars";
 import { cn } from "@/lib/utils";
 import {
   Check,
-  ChevronDown,
   Copy,
   Download,
   ExternalLink,
@@ -95,8 +94,6 @@ export function CreateStudio({
   const [error, setError] = useState<string | null>(null);
   const [licenseBanner, setLicenseBanner] = useState<string | null>(null);
   const [cliCopied, setCliCopied] = useState(false);
-  /** License strip under the sidebar fields — open by default. */
-  const [licenseOpen, setLicenseOpen] = useState(true);
   /** One flyout at a time (recipe / theme fields / project / …). */
   const [openMenu, setOpenMenu] = useState<string | null>(null);
 
@@ -180,6 +177,8 @@ export function CreateStudio({
     if (params.get("licensed") !== "1") return;
     const sessionId = params.get("session_id");
     if (!sessionId) return;
+    const previewKeep =
+      params.get("preview") || readCreateForm().recipeId || "";
 
     let cancelled = false;
     (async () => {
@@ -196,10 +195,15 @@ export function CreateStudio({
         }
         if (cancelled) return;
         setForm((f) => ({ ...f, licenseKey: data.licenseKey! }));
+        // Refresh Railway so the CTA advances Buy → Connect / Deploy
+        await refreshRailwaySession();
+        const next = previewKeep
+          ? `/create/?preview=${encodeURIComponent(previewKeep)}`
+          : "/create/";
+        window.history.replaceState({}, "", next);
         setLicenseBanner(
-          "Purchase complete — license attached. Deploy when ready.",
+          "Purchase complete — license attached. Continue below.",
         );
-        window.history.replaceState({}, "", "/create/");
       } catch (e) {
         if (!cancelled) {
           setError(e instanceof Error ? e.message : String(e));
@@ -284,13 +288,14 @@ export function CreateStudio({
     try {
       writeCreateForm(form);
       sessionStorage.setItem(CREATE_FORM_STORAGE_KEY, JSON.stringify(form));
+      const returnPath = `/create/?preview=${encodeURIComponent(recipe.id)}`;
       const res = await fetch("/api/create/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           recipeId: recipe.id,
           product: recipe.product ?? undefined,
-          returnPath: "/create/",
+          returnPath,
         }),
       });
       const data = (await res.json()) as { url?: string; error?: string };
@@ -506,49 +511,31 @@ export function CreateStudio({
                 value={form.projectName}
                 onChange={(e) => patch({ projectName: e.target.value })}
               />
+              <Input
+                type="email"
+                placeholder="Admin email (optional)"
+                value={form.adminEmail}
+                onChange={(e) => patch({ adminEmail: e.target.value })}
+              />
+              {recipe.premium ? (
+                <Input
+                  placeholder="Already have a key? (dkit_…)"
+                  value={form.licenseKey}
+                  onChange={(e) => patch({ licenseKey: e.target.value })}
+                />
+              ) : null}
             </div>
           </SidebarMenuField>
         </div>
 
         <div className="shrink-0 space-y-2 border-t border-border p-3">
-          <div className="rounded-md border border-border bg-background/40">
-            <button
-              type="button"
-              className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs font-medium text-muted-foreground"
-              aria-expanded={licenseOpen}
-              onClick={() => setLicenseOpen((o) => !o)}
-            >
-              <span className="flex-1">License</span>
-              <ChevronDown
-                className={cn(
-                  "size-3.5 shrink-0 transition-transform",
-                  licenseOpen && "rotate-180",
-                )}
-              />
-            </button>
-            {licenseOpen ? (
-              <div className="space-y-2 border-t border-border px-3 py-2.5">
-                <Input
-                  placeholder="dkit license (dkit_…)"
-                  value={form.licenseKey}
-                  onChange={(e) => patch({ licenseKey: e.target.value })}
-                />
-                <Input
-                  placeholder="Directus license key"
-                  value={form.directusLicenseKey}
-                  onChange={(e) =>
-                    patch({ directusLicenseKey: e.target.value })
-                  }
-                />
-                <Input
-                  type="email"
-                  placeholder="Admin email (optional)"
-                  value={form.adminEmail}
-                  onChange={(e) => patch({ adminEmail: e.target.value })}
-                />
-              </div>
-            ) : null}
-          </div>
+          {needsDirectusLicense ? (
+            <Input
+              placeholder="Directus license key (required)"
+              value={form.directusLicenseKey}
+              onChange={(e) => patch({ directusLicenseKey: e.target.value })}
+            />
+          ) : null}
 
           {primaryAction === "connect" ? (
             primaryDisabled ? (

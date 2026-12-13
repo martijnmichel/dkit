@@ -1,11 +1,15 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { CreateThemeState } from "@/lib/create/themes";
 import {
   ensurePreviewFontLinks,
   resolvePreviewFont,
 } from "@/lib/create/preview-fonts";
+import {
+  PREVIEW_COLOR_ISOLATION,
+  withColorThemeAliases,
+} from "@/lib/create/preview-color-isolation";
 import { radiusScaleVars } from "@/lib/create/radius-scale";
 
 function themeVarsQuery(theme: CreateThemeState): string {
@@ -48,6 +52,9 @@ function localVarsFromTheme(theme: CreateThemeState): {
 /**
  * Live CSS vars from shadcn init (baseColor / theme / chartColor / fonts / …).
  * Pass `null` when a parent already owns the fetch (avoid duplicate requests).
+ *
+ * Layering: isolation (block www brand green) → last fetched init vars
+ * (stale-while-revalidate) → optimistic fonts/radius.
  */
 export function useShadcnThemeVars(
   theme: CreateThemeState | null,
@@ -58,17 +65,20 @@ export function useShadcnThemeVars(
       theme
         ? localVarsFromTheme(theme)
         : { vars: {}, hrefs: [] as string[] },
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only fonts/radius need instant local updates
     [theme?.font, theme?.fontHeading, theme?.radius],
   );
   const [remote, setRemote] = useState<Record<string, string>>({});
+  const [activeKey, setActiveKey] = useState("");
+  const fetchGen = useRef(0);
 
   useEffect(() => {
     ensurePreviewFontLinks(local.hrefs);
   }, [local.hrefs]);
 
   useEffect(() => {
-    if (!theme || !key) return;
-    let cancelled = false;
+    if (!key) return;
+    const gen = ++fetchGen.current;
     const ctrl = new AbortController();
     (async () => {
       try {
@@ -80,20 +90,28 @@ export function useShadcnThemeVars(
           fontHrefs?: string[];
           error?: string;
         };
+        if (gen !== fetchGen.current) return; // superseded
         if (!res.ok || !data.vars) return;
         if (data.fontHrefs?.length) ensurePreviewFontLinks(data.fontHrefs);
-        if (!cancelled) setRemote(data.vars);
+        setRemote(data.vars);
+        setActiveKey(key);
       } catch {
-        /* aborted or network — keep prior vars */
+        /* aborted or network — keep prior remote (stale-while-revalidate) */
       }
     })();
     return () => {
-      cancelled = true;
       ctrl.abort();
     };
-  }, [key, theme]);
+    // Only `key` — not `theme` object identity (avoids abort loops on re-render)
+  }, [key]);
 
-  if (!theme) return {};
-  // Local fonts + radius last so they always win (instant UX)
-  return { ...remote, ...local.vars };
+  return useMemo(() => {
+    if (!theme) return {};
+    // Keep last remote even while a new key is in flight (don't snap back to isolation)
+    return withColorThemeAliases({
+      ...PREVIEW_COLOR_ISOLATION,
+      ...remote,
+      ...local.vars,
+    });
+  }, [theme, remote, local.vars, activeKey]);
 }

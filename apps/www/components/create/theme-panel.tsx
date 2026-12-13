@@ -1,6 +1,7 @@
 "use client";
 
 import { SidebarMenuField } from "@/components/create/sidebar-menu-field";
+import { coerceChartColorForBase } from "@/lib/create/coerce-init-params";
 import {
   BASE_COLOR_OPTIONS,
   CHART_COLOR_OPTIONS,
@@ -16,7 +17,7 @@ import {
   type CreateThemeState,
   type ShadcnPresetValues,
 } from "@/lib/create/themes";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 /** Rough CSS swatches for menu rows (not the live token). */
 const SWATCH: Record<string, string> = {
@@ -74,11 +75,30 @@ export function ThemePanel({
 
   function patchValues(partial: Partial<ShadcnPresetValues>) {
     const next = { ...theme, ...partial };
+    // Keep chart compatible with base (shadcn init 400s on mist+neutral, etc.)
+    next.chartColor = coerceChartColorForBase(
+      next.baseColor,
+      next.theme,
+      next.chartColor,
+    );
     onChange({
       ...next,
       presetCode: encodeThemePresetCode(next),
     });
   }
+
+  // Heal incompatible base×chart from URL / defaults so Theme streams
+  useEffect(() => {
+    const chartColor = coerceChartColorForBase(
+      theme.baseColor,
+      theme.theme,
+      theme.chartColor,
+    );
+    if (chartColor !== theme.chartColor) {
+      patchValues({ chartColor });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only heal when triad changes
+  }, [theme.baseColor, theme.theme, theme.chartColor]);
 
   function fieldOpen(id: string) {
     return openMenu === id;
@@ -122,6 +142,7 @@ export function ThemePanel({
       />
       <SidebarMenuField
         label="Chart color"
+        live
         value={theme.chartColor}
         open={fieldOpen("chartColor")}
         onOpenChange={(o) => setFieldOpen("chartColor", o)}

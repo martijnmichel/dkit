@@ -48,7 +48,12 @@ export async function POST(request: Request) {
     const returnPath = (body.returnPath || "/create/").startsWith("/")
       ? body.returnPath || "/create/"
       : "/create/";
-    const base = `${www}${returnPath.endsWith("/") ? returnPath : `${returnPath}/`}`;
+    const returnUrl = new URL(returnPath, www);
+    const successUrl = new URL(returnUrl);
+    successUrl.searchParams.set("licensed", "1");
+    successUrl.searchParams.set("session_id", "{CHECKOUT_SESSION_ID}");
+    const cancelUrl = new URL(returnUrl);
+    cancelUrl.searchParams.set("canceled", "1");
 
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
@@ -56,8 +61,11 @@ export async function POST(request: Request) {
       customer_creation: "always",
       allow_promotion_codes: true,
       line_items: [{ price: priceIdForProduct(productId), quantity: 1 }],
-      success_url: `${base}?licensed=1&session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${base}?canceled=1`,
+      // Stripe replaces the literal {CHECKOUT_SESSION_ID} in the URL template
+      success_url: successUrl
+        .toString()
+        .replace(/%7BCHECKOUT_SESSION_ID%7D/gi, "{CHECKOUT_SESSION_ID}"),
+      cancel_url: cancelUrl.toString(),
       metadata: {
         dkit_product: productId,
         dkit_create: "1",

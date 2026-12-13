@@ -1,4 +1,12 @@
 import { NextResponse } from "next/server";
+import {
+  chartColorFallbacks,
+  coerceInitColorParams,
+} from "@/lib/create/coerce-init-params";
+import {
+  PREVIEW_COLOR_ISOLATION,
+  withColorThemeAliases,
+} from "@/lib/create/preview-color-isolation";
 import { resolvePreviewFont } from "@/lib/create/preview-fonts";
 import { radiusScaleVars } from "@/lib/create/radius-scale";
 
@@ -12,52 +20,50 @@ const RADIUS: Record<string, string> = {
   large: "large",
 };
 
-/** Color tokens shadcn init puts in cssVars.light — also mirror as --color-* for TW. */
-const COLOR_KEYS = [
-  "background",
-  "foreground",
-  "card",
-  "card-foreground",
-  "popover",
-  "popover-foreground",
-  "primary",
-  "primary-foreground",
-  "secondary",
-  "secondary-foreground",
-  "muted",
-  "muted-foreground",
-  "accent",
-  "accent-foreground",
-  "destructive",
-  "border",
-  "input",
-  "ring",
-  "chart-1",
-  "chart-2",
-  "chart-3",
-  "chart-4",
-  "chart-5",
-  "sidebar",
-  "sidebar-foreground",
-  "sidebar-primary",
-  "sidebar-primary-foreground",
-  "sidebar-accent",
-  "sidebar-accent-foreground",
-  "sidebar-border",
-  "sidebar-ring",
-] as const;
+type InitJson = {
+  error?: string;
+  cssVars?: {
+    light?: Record<string, string>;
+    dark?: Record<string, string>;
+    theme?: Record<string, string>;
+  };
+};
+
+async function fetchShadcnInit(
+  params: Record<string, string>,
+): Promise<{ ok: true; json: InitJson } | { ok: false; status: number; error: string }> {
+  const qs = new URLSearchParams({ ...params, base: "base" });
+  const res = await fetch(`https://ui.shadcn.com/init?${qs}`, {
+    headers: { accept: "application/json" },
+    next: { revalidate: 3600 },
+  });
+  const json = (await res.json().catch(() => ({}))) as InitJson;
+  if (!res.ok) {
+    return {
+      ok: false,
+      status: res.status,
+      error: json.error || `shadcn init failed (${res.status})`,
+    };
+  }
+  return { ok: true, json };
+}
 
 /**
  * Proxy ui.shadcn.com/init → CSS variables + font faces for create/docs morph preview.
- * Maps baseColor / theme / chartColor / radius / font / fontHeading.
+ * Coerces incompatible base×chart pairs (mist + neutral chart, etc.) and retries.
  */
 export async function GET(request: Request) {
   try {
     const url = new URL(request.url);
     const style = url.searchParams.get("style") || "nova";
-    const baseColor = url.searchParams.get("baseColor") || "neutral";
-    const theme = url.searchParams.get("theme") || baseColor;
-    const chartColor = url.searchParams.get("chartColor") || theme;
+    const rawBase = url.searchParams.get("baseColor") || "neutral";
+    const rawTheme = url.searchParams.get("theme") || rawBase;
+    const rawChart = url.searchParams.get("chartColor") || rawTheme;
+    const coerced = coerceInitColorParams({
+      baseColor: rawBase,
+      theme: rawTheme,
+      chartColor: rawChart,
+    });
     const radius =
       RADIUS[url.searchParams.get("radius") || "default"] || "default";
     const font = url.searchParams.get("font") || "inter";
@@ -66,37 +72,60 @@ export async function GET(request: Request) {
     const menuColor = url.searchParams.get("menuColor") || "default";
     const menuAccent = url.searchParams.get("menuAccent") || "subtle";
 
-    const qs = new URLSearchParams({
+    const baseParams = {
       style,
-      baseColor,
-      theme,
-      chartColor,
+      baseColor: coerced.baseColor,
+      theme: coerced.theme,
       radius,
       font,
       fontHeading,
       iconLibrary,
       menuColor,
       menuAccent,
-      base: "base",
-    });
+    };
 
-    const res = await fetch(`https://ui.shadcn.com/init?${qs}`, {
-      headers: { accept: "application/json" },
-      next: { revalidate: 3600 },
-    });
-    if (!res.ok) {
+    let json: InitJson | null = null;
+    let usedChart = coerced.chartColor;
+    let lastError = "";
+    for (const chartColor of chartColorFallbacks(
+      coerced.baseColor,
+      coerced.theme,
+      coerced.chartColor,
+    )) {
+      const result = await fetchShadcnInit({ ...baseParams, chartColor });
+      if (result.ok) {
+        json = result.json;
+        usedChart = chartColor;
+        break;
+      }
+      lastError = result.error;
+      // Menu variants can 400 — retry once with default menu chrome
+      if (
+        result.status === 400 &&
+        /menu/i.test(result.error) &&
+        menuColor !== "default"
+      ) {
+        const retry = await fetchShadcnInit({
+          ...baseParams,
+          menuColor: "default",
+          menuAccent: "subtle",
+          chartColor,
+        });
+        if (retry.ok) {
+          json = retry.json;
+          usedChart = chartColor;
+          break;
+        }
+        lastError = retry.error;
+      }
+    }
+
+    if (!json) {
       return NextResponse.json(
-        { error: `shadcn init failed (${res.status})` },
+        { error: lastError || "shadcn init failed" },
         { status: 502 },
       );
     }
-    const json = (await res.json()) as {
-      cssVars?: {
-        light?: Record<string, string>;
-        dark?: Record<string, string>;
-        theme?: Record<string, string>;
-      };
-    };
     const light = json.cssVars?.light ?? {};
     const themeVars = json.cssVars?.theme ?? {};
     const vars: Record<string, string> = {};
@@ -111,12 +140,6 @@ export async function GET(request: Request) {
       else vars[`--${k}`] = v;
     }
 
-    // Tailwind @theme maps --color-* → utilities; set both so nested scopes win.
-    for (const key of COLOR_KEYS) {
-      const val = vars[`--${key}`];
-      if (val) vars[`--color-${key}`] = val;
-    }
-
     const bodyFont = resolvePreviewFont(font);
     const headingFont =
       fontHeading === "inherit" || !fontHeading
@@ -125,11 +148,8 @@ export async function GET(request: Request) {
 
     vars["--font-sans"] = bodyFont.family;
     vars["--font-heading"] = headingFont.family;
-    // Recipe display headings (dkit-font-display) follow heading preset
     vars["--font-display"] = headingFont.family;
 
-    // Full radius scale into morph scope so rounded-md/lg/xl track Radius.
-    // Prefer init's --radius when present; always derive --radius-* locally.
     const scale = radiusScaleVars(radius);
     if (!vars["--radius"]) {
       vars["--radius"] = scale["--radius"]!;
@@ -139,14 +159,24 @@ export async function GET(request: Request) {
       vars[k] = v;
     }
 
+    const mirrored = withColorThemeAliases({
+      ...PREVIEW_COLOR_ISOLATION,
+      ...vars,
+    });
+
     const fontHrefs = [bodyFont.href, headingFont.href].filter(
       (h): h is string => Boolean(h),
     );
 
     return NextResponse.json({
-      vars,
+      vars: mirrored,
       fontHrefs: [...new Set(fontHrefs)],
       style: `base-${style}`,
+      coerced: {
+        baseColor: coerced.baseColor,
+        theme: coerced.theme,
+        chartColor: usedChart,
+      },
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
