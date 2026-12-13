@@ -4,12 +4,14 @@ import {
   pickProductionEnvironment,
   railwayApi,
   railwayGetProject,
+  railwayGetServiceInstance,
   railwayListServiceDomains,
   railwayMeWorkspaces,
   railwayProjectCreate,
   railwayServiceCreate,
   railwayServiceDomainCreate,
   railwayVariableCollectionUpsert,
+  railwayWaitDeploymentSuccess,
 } from "./api.js";
 import { sanitizeRailwayProjectName } from "./projects.js";
 import { ensureRailwayAuth } from "./token.js";
@@ -156,6 +158,29 @@ export async function deployRailwayFront(
   });
   if (uploaded.serviceId) webServiceId = uploaded.serviceId;
 
+  report({ step: "deploy", message: "Waiting for web service instance…" });
+  await waitWebServiceInstance(client, {
+    serviceId: webServiceId,
+    environmentId,
+    report,
+  });
+
+  report({ step: "deploy", message: "Waiting for web build & deploy…" });
+  await railwayWaitDeploymentSuccess(client, {
+    projectId,
+    serviceId: webServiceId,
+    environmentId,
+    deploymentId: uploaded.deploymentId,
+    onProgress: (status) => {
+      report({
+        step: "deploy",
+        message: status
+          ? `Web deployment ${status}…`
+          : "Waiting for web build & deploy…",
+      });
+    },
+  });
+
   report({ step: "domain", message: "Ensuring public domain…" });
   const url = await ensureWebDomain(client, {
     projectId,
@@ -184,6 +209,30 @@ export async function deployRailwayFront(
   };
 }
 
+async function waitWebServiceInstance(
+  client: ReturnType<typeof railwayApi>,
+  input: {
+    serviceId: string;
+    environmentId: string;
+    report: ProgressReporter;
+  },
+): Promise<void> {
+  const deadline = Date.now() + 3 * 60_000;
+  while (Date.now() < deadline) {
+    const inst = await railwayGetServiceInstance(client, {
+      serviceId: input.serviceId,
+      environmentId: input.environmentId,
+    });
+    if (inst?.id) return;
+    input.report({
+      step: "deploy",
+      message: "Waiting for web service instance…",
+    });
+    await new Promise((r) => setTimeout(r, 3_000));
+  }
+  throw new Error("Timed out waiting for web service instance on Railway");
+}
+
 async function ensureWebDomain(
   client: ReturnType<typeof railwayApi>,
   ids: {
@@ -192,20 +241,36 @@ async function ensureWebDomain(
     serviceId: string;
   },
 ): Promise<string> {
-  const existing = await railwayListServiceDomains(client, ids);
-  if (existing[0]) return existing[0];
-  try {
-    return await railwayServiceDomainCreate(client, {
+  const deadline = Date.now() + 2 * 60_000;
+  while (Date.now() < deadline) {
+    const inst = await railwayGetServiceInstance(client, {
       serviceId: ids.serviceId,
       environmentId: ids.environmentId,
     });
-  } catch {
-    const again = await railwayListServiceDomains(client, ids);
-    if (again[0]) return again[0];
-    throw new Error(
-      "Could not create or find a public domain for the web service",
-    );
+    if (inst?.domains[0]) return inst.domains[0];
+
+    const existing = await railwayListServiceDomains(client, ids);
+    if (existing[0]) return existing[0];
+
+    try {
+      return await railwayServiceDomainCreate(client, {
+        serviceId: ids.serviceId,
+        environmentId: ids.environmentId,
+      });
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      if (/serviceinstance not found|try again|already exists/i.test(msg)) {
+        await new Promise((r) => setTimeout(r, 3_000));
+        continue;
+      }
+      const again = await railwayListServiceDomains(client, ids);
+      if (again[0]) return again[0];
+      throw e instanceof Error ? e : new Error(msg);
+    }
   }
+  throw new Error(
+    "Could not create or find a public domain for the web service",
+  );
 }
 
 function pathBasename(p: string): string {

@@ -14,6 +14,7 @@ import {
   pickProductionEnvironment,
   railwayApi,
   railwayGetProject,
+  railwayGetServiceInstance,
   railwayListProjects,
   railwayListServiceDomains,
   railwayMeWorkspaces,
@@ -71,18 +72,30 @@ export async function provisionRailwayDirectusApi(
   const secret = randomSecret(32);
 
   report({ step: "auth", message: "Resolving Railway workspace…" });
-  const workspaces = await railwayMeWorkspaces(client);
+  let workspaces;
+  try {
+    workspaces = await railwayMeWorkspaces(client);
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    if (/not authorized/i.test(msg)) {
+      throw new Error(
+        "Railway Not Authorized listing workspaces. Reconnect Railway and select a workspace on the consent screen (needs workspace:member + email + profile).",
+      );
+    }
+    throw e instanceof Error ? e : new Error(msg);
+  }
   const workspaceId = workspaces[0]?.id;
   if (!workspaceId) {
     throw new Error(
-      "No Railway workspace found for this account. Create one at railway.com",
+      "No Railway workspace shared with this token. Reconnect and select a workspace on the consent screen.",
     );
   }
 
   const requestedName = sanitizeRailwayProjectName(
     input.name || "dkit-directus",
   );
-  const existing = await listProjectNames(client);
+  // OAuth tokens cannot use root `projects` — list via workspace
+  const existing = await listProjectNames(client, workspaceId);
   const projectName = nextAvailableRailwayProjectName(requestedName, existing);
   if (projectName !== requestedName) {
     report({
@@ -142,11 +155,22 @@ export async function provisionRailwayDirectusApi(
     report,
   );
 
+  report({
+    step: "domain",
+    message: "Waiting for Directus service instance…",
+  });
+  await waitForServiceInstance(client, {
+    serviceId,
+    environmentId,
+    report,
+  });
+
   report({ step: "domain", message: "Creating Directus public domain…" });
   let url = await ensureServiceHttpsDomain(client, {
     projectId,
     environmentId,
     serviceId,
+    report,
   });
 
   await railwayVariableCollectionUpsert(client, {
@@ -194,8 +218,12 @@ export async function provisionRailwayDirectusApi(
 
 async function listProjectNames(
   client: ReturnType<typeof railwayApi>,
+  workspaceId?: string,
 ): Promise<Set<string>> {
-  const projects = await railwayListProjects(client);
+  const projects = await railwayListProjects(
+    client,
+    workspaceId ? { workspaceId } : undefined,
+  );
   return new Set(
     projects
       .filter((p) => !p.deletedAt)
@@ -226,20 +254,79 @@ async function waitForDirectusServiceId(
   throw new Error("Timed out waiting for Directus service on Railway");
 }
 
+async function waitForServiceInstance(
+  client: ReturnType<typeof railwayApi>,
+  input: {
+    serviceId: string;
+    environmentId: string;
+    report: ProgressReporter;
+  },
+): Promise<void> {
+  const deadline = Date.now() + 3 * 60_000;
+  while (Date.now() < deadline) {
+    const inst = await railwayGetServiceInstance(client, {
+      serviceId: input.serviceId,
+      environmentId: input.environmentId,
+    });
+    if (inst?.id) return;
+    input.report({
+      step: "domain",
+      message: "Waiting for Directus service instance…",
+    });
+    await sleep(3_000);
+  }
+  throw new Error(
+    "Timed out waiting for Railway service instance (template still provisioning)",
+  );
+}
+
 async function ensureServiceHttpsDomain(
   client: ReturnType<typeof railwayApi>,
   input: {
     projectId: string;
     environmentId: string;
     serviceId: string;
+    report?: ProgressReporter;
   },
 ): Promise<string> {
-  const existing = await railwayListServiceDomains(client, input);
-  if (existing[0]) return existing[0];
-  return railwayServiceDomainCreate(client, {
-    serviceId: input.serviceId,
-    environmentId: input.environmentId,
-  });
+  const report = input.report ?? (() => undefined);
+  const deadline = Date.now() + 2 * 60_000;
+
+  while (Date.now() < deadline) {
+    const inst = await railwayGetServiceInstance(client, {
+      serviceId: input.serviceId,
+      environmentId: input.environmentId,
+    });
+    if (inst?.domains[0]) return inst.domains[0];
+
+    const listed = await railwayListServiceDomains(client, {
+      projectId: input.projectId,
+      environmentId: input.environmentId,
+      serviceId: input.serviceId,
+    });
+    if (listed[0]) return listed[0];
+
+    try {
+      return await railwayServiceDomainCreate(client, {
+        serviceId: input.serviceId,
+        environmentId: input.environmentId,
+      });
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      // Instance still fanning out, or domain already racing in from template
+      if (/serviceinstance not found|try again|already exists/i.test(msg)) {
+        report({
+          step: "domain",
+          message: "Waiting for Directus public domain…",
+        });
+        await sleep(3_000);
+        continue;
+      }
+      throw e instanceof Error ? e : new Error(msg);
+    }
+  }
+
+  throw new Error("Timed out creating Railway public domain for Directus");
 }
 
 function sleep(ms: number): Promise<void> {

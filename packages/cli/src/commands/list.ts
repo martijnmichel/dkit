@@ -3,9 +3,9 @@ import pc from "picocolors";
 import fs from "node:fs";
 import path from "node:path";
 import { DkitProjectConfigSchema, isPremiumAccess } from "@dkit/shared";
-import { findProjectRoot } from "../lib/paths.js";
-import { loadRegistryIndex } from "../lib/registry.js";
-import { readProjectConfig } from "../lib/write-files.js";
+import { findProjectRoot } from "@dkit/install/lib/paths.js";
+import { loadRegistryIndex } from "@dkit/install/lib/registry.js";
+import { readProjectConfig } from "@dkit/install/lib/write-files.js";
 
 export function listCommand(): Command {
   return new Command("list")

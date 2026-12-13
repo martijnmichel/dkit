@@ -14,44 +14,44 @@ import {
   type UiAdapter,
 } from "@dkit/shared";
 import { createAuthClient, createTokenClient } from "@dkit/schema";
-import { getDirectusCreds, upsertEnvLocal } from "../lib/env.js";
+import { getDirectusCreds, upsertEnvLocal } from "@dkit/install/lib/env.js";
 import {
   assertPublicFramework,
   detectFramework,
   isPublicFramework,
   isScaffoldableDir,
   NUXT_UNAVAILABLE,
-} from "../lib/framework.js";
+} from "@dkit/install/lib/framework.js";
 import {
   detectLocaleAdapters,
   detectNextIntlLocales,
-} from "../lib/locale-detect.js";
-import { fetchDirectusLanguageLocales } from "../lib/ensure-languages.js";
+} from "@dkit/install/lib/locale-detect.js";
+import { fetchDirectusLanguageLocales } from "@dkit/install/lib/ensure-languages.js";
 import {
   canScaffoldNextIntl,
   detectNextIntlSetup,
   ensureLocaleRuntime,
-} from "../lib/locale-setup.js";
-import { scaffoldFrameworkApp } from "../lib/scaffold.js";
+} from "@dkit/install/lib/locale-setup.js";
+import { scaffoldFrameworkApp } from "@dkit/install/lib/scaffold.js";
 import {
   writeClientHelper,
   writePathHelpers,
   writeQueryHelpers,
   writeProjectConfig,
-} from "../lib/write-files.js";
-import { writeLocaleBridge } from "../lib/write-locale.js";
-import { installDependency } from "../lib/install-dep.js";
-import { writeSharedUi } from "../lib/write-shared-ui.js";
+} from "@dkit/install/lib/write-files.js";
+import { writeLocaleBridge } from "@dkit/install/lib/write-locale.js";
+import { installDependency } from "@dkit/install/lib/install-dep.js";
+import { writeSharedUi } from "@dkit/install/lib/write-shared-ui.js";
 import {
   railwaySetupNote,
   setupDirectus,
   type DirectusSetupMode,
-} from "../lib/setup-directus.js";
+} from "@dkit/install/lib/setup-directus.js";
 import {
   DEFAULT_SHADCN_PRESET,
   SHADCN_PRESET_OPTIONS,
   resolveShadcnPreset,
-} from "../lib/shadcn.js";
+} from "@dkit/install/lib/shadcn.js";
 
 function cancelIf(value: unknown): asserts value is string {
   if (p.isCancel(value)) {

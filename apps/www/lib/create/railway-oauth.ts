@@ -155,18 +155,51 @@ export async function refreshRailwayAccessToken(
   };
 }
 
+/** Ensure the granted scope can list/act on workspaces (when scope is known). */
+export function assertRailwayWorkspaceScope(scope: string | undefined): void {
+  if (!scope?.trim()) return; // rely on live me.workspaces probe
+  const parts = new Set(scope.split(/\s+/).filter(Boolean));
+  const hasWorkspace = [...parts].some((s) => s.startsWith("workspace:"));
+  if (!hasWorkspace) {
+    throw new Error(
+      "Railway did not grant workspace access. Reconnect and select a workspace on the consent screen.",
+    );
+  }
+  if (!parts.has("email") || !parts.has("profile")) {
+    throw new Error(
+      "Railway workspace access requires email and profile scopes. Reconnect Railway.",
+    );
+  }
+}
+
+/**
+ * Verify the token can list workspaces (required for /create deploy).
+ * Throws on Not Authorized / empty — do not treat Connect as success otherwise.
+ */
 export async function enrichWithWorkspace(
   tokens: RailwayOAuthTokens,
 ): Promise<RailwayOAuthTokens> {
+  assertRailwayWorkspaceScope(tokens.scope);
   try {
     const client = railwayApi(tokens.accessToken);
     const workspaces = await railwayMeWorkspaces(client);
+    if (!workspaces.length) {
+      throw new Error(
+        "No Railway workspace shared with dkit. Reconnect and select a workspace on the consent screen.",
+      );
+    }
     return {
       ...tokens,
       workspaceName: workspaces[0]?.name ?? undefined,
     };
-  } catch {
-    return tokens;
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    if (/not authorized/i.test(msg)) {
+      throw new Error(
+        "Railway returned Not Authorized listing workspaces. Reconnect and select a workspace (needs workspace:member + email + profile).",
+      );
+    }
+    throw e instanceof Error ? e : new Error(msg);
   }
 }
 
@@ -186,16 +219,22 @@ export function parseOAuthCookie(raw: string | undefined): RailwayOAuthTokens | 
   }
 }
 
-/** Refresh if expiring within 5 minutes. */
+/**
+ * Refresh if expiring within 5 minutes, then verify workspace access.
+ * Always re-checks `me.workspaces` so a broken Connect cannot reach Deploy.
+ */
 export async function ensureFreshRailwayToken(
   tokens: RailwayOAuthTokens,
 ): Promise<RailwayOAuthTokens> {
-  if (tokens.expiresAt > Date.now() + 5 * 60_000) return tokens;
-  if (!tokens.refreshToken) {
-    throw new Error("Railway session expired — Connect Railway again");
+  let next = tokens;
+  if (tokens.expiresAt <= Date.now() + 5 * 60_000) {
+    if (!tokens.refreshToken) {
+      throw new Error("Railway session expired — Connect Railway again");
+    }
+    next = await refreshRailwayAccessToken(tokens.refreshToken);
+    if (!next.scope) next = { ...next, scope: tokens.scope };
   }
-  const refreshed = await refreshRailwayAccessToken(tokens.refreshToken);
-  return enrichWithWorkspace(refreshed);
+  return enrichWithWorkspace(next);
 }
 
 export type OAuthStatePayload = {

@@ -6,7 +6,7 @@ import {
   readJson,
   readText,
   runDkit,
-} from "../../test/helpers/install-harness.js";
+} from "../../../cli/test/helpers/install-harness.js";
 
 const ADD_BLOG = [
   "add",

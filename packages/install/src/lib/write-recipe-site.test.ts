@@ -97,6 +97,32 @@ describe("writeRecipeSite", () => {
     assert.ok(result.written.includes("app/page.tsx"));
   });
 
+  it("rewrites leftover Button asChild to Base UI render", () => {
+    const root = tmpDir();
+    const recipeDir = seedRecipe(root);
+    fs.writeFileSync(
+      path.join(recipeDir, "site/next/shadcn/app/page.tsx"),
+      `import Link from "next/link";
+import { Button } from "@/components/ui/button";
+export default function Page() {
+  return (
+    <Button asChild size="lg">
+      <Link href="/blog">Read</Link>
+    </Button>
+  );
+}
+`,
+    );
+    const project = path.join(root, "app-project");
+    fs.mkdirSync(path.join(project, "app"), { recursive: true });
+
+    writeRecipeSite(project, recipeDir, { force: true });
+    const page = fs.readFileSync(path.join(project, "app/page.tsx"), "utf8");
+    assert.doesNotMatch(page, /\basChild\b/);
+    assert.match(page, /render=\{/);
+    assert.match(page, /nativeButton=\{false\}/);
+  });
+
   it("routes pages into [locale] and keeps root passthrough on older Next", () => {
     const root = tmpDir();
     const recipeDir = seedRecipe(root);

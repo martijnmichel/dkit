@@ -1,7 +1,10 @@
 "use client";
 
 import { CreateStudioSkeleton } from "@/components/create/create-studio-skeleton";
-import { MorphableRecipePreview } from "@/components/create/morphable-preview";
+import {
+  MorphableRecipePreview,
+  type PreviewPaneTab,
+} from "@/components/create/morphable-preview";
 import { SidebarMenuField } from "@/components/create/sidebar-menu-field";
 import { ThemePanel } from "@/components/create/theme-panel";
 import { Badge } from "@/components/ui/badge";
@@ -91,6 +94,7 @@ export function CreateStudio({
   const [buying, setBuying] = useState(false);
   const [deploying, setDeploying] = useState(false);
   const [job, setJob] = useState<JobView | null>(null);
+  const [previewTab, setPreviewTab] = useState<PreviewPaneTab>("browser");
   const [error, setError] = useState<string | null>(null);
   const [licenseBanner, setLicenseBanner] = useState<string | null>(null);
   const [cliCopied, setCliCopied] = useState(false);
@@ -314,6 +318,7 @@ export function CreateStudio({
     setDeploying(true);
     setError(null);
     setJob(null);
+    setPreviewTab("terminal");
     try {
       const res = await fetch("/api/create/jobs", {
         method: "POST",
@@ -628,7 +633,7 @@ export function CreateStudio({
         </div>
       </aside>
 
-      {/* Browser fills remaining viewport */}
+      {/* Browser / terminal fills remaining viewport */}
       <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <div className="min-h-0 flex-1">
           <MorphableRecipePreview
@@ -637,6 +642,12 @@ export function CreateStudio({
             theme={form.theme}
             vars={previewVars}
             fill
+            tab={previewTab}
+            onTabChange={setPreviewTab}
+            terminalCommand={cliCommand}
+            terminalLines={job?.steps}
+            terminalStatus={job?.status ?? (deploying ? "running" : null)}
+            terminalError={job?.error}
             liveDemoUrl={previewRecipe.demoUrl || undefined}
             liveDemoHost={previewRecipe.demoHost || undefined}
           >
@@ -644,86 +655,43 @@ export function CreateStudio({
           </MorphableRecipePreview>
         </div>
 
-        {job ? (
-          <section className="max-h-40 shrink-0 overflow-y-auto border-t border-border bg-background px-4 py-3">
-            <div className="mb-2 flex flex-wrap items-center gap-2">
-              <h2 className="text-sm font-semibold">Deploy progress</h2>
-              <Badge
-                variant={
-                  job.status === "succeeded"
-                    ? "default"
-                    : job.status === "failed"
-                      ? "destructive"
-                      : "secondary"
-                }
+        {job?.status === "succeeded" && job.result ? (
+          <section className="shrink-0 border-t border-border bg-background px-4 py-3">
+            <div className="flex flex-wrap items-center gap-3 text-sm">
+              <Badge variant="default">succeeded</Badge>
+              {job.result.siteUrl ? (
+                <a
+                  href={job.result.siteUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1"
+                >
+                  Site
+                  <ExternalLink className="size-3.5" />
+                </a>
+              ) : null}
+              <a
+                href={job.result.cmsUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1"
               >
-                {job.status}
-              </Badge>
-            </div>
-            <ol className="space-y-1 text-xs text-muted-foreground">
-              {job.steps.map((s, i) => (
-                <li key={`${i}-${s.step}-${s.message.slice(0, 24)}`}>
-                  <span className="font-medium text-foreground">{s.step}</span>
-                  {" — "}
-                  {s.message}
-                  {s.url ? (
-                    <>
-                      {" "}
-                      <a href={s.url} target="_blank" rel="noreferrer">
-                        open
-                      </a>
-                    </>
-                  ) : null}
-                </li>
-              ))}
-            </ol>
-            {job.status === "succeeded" && job.result ? (
-              <div className="mt-2 space-y-2 border-t border-border pt-2 text-sm">
-                {job.result.siteUrl ? (
-                  <p>
-                    Site:{" "}
-                    <a
-                      href={job.result.siteUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1"
-                    >
-                      {job.result.siteUrl}
-                      <ExternalLink className="size-3.5" />
-                    </a>
-                  </p>
-                ) : null}
-                <p>
-                  CMS:{" "}
+                CMS
+                <ExternalLink className="size-3.5" />
+              </a>
+              {job.result.zipUrl ? (
+                <Button asChild size="sm">
                   <a
-                    href={job.result.cmsUrl}
+                    href={job.result.zipUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1"
                   >
-                    {job.result.cmsUrl}
-                    <ExternalLink className="size-3.5" />
+                    <Download className="size-4" />
+                    Download code zip
                   </a>
-                </p>
-                {job.result.zipUrl ? (
-                  <Button asChild size="sm">
-                    <a
-                      href={job.result.zipUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      <Download className="size-4" />
-                      Download code zip
-                    </a>
-                  </Button>
-                ) : null}
-              </div>
-            ) : null}
-            {job.status === "failed" ? (
-              <p className="mt-2 text-sm text-destructive" role="alert">
-                {job.error}
-              </p>
-            ) : null}
+                </Button>
+              ) : null}
+            </div>
           </section>
         ) : null}
       </main>

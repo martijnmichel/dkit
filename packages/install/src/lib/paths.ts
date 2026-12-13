@@ -26,13 +26,15 @@ export function getBundledRegistryRoot(): string {
     if (fs.existsSync(path.join(live, "registry.json"))) return live;
   }
 
-  // tsup emits a single dist/bin.js — import.meta.url is that file.
+  // Resolved from @dkit/install (dist/lib or src/lib) or CLI tsup bundle.
   const here = path.dirname(fileURLToPath(import.meta.url));
   const candidates = [
-    path.resolve(here, "../vendor/registry"), // dist/ → packages/cli/vendor/registry
-    path.resolve(here, "../../vendor/registry"), // src/lib → packages/cli/vendor/registry (tsx)
-    path.resolve(here, "../../registry"), // dist/ → packages/registry (monorepo)
-    path.resolve(here, "../../../registry"), // src/lib → packages/registry (tsx)
+    path.resolve(here, "../../../cli/vendor/registry"), // install dist/lib → cli/vendor
+    path.resolve(here, "../../../../cli/vendor/registry"), // install src/lib → cli/vendor
+    path.resolve(here, "../../../registry"), // install dist/lib → packages/registry
+    path.resolve(here, "../../../../registry"), // install src/lib → packages/registry
+    path.resolve(here, "../vendor/registry"), // CLI dist/bin.js → cli/vendor
+    path.resolve(here, "../../vendor/registry"),
     path.resolve(process.cwd(), "packages/registry"),
     path.resolve(process.cwd(), "packages/cli/vendor/registry"),
   ];

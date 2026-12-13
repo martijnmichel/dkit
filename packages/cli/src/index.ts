@@ -14,7 +14,7 @@ import {
   flushTelemetry,
   installTelemetryExitFlush,
   setTelemetryDisabled,
-} from "./lib/telemetry.js";
+} from "@dkit/install/lib/telemetry.js";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);

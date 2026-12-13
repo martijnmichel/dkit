@@ -9,61 +9,41 @@ import {
   normalizeCollectionPrefix,
   parseLocalesList,
   resolveProjectLocales,
-  type LocaleAdapter,
   type UiAdapter,
 } from "@dkit/shared";
-import { getDirectusCreds, upsertEnvLocal } from "../lib/env.js";
-import { scaffoldFrameworkApp } from "../lib/scaffold.js";
-import { detectPackageManager } from "../lib/framework.js";
+import { installRecipeProject } from "@dkit/install";
+import { getDirectusCreds, upsertEnvLocal } from "@dkit/install/lib/env.js";
 import {
   readProjectConfig,
-  writeClient,
-  writePathHelpers,
   writeProjectConfig,
-  writeQueryHelpers,
-} from "../lib/write-files.js";
-import { writeLocaleBridge } from "../lib/write-locale.js";
-import { writeDkitRuntimeConfig } from "../lib/write-config.js";
+} from "@dkit/install/lib/write-files.js";
 import {
   loadRegistryIndex,
   loadItem,
-  type LoadedModule,
-} from "../lib/registry.js";
+} from "@dkit/install/lib/registry.js";
 import {
   expandRecipePlan,
   loadRecipe,
   recipeSupportsMultilocale,
-} from "../lib/recipes.js";
-import { installModulesBatch } from "../lib/install-batch.js";
+} from "@dkit/install/lib/recipes.js";
+import { installModulesBatch } from "@dkit/install/lib/install-batch.js";
 import {
   DIRECTUS_COMPOSE_DEFAULT_URL,
   directusComposeExists,
   directusComposeInstructions,
-} from "../lib/write-directus-compose.js";
-import { writeRecipeSite } from "../lib/write-recipe-site.js";
-import { ensurePremiumAccess } from "../lib/premium-fetch.js";
-import { normalizeBasePath } from "../lib/routes.js";
-import { installDependency } from "../lib/install-dep.js";
-import { patchNextConfigForDirectus } from "../lib/patch-next-config.js";
-import { ensureProseCssImport } from "../lib/write-prose.js";
-import { ensureLayoutCssImport } from "../lib/write-layout.js";
-import { writeSharedUi } from "../lib/write-shared-ui.js";
-import { ensureLocaleRuntime } from "../lib/locale-setup.js";
-import { fetchDirectusLanguageLocales } from "../lib/ensure-languages.js";
-import {
-  ensureCollectionHeadroom,
-  plannedTablesForModules,
-} from "../lib/directus-license.js";
+} from "@dkit/install/lib/write-directus-compose.js";
+import { ensurePremiumAccess } from "@dkit/install/lib/premium-fetch.js";
+import { normalizeBasePath } from "@dkit/install/lib/routes.js";
 import {
   railwaySetupNote,
   setupDirectus,
   type DirectusSetupMode,
-} from "../lib/setup-directus.js";
+} from "@dkit/install/lib/setup-directus.js";
 import {
   DEFAULT_SHADCN_PRESET,
   SHADCN_PRESET_OPTIONS,
   resolveShadcnPreset,
-} from "../lib/shadcn.js";
+} from "@dkit/install/lib/shadcn.js";
 
 function cancelIf<T>(value: T | symbol): asserts value is T {
   if (p.isCancel(value)) {
@@ -371,12 +351,10 @@ export function createCommand(): Command {
           setupMode = pick as DirectusSetupMode;
         }
 
-        // Localization (Directus language prefill happens after provision)
+        // Localization (applied inside installRecipeProject)
         let multilocale = false;
-        let localeAdapter: LocaleAdapter = "none";
         let defaultLocale = "en-US";
         let locales: string[] = [defaultLocale];
-        let scaffoldLocale = false;
 
         if (recipeSupportsMultilocale(recipe.manifest)) {
           if (opts.multilocale) multilocale = true;
@@ -423,9 +401,6 @@ export function createCommand(): Command {
                 locales: parseLocalesList(localesAnswer),
               });
             }
-
-            localeAdapter = "next-intl";
-            scaffoldLocale = true;
           }
         } else if (opts.multilocale) {
           p.cancel(
@@ -460,7 +435,7 @@ export function createCommand(): Command {
         );
 
         // ═══════════════════════════════════════════
-        // Phase 2 — Next.js first, then Directus into the project
+        // Phase 2 — Directus host, then shared installRecipeProject
         // ═══════════════════════════════════════════
 
         p.log.step("Starting setup…");
@@ -476,20 +451,6 @@ export function createCommand(): Command {
             );
             process.exit(1);
           }
-        }
-
-        const pm = detectPackageManager(parentCwd);
-        const scaffoldSpin = p.spinner();
-        scaffoldSpin.start("Creating Next.js app…");
-        const scaffold = scaffoldFrameworkApp(projectRoot, "next", pm);
-        if (!scaffold.ok) {
-          scaffoldSpin.stop("Next.js scaffold failed");
-          p.cancel(scaffold.error ?? "create-next-app failed");
-          process.exit(1);
-        }
-        scaffoldSpin.stop("Next.js project created");
-        if (patchNextConfigForDirectus(projectRoot)) {
-          p.log.step("next.config: disabled cacheComponents for Directus");
         }
 
         let wroteCompose = false;
@@ -555,298 +516,54 @@ export function createCommand(): Command {
           );
         }
 
-        if (creds && multilocale) {
-          const spinLang = p.spinner();
-          spinLang.start("Checking Directus languages…");
-          const fromDirectus = await fetchDirectusLanguageLocales(
-            createTokenClient(creds.url, creds.token),
-          );
-          if (fromDirectus?.length) {
-            spinLang.stop(
-              `Found languages in Directus: ${fromDirectus.join(", ")}`,
-            );
-          } else {
-            spinLang.stop(
-              "No languages collection rows yet (or not readable)",
-            );
-          }
-        }
-
-        if (creds && !deferSchema) {
-          const recipeMods: LoadedModule[] = [];
-          for (const spec of recipe.manifest.modules) {
-            const loaded = await loadItem(
-              spec.id,
-              registryRoot,
-              "next",
-              undefined,
-              configStub,
-            );
-            if (loaded.kind === "module") recipeMods.push(loaded.item);
-          }
-          const planned = plannedTablesForModules(
-            recipeMods,
-            DkitProjectConfigSchema.parse({
-              framework: "next",
-              uiAdapter: "shadcn" as UiAdapter,
-              multilocale,
-              defaultLocale,
-              locales,
-              collectionPrefix,
-            }),
-            collectionPrefix,
-          );
-          const headroom = await ensureCollectionHeadroom({
-            client: createTokenClient(creds.url, creds.token),
-            url: creds.url,
-            plannedTables: planned,
-            yes: opts.yes,
-            licenseKey: opts.directusLicenseKey,
-            allowDisableMultilocale: multilocale,
-            log: {
-              step: (m) => p.log.step(m),
-              info: (m) => p.log.info(m),
-              warn: (m) => p.log.warn(m),
-            },
-          });
-          if (headroom.disableMultilocale) {
-            multilocale = false;
-            localeAdapter = "none";
-            scaffoldLocale = false;
-            p.log.warn(
-              "Continuing without multilocales to fit Directus Core collection limit.",
-            );
-          } else if (!headroom.ok) {
-            p.cancel(
-              headroom.headroom
-                ? `Directus collections limit: need ${headroom.headroom.needed} new → ${headroom.headroom.projected}/${headroom.headroom.limit ?? 25}. Pass --directus-license-key or set DKIT_DIRECTUS_LICENSE_KEY (OIG: https://directus.com/oig).`
-                : "Directus collections limit exceeded.",
-            );
-            process.exit(1);
-          }
-        }
-
-        const sdkInstall = installDependency(projectRoot, "@directus/sdk");
-        if (sdkInstall.ok && !sdkInstall.skipped) {
-          p.log.step("installed @directus/sdk");
-        } else if (!sdkInstall.ok) {
-          p.log.warn(
-            `Could not install @directus/sdk — run: ${sdkInstall.command || "pnpm add @directus/sdk"}`,
-          );
-        }
-
-        let config = DkitProjectConfigSchema.parse({
-          framework: "next",
-          uiAdapter: "shadcn",
-          shadcnPreset,
-          collectionPrefix,
-          multilocale,
-          defaultLocale,
-          localeAdapter,
-          ...(multilocale
-            ? { localeFolder: "[locale]", locales }
-            : {}),
-          recipe: recipeId,
-        });
-
-        if (creds) {
-          upsertEnvLocal(projectRoot, {
-            DIRECTUS_URL: creds.url,
-            DIRECTUS_TOKEN: creds.token,
-            NEXT_PUBLIC_DIRECTUS_URL: creds.url,
-          });
-        }
-        writeProjectConfig(projectRoot, config);
-        writeDkitRuntimeConfig(projectRoot, config, {});
-        writeClient(projectRoot, config, {});
-        writeQueryHelpers(projectRoot, config);
-        writePathHelpers(projectRoot, config);
-        writeLocaleBridge(projectRoot, config);
-        if (scaffoldLocale) {
-          const runtime = ensureLocaleRuntime(projectRoot, {
-            adapter: "next-intl",
-            defaultLocale,
+        try {
+          const installed = await installRecipeProject({
+            projectRoot,
+            recipeId,
+            url: creds?.url,
+            token: creds?.token,
+            preset: shadcnPreset,
+            multilocales: multilocale,
             locales,
-            scaffold: true,
-          });
-          for (const n of runtime.notes) p.log.info(n);
-        }
-        if (multilocale && localeAdapter === "next-intl") {
-          const switcher = writeSharedUi(projectRoot, "locale-switcher", config);
-          p.log.step(
-            `wrote ${path.relative(projectRoot, switcher)} (shared)`,
-          );
-        }
-        p.log.step("wrote dkit.json + lib/dkit helpers");
-
-        const expanded = expandRecipePlan(
-          recipe.manifest,
-          index,
-          registryRoot,
-        );
-
-        // Fill missing basePaths + collect npm deps from module manifests
-        const moduleBasePaths = { ...expanded.moduleBasePaths };
-        const npmDeps = new Set<string>();
-        for (const moduleId of expanded.modules) {
-          const loaded = await loadItem(
-            moduleId,
-            registryRoot,
-            "next",
-            undefined,
-            config,
-          );
-          if (loaded.kind !== "module") continue;
-          for (const dep of loaded.item.manifest.dependencies ?? []) {
-            npmDeps.add(dep);
-          }
-          if (moduleBasePaths[moduleId]) {
-            moduleBasePaths[moduleId] = normalizeBasePath(
-              moduleBasePaths[moduleId]!,
-            );
-            continue;
-          }
-          if (loaded.item.manifest.defaultBasePath) {
-            moduleBasePaths[moduleId] = normalizeBasePath(
-              loaded.item.manifest.defaultBasePath,
-            );
-          }
-        }
-        for (const pkg of npmDeps) {
-          const inst = installDependency(projectRoot, pkg);
-          if (inst.ok && !inst.skipped) {
-            p.log.step(`installed ${pkg}`);
-          } else if (!inst.ok) {
-            p.log.warn(
-              `Could not install ${pkg} — run: ${inst.command || `pnpm add ${pkg}`}`,
-            );
-          }
-        }
-
-        // —— Install modules (or defer schema) ——
-        if (deferSchema) {
-          await installModulesBatch({
-            projectRoot,
-            config,
-            plan: {
-              modules: expanded.modules,
-              blocks: expanded.blocks,
-            },
-            moduleBasePaths,
+            defaultLocale,
             collectionPrefix,
-            framework: "next",
-            index,
-            registryRoot,
-            templateOverridesByModule: expanded.templateOverridesByModule,
-            seedOverlays: recipe.seedOverlays,
-            yes: true,
-            seed: false,
-            uiOnly: true,
-            force: true,
-            shadcnPreset,
-            log: {
-              step: (m) => p.log.step(m),
-              info: (m) => p.log.info(m),
-              warn: (m) => p.log.warn(m),
-            },
-          });
-          config = {
-            ...readProjectConfig(projectRoot)!,
-            recipePending: { id: recipeId, seed },
-            recipe: recipeId,
-            shadcnPreset,
-          };
-          writeProjectConfig(projectRoot, config);
-        } else {
-          p.log.warn(
-            "This will modify your Directus schema/policies. Prefer staging or a backup.",
-          );
-          const batch = await installModulesBatch({
-            projectRoot,
-            config,
-            plan: {
-              modules: expanded.modules,
-              blocks: expanded.blocks,
-            },
-            moduleBasePaths,
-            collectionPrefix,
-            framework: "next",
-            index,
-            registryRoot,
-            templateOverridesByModule: expanded.templateOverridesByModule,
-            seedOverlays: recipe.seedOverlays,
-            shadcnPreset,
-            yes: true,
             seed,
-            force: true,
-            url: creds!.url,
-            token: creds!.token,
+            force: opts.force !== false,
+            scaffold: true,
+            uiOnly: deferSchema,
             directusLicenseKey: opts.directusLicenseKey,
-            // Already resolved in preflight (or flipped off)
-            allowDisableMultilocale: false,
-            log: {
-              step: (m) => p.log.step(m),
-              info: (m) => p.log.info(m),
-              warn: (m) => p.log.warn(m),
+            onProgress: (ev) => {
+              if (ev.step === "modules" || ev.step === "deps") {
+                p.log.step(ev.message);
+              } else {
+                p.log.info(`[${ev.step}] ${ev.message}`);
+              }
             },
           });
-          config = {
-            ...batch.config,
-            recipe: recipeId,
-            recipePending: undefined,
-          };
-          writeProjectConfig(projectRoot, config);
-        }
 
-        // —— Recipe site overlay ——
-        // After next-intl scaffold, pages must land under `[locale]` (not app/).
-        const site = writeRecipeSite(projectRoot, recipe.dir, {
-          force: opts.force !== false,
-          localeFolder: multilocale ? (config.localeFolder ?? "[locale]") : undefined,
-        });
-        for (const f of site.written) p.log.step(`wrote ${f}`);
-        for (const f of site.skipped) p.log.info(`skipped ${f}`);
+          const nextSteps = [
+            `cd ${dirName}`,
+            wroteCompose
+              ? `docker compose -f docker/directus/compose.yaml up -d`
+              : null,
+            installed.deferredSchema
+              ? wroteCompose
+                ? `dkit create --continue --url http://localhost:8010 --token <token>`
+                : `dkit create --continue --url <DIRECTUS_URL> --token <token>`
+              : null,
+            `pnpm dev  # or npm run dev`,
+          ].filter(Boolean) as string[];
 
-        const proseImport = ensureProseCssImport(projectRoot);
-        if (proseImport.patched) {
-          p.log.step(`imported prose.css in ${proseImport.patched}`);
-        }
-        const layoutImport = ensureLayoutCssImport(projectRoot);
-        if (layoutImport.patched) {
-          p.log.step(`imported layout.css in ${layoutImport.patched}`);
-        }
-
-        // schema-dts — typed JSON-LD (Next.js JSON-LD guide)
-        const schemaDts = installDependency(projectRoot, "schema-dts", {
-          dev: true,
-        });
-        if (schemaDts.ok && !schemaDts.skipped) {
-          p.log.step("installed schema-dts (dev)");
-        } else if (!schemaDts.ok) {
-          p.log.warn(
-            `Could not install schema-dts — run: ${schemaDts.command || "pnpm add -D schema-dts"}`,
+          p.note(nextSteps.join("\n"), "Next steps");
+          p.outro(
+            installed.deferredSchema
+              ? pc.yellow("Project created (schema pending)")
+              : pc.green(`Created ${recipeId} → ${dirName}`),
           );
+        } catch (e) {
+          p.cancel(e instanceof Error ? e.message : String(e));
+          process.exit(1);
         }
-
-        const nextSteps = [
-          `cd ${dirName}`,
-          wroteCompose
-            ? `docker compose -f docker/directus/compose.yaml up -d`
-            : null,
-          deferSchema
-            ? wroteCompose
-              ? `dkit create --continue --url http://localhost:8010 --token <token>`
-              : `dkit create --continue --url <DIRECTUS_URL> --token <token>`
-            : null,
-          `pnpm dev  # or npm run dev`,
-        ].filter(Boolean) as string[];
-
-        p.note(nextSteps.join("\n"), "Next steps");
-        p.outro(
-          deferSchema
-            ? pc.yellow("Project created (schema pending)")
-            : pc.green(`Created ${recipeId} → ${dirName}`),
-        );
       },
     );
 }

@@ -1,7 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
 
-/** Minimal Next.js app so Railway can build a front service before CLI recipe install. */
+/**
+ * @deprecated Hosted `/create` uses `@dkit/install` `installRecipeProject` instead.
+ * Kept only for emergency/local experiments — do not wire into jobs.ts.
+ */
 export function writeMinimalNextApp(
   outDir: string,
   opts: {
@@ -13,6 +16,7 @@ export function writeMinimalNextApp(
 ): void {
   fs.mkdirSync(path.join(outDir, "app"), { recursive: true });
 
+  // Pin patched Next — Railway Railpack refuses known critical CVEs (e.g. 15.1.0).
   fs.writeFileSync(
     path.join(outDir, "package.json"),
     JSON.stringify(
@@ -25,9 +29,15 @@ export function writeMinimalNextApp(
           start: "next start",
         },
         dependencies: {
-          next: "15.1.0",
+          next: "15.5.9",
           react: "19.0.0",
           "react-dom": "19.0.0",
+        },
+        devDependencies: {
+          "@types/node": "^22.10.2",
+          "@types/react": "^19.0.2",
+          "@types/react-dom": "^19.0.2",
+          typescript: "^5.7.2",
         },
         engines: { node: ">=20" },
       },
@@ -75,16 +85,14 @@ export default nextConfig;
 
   fs.writeFileSync(
     path.join(outDir, "app/layout.tsx"),
-    `export const metadata = {
-  title: "${opts.projectName}",
-  description: "dkit ${opts.recipeId} — finish with npx @kurbo/dkit create",
+    `import type { ReactNode } from "react";
+
+export const metadata = {
+  title: ${JSON.stringify(opts.projectName)},
+  description: ${JSON.stringify(`dkit ${opts.recipeId} — finish with npx @kurbo/dkit create`)},
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body style={{ fontFamily: "system-ui, sans-serif", margin: 0 }}>

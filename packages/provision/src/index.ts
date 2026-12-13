@@ -62,13 +62,16 @@ export { uploadRailwaySource } from "./railway/upload.js";
 export {
   railwayApi,
   railwayGetProject,
+  railwayGetServiceInstance,
   railwayProjectCreate,
   railwayServiceCreate,
   railwayListProjects,
+  railwayListDeployments,
   railwayMeWorkspaces,
   railwayVariableCollectionUpsert,
   railwayServiceDomainCreate,
   railwayListServiceDomains,
+  railwayWaitDeploymentSuccess,
 } from "./railway/api.js";
 export {
   findRailwayBin,

@@ -33,29 +33,81 @@ export async function railwayMeWorkspaces(
   return data.me?.workspaces ?? [];
 }
 
+/**
+ * List projects visible to the token.
+ * Prefer `workspaceId` — the root `projects` query is Not Authorized for OAuth
+ * workspace tokens; `workspace(workspaceId:) { projects }` works.
+ */
 export async function railwayListProjects(
   client: RailwayGraphqlClient,
+  opts?: { workspaceId?: string },
 ): Promise<RailwayProjectSummary[]> {
-  const data = await client.request<{
-    projects?: {
-      edges?: Array<{
-        node?: {
-          id: string;
-          name?: string | null;
-          deletedAt?: string | null;
+  const workspaceId = opts?.workspaceId?.trim();
+  if (workspaceId) {
+    const data = await client.request<{
+      workspace?: {
+        projects?: {
+          edges?: Array<{
+            node?: {
+              id: string;
+              name?: string | null;
+              deletedAt?: string | null;
+            };
+          }>;
         };
-      }>;
-    };
-  }>(`query {
-    projects {
-      edges {
-        node { id name deletedAt }
+      };
+    }>(
+      `query WorkspaceProjects($workspaceId: String!) {
+        workspace(workspaceId: $workspaceId) {
+          projects {
+            edges {
+              node { id name deletedAt }
+            }
+          }
+        }
+      }`,
+      { workspaceId },
+    );
+    return (data.workspace?.projects?.edges ?? [])
+      .map((e) => e.node)
+      .filter((n): n is NonNullable<typeof n> => Boolean(n?.id));
+  }
+
+  try {
+    const data = await client.request<{
+      projects?: {
+        edges?: Array<{
+          node?: {
+            id: string;
+            name?: string | null;
+            deletedAt?: string | null;
+          };
+        }>;
+      };
+    }>(`query {
+      projects {
+        edges {
+          node { id name deletedAt }
+        }
       }
+    }`);
+    return (data.projects?.edges ?? [])
+      .map((e) => e.node)
+      .filter((n): n is NonNullable<typeof n> => Boolean(n?.id));
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    if (/not authorized/i.test(msg)) {
+      // OAuth tokens: fall back via me.workspaces → workspace projects
+      const workspaces = await railwayMeWorkspaces(client);
+      const names: RailwayProjectSummary[] = [];
+      for (const ws of workspaces) {
+        if (!ws.id) continue;
+        names.push(...(await railwayListProjects(client, { workspaceId: ws.id })));
+      }
+      return names;
     }
-  }`);
-  return (data.projects?.edges ?? [])
-    .map((e) => e.node)
-    .filter((n): n is NonNullable<typeof n> => Boolean(n?.id));
+    throw e;
+  }
 }
 
 export async function railwayProjectCreate(
@@ -182,6 +234,64 @@ export async function railwayVariableCollectionUpsert(
   );
 }
 
+export type RailwayServiceInstance = {
+  id: string;
+  serviceId?: string | null;
+  environmentId?: string | null;
+  domains: string[];
+  latestDeploymentStatus?: string | null;
+};
+
+/**
+ * Per-environment instance. Template/service create fans this out async —
+ * may be null or throw `ServiceInstance not found` until ready.
+ */
+export async function railwayGetServiceInstance(
+  client: RailwayGraphqlClient,
+  input: { serviceId: string; environmentId: string },
+): Promise<RailwayServiceInstance | null> {
+  try {
+    const data = await client.request<{
+      serviceInstance?: {
+        id: string;
+        serviceId?: string | null;
+        environmentId?: string | null;
+        domains?: {
+          serviceDomains?: Array<{ domain?: string | null }>;
+        };
+        latestDeployment?: { status?: string | null } | null;
+      } | null;
+    }>(
+      `query ServiceInstance($serviceId: String!, $environmentId: String!) {
+        serviceInstance(serviceId: $serviceId, environmentId: $environmentId) {
+          id
+          serviceId
+          environmentId
+          domains { serviceDomains { domain } }
+          latestDeployment { status }
+        }
+      }`,
+      input,
+    );
+    const inst = data.serviceInstance;
+    if (!inst?.id) return null;
+    return {
+      id: inst.id,
+      serviceId: inst.serviceId,
+      environmentId: inst.environmentId,
+      domains: (inst.domains?.serviceDomains ?? [])
+        .map((d) => d.domain?.trim())
+        .filter((d): d is string => Boolean(d))
+        .map(normalizeHttps),
+      latestDeploymentStatus: inst.latestDeployment?.status ?? null,
+    };
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    if (/serviceinstance not found/i.test(msg)) return null;
+    throw e;
+  }
+}
+
 export async function railwayServiceDomainCreate(
   client: RailwayGraphqlClient,
   input: { serviceId: string; environmentId: string; targetPort?: number },
@@ -203,6 +313,81 @@ export async function railwayServiceDomainCreate(
   const domain = data.serviceDomainCreate?.domain?.trim();
   if (!domain) throw new Error("serviceDomainCreate returned no domain");
   return normalizeHttps(domain);
+}
+
+export type RailwayDeploymentSummary = {
+  id: string;
+  status?: string | null;
+  createdAt?: string | null;
+};
+
+export async function railwayListDeployments(
+  client: RailwayGraphqlClient,
+  input: {
+    projectId: string;
+    serviceId: string;
+    environmentId: string;
+  },
+): Promise<RailwayDeploymentSummary[]> {
+  const data = await client.request<{
+    deployments?: {
+      edges?: Array<{
+        node?: {
+          id: string;
+          status?: string | null;
+          createdAt?: string | null;
+        };
+      }>;
+    };
+  }>(
+    `query Deployments($input: DeploymentListInput!) {
+      deployments(input: $input) {
+        edges { node { id status createdAt } }
+      }
+    }`,
+    {
+      input: {
+        projectId: input.projectId,
+        serviceId: input.serviceId,
+        environmentId: input.environmentId,
+      },
+    },
+  );
+  return (data.deployments?.edges ?? [])
+    .map((e) => e.node)
+    .filter((n): n is NonNullable<typeof n> => Boolean(n?.id));
+}
+
+/** Poll until latest deployment is SUCCESS (or FAILED/CRASHED). */
+export async function railwayWaitDeploymentSuccess(
+  client: RailwayGraphqlClient,
+  input: {
+    projectId: string;
+    serviceId: string;
+    environmentId: string;
+    /** Prefer this deployment id when known (from /up). */
+    deploymentId?: string;
+    timeoutMs?: number;
+    onProgress?: (status: string | null) => void;
+  },
+): Promise<RailwayDeploymentSummary> {
+  const timeoutMs = input.timeoutMs ?? 10 * 60_000;
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    const list = await railwayListDeployments(client, input);
+    const current =
+      (input.deploymentId
+        ? list.find((d) => d.id === input.deploymentId)
+        : undefined) ?? list[0];
+    const status = (current?.status ?? "").toUpperCase();
+    input.onProgress?.(status || null);
+    if (status === "SUCCESS") return current!;
+    if (status === "FAILED" || status === "CRASHED" || status === "REMOVED") {
+      throw new Error(`Railway deployment ${status}`);
+    }
+    await new Promise((r) => setTimeout(r, 4_000));
+  }
+  throw new Error("Timed out waiting for Railway deployment");
 }
 
 export async function railwayListServiceDomains(

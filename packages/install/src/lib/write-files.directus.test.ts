@@ -10,14 +10,14 @@ import {
   isDirectusE2EEnabled,
   listCollectionNames,
   waitForDirectus,
-} from "../../test/helpers/directus-harness.js";
+} from "../../../cli/test/helpers/directus-harness.js";
 import {
   copyFixture,
   exists,
   readJson,
   readText,
   runDkit,
-} from "../../test/helpers/install-harness.js";
+} from "../../../cli/test/helpers/install-harness.js";
 import { localPremiumItemDir } from "./premium-fetch.js";
 
 const enabled = isDirectusE2EEnabled();

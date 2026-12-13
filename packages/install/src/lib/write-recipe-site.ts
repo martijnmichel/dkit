@@ -4,6 +4,7 @@ import {
   shouldEmitSetRequestLocale,
   usesNextRootParams,
 } from "./next-intl-compat.js";
+import { adaptShadcnBlockSource } from "./shadcn.js";
 import { stripLocaleSwitcherFromSiteShell } from "./write-shared-ui.js";
 
 export type WriteRecipeSiteResult = {
@@ -82,12 +83,26 @@ function copyFile(
   out.written.push(rel);
 }
 
+/**
+ * Recipe sites are Base UI (`render` / `nativeButton`). Still rewrite any
+ * leftover Radix `asChild` the same way blocks do for `base-*` styles.
+ */
+function recipeSiteTsxTransform(
+  _projectRoot: string,
+  prior?: (raw: string) => string,
+): ((raw: string) => string) | undefined {
+  const adaptBase = (raw: string) => adaptShadcnBlockSource(raw, "base");
+  if (!prior) return adaptBase;
+  return (raw) => adaptBase(prior(raw));
+}
+
 function copyDir(
   from: string,
   to: string,
   force: boolean,
   relBase: string,
   out: WriteRecipeSiteResult,
+  projectRoot?: string,
 ): void {
   fs.mkdirSync(to, { recursive: true });
   for (const entry of fs.readdirSync(from, { withFileTypes: true })) {
@@ -95,10 +110,14 @@ function copyDir(
     const dest = path.join(to, entry.name);
     const rel = path.join(relBase, entry.name).replace(/\\/g, "/");
     if (entry.isDirectory()) {
-      copyDir(src, dest, force, rel, out);
+      copyDir(src, dest, force, rel, out, projectRoot);
       continue;
     }
-    copyFile(src, dest, rel, force, out);
+    const transform =
+      projectRoot && /\.(tsx|jsx)$/.test(entry.name)
+        ? recipeSiteTsxTransform(projectRoot)
+        : undefined;
+    copyFile(src, dest, rel, force, out, transform);
   }
 }
 
@@ -197,7 +216,7 @@ function writeAppOverlay(
   const appRoot = path.join(projectRoot, "app");
 
   if (!localeFolder) {
-    copyDir(appFrom, appRoot, force, "app", out);
+    copyDir(appFrom, appRoot, force, "app", out, projectRoot);
     return;
   }
 
@@ -219,6 +238,7 @@ function writeAppOverlay(
         force,
         path.join("app", localeFolder, entry.name).replace(/\\/g, "/"),
         out,
+        projectRoot,
       );
       continue;
     }
@@ -228,25 +248,32 @@ function writeAppOverlay(
     }
 
     if (APP_ROOT_FILES.has(entry.name)) {
+      const rootTransform = /\.(tsx|jsx)$/.test(entry.name)
+        ? recipeSiteTsxTransform(projectRoot)
+        : undefined;
       copyFile(
         src,
         path.join(appRoot, entry.name),
         path.join("app", entry.name).replace(/\\/g, "/"),
         force,
         out,
+        rootTransform,
       );
       continue;
     }
 
     const rel = path.join("app", localeFolder, entry.name).replace(/\\/g, "/");
     const dest = path.join(localeDir, entry.name);
-    const adapt =
+    const linkAdapt =
       entry.name === "page.tsx" ||
       entry.name === "page.jsx" ||
       entry.name === "not-found.tsx" ||
       entry.name === "not-found.jsx"
         ? adaptNextLinkImports
         : undefined;
+    const adapt = /\.(tsx|jsx)$/.test(entry.name)
+      ? recipeSiteTsxTransform(projectRoot, linkAdapt)
+      : linkAdapt;
     copyFile(src, dest, rel, force, out, adapt);
   }
 
@@ -326,6 +353,7 @@ export function writeRecipeSite(
       force,
       "components",
       out,
+      projectRoot,
     );
   }
   if (fs.existsSync(libFrom)) {

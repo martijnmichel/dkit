@@ -8,7 +8,7 @@ import {
   resolveRegistryApi,
   verifyLicenseKey,
   writeCredentials,
-} from "../lib/license.js";
+} from "@dkit/install/lib/license.js";
 
 export function loginCommand(): Command {
   return new Command("login")

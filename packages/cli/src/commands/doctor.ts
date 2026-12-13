@@ -3,16 +3,16 @@ import pc from "picocolors";
 import path from "node:path";
 import fs from "node:fs";
 import { createTokenClient, detectDirectusVersion } from "@dkit/schema";
-import { findProjectRoot } from "../lib/paths.js";
-import { getDirectusCreds } from "../lib/env.js";
+import { findProjectRoot } from "@dkit/install/lib/paths.js";
+import { getDirectusCreds } from "@dkit/install/lib/env.js";
 import {
   hasShadcnConfig,
   listInstalledShadcnComponents,
-} from "../lib/shadcn.js";
+} from "@dkit/install/lib/shadcn.js";
 import {
   ensurePackageDependency,
   readProjectConfig,
-} from "../lib/write-files.js";
+} from "@dkit/install/lib/write-files.js";
 
 export function doctorCommand(): Command {
   return new Command("doctor")

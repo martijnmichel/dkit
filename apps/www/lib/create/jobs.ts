@@ -1,6 +1,8 @@
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { installRecipeProject } from "@dkit/install";
+import { readProjectConfig, writeProjectConfig } from "@dkit/install/lib/write-files.js";
 import {
   deployRailwayFront,
   provisionRailwayDirectusApi,
@@ -9,7 +11,11 @@ import {
 import { findLicense, licenseHasProduct } from "@/lib/registry/licenses";
 import { DIRECTUS_CORE_COLLECTIONS_LIMIT } from "@/lib/directus-limits";
 import { getRecipe, isPremiumRecipe } from "@/lib/recipes";
-import { writeMinimalNextApp } from "./minimal-next";
+import { sanitizeCreateProgressMessage } from "./progress-sanitize";
+import {
+  ensureRecipeSourceCache,
+  materializeRecipeSourceCache,
+} from "./recipe-source-cache";
 import {
   DEFAULT_CREATE_THEME,
   resolvePresetForCli,
@@ -134,10 +140,22 @@ function appendStep(
   job.steps.push({
     at: new Date().toISOString(),
     step: event.step,
-    message: event.message,
+    message: sanitizeCreateProgressMessage(event.message),
     url: event.url,
   });
   writeCreateJob(job);
+}
+
+/** Drop heavy local artifacts; keep job.json for status polling. */
+function cleanupJobArtifacts(id: string): void {
+  const root = jobDir(id);
+  for (const name of ["workdir", "project", "dkit-source.zip"]) {
+    try {
+      fs.rmSync(path.join(root, name), { recursive: true, force: true });
+    } catch {
+      /* ignore */
+    }
+  }
 }
 
 async function assertPremiumAccess(
@@ -263,6 +281,7 @@ async function runCreateJob(id: string, input: CreateJobInput): Promise<void> {
     if (!current) return;
 
     const projectOut = path.join(jobDir(id), "project");
+    fs.mkdirSync(projectOut, { recursive: true });
     const hostBase = {
       provider: "railway" as const,
       projectId: provisioned.projectId,
@@ -271,21 +290,72 @@ async function runCreateJob(id: string, input: CreateJobInput): Promise<void> {
       dashboardUrl: provisioned.dashboardUrl,
     };
 
-    writeProjectBundle(projectOut, {
+    // Same install pipeline as CLI `dkit create` (shared @dkit/install).
+    const monorepoCandidates = [
+      path.resolve(process.cwd(), "../.."), // apps/www → monorepo
+      process.cwd(),
+      process.env.DKIT_MONOREPO_ROOT?.trim() || "",
+    ].filter(Boolean);
+    for (const root of monorepoCandidates) {
+      if (fs.existsSync(path.join(root, "packages/registry/registry.json"))) {
+        process.env.DKIT_MONOREPO_ROOT = root;
+        break;
+      }
+    }
+
+    appendStep(current, {
+      step: "scaffold",
+      message: "Preparing recipe source…",
+    });
+
+    // Cache Next+UI by recipe+preset; per job only swaps Directus env + schema/seed.
+    const { cacheDir, hit } = await ensureRecipeSourceCache({
       recipeId: input.recipeId,
-      theme,
-      presetForCli,
-      projectName: job.projectName,
-      cmsUrl: provisioned.url,
+      preset: presetForCli,
+      multilocales: Boolean(input.multilocales),
+      onProgress: (message) => {
+        const j = readCreateJob(id);
+        if (!j) return;
+        appendStep(j, { step: "cache", message });
+      },
+    });
+    materializeRecipeSourceCache(cacheDir, projectOut);
+    appendStep(readCreateJob(id) ?? current, {
+      step: "scaffold",
+      message: hit
+        ? "Cached recipe source — wiring your Directus…"
+        : "Recipe source ready — wiring your Directus…",
+    });
+
+    await installRecipeProject({
+      projectRoot: projectOut,
+      recipeId: input.recipeId,
+      url: provisioned.url,
       token: provisioned.token,
-      adminEmail: provisioned.adminEmail,
-      adminPassword: provisioned.adminPassword,
-      dashboardUrl: provisioned.dashboardUrl,
+      preset: presetForCli,
+      multilocales: Boolean(input.multilocales),
+      seed: true,
+      force: true,
+      scaffold: false,
+      directusLicenseKey: input.directusLicenseKey?.trim() || undefined,
+      onProgress: (ev) => {
+        const j = readCreateJob(id);
+        if (!j) return;
+        appendStep(j, { step: ev.step, message: ev.message });
+      },
+    });
+
+    mergeProjectHostMeta(projectOut, {
+      recipeId: input.recipeId,
+      presetForCli,
+      theme,
       host: hostBase,
       multilocales: Boolean(input.multilocales),
-      directusLicenseKey: input.directusLicenseKey?.trim() || undefined,
-      dkitLicenseKey: input.licenseKey?.trim() || undefined,
+      licenseKey: input.licenseKey?.trim(),
     });
+
+    current = readCreateJob(id);
+    if (!current) return;
 
     appendStep(current, {
       step: "zip",
@@ -301,7 +371,7 @@ async function runCreateJob(id: string, input: CreateJobInput): Promise<void> {
 
     appendStep(current, {
       step: "deploy",
-      message: "Deploying Next stub (+ source zip) to Railway…",
+      message: "Deploying recipe site to Railway…",
     });
 
     const front = await deployRailwayFront({
@@ -317,17 +387,10 @@ async function runCreateJob(id: string, input: CreateJobInput): Promise<void> {
       },
     });
 
-    // Refresh handoff with web service id (no need to re-zip for download — zip already on site)
-    writeProjectBundle(projectOut, {
+    mergeProjectHostMeta(projectOut, {
       recipeId: input.recipeId,
-      theme,
       presetForCli,
-      projectName: job.projectName,
-      cmsUrl: provisioned.url,
-      token: provisioned.token,
-      adminEmail: provisioned.adminEmail,
-      adminPassword: provisioned.adminPassword,
-      dashboardUrl: provisioned.dashboardUrl,
+      theme,
       host: {
         provider: "railway",
         projectId: front.host.projectId,
@@ -341,8 +404,7 @@ async function runCreateJob(id: string, input: CreateJobInput): Promise<void> {
         dashboardUrl: front.host.dashboardUrl ?? provisioned.dashboardUrl,
       },
       multilocales: Boolean(input.multilocales),
-      directusLicenseKey: input.directusLicenseKey?.trim() || undefined,
-      dkitLicenseKey: input.licenseKey?.trim() || undefined,
+      licenseKey: input.licenseKey?.trim(),
     });
 
     current = readCreateJob(id);
@@ -350,27 +412,12 @@ async function runCreateJob(id: string, input: CreateJobInput): Promise<void> {
 
     const siteUrl = front.url.replace(/\/$/, "");
     const zipUrl = `${siteUrl}/dkit-source.zip`;
-    const createFlags = [
-      input.recipeId,
-      ".",
-      "--yes",
-      `--url ${provisioned.url}`,
-      `--token ${provisioned.token}`,
-      ...(input.multilocales ? ["--multilocale"] : []),
-      ...(input.directusLicenseKey?.trim()
-        ? [`--directus-license-key ${input.directusLicenseKey.trim()}`]
-        : []),
-    ].join(" ");
     const cliHint = [
-      input.licenseKey?.trim()
-        ? `npx @kurbo/dkit login --key ${input.licenseKey.trim()}`
-        : null,
-      `npx @kurbo/dkit create ${createFlags}`,
-      `npx shadcn@latest apply --preset ${presetForCli}`,
-      `npx @kurbo/dkit deploy`,
-    ]
-      .filter(Boolean)
-      .join("\n");
+      `cd ${job.projectName}`,
+      `pnpm install && pnpm dev`,
+      `# CMS: ${provisioned.url}`,
+      `# Source zip: ${zipUrl}`,
+    ].join("\n");
 
     current.status = "succeeded";
     current.result = {
@@ -384,40 +431,34 @@ async function runCreateJob(id: string, input: CreateJobInput): Promise<void> {
     };
     appendStep(current, {
       step: "done",
-      message: "CMS + Next live. Download the zip from your Railway site URL.",
-      url: zipUrl,
+      message: "Recipe site + Directus live on Railway.",
+      url: siteUrl,
     });
 
-    // Drop local staging zip — durable copy is on Railway
-    try {
-      fs.rmSync(stagingZip, { force: true });
-    } catch {
-      /* ignore */
-    }
+    // Durable zip is on Railway; drop local workdir / project / staging zip.
+    cleanupJobArtifacts(id);
   } catch (e) {
     const current = readCreateJob(id);
     if (!current) return;
     current.status = "failed";
-    current.error = e instanceof Error ? e.message : String(e);
+    current.error = sanitizeCreateProgressMessage(
+      e instanceof Error ? e.message : String(e),
+    );
     appendStep(current, {
       step: "done",
       message: current.error,
     });
+    cleanupJobArtifacts(id);
   }
 }
 
-function writeProjectBundle(
+/** Merge Railway host + theme metadata into dkit.json after shared install. */
+function mergeProjectHostMeta(
   outDir: string,
   opts: {
     recipeId: string;
-    theme: CreateThemeState;
     presetForCli: string;
-    projectName: string;
-    cmsUrl: string;
-    token: string;
-    adminEmail: string;
-    adminPassword?: string;
-    dashboardUrl: string;
+    theme: CreateThemeState;
     host: {
       provider: "railway";
       projectId: string;
@@ -426,110 +467,19 @@ function writeProjectBundle(
       dashboardUrl: string;
     };
     multilocales?: boolean;
-    directusLicenseKey?: string;
-    dkitLicenseKey?: string;
+    licenseKey?: string;
   },
 ): void {
-  fs.mkdirSync(outDir, { recursive: true });
-  writeMinimalNextApp(outDir, {
-    projectName: opts.projectName,
-    recipeId: opts.recipeId,
-    themeStyle: opts.theme.style,
-    cmsUrl: opts.cmsUrl,
+  const existing = readProjectConfig(outDir);
+  if (!existing) return;
+  writeProjectConfig(outDir, {
+    ...existing,
+    recipe: opts.recipeId,
+    multilocale: Boolean(opts.multilocales),
+    shadcnPreset: opts.presetForCli,
+    ...(opts.licenseKey ? { licenseKey: opts.licenseKey } : {}),
+    host: opts.host,
   });
-
-  const primaryNote = "";
-
-  fs.writeFileSync(
-    path.join(outDir, "README.md"),
-    `# ${opts.projectName}
-
-Generated by [dkit](https://dkit.run/create/) on ${new Date().toISOString()}.
-
-## What is ready
-
-- **Directus**: ${opts.cmsUrl}
-- **Next stub** (same Railway project)
-- Dashboard: ${opts.dashboardUrl}
-- Admin: \`${opts.adminEmail}\`${opts.adminPassword ? ` / \`${opts.adminPassword}\`` : ""}
-- Source zip (this tree): \`/dkit-source.zip\` on the site URL after deploy
-
-## Finish the recipe
-
-\`\`\`bash
-${opts.dkitLicenseKey ? `npx @kurbo/dkit login --key ${opts.dkitLicenseKey}\n` : ""}npx @kurbo/dkit create ${opts.recipeId} . --yes --url ${opts.cmsUrl} --token ${opts.token}${opts.multilocales ? " --multilocale" : ""}${opts.directusLicenseKey ? ` --directus-license-key ${opts.directusLicenseKey}` : ""}
-npx shadcn@latest apply --preset ${opts.presetForCli}
-npx @kurbo/dkit deploy
-\`\`\`
-${primaryNote}
-## Theme
-
-\`\`\`
---preset ${opts.presetForCli}
-\`\`\`
-
-Style \`${opts.theme.style}\` · base \`${opts.theme.baseColor}\` · radius \`${opts.theme.radius}\`.
-`,
-  );
-
-  fs.writeFileSync(
-    path.join(outDir, ".env.local"),
-    `DIRECTUS_URL=${opts.cmsUrl}
-DIRECTUS_TOKEN=${opts.token}
-`,
-  );
-
-  fs.writeFileSync(
-    path.join(outDir, "dkit.json"),
-    JSON.stringify(
-      {
-        version: 1,
-        framework: "next",
-        recipe: opts.recipeId,
-        multilocale: Boolean(opts.multilocales),
-        ui: {
-          kit: "shadcn",
-          style: opts.theme.style,
-          shadcnPreset: opts.presetForCli,
-          theme: {
-            style: opts.theme.style,
-            baseColor: opts.theme.baseColor,
-            theme: opts.theme.theme,
-            chartColor: opts.theme.chartColor,
-            font: opts.theme.font,
-            fontHeading: opts.theme.fontHeading,
-            iconLibrary: opts.theme.iconLibrary,
-            radius: opts.theme.radius,
-            menuColor: opts.theme.menuColor,
-            menuAccent: opts.theme.menuAccent,
-            presetCode: opts.theme.presetCode || undefined,
-          },
-        },
-        host: opts.host,
-      },
-      null,
-      2,
-    ),
-  );
-
-  fs.writeFileSync(
-    path.join(outDir, "create.json"),
-    JSON.stringify(
-      {
-        recipeId: opts.recipeId,
-        projectName: opts.projectName,
-        cmsUrl: opts.cmsUrl,
-        dashboardUrl: opts.dashboardUrl,
-        adminEmail: opts.adminEmail,
-        multilocales: Boolean(opts.multilocales),
-        preset: opts.presetForCli,
-        theme: opts.theme,
-        generatedAt: new Date().toISOString(),
-      },
-      null,
-      2,
-    ),
-  );
 }
 
 function zipDirectory(sourceDir: string, zipPath: string): void {

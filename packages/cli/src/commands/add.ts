@@ -20,22 +20,22 @@ import {
   resolveProjectLocales,
   type Framework,
 } from "@dkit/shared";
-import { findProjectRoot } from "../lib/paths.js";
-import { getDirectusCreds, readEnvLocal, upsertEnvLocal } from "../lib/env.js";
+import { findProjectRoot } from "@dkit/install/lib/paths.js";
+import { getDirectusCreds, readEnvLocal, upsertEnvLocal } from "@dkit/install/lib/env.js";
 import {
   assertPublicFramework,
   detectFramework,
-} from "../lib/framework.js";
-import { ensureLanguagesCollection } from "../lib/ensure-languages.js";
+} from "@dkit/install/lib/framework.js";
+import { ensureLanguagesCollection } from "@dkit/install/lib/ensure-languages.js";
 import {
   loadItem,
   loadRegistryIndex,
   resolveInstallPlan,
   resolveModuleArtifacts,
   type LoadedBlock,
-} from "../lib/registry.js";
-import { writeLocaleBridge } from "../lib/write-locale.js";
-import { multiselect } from "../lib/multiselect.js";
+} from "@dkit/install/lib/registry.js";
+import { writeLocaleBridge } from "@dkit/install/lib/write-locale.js";
+import { multiselect } from "@dkit/install/lib/multiselect.js";
 import {
   groupBlockIdsBySlot,
   isPagePrimarySlot,
@@ -43,13 +43,13 @@ import {
   mergeBlockIds,
   parseTemplateFlag,
   pickDefaultSlotPrimary,
-} from "../lib/templates.js";
+} from "@dkit/install/lib/templates.js";
 import {
   normalizeBasePath,
   routeConflictPaths,
   suggestAlternateBasePath,
-} from "../lib/routes.js";
-import { writeDkitRuntimeConfig } from "../lib/write-config.js";
+} from "@dkit/install/lib/routes.js";
+import { writeDkitRuntimeConfig } from "@dkit/install/lib/write-config.js";
 import {
   blockNeedsInfiniteList,
   listBlockUiConflicts,
@@ -61,8 +61,8 @@ import {
   writePathHelpers,
   writeProjectConfig,
   writeQueryHelpers,
-} from "../lib/write-files.js";
-import { ensureShadcnComponents } from "../lib/shadcn.js";
+} from "@dkit/install/lib/write-files.js";
+import { ensureShadcnComponents } from "@dkit/install/lib/shadcn.js";
 import {
   blockIdsWithRoutes,
   joinModulePath,
@@ -72,29 +72,29 @@ import {
   writeModuleFormRoute,
   writeModuleIndexRoute,
   writeModuleSlugRoute,
-} from "../lib/write-routes.js";
-import { DKIT_PROSE_REL, writeSharedProse } from "../lib/write-prose.js";
-import { DKIT_LAYOUT_REL, writeSharedLayout } from "../lib/write-layout.js";
+} from "@dkit/install/lib/write-routes.js";
+import { DKIT_PROSE_REL, writeSharedProse } from "@dkit/install/lib/write-prose.js";
+import { DKIT_LAYOUT_REL, writeSharedLayout } from "@dkit/install/lib/write-layout.js";
 import {
   DKIT_MINIMAL_REL,
   writeSharedMinimal,
-} from "../lib/write-minimal.js";
+} from "@dkit/install/lib/write-minimal.js";
 import {
   applyPageBuilderCompanions,
   writePageBuilderPeers,
-} from "../lib/page-builder-companions.js";
-import { writeProductsCartPeers } from "../lib/products-cart-peers.js";
-import { writeSiteShellPeerStubs } from "../lib/write-ui-entry.js";
-import { blockBelongsToModule } from "../lib/block-paths.js";
+} from "@dkit/install/lib/page-builder-companions.js";
+import { writeProductsCartPeers } from "@dkit/install/lib/products-cart-peers.js";
+import { writeSiteShellPeerStubs } from "@dkit/install/lib/write-ui-entry.js";
+import { blockBelongsToModule } from "@dkit/install/lib/block-paths.js";
 import { formatCollectionHeadroomError } from "@dkit/schema";
 import {
   ensureCollectionHeadroom,
   plannedTablesForModules,
-} from "../lib/directus-license.js";
+} from "@dkit/install/lib/directus-license.js";
 import {
   ensurePremiumAccess,
   ensurePremiumAccessForIds,
-} from "../lib/premium-fetch.js";
+} from "@dkit/install/lib/premium-fetch.js";
 
 function cancelIf<T>(value: T | symbol): asserts value is T {
   if (p.isCancel(value)) {

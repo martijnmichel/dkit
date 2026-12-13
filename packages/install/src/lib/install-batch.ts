@@ -323,11 +323,9 @@ export async function installModulesBatch(
       opts.seedOverlays?.[moduleId] ??
       (moduleId === "navigation" ? opts.navigationSeedPath : null);
     if (overlayPath && fs.existsSync(overlayPath)) {
-      const overlayRaw = JSON.parse(fs.readFileSync(overlayPath, "utf8")) as {
-        items?: Record<string, Record<string, unknown>[]>;
-        files?: unknown;
-        [key: string]: unknown;
-      };
+      const overlayRaw = JSON.parse(
+        fs.readFileSync(overlayPath, "utf8"),
+      ) as Parameters<typeof inlineSeedFiles>[1];
       // Resolve asset paths against the module’s services/ (overlays reuse those files)
       const overlay = inlineSeedFiles(
         path.join(mod.dir, "services"),

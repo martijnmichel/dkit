@@ -1,7 +1,7 @@
 import { Command } from "commander";
 import * as p from "@clack/prompts";
 import pc from "picocolors";
-import { resolveRegistryApi } from "../lib/license.js";
+import { resolveRegistryApi } from "@dkit/install/lib/license.js";
 
 export function licenseCommand(): Command {
   const cmd = new Command("license").description(

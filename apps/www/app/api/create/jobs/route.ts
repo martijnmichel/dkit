@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
 import { publicJobView, startCreateJob } from "@/lib/create/jobs";
+import { ensureFreshRailwayToken } from "@/lib/create/railway-oauth";
 import {
-  RAILWAY_OAUTH_COOKIE,
-  ensureFreshRailwayToken,
-  parseOAuthCookie,
-  serializeOAuthCookie,
-} from "@/lib/create/railway-oauth";
+  RAILWAY_OAUTH_SID_COOKIE,
+  railwaySidCookieOptions,
+  readRailwayOAuthSession,
+  writeRailwayOAuthSession,
+} from "@/lib/create/railway-oauth-session";
 import type { CreateThemeState } from "@/lib/create/themes";
 
 export const runtime = "nodejs";
@@ -40,9 +41,9 @@ export async function POST(request: Request) {
       );
     }
 
-    const raw = readCookie(request, RAILWAY_OAUTH_COOKIE);
-    const tokens = parseOAuthCookie(raw);
-    if (!tokens) {
+    const sid = readCookie(request, RAILWAY_OAUTH_SID_COOKIE);
+    const tokens = readRailwayOAuthSession(sid);
+    if (!tokens || !sid) {
       return NextResponse.json(
         { error: "Connect Railway first" },
         { status: 401 },
@@ -52,6 +53,9 @@ export async function POST(request: Request) {
     let fresh = tokens;
     try {
       fresh = await ensureFreshRailwayToken(tokens);
+      if (fresh.accessToken !== tokens.accessToken) {
+        writeRailwayOAuthSession(sid, fresh);
+      }
     } catch (e) {
       return NextResponse.json(
         {
@@ -77,13 +81,11 @@ export async function POST(request: Request) {
 
     const res = NextResponse.json(publicJobView(job), { status: 201 });
     if (fresh.accessToken !== tokens.accessToken) {
-      res.cookies.set(RAILWAY_OAUTH_COOKIE, serializeOAuthCookie(fresh), {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-        path: "/",
-        maxAge: 60 * 60 * 24 * 30,
-      });
+      res.cookies.set(
+        RAILWAY_OAUTH_SID_COOKIE,
+        sid,
+        railwaySidCookieOptions(),
+      );
     }
     return res;
   } catch (err) {

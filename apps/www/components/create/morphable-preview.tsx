@@ -1,5 +1,9 @@
 "use client";
 
+import {
+  DeployTerminal,
+  type DeployTerminalLine,
+} from "@/components/create/deploy-terminal";
 import { PreviewThemeStyle } from "@/components/create/preview-theme-style";
 import { RecipeDemoBrowser } from "@/components/recipe-demo-browser";
 import type { CreateThemeState } from "@/lib/create/themes";
@@ -39,6 +43,8 @@ function stylePackKey(theme: CreateThemeState): string {
   return theme.style || "nova";
 }
 
+export type PreviewPaneTab = "browser" | "terminal";
+
 export function MorphableRecipePreview({
   recipeId,
   title,
@@ -50,6 +56,12 @@ export function MorphableRecipePreview({
   liveDemoHost,
   /** Fill parent height (create studio). */
   fill = false,
+  tab = "browser",
+  onTabChange,
+  terminalCommand,
+  terminalLines,
+  terminalStatus,
+  terminalError,
 }: {
   recipeId: string;
   title: string;
@@ -59,6 +71,13 @@ export function MorphableRecipePreview({
   liveDemoUrl?: string;
   liveDemoHost?: string;
   fill?: boolean;
+  tab?: PreviewPaneTab;
+  onTabChange?: (tab: PreviewPaneTab) => void;
+  /** Shell command shown in the Terminal tab before/while deploying. */
+  terminalCommand?: string;
+  terminalLines?: DeployTerminalLine[];
+  terminalStatus?: string | null;
+  terminalError?: string | null;
 }) {
   const style = theme.style || "nova";
   const localVars = useShadcnThemeVars(varsProp ? null : theme);
@@ -70,6 +89,7 @@ export function MorphableRecipePreview({
   const primary = vars["--primary"] || vars["--color-primary"];
   const muted = vars["--muted"] || vars["--color-muted"];
   const chart = vars["--chart-1"] || vars["--color-chart-1"];
+  const showTabs = Boolean(onTabChange);
 
   return (
     <div className={cn("flex flex-col gap-3", fill && "h-full min-h-0")}>
@@ -79,6 +99,34 @@ export function MorphableRecipePreview({
           !fill && "h-[70vh]",
         )}
       >
+        {showTabs ? (
+          <div className="flex shrink-0 items-center gap-1 border-b border-border bg-muted/30 px-2 pt-2">
+            {(
+              [
+                { id: "browser" as const, label: "Browser" },
+                { id: "terminal" as const, label: "Terminal" },
+              ] as const
+            ).map((t) => {
+              const active = tab === t.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => onTabChange?.(t.id)}
+                  className={cn(
+                    "rounded-t-md px-3 py-1.5 text-xs font-medium transition-colors",
+                    active
+                      ? "border border-b-0 border-border bg-background text-foreground"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                  aria-pressed={active}
+                >
+                  {t.label}
+                </button>
+              );
+            })}
+          </div>
+        ) : null}
         <div className="flex shrink-0 items-center gap-2 border-b border-border bg-muted/40 px-3 py-2">
           <div className="flex items-center gap-1.5" aria-hidden>
             <span className="size-2.5 rounded-full bg-border" />
@@ -86,7 +134,7 @@ export function MorphableRecipePreview({
             <span className="size-2.5 rounded-full bg-border" />
           </div>
           <div className="min-w-0 flex-1 truncate rounded-md border border-border/80 bg-background px-3 py-1 font-mono text-xs text-muted-foreground">
-            {displayUrl}
+            {tab === "terminal" ? "dkit deploy — railway" : displayUrl}
           </div>
           <div
             className="flex shrink-0 items-center gap-1"
@@ -112,12 +160,24 @@ export function MorphableRecipePreview({
           <div
             key={`${recipeId}:${packKey}`}
             data-dkit-preview-scope={scopeId}
-            className="min-h-0 flex-1 overflow-auto"
-            // Inline vars as a second channel — never inherit www --primary
+            className="min-h-0 flex-1 overflow-hidden"
             style={vars as CSSProperties}
-            onClickCapture={guardPreviewLinks}
+            onClickCapture={tab === "browser" ? guardPreviewLinks : undefined}
           >
-            {children}
+            {tab === "terminal" ? (
+              <DeployTerminal
+                command={
+                  terminalCommand?.trim() ||
+                  "npx @kurbo/dkit create blog my-site"
+                }
+                lines={terminalLines ?? []}
+                status={terminalStatus}
+                error={terminalError}
+                className="h-full"
+              />
+            ) : (
+              <div className="h-full min-h-0 overflow-auto">{children}</div>
+            )}
           </div>
         </PreviewStyleProvider>
       </div>

@@ -1,11 +1,15 @@
 import { NextResponse } from "next/server";
 import {
-  RAILWAY_OAUTH_COOKIE,
   ensureFreshRailwayToken,
-  parseOAuthCookie,
   railwayOAuthConfigured,
-  serializeOAuthCookie,
 } from "@/lib/create/railway-oauth";
+import {
+  RAILWAY_OAUTH_SID_COOKIE,
+  deleteRailwayOAuthSession,
+  railwaySidCookieOptions,
+  readRailwayOAuthSession,
+  writeRailwayOAuthSession,
+} from "@/lib/create/railway-oauth-session";
 
 export const runtime = "nodejs";
 
@@ -27,44 +31,46 @@ export async function GET(request: Request) {
     });
   }
 
-  const raw = readCookie(request, RAILWAY_OAUTH_COOKIE);
-  const tokens = parseOAuthCookie(raw);
-  if (!tokens) {
+  const sid = readCookie(request, RAILWAY_OAUTH_SID_COOKIE);
+  const tokens = readRailwayOAuthSession(sid);
+  if (!tokens || !sid) {
     return NextResponse.json({ configured: true, connected: false });
   }
 
   try {
     const fresh = await ensureFreshRailwayToken(tokens);
-    const res = NextResponse.json({
+    if (
+      fresh.accessToken !== tokens.accessToken ||
+      fresh.workspaceName !== tokens.workspaceName
+    ) {
+      writeRailwayOAuthSession(sid, fresh);
+    }
+    return NextResponse.json({
       configured: true,
       connected: true,
       workspaceName: fresh.workspaceName ?? null,
       expiresAt: fresh.expiresAt,
     });
-    if (fresh.accessToken !== tokens.accessToken) {
-      res.cookies.set(RAILWAY_OAUTH_COOKIE, serializeOAuthCookie(fresh), {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-        path: "/",
-        maxAge: 60 * 60 * 24 * 30,
-      });
-    }
-    return res;
   } catch {
+    deleteRailwayOAuthSession(sid);
     const res = NextResponse.json({ configured: true, connected: false });
-    res.cookies.set(RAILWAY_OAUTH_COOKIE, "", {
-      httpOnly: true,
-      path: "/",
+    res.cookies.set(RAILWAY_OAUTH_SID_COOKIE, "", {
+      ...railwaySidCookieOptions(0),
       maxAge: 0,
     });
     return res;
   }
 }
 
-export async function DELETE() {
+export async function DELETE(request: Request) {
+  const sid = readCookie(request, RAILWAY_OAUTH_SID_COOKIE);
+  deleteRailwayOAuthSession(sid);
   const res = NextResponse.json({ ok: true });
-  res.cookies.set(RAILWAY_OAUTH_COOKIE, "", {
+  res.cookies.set(RAILWAY_OAUTH_SID_COOKIE, "", {
+    ...railwaySidCookieOptions(0),
+    maxAge: 0,
+  });
+  res.cookies.set("dkit_railway_oauth", "", {
     httpOnly: true,
     path: "/",
     maxAge: 0,

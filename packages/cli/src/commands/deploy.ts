@@ -9,7 +9,7 @@ import {
 import {
   readProjectConfig,
   writeProjectConfig,
-} from "../lib/write-files.js";
+} from "@dkit/install/lib/write-files.js";
 
 export function deployCommand(): Command {
   return new Command("deploy")

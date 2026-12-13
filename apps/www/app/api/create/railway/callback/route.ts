@@ -2,13 +2,16 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { publicWwwUrl } from "@/lib/registry/stripe";
 import {
-  RAILWAY_OAUTH_COOKIE,
   RAILWAY_OAUTH_STATE_COOKIE,
   enrichWithWorkspace,
   exchangeRailwayCode,
   parseStateCookie,
-  serializeOAuthCookie,
 } from "@/lib/create/railway-oauth";
+import {
+  RAILWAY_OAUTH_SID_COOKIE,
+  createRailwayOAuthSession,
+  railwaySidCookieOptions,
+} from "@/lib/create/railway-oauth-session";
 
 export const runtime = "nodejs";
 
@@ -52,13 +55,14 @@ export async function GET(request: Request) {
         codeVerifier: statePayload.verifier,
       }),
     );
+    const sid = createRailwayOAuthSession(tokens);
     const res = NextResponse.redirect(`${createUrl}?railway=connected`);
-    res.cookies.set(RAILWAY_OAUTH_COOKIE, serializeOAuthCookie(tokens), {
+    res.cookies.set(RAILWAY_OAUTH_SID_COOKIE, sid, railwaySidCookieOptions());
+    // Clear legacy fat cookie if present
+    res.cookies.set("dkit_railway_oauth", "", {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
       path: "/",
-      maxAge: 60 * 60 * 24 * 30,
+      maxAge: 0,
     });
     res.cookies.set(RAILWAY_OAUTH_STATE_COOKIE, "", {
       httpOnly: true,
@@ -69,7 +73,7 @@ export async function GET(request: Request) {
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
     return NextResponse.redirect(
-      `${createUrl}?railway_error=${encodeURIComponent(message.slice(0, 120))}`,
+      `${createUrl}?railway_error=${encodeURIComponent(message.slice(0, 160))}`,
     );
   }
 }

@@ -1,12 +1,12 @@
 import { Command } from "commander";
 import * as p from "@clack/prompts";
 import pc from "picocolors";
-import { upsertEnvLocal } from "../lib/env.js";
+import { upsertEnvLocal } from "@dkit/install/lib/env.js";
 import {
   railwaySetupNote,
   setupDirectus,
   type DirectusSetupMode,
-} from "../lib/setup-directus.js";
+} from "@dkit/install/lib/setup-directus.js";
 
 function cancelIf<T>(value: T | symbol): asserts value is T {
   if (p.isCancel(value)) {
