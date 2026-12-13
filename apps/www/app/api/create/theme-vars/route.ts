@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { resolvePreviewFont } from "@/lib/create/preview-fonts";
+import { radiusScaleVars } from "@/lib/create/radius-scale";
 
 export const runtime = "nodejs";
 
@@ -126,6 +127,17 @@ export async function GET(request: Request) {
     vars["--font-heading"] = headingFont.family;
     // Recipe display headings (dkit-font-display) follow heading preset
     vars["--font-display"] = headingFont.family;
+
+    // Full radius scale into morph scope so rounded-md/lg/xl track Radius.
+    // Prefer init's --radius when present; always derive --radius-* locally.
+    const scale = radiusScaleVars(radius);
+    if (!vars["--radius"]) {
+      vars["--radius"] = scale["--radius"]!;
+    }
+    for (const [k, v] of Object.entries(scale)) {
+      if (k === "--radius") continue;
+      vars[k] = v;
+    }
 
     const fontHrefs = [bodyFont.href, headingFont.href].filter(
       (h): h is string => Boolean(h),

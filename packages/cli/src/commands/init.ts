@@ -50,6 +50,7 @@ import {
 import {
   DEFAULT_SHADCN_PRESET,
   SHADCN_PRESET_OPTIONS,
+  resolveShadcnPreset,
 } from "../lib/shadcn.js";
 
 function cancelIf(value: unknown): asserts value is string {
@@ -82,8 +83,8 @@ export function initCommand(): Command {
       "UI kit: shadcn (shadcn/ui) | minimal",
     )
     .option(
-      "--preset <name>",
-      `shadcn style preset (${SHADCN_PRESET_OPTIONS.map((o) => o.value).join("|")})`,
+      "--preset <preset>",
+      `shadcn preset: named style (${SHADCN_PRESET_OPTIONS.map((o) => o.value).join("|")}), create code, or ui.shadcn.com/init URL`,
     )
     .option(
       "--multilocale",
@@ -285,7 +286,12 @@ export function initCommand(): Command {
             uiAdapter,
             shadcnPreset:
               uiAdapter === "shadcn"
-                ? opts.preset?.trim() || DEFAULT_SHADCN_PRESET
+                ? (
+                    resolveShadcnPreset({
+                      flag: opts.preset,
+                      yes: true,
+                    }) as { preset: string }
+                  ).preset
                 : undefined,
             collectionPrefix: "dkit_",
             multilocale,
@@ -432,8 +438,11 @@ export function initCommand(): Command {
 
         let shadcnPreset: string | undefined;
         if (uiAdapter === "shadcn") {
-          shadcnPreset = opts.preset?.trim() || "";
-          if (!shadcnPreset) {
+          const resolved = resolveShadcnPreset({
+            flag: opts.preset,
+            yes: opts.yes,
+          });
+          if ("needsPrompt" in resolved) {
             const pick = await p.select({
               message: "shadcn style (components install with this preset)",
               options: SHADCN_PRESET_OPTIONS.map((o) => ({
@@ -441,10 +450,12 @@ export function initCommand(): Command {
                 label: o.label,
                 hint: "hint" in o ? (o.hint as string) : undefined,
               })),
-              initialValue: DEFAULT_SHADCN_PRESET,
+              initialValue: resolved.initial as typeof DEFAULT_SHADCN_PRESET,
             });
             cancelIf(pick);
             shadcnPreset = pick as string;
+          } else {
+            shadcnPreset = resolved.preset;
           }
           p.log.info(`shadcn preset: ${shadcnPreset}`);
         }

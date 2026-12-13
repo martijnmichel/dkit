@@ -118,7 +118,7 @@ export default async function HomePage() {
                         <img
                           src={photo}
                           alt=""
-                          className="aspect-square w-full object-cover"
+                          className="aspect-square w-full rounded-lg object-cover"
                         />
                       ) : (
                         <span className="flex aspect-square items-end bg-muted p-3 text-sm text-muted-foreground">

@@ -13,6 +13,7 @@ import {
   pageMetadata,
   webPageJsonLd,
 } from "@/lib/seo";
+import { CreatePreviewContentSkeleton } from "@/components/create/create-studio-skeleton";
 import { RecipePreviewMount } from "@/preview/recipe-mount";
 import { Suspense } from "react";
 
@@ -72,13 +73,7 @@ export default async function CreatePage({
         ]}
       />
       <CreateStudio recipes={recipes} previewRecipeId={previewRecipeId}>
-        <Suspense
-          fallback={
-            <div className="flex h-[70vh] items-center justify-center text-sm text-muted-foreground">
-              Loading preview…
-            </div>
-          }
-        >
+        <Suspense fallback={<CreatePreviewContentSkeleton />}>
           <RecipePreviewMount recipeId={previewRecipeId} />
         </Suspense>
       </CreateStudio>

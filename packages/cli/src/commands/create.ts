@@ -62,6 +62,7 @@ import {
 import {
   DEFAULT_SHADCN_PRESET,
   SHADCN_PRESET_OPTIONS,
+  resolveShadcnPreset,
 } from "../lib/shadcn.js";
 
 function cancelIf<T>(value: T | symbol): asserts value is T {
@@ -199,8 +200,8 @@ export function createCommand(): Command {
       "Directus 12+ license key when Core collection limit is too low (or set DKIT_DIRECTUS_LICENSE_KEY)",
     )
     .option(
-      "--preset <name>",
-      `shadcn style preset (${SHADCN_PRESET_OPTIONS.map((o) => o.value).join("|")})`,
+      "--preset <preset>",
+      `shadcn preset: named style (${SHADCN_PRESET_OPTIONS.map((o) => o.value).join("|")}), create code, or ui.shadcn.com/init URL`,
     )
     .action(
       async (
@@ -314,18 +315,15 @@ export function createCommand(): Command {
 
         const recipe = await loadRecipe(recipeId, registryRoot, configStub);
 
-        // shadcn style — recipe default, then --preset / prompt / --yes fallback
+        // shadcn style — --preset / recipe default / prompt / --yes fallback
         const recipePreset = recipe.manifest.shadcnPreset?.trim() || "";
-        let shadcnPreset = opts.preset?.trim() || "";
-        if (!shadcnPreset && opts.yes) {
-          shadcnPreset = recipePreset || DEFAULT_SHADCN_PRESET;
-        }
-        if (!shadcnPreset) {
-          const initial =
-            (recipePreset &&
-            SHADCN_PRESET_OPTIONS.some((o) => o.value === recipePreset)
-              ? recipePreset
-              : DEFAULT_SHADCN_PRESET) as typeof DEFAULT_SHADCN_PRESET;
+        const resolvedPreset = resolveShadcnPreset({
+          flag: opts.preset,
+          fallback: recipePreset,
+          yes: opts.yes,
+        });
+        let shadcnPreset: string;
+        if ("needsPrompt" in resolvedPreset) {
           const pick = await p.select({
             message: "shadcn style (components install with this preset)",
             options: SHADCN_PRESET_OPTIONS.map((o) => ({
@@ -333,10 +331,12 @@ export function createCommand(): Command {
               label: o.label,
               hint: "hint" in o ? (o.hint as string) : undefined,
             })),
-            initialValue: initial,
+            initialValue: resolvedPreset.initial as typeof DEFAULT_SHADCN_PRESET,
           });
           cancelIf(pick);
           shadcnPreset = pick as string;
+        } else {
+          shadcnPreset = resolvedPreset.preset;
         }
         p.log.info(`shadcn preset: ${shadcnPreset}`);
 

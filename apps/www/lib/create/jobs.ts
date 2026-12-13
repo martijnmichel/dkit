@@ -366,7 +366,7 @@ async function runCreateJob(id: string, input: CreateJobInput): Promise<void> {
         ? `npx @kurbo/dkit login --key ${input.licenseKey.trim()}`
         : null,
       `npx @kurbo/dkit create ${createFlags}`,
-      `npx shadcn@latest apply --preset ${JSON.stringify(presetForCli)}`,
+      `npx shadcn@latest apply --preset ${presetForCli}`,
       `npx @kurbo/dkit deploy`,
     ]
       .filter(Boolean)

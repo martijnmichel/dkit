@@ -1,6 +1,7 @@
 import { Analytics } from "@/components/analytics";
 import { JsonLd } from "@/components/json-ld";
-import { SiteFooter, SiteHeader } from "@/components/site-header";
+import { SiteFooterGate } from "@/components/site-footer-gate";
+import { SiteHeader } from "@/components/site-header";
 import { CRYPTO_SUBTLE_BOOT_SCRIPT } from "@/lib/crypto-subtle-boot";
 import { SITE, websiteJsonLd } from "@/lib/seo";
 import { THEME_BOOT_SCRIPT } from "@/lib/theme";
@@ -108,8 +109,8 @@ export default function RootLayout({
       </head>
       <body className="bg-background font-sans text-foreground antialiased">
         <SiteHeader />
-        <main>{children}</main>
-        <SiteFooter />
+        <main className="min-h-0">{children}</main>
+        <SiteFooterGate />
         <Analytics />
       </body>
     </html>

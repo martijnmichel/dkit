@@ -1,3 +1,5 @@
+import { encodePreset, isPresetCode } from "shadcn/preset";
+
 /** Fields from `shadcn preset decode --json`. */
 export type ShadcnPresetValues = {
   style: string;
@@ -140,7 +142,7 @@ export function presetCreateUrl(code: string): string {
     : "https://ui.shadcn.com/create";
 }
 
-/** Init URL from form values (no opaque code) — passable to `shadcn --preset`. */
+/** Init URL from form values — used by theme-vars / create UI, not DIY CLI. */
 export function presetInitUrl(values: ShadcnPresetValues): string {
   const q = new URLSearchParams({
     style: values.style,
@@ -158,27 +160,30 @@ export function presetInitUrl(values: ShadcnPresetValues): string {
   return `https://ui.shadcn.com/init?${q.toString()}`;
 }
 
-export function resolvePresetForCli(theme: CreateThemeState): string {
-  const code = normalizePresetCode(theme.presetCode);
-  if (code) return code;
-  return presetInitUrl(theme);
+/** Short opaque shadcn create code for the current theme fields. */
+export function encodeThemePresetCode(values: ShadcnPresetValues): string {
+  return encodePreset({
+    style: values.style as never,
+    baseColor: values.baseColor as never,
+    theme: values.theme as never,
+    chartColor: values.chartColor as never,
+    font: values.font as never,
+    fontHeading: values.fontHeading as never,
+    iconLibrary: values.iconLibrary as never,
+    radius: values.radius as never,
+    menuColor: values.menuColor as never,
+    menuAccent: values.menuAccent as never,
+  });
 }
 
-export function shufflePresetValues(): ShadcnPresetValues {
-  const pick = <T,>(arr: readonly T[]): T =>
-    arr[Math.floor(Math.random() * arr.length)]!;
-  return {
-    style: pick(STYLE_OPTIONS),
-    baseColor: pick(BASE_COLOR_OPTIONS),
-    theme: pick(THEME_COLOR_OPTIONS),
-    chartColor: pick(CHART_COLOR_OPTIONS),
-    font: pick(FONT_OPTIONS.filter((f) => f !== "inherit")),
-    fontHeading: pick(FONT_HEADING_OPTIONS),
-    iconLibrary: pick(ICON_LIBRARY_OPTIONS),
-    radius: pick(RADIUS_OPTIONS),
-    menuColor: pick(MENU_COLOR_OPTIONS),
-    menuAccent: pick(MENU_ACCENT_OPTIONS),
-  };
+/**
+ * Value for `dkit create --preset` / `shadcn init --preset`.
+ * Always a short opaque code (never a long init URL — those break copy/paste).
+ */
+export function resolvePresetForCli(theme: CreateThemeState): string {
+  const existing = normalizePresetCode(theme.presetCode);
+  if (existing && isPresetCode(existing)) return existing;
+  return encodeThemePresetCode(theme);
 }
 
 export type DecodedPreset = {

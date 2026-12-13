@@ -305,6 +305,26 @@ export function isKnownShadcnPreset(value: string): boolean {
   return SHADCN_PRESET_OPTIONS.some((o) => o.value === v);
 }
 
+/**
+ * Resolve `--preset` for `dkit create` / `dkit init`.
+ * Flag wins; with `--yes`, fall back to recipe/default; otherwise signal interactive prompt.
+ */
+export function resolveShadcnPreset(opts: {
+  flag?: string | null;
+  /** Recipe manifest default (create) or undefined (init). */
+  fallback?: string | null;
+  yes?: boolean;
+}): { preset: string } | { needsPrompt: true; initial: string } {
+  const flag = opts.flag?.trim() || "";
+  if (flag) return { preset: flag };
+  const fallback = opts.fallback?.trim() || DEFAULT_SHADCN_PRESET;
+  if (opts.yes) return { preset: fallback };
+  const initial = isKnownShadcnPreset(fallback)
+    ? fallback
+    : DEFAULT_SHADCN_PRESET;
+  return { needsPrompt: true, initial };
+}
+
 export type EnsureShadcnComponentsOpts = {
   /** Named preset or opaque code for `shadcn init --preset` when config is missing. */
   preset?: string;

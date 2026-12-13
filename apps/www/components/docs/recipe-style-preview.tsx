@@ -7,6 +7,7 @@ import {
   DEFAULT_CREATE_THEME,
   type CreateThemeState,
 } from "@/lib/create/themes";
+import { useShadcnThemeVars } from "@/lib/create/use-theme-vars";
 import { Palette } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
@@ -30,6 +31,7 @@ export function RecipeStylePreview({
     ...DEFAULT_CREATE_THEME,
     style: defaultStyle || DEFAULT_CREATE_THEME.style,
   }));
+  const vars = useShadcnThemeVars(theme);
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
 
@@ -83,6 +85,7 @@ export function RecipeStylePreview({
         recipeId={recipeId}
         title={title}
         theme={theme}
+        vars={vars}
         liveDemoUrl={liveDemoUrl}
         liveDemoHost={liveDemoHost}
       >

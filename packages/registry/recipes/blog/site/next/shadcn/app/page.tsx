@@ -78,7 +78,7 @@ export default async function HomePage() {
                       <img
                         src={imageUrl}
                         alt=""
-                        className="h-20 w-20 shrink-0 rounded-md object-cover ring-1 ring-border"
+                        className="h-20 w-20 shrink-0 rounded-lg object-cover ring-1 ring-border"
                       />
                     ) : null}
                     <span className="min-w-0 flex-1">

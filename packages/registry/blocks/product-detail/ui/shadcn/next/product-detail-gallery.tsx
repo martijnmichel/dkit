@@ -61,7 +61,7 @@ function ThumbStrip({
               src={src}
               alt=""
               className={cn(
-                "size-full rounded-[0.2rem] object-cover",
+                "size-full rounded-md object-cover",
                 tone === "dark" ? "ring-1 ring-white/20" : "ring-1 ring-border",
               )}
             />

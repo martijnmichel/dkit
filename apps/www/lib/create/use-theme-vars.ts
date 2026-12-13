@@ -6,6 +6,7 @@ import {
   ensurePreviewFontLinks,
   resolvePreviewFont,
 } from "@/lib/create/preview-fonts";
+import { radiusScaleVars } from "@/lib/create/radius-scale";
 
 function themeVarsQuery(theme: CreateThemeState): string {
   const q = new URLSearchParams({
@@ -23,8 +24,8 @@ function themeVarsQuery(theme: CreateThemeState): string {
   return q.toString();
 }
 
-/** Optimistic font vars (no network) so typography morphs immediately. */
-function fontVarsFromTheme(theme: CreateThemeState): {
+/** Optimistic font + radius vars (no network) so morph updates immediately. */
+function localVarsFromTheme(theme: CreateThemeState): {
   vars: Record<string, string>;
   hrefs: string[];
 } {
@@ -38,27 +39,35 @@ function fontVarsFromTheme(theme: CreateThemeState): {
       "--font-sans": body.family,
       "--font-heading": heading.family,
       "--font-display": heading.family,
+      ...radiusScaleVars(theme.radius || "default"),
     },
     hrefs: [body.href, heading.href].filter(Boolean) as string[],
   };
 }
 
-/** Live CSS vars from shadcn init (baseColor / theme / chartColor / fonts / …). */
+/**
+ * Live CSS vars from shadcn init (baseColor / theme / chartColor / fonts / …).
+ * Pass `null` when a parent already owns the fetch (avoid duplicate requests).
+ */
 export function useShadcnThemeVars(
-  theme: CreateThemeState,
+  theme: CreateThemeState | null,
 ): Record<string, string> {
-  const key = themeVarsQuery(theme);
-  const localFonts = useMemo(
-    () => fontVarsFromTheme(theme),
-    [theme.font, theme.fontHeading],
+  const key = theme ? themeVarsQuery(theme) : "";
+  const local = useMemo(
+    () =>
+      theme
+        ? localVarsFromTheme(theme)
+        : { vars: {}, hrefs: [] as string[] },
+    [theme?.font, theme?.fontHeading, theme?.radius],
   );
   const [remote, setRemote] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    ensurePreviewFontLinks(localFonts.hrefs);
-  }, [localFonts.hrefs]);
+    ensurePreviewFontLinks(local.hrefs);
+  }, [local.hrefs]);
 
   useEffect(() => {
+    if (!theme || !key) return;
     let cancelled = false;
     const ctrl = new AbortController();
     (async () => {
@@ -82,8 +91,9 @@ export function useShadcnThemeVars(
       cancelled = true;
       ctrl.abort();
     };
-  }, [key]);
+  }, [key, theme]);
 
-  // Local fonts last so they always win over remote (same values, instant UX)
-  return { ...remote, ...localFonts.vars };
+  if (!theme) return {};
+  // Local fonts + radius last so they always win (instant UX)
+  return { ...remote, ...local.vars };
 }

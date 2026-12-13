@@ -77,7 +77,7 @@ export default async function HomePage() {
                       <img
                         src={imageUrl}
                         alt=""
-                        className="h-20 w-20 shrink-0 object-cover"
+                        className="h-20 w-20 shrink-0 rounded-lg object-cover"
                       />
                     ) : null}
                     <span className="min-w-0 flex-1">
@@ -133,7 +133,7 @@ export default async function HomePage() {
                         <img
                           src={imageUrl}
                           alt=""
-                          className="aspect-[16/10] w-full object-cover"
+                          className="aspect-[16/10] w-full rounded-lg object-cover"
                         />
                       ) : null}
                       <span className="mt-4 block font-[family-name:var(--font-display)] text-xl tracking-tight transition group-hover:text-primary">

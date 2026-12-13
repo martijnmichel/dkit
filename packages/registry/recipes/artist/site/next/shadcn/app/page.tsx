@@ -66,7 +66,7 @@ export default async function HomePage() {
                       <img
                         src={imageUrl}
                         alt=""
-                        className="aspect-[4/5] w-full object-cover transition duration-500 group-hover:opacity-90"
+                        className="aspect-[4/5] w-full rounded-lg object-cover transition duration-500 group-hover:opacity-90"
                       />
                     ) : (
                       <span className="flex aspect-[4/5] w-full items-end bg-muted p-4 text-sm text-muted-foreground">

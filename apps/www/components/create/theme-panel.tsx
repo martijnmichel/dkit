@@ -1,8 +1,6 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { SidebarMenuField } from "@/components/create/sidebar-menu-field";
 import {
   BASE_COLOR_OPTIONS,
   CHART_COLOR_OPTIONS,
@@ -14,228 +12,174 @@ import {
   RADIUS_OPTIONS,
   STYLE_OPTIONS,
   THEME_COLOR_OPTIONS,
-  normalizePresetCode,
-  presetCreateUrl,
-  shufflePresetValues,
+  encodeThemePresetCode,
   type CreateThemeState,
-  type DecodedPreset,
   type ShadcnPresetValues,
 } from "@/lib/create/themes";
-import { cn } from "@/lib/utils";
-import { Dices, ExternalLink, Loader2 } from "lucide-react";
 import { useState } from "react";
 
-function FieldSelect({
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  label: string;
-  value: string;
-  options: readonly string[];
-  onChange: (v: string) => void;
-}) {
-  return (
-    <div className="space-y-1.5">
-      <Label className="text-xs text-muted-foreground">{label}</Label>
-      <select
-        className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-      >
-        {!options.includes(value) ? (
-          <option value={value}>{value}</option>
-        ) : null}
-        {options.map((o) => (
-          <option key={o} value={o}>
-            {o}
-          </option>
-        ))}
-      </select>
-    </div>
-  );
+/** Rough CSS swatches for menu rows (not the live token). */
+const SWATCH: Record<string, string> = {
+  neutral: "#737373",
+  zinc: "#71717a",
+  stone: "#78716c",
+  slate: "#64748b",
+  gray: "#6b7280",
+  mauve: "#8b7aa8",
+  olive: "#6b7c5c",
+  mist: "#8a9aab",
+  taupe: "#8a7f72",
+  amber: "#f59e0b",
+  blue: "#3b82f6",
+  cyan: "#06b6d4",
+  emerald: "#10b981",
+  fuchsia: "#d946ef",
+  green: "#22c55e",
+  indigo: "#6366f1",
+  lime: "#84cc16",
+  orange: "#f97316",
+  pink: "#ec4899",
+  purple: "#a855f7",
+  red: "#ef4444",
+  rose: "#f43f5e",
+  sky: "#0ea5e9",
+  teal: "#14b8a6",
+  violet: "#8b5cf6",
+  yellow: "#eab308",
+};
+
+function colorOptions(ids: readonly string[]) {
+  return ids.map((value) => ({
+    value,
+    label: value,
+    swatch: SWATCH[value],
+  }));
 }
 
 export function ThemePanel({
   theme,
   onChange,
+  openMenu: openMenuProp,
+  onOpenMenu: onOpenMenuProp,
 }: {
   theme: CreateThemeState;
   onChange: (next: CreateThemeState) => void;
+  /** Which field menu is open (shared with recipe / deploy fields). */
+  openMenu?: string | null;
+  onOpenMenu?: (id: string | null) => void;
 }) {
-  const [decoding, setDecoding] = useState(false);
-  const [decodeError, setDecodeError] = useState<string | null>(null);
-  const [presetInput, setPresetInput] = useState(
-    theme.presetCode ? `--preset ${theme.presetCode}` : "",
-  );
+  const [localOpen, setLocalOpen] = useState<string | null>(null);
+  const openMenu = openMenuProp !== undefined ? openMenuProp : localOpen;
+  const onOpenMenu = onOpenMenuProp ?? setLocalOpen;
 
   function patchValues(partial: Partial<ShadcnPresetValues>) {
+    const next = { ...theme, ...partial };
     onChange({
-      ...theme,
-      ...partial,
-      // Clear opaque code when manually editing fields
-      presetCode: "",
+      ...next,
+      presetCode: encodeThemePresetCode(next),
     });
-    setPresetInput("");
   }
 
-  async function applyPresetCode() {
-    const code = normalizePresetCode(presetInput);
-    if (!code) return;
-    setDecoding(true);
-    setDecodeError(null);
-    try {
-      const res = await fetch("/api/create/preset/decode", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code }),
-      });
-      const data = (await res.json()) as DecodedPreset & { error?: string };
-      if (!res.ok) throw new Error(data.error || "Decode failed");
-      onChange({
-        ...theme,
-        ...data.values,
-        presetCode: data.code,
-      });
-      setPresetInput(`--preset ${data.code}`);
-    } catch (e) {
-      setDecodeError(e instanceof Error ? e.message : String(e));
-    } finally {
-      setDecoding(false);
-    }
+  function fieldOpen(id: string) {
+    return openMenu === id;
   }
-
-  function shuffle() {
-    const values = shufflePresetValues();
-    onChange({ ...theme, ...values, presetCode: "" });
-    setPresetInput("");
+  function setFieldOpen(id: string, open: boolean) {
+    onOpenMenu(open ? id : null);
   }
 
   return (
-    <section className="space-y-4">
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold tracking-tight">Theme</h2>
-        <Button type="button" variant="ghost" size="sm" onClick={shuffle}>
-          <Dices className="size-3.5" />
-          Shuffle
-        </Button>
-      </div>
+    <div className="space-y-2">
+      <p className="mb-1 px-2.5 text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
+        Theme
+      </p>
 
-      <div className="grid gap-3">
-        <FieldSelect
-          label="Style"
-          value={theme.style}
-          options={STYLE_OPTIONS}
-          onChange={(style) => patchValues({ style })}
-        />
-        <FieldSelect
-          label="Base color"
-          value={theme.baseColor}
-          options={BASE_COLOR_OPTIONS}
-          onChange={(baseColor) => patchValues({ baseColor })}
-        />
-        <FieldSelect
-          label="Theme"
-          value={theme.theme}
-          options={THEME_COLOR_OPTIONS}
-          onChange={(t) => patchValues({ theme: t })}
-        />
-        <FieldSelect
-          label="Chart color"
-          value={theme.chartColor}
-          options={CHART_COLOR_OPTIONS}
-          onChange={(chartColor) => patchValues({ chartColor })}
-        />
-        <FieldSelect
-          label="Heading"
-          value={theme.fontHeading}
-          options={FONT_HEADING_OPTIONS}
-          onChange={(fontHeading) => patchValues({ fontHeading })}
-        />
-        <FieldSelect
-          label="Font"
-          value={theme.font}
-          options={FONT_OPTIONS}
-          onChange={(font) => patchValues({ font })}
-        />
-        <FieldSelect
-          label="Icon library"
-          value={theme.iconLibrary}
-          options={ICON_LIBRARY_OPTIONS}
-          onChange={(iconLibrary) => patchValues({ iconLibrary })}
-        />
-        <FieldSelect
-          label="Radius"
-          value={theme.radius}
-          options={RADIUS_OPTIONS}
-          onChange={(radius) => patchValues({ radius })}
-        />
-        <FieldSelect
-          label="Menu"
-          value={theme.menuColor}
-          options={MENU_COLOR_OPTIONS}
-          onChange={(menuColor) => patchValues({ menuColor })}
-        />
-        <FieldSelect
-          label="Menu accent"
-          value={theme.menuAccent}
-          options={MENU_ACCENT_OPTIONS}
-          onChange={(menuAccent) => patchValues({ menuAccent })}
-        />
-      </div>
-
-      <div className="space-y-2 rounded-lg border border-border bg-muted/20 p-3">
-        <Label className="text-xs text-muted-foreground">Preset code</Label>
-        <Input
-          className="font-mono text-xs"
-          placeholder="--preset b27GcrRo"
-          value={presetInput}
-          onChange={(e) => setPresetInput(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              e.preventDefault();
-              void applyPresetCode();
-            }
-          }}
-        />
-        <div className="flex flex-wrap gap-2">
-          <Button
-            type="button"
-            size="sm"
-            variant="secondary"
-            disabled={decoding || !normalizePresetCode(presetInput)}
-            onClick={() => void applyPresetCode()}
-          >
-            {decoding ? (
-              <Loader2 className="size-3.5 animate-spin" />
-            ) : null}
-            Apply preset
-          </Button>
-          <Button type="button" size="sm" variant="outline" asChild>
-            <a
-              href={presetCreateUrl(
-                normalizePresetCode(presetInput) || theme.presetCode,
-              )}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Open Preset
-              <ExternalLink className="size-3.5" />
-            </a>
-          </Button>
-        </div>
-        {theme.presetCode ? (
-          <p className={cn("font-mono text-[11px] text-muted-foreground")}>
-            --preset {theme.presetCode}
-          </p>
-        ) : null}
-        {decodeError ? (
-          <p className="text-xs text-destructive" role="alert">
-            {decodeError}
-          </p>
-        ) : null}
-      </div>
-    </section>
+      <SidebarMenuField
+        label="Style"
+        live
+        value={theme.style}
+        open={fieldOpen("style")}
+        onOpenChange={(o) => setFieldOpen("style", o)}
+        options={[...STYLE_OPTIONS]}
+        onSelect={(style) => patchValues({ style })}
+      />
+      <SidebarMenuField
+        label="Base color"
+        live
+        value={theme.baseColor}
+        open={fieldOpen("baseColor")}
+        onOpenChange={(o) => setFieldOpen("baseColor", o)}
+        options={colorOptions(BASE_COLOR_OPTIONS)}
+        onSelect={(baseColor) => patchValues({ baseColor })}
+      />
+      <SidebarMenuField
+        label="Theme"
+        live
+        value={theme.theme}
+        open={fieldOpen("theme")}
+        onOpenChange={(o) => setFieldOpen("theme", o)}
+        options={colorOptions(THEME_COLOR_OPTIONS)}
+        onSelect={(t) => patchValues({ theme: t })}
+      />
+      <SidebarMenuField
+        label="Chart color"
+        value={theme.chartColor}
+        open={fieldOpen("chartColor")}
+        onOpenChange={(o) => setFieldOpen("chartColor", o)}
+        options={colorOptions(CHART_COLOR_OPTIONS)}
+        onSelect={(chartColor) => patchValues({ chartColor })}
+      />
+      <SidebarMenuField
+        label="Heading"
+        live
+        value={theme.fontHeading}
+        open={fieldOpen("fontHeading")}
+        onOpenChange={(o) => setFieldOpen("fontHeading", o)}
+        options={[...FONT_HEADING_OPTIONS]}
+        onSelect={(fontHeading) => patchValues({ fontHeading })}
+      />
+      <SidebarMenuField
+        label="Font"
+        live
+        value={theme.font}
+        open={fieldOpen("font")}
+        onOpenChange={(o) => setFieldOpen("font", o)}
+        options={[...FONT_OPTIONS]}
+        onSelect={(font) => patchValues({ font })}
+      />
+      <SidebarMenuField
+        label="Icon library"
+        value={theme.iconLibrary}
+        open={fieldOpen("iconLibrary")}
+        onOpenChange={(o) => setFieldOpen("iconLibrary", o)}
+        options={[...ICON_LIBRARY_OPTIONS]}
+        onSelect={(iconLibrary) => patchValues({ iconLibrary })}
+      />
+      <SidebarMenuField
+        label="Radius"
+        live
+        value={theme.radius}
+        open={fieldOpen("radius")}
+        onOpenChange={(o) => setFieldOpen("radius", o)}
+        options={[...RADIUS_OPTIONS]}
+        onSelect={(radius) => patchValues({ radius })}
+      />
+      <SidebarMenuField
+        label="Menu"
+        value={theme.menuColor}
+        open={fieldOpen("menuColor")}
+        onOpenChange={(o) => setFieldOpen("menuColor", o)}
+        options={[...MENU_COLOR_OPTIONS]}
+        onSelect={(menuColor) => patchValues({ menuColor })}
+      />
+      <SidebarMenuField
+        label="Menu accent"
+        live
+        value={theme.menuAccent}
+        open={fieldOpen("menuAccent")}
+        onOpenChange={(o) => setFieldOpen("menuAccent", o)}
+        options={[...MENU_ACCENT_OPTIONS]}
+        onSelect={(menuAccent) => patchValues({ menuAccent })}
+      />
+    </div>
   );
 }

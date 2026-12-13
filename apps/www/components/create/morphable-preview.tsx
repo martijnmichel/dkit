@@ -5,6 +5,7 @@ import { RecipeDemoBrowser } from "@/components/recipe-demo-browser";
 import type { CreateThemeState } from "@/lib/create/themes";
 import { useShadcnThemeVars } from "@/lib/create/use-theme-vars";
 import { PreviewStyleProvider } from "@/preview/style-context";
+import { cn } from "@/lib/utils";
 import {
   useId,
   useMemo,
@@ -46,28 +47,40 @@ export function MorphableRecipePreview({
   recipeId,
   title,
   theme,
+  /** Shared vars from parent — keeps chrome swatches + preview in lockstep. */
+  vars: varsProp,
   children,
   liveDemoUrl,
   liveDemoHost,
+  /** Fill parent height (create studio). */
+  fill = false,
 }: {
   recipeId: string;
   title: string;
   theme: CreateThemeState;
+  vars?: Record<string, string>;
   children: ReactNode;
   liveDemoUrl?: string;
   liveDemoHost?: string;
+  fill?: boolean;
 }) {
   const style = theme.style || "nova";
-  const vars = useShadcnThemeVars(theme);
+  const localVars = useShadcnThemeVars(varsProp ? null : theme);
+  const vars = varsProp ?? localVars;
   const displayUrl = dummyPreviewUrl(recipeId, style);
   const reactId = useId().replace(/:/g, "");
   const scopeId = `p${reactId}`;
   const fp = useMemo(() => themeFingerprint(theme), [theme]);
 
   return (
-    <div className="space-y-3">
-      <div className="overflow-hidden rounded-xl border border-border bg-background shadow-sm">
-        <div className="flex items-center gap-2 border-b border-border bg-muted/40 px-3 py-2">
+    <div className={cn("flex flex-col gap-3", fill && "h-full min-h-0")}>
+      <div
+        className={cn(
+          "flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-border bg-background shadow-sm",
+          !fill && "h-[70vh]",
+        )}
+      >
+        <div className="flex shrink-0 items-center gap-2 border-b border-border bg-muted/40 px-3 py-2">
           <div className="flex items-center gap-1.5" aria-hidden>
             <span className="size-2.5 rounded-full bg-border" />
             <span className="size-2.5 rounded-full bg-border" />
@@ -82,15 +95,15 @@ export function MorphableRecipePreview({
           <div
             key={`${recipeId}:${fp}`}
             data-dkit-preview-scope={scopeId}
-            className="h-[70vh] overflow-auto"
+            className="min-h-0 flex-1 overflow-auto"
             onClickCapture={guardPreviewLinks}
           >
             {children}
           </div>
         </PreviewStyleProvider>
       </div>
-      {liveDemoUrl ? (
-        <details className="rounded-xl border border-border bg-background/60 px-3 py-2 text-sm">
+      {liveDemoUrl && !fill ? (
+        <details className="shrink-0 rounded-xl border border-border bg-background/60 px-3 py-2 text-sm">
           <summary className="cursor-pointer text-muted-foreground">
             Live demo (baked style — not morphable)
           </summary>

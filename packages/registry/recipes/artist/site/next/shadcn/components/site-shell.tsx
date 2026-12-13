@@ -23,7 +23,7 @@ export async function SiteShell({ children }: { children: ReactNode }) {
           </div>
         </header>
         <div className="flex-1">{children}</div>
-        <footer className="mt-auto border-t border-border/60">
+        <footer className="mt-auto border-t border-border/60 bg-muted/40">
           <div className="mx-auto flex max-w-5xl flex-col gap-6 px-6 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-10">
             <SiteBrand homeHref="/" showTagline={false} />
             <NavFooter />
