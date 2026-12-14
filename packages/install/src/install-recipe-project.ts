@@ -36,6 +36,11 @@ import {
 } from "./lib/registry.js";
 import { normalizeBasePath } from "./lib/routes.js";
 import { scaffoldFrameworkApp } from "./lib/scaffold.js";
+import {
+  reapplyShadcnPresetAfterSite,
+  snapshotShadcnThemeTokens,
+  applyShadcnThemeTokens,
+} from "./lib/apply-shadcn-theme.js";
 import { DEFAULT_SHADCN_PRESET } from "./lib/shadcn.js";
 import { writeDkitRuntimeConfig } from "./lib/write-config.js";
 import {
@@ -62,8 +67,16 @@ export type InstallRecipeProjectOpts = {
   /** Live Directus URL (required unless uiOnly). */
   url?: string;
   token?: string;
-  /** Opaque shadcn create preset code or style name. */
-  preset?: string;
+  /**
+   * Named style, opaque create code, or init URL for `shadcn init --preset`
+   * and post-site Theme Token re-apply. Omit for interactive / defaults-only.
+   */
+  preset?: string | null;
+  /**
+   * How to run first `shadcn init` when components.json is missing.
+   * Defaults: `preset` when `preset` is set, else `defaults`.
+   */
+  shadcnInitMode?: "preset" | "defaults" | "interactive";
   multilocales?: boolean;
   locales?: string[];
   defaultLocale?: string;
@@ -88,7 +101,8 @@ export type InstallRecipeProjectResult = {
   recipeId: string;
   deferredSchema: boolean;
   multilocale: boolean;
-  preset: string;
+  /** Resolved preset used for init/reapply (may be DEFAULT after --defaults). */
+  preset: string | undefined;
 };
 
 function report(
@@ -118,7 +132,14 @@ export async function installRecipeProject(
   const recipeId = opts.recipeId.trim();
   if (!recipeId) throw new Error("recipeId is required");
 
-  const preset = (opts.preset?.trim() || DEFAULT_SHADCN_PRESET).trim();
+  const presetFlag = opts.preset?.trim() || "";
+  const shadcnInitMode =
+    opts.shadcnInitMode ??
+    (presetFlag ? "preset" : "defaults");
+  /** Stored / reapplied preset — defaults mode uses nova Theme Tokens. */
+  const preset =
+    presetFlag ||
+    (shadcnInitMode === "defaults" ? DEFAULT_SHADCN_PRESET : undefined);
   const collectionPrefix = normalizeCollectionPrefix(
     opts.collectionPrefix ?? "dkit_",
   );
@@ -154,7 +175,7 @@ export async function installRecipeProject(
   const configStub = DkitProjectConfigSchema.parse({
     framework: "next",
     uiAdapter: "shadcn" as UiAdapter,
-    shadcnPreset: preset,
+    ...(preset ? { shadcnPreset: preset } : {}),
     collectionPrefix,
     multilocale,
     defaultLocale,
@@ -267,7 +288,7 @@ export async function installRecipeProject(
   let config = DkitProjectConfigSchema.parse({
     framework: "next",
     uiAdapter: "shadcn" as UiAdapter,
-    shadcnPreset: preset,
+    ...(preset ? { shadcnPreset: preset } : {}),
     collectionPrefix,
     multilocale,
     defaultLocale,
@@ -370,13 +391,14 @@ export async function installRecipeProject(
       uiOnly: true,
       force: true,
       shadcnPreset: preset,
+      shadcnInitMode,
       log: batchLog(opts),
     });
     config = {
       ...readProjectConfig(projectRoot)!,
       recipePending: { id: recipeId, seed },
       recipe: recipeId,
-      shadcnPreset: preset,
+      ...(preset ? { shadcnPreset: preset } : {}),
     };
     writeProjectConfig(projectRoot, config);
   } else {
@@ -395,6 +417,7 @@ export async function installRecipeProject(
       templateOverridesByModule: expanded.templateOverridesByModule,
       seedOverlays: recipe.seedOverlays,
       shadcnPreset: preset,
+      shadcnInitMode,
       yes: true,
       seed,
       force,
@@ -412,6 +435,12 @@ export async function installRecipeProject(
     writeProjectConfig(projectRoot, config);
   }
 
+  // Interactive init left Theme Tokens in globals — snapshot before recipe wipe.
+  const themeSnap =
+    shadcnInitMode === "interactive"
+      ? snapshotShadcnThemeTokens(projectRoot)
+      : null;
+
   report(opts, "site", "Writing recipe site pages…");
   const site = writeRecipeSite(projectRoot, recipe.dir, {
     force,
@@ -421,6 +450,28 @@ export async function installRecipeProject(
   });
   for (const f of site.written) report(opts, "site", `wrote ${f}`);
   for (const f of site.skipped) report(opts, "site", `skipped ${f}`);
+
+  // Restore preset Theme Tokens (+ fonts) wiped by recipe globals/layout.
+  if (preset) {
+    const theme = await reapplyShadcnPresetAfterSite({
+      projectRoot,
+      framework: "next",
+      preset,
+      log: (m) => report(opts, "site", m),
+    });
+    if (!theme.ok) {
+      report(
+        opts,
+        "site",
+        `Warning: could not re-apply shadcn Theme Tokens (${theme.error})`,
+      );
+    }
+  } else if (themeSnap) {
+    const tokens = applyShadcnThemeTokens(projectRoot, themeSnap);
+    if (tokens.patched) {
+      report(opts, "site", `Restored shadcn Theme Tokens → ${tokens.patched}`);
+    }
+  }
 
   const proseImport = ensureProseCssImport(projectRoot);
   if (proseImport.patched) {

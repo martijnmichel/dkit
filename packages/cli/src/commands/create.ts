@@ -180,7 +180,7 @@ export function createCommand(): Command {
       "Directus 12+ license key when Core collection limit is too low (or set DKIT_DIRECTUS_LICENSE_KEY)",
     )
     .option(
-      "--preset <preset>",
+      "--shadcn-preset <preset>",
       `shadcn preset: named style (${SHADCN_PRESET_OPTIONS.map((o) => o.value).join("|")}), create code, or ui.shadcn.com/init URL`,
     )
     .action(
@@ -202,7 +202,7 @@ export function createCommand(): Command {
           continue?: boolean;
           force?: boolean;
           directusLicenseKey?: string;
-          preset?: string;
+          shadcnPreset?: string;
         },
       ) => {
         p.intro(pc.bgCyan(pc.black(" dkit create ")));
@@ -295,30 +295,25 @@ export function createCommand(): Command {
 
         const recipe = await loadRecipe(recipeId, registryRoot, configStub);
 
-        // shadcn style — --preset / recipe default / prompt / --yes fallback
-        const recipePreset = recipe.manifest.shadcnPreset?.trim() || "";
+        // shadcn — --shadcn-preset | interactive `shadcn init` | --defaults on --yes
         const resolvedPreset = resolveShadcnPreset({
-          flag: opts.preset,
-          fallback: recipePreset,
+          flag: opts.shadcnPreset,
           yes: opts.yes,
         });
-        let shadcnPreset: string;
-        if ("needsPrompt" in resolvedPreset) {
-          const pick = await p.select({
-            message: "shadcn style (components install with this preset)",
-            options: SHADCN_PRESET_OPTIONS.map((o) => ({
-              value: o.value,
-              label: o.label,
-              hint: "hint" in o ? (o.hint as string) : undefined,
-            })),
-            initialValue: resolvedPreset.initial as typeof DEFAULT_SHADCN_PRESET,
-          });
-          cancelIf(pick);
-          shadcnPreset = pick as string;
-        } else {
+        let shadcnPreset: string | undefined;
+        let shadcnInitMode: "preset" | "defaults" | "interactive";
+        if (resolvedPreset.mode === "preset") {
           shadcnPreset = resolvedPreset.preset;
+          shadcnInitMode = "preset";
+          p.log.info(`shadcn preset: ${shadcnPreset}`);
+        } else if (resolvedPreset.mode === "defaults") {
+          shadcnInitMode = "defaults";
+          shadcnPreset = DEFAULT_SHADCN_PRESET;
+          p.log.info("shadcn: init --defaults");
+        } else {
+          shadcnInitMode = "interactive";
+          p.log.info("shadcn: interactive init (when components are needed)");
         }
-        p.log.info(`shadcn preset: ${shadcnPreset}`);
 
         // Directus source choice only — provision runs after create-next-app
         let setupMode: DirectusSetupMode | null = null;
@@ -523,6 +518,7 @@ export function createCommand(): Command {
             url: creds?.url,
             token: creds?.token,
             preset: shadcnPreset,
+            shadcnInitMode,
             multilocales: multilocale,
             locales,
             defaultLocale,

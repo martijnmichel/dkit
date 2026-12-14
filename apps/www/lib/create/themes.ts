@@ -142,6 +142,7 @@ export const MENU_ACCENT_OPTIONS = ["subtle", "bold"] as const;
 export function normalizePresetCode(raw: string): string {
   return raw
     .trim()
+    .replace(/^--shadcn-preset\s+/i, "")
     .replace(/^--preset\s+/i, "")
     .replace(/^preset\s+/i, "")
     .trim();
@@ -201,7 +202,7 @@ export function encodeThemePresetCode(values: ShadcnPresetValues): string {
 }
 
 /**
- * Value for `dkit create --preset` / `shadcn init --preset`.
+ * Value for `dkit create --shadcn-preset` / `shadcn init --preset`.
  * Always a short opaque code (never a long init URL — those break copy/paste).
  */
 export function resolvePresetForCli(theme: CreateThemeState): string {

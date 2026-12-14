@@ -214,7 +214,7 @@ export const RecipeManifestSchema = z.object({
   access: ItemAccessSchema.optional(),
   /**
    * Default shadcn style for `dkit create` / demos (`nova`, `sera`, …).
-   * `--preset` overrides; interactive create uses this as the select default.
+   * Overridden by `--shadcn-preset`; create studio / docs default style.
    */
   shadcnPreset: z.string().min(1).optional(),
   /** Relative site overlay under the recipe dir (default site/next/shadcn) */

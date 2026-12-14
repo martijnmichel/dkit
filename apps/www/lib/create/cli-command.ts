@@ -23,6 +23,8 @@ export function buildCreateCliCommand(opts: {
   if (key) {
     lines.push(`npx @kurbo/dkit login --key ${key}`);
   }
-  lines.push(`npx @kurbo/dkit create ${recipe} ${dir} --preset ${preset}`);
+  lines.push(
+    `npx @kurbo/dkit create ${recipe} ${dir} --shadcn-preset ${preset}`,
+  );
   return lines.join("\n");
 }

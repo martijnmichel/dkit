@@ -5,7 +5,6 @@ import path from "node:path";
 import { afterEach, describe, it } from "node:test";
 import { DkitProjectConfigSchema } from "@dkit/shared";
 import {
-  DEFAULT_SHADCN_PRESET,
   ensureShadcnComponents,
   isKnownShadcnPreset,
   resolveShadcnPreset,
@@ -69,47 +68,40 @@ function readInvocations(projectRoot: string): string[][] {
 }
 
 describe("resolveShadcnPreset (create / init)", () => {
-  it("prefers --preset flag (named, opaque, or URL)", () => {
+  it("prefers --shadcn-preset flag (named, opaque, or URL)", () => {
     assert.deepEqual(resolveShadcnPreset({ flag: "lyra", yes: true }), {
+      mode: "preset",
       preset: "lyra",
     });
     assert.deepEqual(
-      resolveShadcnPreset({ flag: "b6RdclydJx", fallback: "nova", yes: true }),
-      { preset: "b6RdclydJx" },
+      resolveShadcnPreset({ flag: "b6RdclydJx", yes: true }),
+      { mode: "preset", preset: "b6RdclydJx" },
     );
     assert.deepEqual(
       resolveShadcnPreset({
         flag: "https://ui.shadcn.com/init?style=nova",
         yes: false,
       }),
-      { preset: "https://ui.shadcn.com/init?style=nova" },
+      {
+        mode: "preset",
+        preset: "https://ui.shadcn.com/init?style=nova",
+      },
     );
   });
 
-  it("create --yes uses recipe fallback then DEFAULT", () => {
-    assert.deepEqual(
-      resolveShadcnPreset({ fallback: "rhea", yes: true }),
-      { preset: "rhea" },
-    );
+  it("--yes without flag → defaults", () => {
     assert.deepEqual(resolveShadcnPreset({ yes: true }), {
-      preset: DEFAULT_SHADCN_PRESET,
+      mode: "defaults",
     });
-  });
-
-  it("init --yes without flag defaults to nova", () => {
     assert.deepEqual(resolveShadcnPreset({ flag: "", yes: true }), {
-      preset: DEFAULT_SHADCN_PRESET,
+      mode: "defaults",
     });
   });
 
-  it("interactive without flag needs prompt", () => {
-    assert.deepEqual(resolveShadcnPreset({ fallback: "rhea" }), {
-      needsPrompt: true,
-      initial: "rhea",
-    });
-    assert.deepEqual(resolveShadcnPreset({ fallback: "not-a-style" }), {
-      needsPrompt: true,
-      initial: DEFAULT_SHADCN_PRESET,
+  it("interactive without flag → interactive shadcn init", () => {
+    assert.deepEqual(resolveShadcnPreset({}), { mode: "interactive" });
+    assert.deepEqual(resolveShadcnPreset({ yes: false }), {
+      mode: "interactive",
     });
   });
 });
@@ -187,6 +179,17 @@ describe("ensureShadcnComponents --preset", () => {
     assert.equal(res.ok, true, res.error);
     const inv = readInvocations(dir);
     assert.deepEqual(inv[0], ["init", "--defaults", "--force"]);
+  });
+
+  it("runs bare init when initMode=interactive", () => {
+    const dir = tmpDir();
+    installFakeShadcnBin(dir);
+    const res = ensureShadcnComponents(dir, "next", ["button"], () => {}, {
+      initMode: "interactive",
+    });
+    assert.equal(res.ok, true, res.error);
+    const inv = readInvocations(dir);
+    assert.deepEqual(inv[0], ["init"]);
   });
 
   it("skips init when components.json already exists", () => {

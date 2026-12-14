@@ -111,6 +111,8 @@ export type InstallModulesBatchOpts = {
   allowDisableMultilocale?: boolean;
   /** Prefer over `config.shadcnPreset` for this install’s first `shadcn init`. */
   shadcnPreset?: string | null;
+  /** How to init when components.json is missing. */
+  shadcnInitMode?: "preset" | "defaults" | "interactive";
   log?: InstallBatchLog;
 };
 
@@ -227,16 +229,20 @@ export async function installModulesBatch(
         ),
       ];
       if (needed.length) {
+        const preset =
+          opts.shadcnPreset?.trim() ||
+          opts.config.shadcnPreset?.trim() ||
+          undefined;
         const shadcn = ensureShadcnComponents(
           opts.projectRoot,
           framework,
           needed,
           (msg) => logStep(log, msg),
           {
-            preset:
-              opts.shadcnPreset?.trim() ||
-              opts.config.shadcnPreset?.trim() ||
-              undefined,
+            preset,
+            initMode:
+              opts.shadcnInitMode ??
+              (preset ? "preset" : "defaults"),
           },
         );
         if (!shadcn.ok) {

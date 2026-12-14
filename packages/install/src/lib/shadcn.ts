@@ -256,7 +256,14 @@ function runShadcn(
   }
 
   const pkg = shadcnPackage(framework);
-  const fullArgs = ["--yes", pkg, ...args];
+  // Interactive `shadcn init` (no --yes on npx) needs a real TTY.
+  const interactiveInit =
+    args[0] === "init" &&
+    !args.includes("--yes") &&
+    !args.includes("--defaults");
+  const fullArgs = interactiveInit
+    ? [pkg, ...args]
+    : ["--yes", pkg, ...args];
   const command = `npx ${fullArgs.join(" ")}`;
   const res = spawnSync("npx", fullArgs, {
     cwd: projectRoot,
@@ -265,6 +272,15 @@ function runShadcn(
     env: process.env,
   });
   return { ok: res.status === 0, command, status: res.status };
+}
+
+/** Public for post-site font re-apply (`shadcn add font-*`). */
+export function runShadcnForApply(
+  projectRoot: string,
+  framework: Framework,
+  args: string[],
+): { ok: boolean; command: string; status: number | null } {
+  return runShadcn(projectRoot, framework, args);
 }
 
 function shadcnFailureHint(
@@ -305,29 +321,37 @@ export function isKnownShadcnPreset(value: string): boolean {
   return SHADCN_PRESET_OPTIONS.some((o) => o.value === v);
 }
 
+export type ResolveShadcnPresetResult =
+  | { mode: "preset"; preset: string }
+  | { mode: "defaults" }
+  | { mode: "interactive" };
+
 /**
- * Resolve `--preset` for `dkit create` / `dkit init`.
- * Flag wins; with `--yes`, fall back to recipe/default; otherwise signal interactive prompt.
+ * Resolve `--shadcn-preset` for `dkit create` / `dkit init`.
+ * - Flag → apply that preset
+ * - `--yes` / force without flag → `shadcn init --defaults`
+ * - Interactive without flag → forward to `shadcn init` (TTY questions)
  */
 export function resolveShadcnPreset(opts: {
   flag?: string | null;
-  /** Recipe manifest default (create) or undefined (init). */
-  fallback?: string | null;
   yes?: boolean;
-}): { preset: string } | { needsPrompt: true; initial: string } {
+}): ResolveShadcnPresetResult {
   const flag = opts.flag?.trim() || "";
-  if (flag) return { preset: flag };
-  const fallback = opts.fallback?.trim() || DEFAULT_SHADCN_PRESET;
-  if (opts.yes) return { preset: fallback };
-  const initial = isKnownShadcnPreset(fallback)
-    ? fallback
-    : DEFAULT_SHADCN_PRESET;
-  return { needsPrompt: true, initial };
+  if (flag) return { mode: "preset", preset: flag };
+  if (opts.yes) return { mode: "defaults" };
+  return { mode: "interactive" };
 }
 
 export type EnsureShadcnComponentsOpts = {
-  /** Named preset or opaque code for `shadcn init --preset` when config is missing. */
+  /** Named preset, opaque code, or init URL for `shadcn init --preset`. */
   preset?: string;
+  /**
+   * How to init when components.json is missing.
+   * - preset: use `opts.preset` (required)
+   * - defaults: `shadcn init --defaults --force` (--yes path)
+   * - interactive: bare `shadcn init` (TTY)
+   */
+  initMode?: "preset" | "defaults" | "interactive";
 };
 
 /**
@@ -368,18 +392,31 @@ export function ensureShadcnComponents(
 
   if (!hasShadcnConfig(projectRoot)) {
     const preset = opts.preset?.trim() || "";
-    const initArgs =
-      preset.length > 0
-        ? ["init", "--preset", preset, "--force", "--yes"]
-        : ["init", "--defaults", "--force"];
+    const mode =
+      opts.initMode ??
+      (preset.length > 0 ? "preset" : "defaults");
+    let initArgs: string[];
+    let label: string;
+    if (mode === "preset") {
+      if (!preset) {
+        return {
+          ok: false,
+          error: "shadcn initMode=preset requires a --shadcn-preset value",
+        };
+      }
+      initArgs = ["init", "--preset", preset, "--force", "--yes"];
+      label = `init --preset ${preset}`;
+    } else if (mode === "interactive") {
+      initArgs = ["init"];
+      label = "init (interactive)";
+    } else {
+      initArgs = ["init", "--defaults", "--force"];
+      label = "init --defaults";
+    }
     log(
       framework === "nuxt"
-        ? preset
-          ? `shadcn-vue not found — running init --preset ${preset}…`
-          : "shadcn-vue not found — running init --defaults…"
-        : preset
-          ? `shadcn/ui not found — running init --preset ${preset}…`
-          : "shadcn/ui not found — running init --defaults…",
+        ? `shadcn-vue not found — running ${label}…`
+        : `shadcn/ui not found — running ${label}…`,
     );
     const init = runShadcn(projectRoot, framework, initArgs);
     if (!init.ok) {

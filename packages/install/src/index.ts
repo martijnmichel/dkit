@@ -32,6 +32,12 @@ export {
   SHADCN_PRESET_OPTIONS,
 } from "./lib/shadcn.js";
 export {
+  reapplyShadcnPresetAfterSite,
+  applyShadcnThemeTokens,
+  fetchShadcnInit,
+  resolveShadcnInitUrl,
+} from "./lib/apply-shadcn-theme.js";
+export {
   loadRegistryIndex,
   loadItem,
   type LoadedModule,

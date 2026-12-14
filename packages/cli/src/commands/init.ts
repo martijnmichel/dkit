@@ -83,7 +83,7 @@ export function initCommand(): Command {
       "UI kit: shadcn (shadcn/ui) | minimal",
     )
     .option(
-      "--preset <preset>",
+      "--shadcn-preset <preset>",
       `shadcn preset: named style (${SHADCN_PRESET_OPTIONS.map((o) => o.value).join("|")}), create code, or ui.shadcn.com/init URL`,
     )
     .option(
@@ -120,7 +120,6 @@ export function initCommand(): Command {
         token?: string;
         framework?: string;
         ui?: string;
-        preset?: string;
         multilocale?: boolean;
         localeAdapter?: string;
         defaultLocale?: string;
@@ -128,6 +127,7 @@ export function initCommand(): Command {
         yes?: boolean;
         directusCompose?: boolean;
         railway?: boolean;
+        shadcnPreset?: string;
       }) => {
         p.intro(pc.bgCyan(pc.black(" dkit init ")));
 
@@ -286,12 +286,15 @@ export function initCommand(): Command {
             uiAdapter,
             shadcnPreset:
               uiAdapter === "shadcn"
-                ? (
-                    resolveShadcnPreset({
-                      flag: opts.preset,
+                ? (() => {
+                    const r = resolveShadcnPreset({
+                      flag: opts.shadcnPreset,
                       yes: true,
-                    }) as { preset: string }
-                  ).preset
+                    });
+                    return r.mode === "preset"
+                      ? r.preset
+                      : DEFAULT_SHADCN_PRESET;
+                  })()
                 : undefined,
             collectionPrefix: "dkit_",
             multilocale,
@@ -439,25 +442,21 @@ export function initCommand(): Command {
         let shadcnPreset: string | undefined;
         if (uiAdapter === "shadcn") {
           const resolved = resolveShadcnPreset({
-            flag: opts.preset,
+            flag: opts.shadcnPreset,
             yes: opts.yes,
           });
-          if ("needsPrompt" in resolved) {
-            const pick = await p.select({
-              message: "shadcn style (components install with this preset)",
-              options: SHADCN_PRESET_OPTIONS.map((o) => ({
-                value: o.value,
-                label: o.label,
-                hint: "hint" in o ? (o.hint as string) : undefined,
-              })),
-              initialValue: resolved.initial as typeof DEFAULT_SHADCN_PRESET,
-            });
-            cancelIf(pick);
-            shadcnPreset = pick as string;
-          } else {
+          if (resolved.mode === "preset") {
             shadcnPreset = resolved.preset;
+            p.log.info(`shadcn preset: ${shadcnPreset}`);
+          } else if (resolved.mode === "defaults") {
+            shadcnPreset = DEFAULT_SHADCN_PRESET;
+            p.log.info("shadcn: init --defaults (stored as nova)");
+          } else {
+            // Interactive: don’t store a preset — first `dkit add` runs bare `shadcn init`.
+            p.log.info(
+              "shadcn: no preset stored — first add will run interactive init",
+            );
           }
-          p.log.info(`shadcn preset: ${shadcnPreset}`);
         }
 
         const multilocalePick =
