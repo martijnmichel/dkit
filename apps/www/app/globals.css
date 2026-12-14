@@ -1,7 +1,10 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+/* Same pair installed recipes get: layout (`.container` widths) + prose. */
+@import "../styles/dkit/layout.css";
 @import "../styles/dkit/prose.css";
+/* Minimal kit primitives (cards/labels) for docs block previews. */
 @import "../styles/dkit/minimal.css";
 
 /* From app/globals.css → repo packages/registry */
@@ -21,6 +24,7 @@
     :where([data-dkit-recipe-root], [data-dkit-recipe-root] *)
   )
 );
+
 
 /*
  * Near-white docs chrome + shadcn-compatible tokens for block previews.

@@ -20,8 +20,9 @@ function GitHubIcon({ className }: { className?: string }) {
 
 export function SiteHeader() {
   return (
-    <header className="border-b border-border bg-background">
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-6">
+    // h-14 on the header itself so border-b is inside the box (avoids 1px body scroll on /create).
+    <header className="box-border flex h-14 items-center border-b border-border bg-background">
+      <div className="mx-auto flex h-full w-full max-w-7xl items-center justify-between gap-4 px-6">
         <a
           href="/"
           className="inline-flex items-center no-underline hover:no-underline"

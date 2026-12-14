@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 /** Bump when recipe overlays / Base UI rewrite change. */
-const CACHE_VERSION = "2";
+const CACHE_VERSION = "3";
 
 function cacheRoot(): string {
   const fromEnv = process.env.DKIT_CREATE_RECIPE_CACHE_DIR?.trim();

@@ -1,5 +1,10 @@
 import { encodePreset, isPresetCode } from "shadcn/preset";
-import { coerceChartColorForBase } from "@/lib/create/coerce-init-params";
+import {
+  coerceChartColorForBase,
+  coerceFontForInit,
+  coerceMenuColorForInit,
+  coerceThemeForBase,
+} from "@/lib/create/coerce-init-params";
 
 /** Fields from `shadcn preset decode --json`. */
 export type ShadcnPresetValues = {
@@ -93,19 +98,19 @@ export const ACCENT_COLOR_OPTIONS = [
 export const THEME_COLOR_OPTIONS = ACCENT_COLOR_OPTIONS;
 export const CHART_COLOR_OPTIONS = ACCENT_COLOR_OPTIONS;
 
+/** Body fonts accepted by ui.shadcn.com/init (no `inherit`). */
 export const FONT_OPTIONS = [
   "inter",
   "geist",
   "geist-mono",
   "jetbrains-mono",
   "ibm-plex-sans",
-  "ibm-plex-mono",
   "manrope",
   "space-grotesk",
-  "inherit",
 ] as const;
 
-export const FONT_HEADING_OPTIONS = FONT_OPTIONS;
+/** Heading may inherit the body font. */
+export const FONT_HEADING_OPTIONS = ["inherit", ...FONT_OPTIONS] as const;
 
 export const ICON_LIBRARY_OPTIONS = [
   "lucide",
@@ -124,7 +129,13 @@ export const RADIUS_OPTIONS = [
   "large",
 ] as const;
 
-export const MENU_COLOR_OPTIONS = ["default", "inverted", "primary"] as const;
+/** Matches shadcn create menuColor enum. */
+export const MENU_COLOR_OPTIONS = [
+  "default",
+  "inverted",
+  "default-translucent",
+  "inverted-translucent",
+] as const;
 
 export const MENU_ACCENT_OPTIONS = ["subtle", "bold"] as const;
 
@@ -145,21 +156,22 @@ export function presetCreateUrl(code: string): string {
 
 /** Init URL from form values — used by theme-vars / create UI, not DIY CLI. */
 export function presetInitUrl(values: ShadcnPresetValues): string {
+  const theme = coerceThemeForBase(values.baseColor, values.theme);
   const chartColor = coerceChartColorForBase(
     values.baseColor,
-    values.theme,
+    theme,
     values.chartColor,
   );
   const q = new URLSearchParams({
     style: values.style,
     baseColor: values.baseColor,
-    theme: values.theme,
+    theme,
     chartColor,
-    font: values.font,
+    font: coerceFontForInit(values.font),
     fontHeading: values.fontHeading,
     iconLibrary: values.iconLibrary,
     radius: values.radius,
-    menuColor: values.menuColor,
+    menuColor: coerceMenuColorForInit(values.menuColor),
     menuAccent: values.menuAccent,
     base: "base",
   });
@@ -168,21 +180,22 @@ export function presetInitUrl(values: ShadcnPresetValues): string {
 
 /** Short opaque shadcn create code for the current theme fields. */
 export function encodeThemePresetCode(values: ShadcnPresetValues): string {
+  const theme = coerceThemeForBase(values.baseColor, values.theme);
   const chartColor = coerceChartColorForBase(
     values.baseColor,
-    values.theme,
+    theme,
     values.chartColor,
   );
   return encodePreset({
     style: values.style as never,
     baseColor: values.baseColor as never,
-    theme: values.theme as never,
+    theme: theme as never,
     chartColor: chartColor as never,
-    font: values.font as never,
+    font: coerceFontForInit(values.font) as never,
     fontHeading: values.fontHeading as never,
     iconLibrary: values.iconLibrary as never,
     radius: values.radius as never,
-    menuColor: values.menuColor as never,
+    menuColor: coerceMenuColorForInit(values.menuColor) as never,
     menuAccent: values.menuAccent as never,
   });
 }
@@ -210,7 +223,10 @@ export function valuesFromDecode(
   const baseColor = String(
     decoded.baseColor ?? DEFAULT_PRESET_VALUES.baseColor,
   );
-  const theme = String(decoded.theme ?? DEFAULT_PRESET_VALUES.theme);
+  const theme = coerceThemeForBase(
+    baseColor,
+    String(decoded.theme ?? DEFAULT_PRESET_VALUES.theme),
+  );
   const chartRaw = String(
     decoded.chartColor ?? DEFAULT_PRESET_VALUES.chartColor,
   );
@@ -219,7 +235,9 @@ export function valuesFromDecode(
     baseColor,
     theme,
     chartColor: coerceChartColorForBase(baseColor, theme, chartRaw),
-    font: String(decoded.font ?? DEFAULT_PRESET_VALUES.font),
+    font: coerceFontForInit(
+      String(decoded.font ?? DEFAULT_PRESET_VALUES.font),
+    ),
     fontHeading: String(
       decoded.fontHeading ?? DEFAULT_PRESET_VALUES.fontHeading,
     ),
@@ -227,7 +245,9 @@ export function valuesFromDecode(
       decoded.iconLibrary ?? DEFAULT_PRESET_VALUES.iconLibrary,
     ),
     radius: String(decoded.radius ?? DEFAULT_PRESET_VALUES.radius),
-    menuColor: String(decoded.menuColor ?? DEFAULT_PRESET_VALUES.menuColor),
+    menuColor: coerceMenuColorForInit(
+      String(decoded.menuColor ?? DEFAULT_PRESET_VALUES.menuColor),
+    ),
     menuAccent: String(decoded.menuAccent ?? DEFAULT_PRESET_VALUES.menuAccent),
   };
 }

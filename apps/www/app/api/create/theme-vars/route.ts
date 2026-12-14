@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import {
   chartColorFallbacks,
-  coerceInitColorParams,
+  coerceInitPreset,
 } from "@/lib/create/coerce-init-params";
 import {
   PREVIEW_COLOR_ISOLATION,
@@ -50,42 +50,43 @@ async function fetchShadcnInit(
 
 /**
  * Proxy ui.shadcn.com/init → CSS variables + font faces for create/docs morph preview.
- * Coerces incompatible base×chart pairs (mist + neutral chart, etc.) and retries.
+ * Coerces incompatible base×theme/chart, fonts, menus; returns `coerced` for form heal.
+ *
+ * Radius: init only returns a rem in `cssVars.light.radius` for the requested
+ * `radius` enum — styles do not expose a different named radius to sync from.
  */
 export async function GET(request: Request) {
   try {
     const url = new URL(request.url);
-    const style = url.searchParams.get("style") || "nova";
-    const rawBase = url.searchParams.get("baseColor") || "neutral";
-    const rawTheme = url.searchParams.get("theme") || rawBase;
-    const rawChart = url.searchParams.get("chartColor") || rawTheme;
-    const coerced = coerceInitColorParams({
-      baseColor: rawBase,
-      theme: rawTheme,
-      chartColor: rawChart,
+    const coerced = coerceInitPreset({
+      style: url.searchParams.get("style") || undefined,
+      baseColor: url.searchParams.get("baseColor") || undefined,
+      theme: url.searchParams.get("theme") || undefined,
+      chartColor: url.searchParams.get("chartColor") || undefined,
+      radius: RADIUS[url.searchParams.get("radius") || "default"] || "default",
+      font: url.searchParams.get("font") || undefined,
+      fontHeading: url.searchParams.get("fontHeading") || undefined,
+      iconLibrary: url.searchParams.get("iconLibrary") || undefined,
+      menuColor: url.searchParams.get("menuColor") || undefined,
+      menuAccent: url.searchParams.get("menuAccent") || undefined,
     });
-    const radius =
-      RADIUS[url.searchParams.get("radius") || "default"] || "default";
-    const font = url.searchParams.get("font") || "inter";
-    const fontHeading = url.searchParams.get("fontHeading") || "inherit";
-    const iconLibrary = url.searchParams.get("iconLibrary") || "lucide";
-    const menuColor = url.searchParams.get("menuColor") || "default";
-    const menuAccent = url.searchParams.get("menuAccent") || "subtle";
 
     const baseParams = {
-      style,
+      style: coerced.style,
       baseColor: coerced.baseColor,
       theme: coerced.theme,
-      radius,
-      font,
-      fontHeading,
-      iconLibrary,
-      menuColor,
-      menuAccent,
+      radius: coerced.radius,
+      font: coerced.font,
+      fontHeading: coerced.fontHeading,
+      iconLibrary: coerced.iconLibrary,
+      menuColor: coerced.menuColor,
+      menuAccent: coerced.menuAccent,
     };
 
     let json: InitJson | null = null;
     let usedChart = coerced.chartColor;
+    let usedMenu = coerced.menuColor;
+    let usedMenuAccent = coerced.menuAccent;
     let lastError = "";
     for (const chartColor of chartColorFallbacks(
       coerced.baseColor,
@@ -103,12 +104,32 @@ export async function GET(request: Request) {
       if (
         result.status === 400 &&
         /menu/i.test(result.error) &&
-        menuColor !== "default"
+        coerced.menuColor !== "default"
       ) {
         const retry = await fetchShadcnInit({
           ...baseParams,
           menuColor: "default",
           menuAccent: "subtle",
+          chartColor,
+        });
+        if (retry.ok) {
+          json = retry.json;
+          usedChart = chartColor;
+          usedMenu = "default";
+          usedMenuAccent = "subtle";
+          break;
+        }
+        lastError = retry.error;
+      }
+      // Font enum 400 — retry with inter
+      if (
+        result.status === 400 &&
+        /font/i.test(result.error) &&
+        coerced.font !== "inter"
+      ) {
+        const retry = await fetchShadcnInit({
+          ...baseParams,
+          font: "inter",
           chartColor,
         });
         if (retry.ok) {
@@ -140,17 +161,17 @@ export async function GET(request: Request) {
       else vars[`--${k}`] = v;
     }
 
-    const bodyFont = resolvePreviewFont(font);
+    const bodyFont = resolvePreviewFont(coerced.font);
     const headingFont =
-      fontHeading === "inherit" || !fontHeading
+      coerced.fontHeading === "inherit" || !coerced.fontHeading
         ? bodyFont
-        : resolvePreviewFont(fontHeading);
+        : resolvePreviewFont(coerced.fontHeading);
 
     vars["--font-sans"] = bodyFont.family;
     vars["--font-heading"] = headingFont.family;
     vars["--font-display"] = headingFont.family;
 
-    const scale = radiusScaleVars(radius);
+    const scale = radiusScaleVars(coerced.radius);
     if (!vars["--radius"]) {
       vars["--radius"] = scale["--radius"]!;
     }
@@ -168,15 +189,26 @@ export async function GET(request: Request) {
       (h): h is string => Boolean(h),
     );
 
+    const coercedOut = {
+      style: coerced.style,
+      baseColor: coerced.baseColor,
+      theme: coerced.theme,
+      chartColor: usedChart,
+      font: coerced.font,
+      fontHeading: coerced.fontHeading,
+      iconLibrary: coerced.iconLibrary,
+      radius: coerced.radius,
+      menuColor: usedMenu,
+      menuAccent: usedMenuAccent,
+    };
+
     return NextResponse.json({
       vars: mirrored,
       fontHrefs: [...new Set(fontHrefs)],
-      style: `base-${style}`,
-      coerced: {
-        baseColor: coerced.baseColor,
-        theme: coerced.theme,
-        chartColor: usedChart,
-      },
+      style: `base-${coerced.style}`,
+      /** Rem from init for the requested radius enum — not a per-style named radius. */
+      cssRadius: light.radius ?? null,
+      coerced: coercedOut,
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);

@@ -245,7 +245,7 @@ function writeStaticBasePathPage(opts: {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     const templateBody =
       heading != null
-        ? `  <main class="container px-6 py-16">
+        ? `  <main class="container mx-auto py-16">
     <h1 class="mb-8 text-2xl font-semibold tracking-tight">${heading}</h1>
     <${exportName} />
   </main>`
@@ -272,7 +272,7 @@ ${templateBody}
   const pagesBody =
     heading != null
       ? `  return (
-    <main className="container px-6 py-16">
+    <main className="container mx-auto py-16">
       <h1 className="mb-8 text-2xl font-semibold tracking-tight">${heading}</h1>
       <${exportName} />
     </main>
@@ -550,7 +550,7 @@ function nextIndexPage(opts: {
   const render =
     heading != null
       ? `  return (
-    <main className="container px-6 py-16">
+    <main className="container mx-auto py-16">
       <h1 className="mb-8 text-2xl font-semibold tracking-tight">${heading}</h1>
       ${child}
     </main>
@@ -607,7 +607,7 @@ function nextLocaleIndexPage(opts: {
   const render =
     heading != null
       ? `  return (
-    <main className="container px-6 py-16">
+    <main className="container mx-auto py-16">
       <h1 className="mb-8 text-2xl font-semibold tracking-tight">${heading}</h1>
       ${child}
     </main>

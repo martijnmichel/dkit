@@ -1,4 +1,10 @@
 import {
+  coerceChartColorForBase,
+  coerceFontForInit,
+  coerceMenuColorForInit,
+  coerceThemeForBase,
+} from "./coerce-init-params";
+import {
   DEFAULT_CREATE_THEME,
   type CreateThemeState,
 } from "./themes";
@@ -44,6 +50,15 @@ export function readCreateForm(): CreateFormState {
     if (!parsed.theme && parsed.themeId) {
       theme.style = parsed.themeId;
     }
+    // Heal enums that 400 ui.shadcn.com/init (e.g. font=inherit, bad menu)
+    theme.theme = coerceThemeForBase(theme.baseColor, theme.theme);
+    theme.chartColor = coerceChartColorForBase(
+      theme.baseColor,
+      theme.theme,
+      theme.chartColor,
+    );
+    theme.font = coerceFontForInit(theme.font);
+    theme.menuColor = coerceMenuColorForInit(theme.menuColor);
     return {
       ...DEFAULT_CREATE_FORM,
       recipeId: parsed.recipeId ?? DEFAULT_CREATE_FORM.recipeId,

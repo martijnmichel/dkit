@@ -20,7 +20,7 @@ export default async function HomePage() {
               "radial-gradient(ellipse 80% 60% at 20% 10%, color-mix(in oklab, var(--primary) 35%, transparent), transparent 70%)",
           }}
         />
-        <div className="relative mx-auto max-w-5xl px-6 py-24 md:py-32">
+        <div className="relative container mx-auto py-24 md:py-32">
           <h1 className="mt-3 max-w-3xl font-[family-name:var(--font-display)] text-4xl tracking-tight md:text-6xl">
             Selected work
           </h1>
@@ -47,7 +47,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-6 py-16 md:py-24">
+      <section className="container mx-auto py-16 md:py-24">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h2 className="font-[family-name:var(--font-display)] text-2xl tracking-tight md:text-3xl">
             Projects
@@ -100,7 +100,7 @@ export default async function HomePage() {
 
       {quotes.length > 0 ? (
         <section className="border-t">
-          <div className="mx-auto max-w-5xl px-6 py-16 md:py-24">
+          <div className="container mx-auto py-16 md:py-24">
             <h2 className="font-[family-name:var(--font-display)] text-2xl tracking-tight md:text-3xl">
               Kind words
             </h2>

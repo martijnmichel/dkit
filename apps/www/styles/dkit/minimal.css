@@ -18,7 +18,7 @@
   --dkit-border-hover: color-mix(in oklab, var(--dkit-fg) 35%, transparent);
 }
 
-/* Minimal kit owns centering; shadcn/Tailwind leaves this to the project. */
+/* Minimal kit owns centering; shadcn/Tailwind leaves this to the project (`mx-auto`). */
 .container {
   margin-inline: auto;
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { CreateScrollLock } from "@/components/create/create-scroll-lock";
 import { CreateStudioSkeleton } from "@/components/create/create-studio-skeleton";
 import {
   MorphableRecipePreview,
@@ -23,6 +24,7 @@ import {
 import { encodeThemePresetCode } from "@/lib/create/themes";
 import { SITE } from "@/lib/seo";
 import { useShadcnThemeVars } from "@/lib/create/use-theme-vars";
+import { normalizePreviewPath } from "@/preview/match-route";
 import { cn } from "@/lib/utils";
 import {
   Check,
@@ -75,14 +77,25 @@ type JobView = {
   };
 };
 
+function createStudioHref(recipeId: string, path = "/"): string {
+  const qs = new URLSearchParams();
+  qs.set("preview", recipeId);
+  const p = normalizePreviewPath(path);
+  if (p !== "/") qs.set("path", p);
+  return `/create/?${qs.toString()}`;
+}
+
 export function CreateStudio({
   recipes,
   previewRecipeId,
+  previewPath = "/",
   children,
 }: {
   recipes: CreateRecipeOption[];
   /** Server-synced recipe id for the morph mount (`?preview=`). */
   previewRecipeId: string;
+  /** In-preview pathname (`?path=`). */
+  previewPath?: string;
   children: ReactNode;
 }) {
   const router = useRouter();
@@ -142,9 +155,7 @@ export function CreateStudio({
     setForm(next);
     setHydrated(true);
     if (!new URLSearchParams(window.location.search).get("preview") && next.recipeId) {
-      router.replace(`/create/?preview=${encodeURIComponent(next.recipeId)}`, {
-        scroll: false,
-      });
+      router.replace(createStudioHref(next.recipeId), { scroll: false });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- hydrate once
   }, []);
@@ -202,7 +213,7 @@ export function CreateStudio({
         // Refresh Railway so the CTA advances Buy → Connect / Deploy
         await refreshRailwaySession();
         const next = previewKeep
-          ? `/create/?preview=${encodeURIComponent(previewKeep)}`
+          ? createStudioHref(previewKeep)
           : "/create/";
         window.history.replaceState({}, "", next);
         setLicenseBanner(
@@ -229,7 +240,22 @@ export function CreateStudio({
     [previewRecipeId, recipes, recipe],
   );
 
-  const previewVars = useShadcnThemeVars(form.theme);
+  const previewVars = useShadcnThemeVars(form.theme, {
+    onCoerced: (coerced) => {
+      setForm((f) => {
+        const theme = { ...f.theme, ...coerced };
+        const next = {
+          ...f,
+          theme: {
+            ...theme,
+            presetCode: encodeThemePresetCode(theme),
+          },
+        };
+        writeCreateForm(next);
+        return next;
+      });
+    },
+  });
 
   const cliCommand = useMemo(
     () =>
@@ -272,11 +298,18 @@ export function CreateStudio({
           },
         };
       });
-      router.replace(`/create/?preview=${encodeURIComponent(r.id)}`, {
-        scroll: false,
-      });
+      router.replace(createStudioHref(r.id), { scroll: false });
     },
     [router],
+  );
+
+  const navigatePreviewPath = useCallback(
+    (path: string) => {
+      const id = previewRecipe?.id || form.recipeId;
+      if (!id) return;
+      router.replace(createStudioHref(id, path), { scroll: false });
+    },
+    [router, previewRecipe?.id, form.recipeId],
   );
 
   async function disconnectRailway() {
@@ -292,7 +325,7 @@ export function CreateStudio({
     try {
       writeCreateForm(form);
       sessionStorage.setItem(CREATE_FORM_STORAGE_KEY, JSON.stringify(form));
-      const returnPath = `/create/?preview=${encodeURIComponent(recipe.id)}`;
+      const returnPath = createStudioHref(recipe.id);
       const res = await fetch("/api/create/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -386,13 +419,27 @@ export function CreateStudio({
       !form.directusLicenseKey.trim());
 
   if (!hydrated || !recipe) {
-    return <CreateStudioSkeleton />;
+    return (
+      <>
+        <CreateScrollLock />
+        <CreateStudioSkeleton />
+      </>
+    );
   }
 
   return (
-    <div className="relative flex h-[calc(100dvh-3.5rem)] gap-3 overflow-hidden bg-background p-3">
-      {/* Floating dark create sidebar over white page chrome */}
-      <aside className="dark relative z-30 flex h-full w-72 shrink-0 flex-col overflow-hidden rounded-xl border border-border bg-background text-foreground shadow-md">
+    <div
+      className={cn(
+        // Fill viewport under the h-14 header; overflow locked so inset padding can’t nudge body scroll.
+        "relative flex h-[calc(100dvh-3.5rem)] max-h-[calc(100dvh-3.5rem)] gap-6 overflow-hidden p-6 md:gap-8 md:p-8 lg:p-10",
+        // Page chrome peeks around the floating panels so the preview reads as embed.
+        "bg-muted/60",
+        "bg-[radial-gradient(ellipse_at_top,color-mix(in_oklab,var(--muted)_70%,transparent),transparent_60%)]",
+      )}
+    >
+      <CreateScrollLock />
+      {/* Floating dark create sidebar — inset over page chrome */}
+      <aside className="dark relative z-30 flex h-full w-72 shrink-0 flex-col overflow-hidden rounded-2xl border border-border/80 bg-background text-foreground shadow-2xl ring-1 ring-black/10">
         <div className="min-h-0 flex-1 space-y-2 overflow-y-auto overflow-x-visible px-2.5 py-3">
           <p className="px-2.5 text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
             Create
@@ -633,8 +680,8 @@ export function CreateStudio({
         </div>
       </aside>
 
-      {/* Browser / terminal fills remaining viewport */}
-      <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
+      {/* Browser / terminal — floated card, not edge-to-edge */}
+      <main className="relative z-20 flex min-w-0 flex-1 flex-col overflow-hidden">
         <div className="min-h-0 flex-1">
           <MorphableRecipePreview
             recipeId={previewRecipe.id}
@@ -650,6 +697,8 @@ export function CreateStudio({
             terminalError={job?.error}
             liveDemoUrl={previewRecipe.demoUrl || undefined}
             liveDemoHost={previewRecipe.demoHost || undefined}
+            previewPath={previewPath}
+            onNavigatePath={navigatePreviewPath}
           >
             {children}
           </MorphableRecipePreview>

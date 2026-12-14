@@ -15,7 +15,7 @@ describe("recipeSourceCacheKey", () => {
       multilocales: false,
     });
     assert.equal(a, b);
-    assert.match(a, /^v2_blog_mono_/);
+    assert.match(a, /^v3_blog_mono_/);
   });
 
   it("changes when preset or multilocales change", () => {

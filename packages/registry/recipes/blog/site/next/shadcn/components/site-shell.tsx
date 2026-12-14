@@ -12,7 +12,7 @@ export async function SiteShell({ children }: { children: ReactNode }) {
     <MaintenanceGate>
       <div className="flex min-h-screen flex-col">
         <header className="sticky top-0 z-20 border-b bg-background/80 backdrop-blur-md">
-          <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-6">
+          <div className="container mx-auto flex h-14 items-center gap-4">
             <div className="flex shrink-0 items-center">
               <SiteBrand showTagline={false} homeHref="/" />
             </div>
@@ -24,7 +24,7 @@ export async function SiteShell({ children }: { children: ReactNode }) {
         </header>
         <div className="flex-1">{children}</div>
         <footer className="border-t bg-muted/40">
-          <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-10">
+          <div className="container mx-auto flex flex-col gap-6 py-10">
             <SiteBrand homeHref="/" showTagline />
             <NavFooter />
             <SocialLinks />

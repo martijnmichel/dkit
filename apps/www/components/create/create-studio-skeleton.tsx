@@ -60,7 +60,7 @@ export function CreatePreviewSkeleton({
   return (
     <div
       className={cn(
-        "flex flex-col overflow-hidden rounded-xl border border-border bg-background shadow-sm",
+        "flex flex-col overflow-hidden rounded-2xl border border-border/80 bg-background shadow-2xl ring-1 ring-black/10",
         fill ? "h-full min-h-0" : "h-[70vh]",
         className,
       )}
@@ -86,11 +86,15 @@ export function CreatePreviewSkeleton({
 export function CreateStudioSkeleton() {
   return (
     <div
-      className="relative flex h-[calc(100dvh-3.5rem)] gap-3 overflow-hidden bg-background p-3"
+      className={cn(
+        "relative flex h-[calc(100dvh-3.5rem)] max-h-[calc(100dvh-3.5rem)] gap-6 overflow-hidden p-6 md:gap-8 md:p-8 lg:p-10",
+        "bg-muted/60",
+        "bg-[radial-gradient(ellipse_at_top,color-mix(in_oklab,var(--muted)_70%,transparent),transparent_60%)]",
+      )}
       aria-busy
       aria-label="Loading create studio"
     >
-      <aside className="dark flex h-full w-72 shrink-0 flex-col overflow-hidden rounded-xl border border-border bg-background text-foreground shadow-md">
+      <aside className="dark relative z-30 flex h-full w-72 shrink-0 flex-col overflow-hidden rounded-2xl border border-border/80 bg-background text-foreground shadow-2xl ring-1 ring-black/10">
         <div className="min-h-0 flex-1 space-y-2 overflow-hidden px-2.5 py-3">
           <Bone className="mb-1 h-3 w-14" />
           {Array.from({ length: 12 }).map((_, i) => (
@@ -107,7 +111,7 @@ export function CreateStudioSkeleton() {
           <Bone className="h-10 w-full rounded-md" />
         </div>
       </aside>
-      <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
+      <main className="relative z-20 flex min-w-0 flex-1 flex-col overflow-hidden">
         <div className="min-h-0 flex-1">
           <CreatePreviewSkeleton fill />
         </div>

@@ -32,6 +32,7 @@ describe("ensureLayoutCssImport", () => {
     const css = fs.readFileSync(path.join(app, "globals.css"), "utf8");
     assert.match(css, /@import "tailwindcss";/);
     assert.match(css, /@import "\.\.\/styles\/dkit\/layout\.css";/);
+    assert.doesNotMatch(css, /@utility\s+container/);
     assert.ok(
       css.indexOf('layout.css";') < css.indexOf(":root"),
       "layout import should stay with the import block",

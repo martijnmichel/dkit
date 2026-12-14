@@ -8,8 +8,10 @@ import {
   type CreateThemeState,
 } from "@/lib/create/themes";
 import { useShadcnThemeVars } from "@/lib/create/use-theme-vars";
+import { normalizePreviewPath } from "@/preview/match-route";
 import { Palette } from "lucide-react";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 export function RecipeStylePreview({
   recipeId,
@@ -17,6 +19,7 @@ export function RecipeStylePreview({
   defaultStyle,
   liveDemoUrl,
   liveDemoHost,
+  previewPath = "/",
   children,
 }: {
   recipeId: string;
@@ -24,8 +27,10 @@ export function RecipeStylePreview({
   defaultStyle?: string;
   liveDemoUrl?: string;
   liveDemoHost?: string;
+  previewPath?: string;
   children: ReactNode;
 }) {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [theme, setTheme] = useState<CreateThemeState>(() => ({
     ...DEFAULT_CREATE_THEME,
@@ -34,6 +39,21 @@ export function RecipeStylePreview({
   const vars = useShadcnThemeVars(theme);
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
+  const path = normalizePreviewPath(previewPath);
+
+  const navigatePreviewPath = useCallback(
+    (next: string) => {
+      const qs = new URLSearchParams();
+      const p = normalizePreviewPath(next);
+      if (p !== "/") qs.set("path", p);
+      const suffix = qs.toString() ? `?${qs}` : "";
+      router.replace(
+        `/docs/recipes/${encodeURIComponent(recipeId)}/${suffix}`,
+        { scroll: false },
+      );
+    },
+    [router, recipeId],
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -88,6 +108,8 @@ export function RecipeStylePreview({
         vars={vars}
         liveDemoUrl={liveDemoUrl}
         liveDemoHost={liveDemoHost}
+        previewPath={path}
+        onNavigatePath={navigatePreviewPath}
       >
         {children}
       </MorphableRecipePreview>

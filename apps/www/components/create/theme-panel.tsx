@@ -1,10 +1,15 @@
 "use client";
 
 import { SidebarMenuField } from "@/components/create/sidebar-menu-field";
-import { coerceChartColorForBase } from "@/lib/create/coerce-init-params";
+import {
+  coerceChartColorForBase,
+  coerceFontForInit,
+  coerceMenuColorForInit,
+  coerceThemeForBase,
+  themesForBaseColor,
+} from "@/lib/create/coerce-init-params";
 import {
   BASE_COLOR_OPTIONS,
-  CHART_COLOR_OPTIONS,
   FONT_HEADING_OPTIONS,
   FONT_OPTIONS,
   ICON_LIBRARY_OPTIONS,
@@ -17,7 +22,7 @@ import {
   type CreateThemeState,
   type ShadcnPresetValues,
 } from "@/lib/create/themes";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 /** Rough CSS swatches for menu rows (not the live token). */
 const SWATCH: Record<string, string> = {
@@ -73,32 +78,53 @@ export function ThemePanel({
   const openMenu = openMenuProp !== undefined ? openMenuProp : localOpen;
   const onOpenMenu = onOpenMenuProp ?? setLocalOpen;
 
+  const compatibleColors = useMemo(
+    () => themesForBaseColor(theme.baseColor, THEME_COLOR_OPTIONS),
+    [theme.baseColor],
+  );
+
   function patchValues(partial: Partial<ShadcnPresetValues>) {
     const next = { ...theme, ...partial };
-    // Keep chart compatible with base (shadcn init 400s on mist+neutral, etc.)
+    next.theme = coerceThemeForBase(next.baseColor, next.theme);
     next.chartColor = coerceChartColorForBase(
       next.baseColor,
       next.theme,
       next.chartColor,
     );
+    next.font = coerceFontForInit(next.font);
+    next.menuColor = coerceMenuColorForInit(next.menuColor);
     onChange({
       ...next,
       presetCode: encodeThemePresetCode(next),
     });
   }
 
-  // Heal incompatible base×chart from URL / defaults so Theme streams
+  // Heal incompatible base×theme/chart / font / menu from URL / defaults
   useEffect(() => {
+    const nextTheme = coerceThemeForBase(theme.baseColor, theme.theme);
     const chartColor = coerceChartColorForBase(
       theme.baseColor,
-      theme.theme,
+      nextTheme,
       theme.chartColor,
     );
-    if (chartColor !== theme.chartColor) {
-      patchValues({ chartColor });
+    const font = coerceFontForInit(theme.font);
+    const menuColor = coerceMenuColorForInit(theme.menuColor);
+    if (
+      nextTheme !== theme.theme ||
+      chartColor !== theme.chartColor ||
+      font !== theme.font ||
+      menuColor !== theme.menuColor
+    ) {
+      patchValues({ theme: nextTheme, chartColor, font, menuColor });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- only heal when triad changes
-  }, [theme.baseColor, theme.theme, theme.chartColor]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only heal when triad / enums change
+  }, [
+    theme.baseColor,
+    theme.theme,
+    theme.chartColor,
+    theme.font,
+    theme.menuColor,
+  ]);
 
   function fieldOpen(id: string) {
     return openMenu === id;
@@ -137,7 +163,7 @@ export function ThemePanel({
         value={theme.theme}
         open={fieldOpen("theme")}
         onOpenChange={(o) => setFieldOpen("theme", o)}
-        options={colorOptions(THEME_COLOR_OPTIONS)}
+        options={colorOptions(compatibleColors)}
         onSelect={(t) => patchValues({ theme: t })}
       />
       <SidebarMenuField
@@ -146,7 +172,7 @@ export function ThemePanel({
         value={theme.chartColor}
         open={fieldOpen("chartColor")}
         onOpenChange={(o) => setFieldOpen("chartColor", o)}
-        options={colorOptions(CHART_COLOR_OPTIONS)}
+        options={colorOptions(compatibleColors)}
         onSelect={(chartColor) => patchValues({ chartColor })}
       />
       <SidebarMenuField
@@ -184,6 +210,11 @@ export function ThemePanel({
         options={[...RADIUS_OPTIONS]}
         onSelect={(radius) => patchValues({ radius })}
       />
+      {/*
+        Menu color is install-only: init only sets config.menuColor; inverted /
+        translucent rewrite dropdown/select/popover classes on `shadcn init`.
+        Menu accent *does* change --accent CSS vars, so it streams live.
+      */}
       <SidebarMenuField
         label="Menu"
         value={theme.menuColor}

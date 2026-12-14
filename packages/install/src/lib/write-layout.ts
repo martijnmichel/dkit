@@ -15,7 +15,7 @@ const GLOBAL_CSS_CANDIDATES = [
 /**
  * Install shared page shell styles (idempotent overwrite of generated file).
  * Blocks use `.container` + `.dkit-shell--narrow`. Centering is not in this
- * file: minimal.css centers `.container`; shadcn projects opt in themselves.
+ * file — shadcn/recipes add `mx-auto` (or a project `@utility container`).
  */
 export function writeSharedLayout(
   projectRoot: string,
@@ -47,9 +47,7 @@ export function layoutImportFromGlobals(globalsRel: string): string {
 
 /**
  * Ensure app globals CSS imports shared layout styles (once).
- * Returns the globals path when patched.
- *
- * Does **not** inject Tailwind `@utility container` — that stays example-only.
+ * Does **not** inject centering — use `mx-auto` in markup.
  */
 export function ensureLayoutCssImport(
   projectRoot: string,

@@ -1,0 +1,57 @@
+/**
+ * Shared page shell for dkit blocks (list / detail / grids).
+ * Import once in your app CSS. Override tokens below to match your brand.
+ *
+ * Contract:
+ * - `.container` — site content width (stepped like Tailwind’s container).
+ *   Does **not** center. Minimal kit adds `margin-inline: auto` in minimal.css.
+ *   Shadcn/recipes: add `mx-auto` on the element (`className="container mx-auto"`),
+ *   or opt in with `@utility container { margin-inline: auto }` in globals.
+ * - `.dkit-shell--narrow` — reading/intro column as a % of the container (width only).
+ */
+
+:root {
+  --dkit-container-pad: 1.5rem;
+  --dkit-shell-narrow: 65%;
+}
+
+.container {
+  width: 100%;
+  padding-inline: var(--dkit-container-pad);
+}
+
+@media (width >= 40rem) {
+  .container {
+    max-width: 40rem;
+  }
+}
+
+@media (width >= 48rem) {
+  .container {
+    max-width: 48rem;
+  }
+}
+
+@media (width >= 64rem) {
+  .container {
+    max-width: 64rem;
+  }
+}
+
+@media (width >= 80rem) {
+  .container {
+    max-width: 80rem;
+  }
+}
+
+@media (width >= 96rem) {
+  .container {
+    max-width: 96rem;
+  }
+}
+
+/* Nested inside `.container` — width only */
+.dkit-shell--narrow {
+  width: var(--dkit-shell-narrow);
+  max-width: 100%;
+}

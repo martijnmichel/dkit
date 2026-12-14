@@ -14,6 +14,7 @@ import {
   webPageJsonLd,
 } from "@/lib/seo";
 import { CreatePreviewContentSkeleton } from "@/components/create/create-studio-skeleton";
+import { normalizePreviewPath } from "@/preview/match-route";
 import { RecipePreviewMount } from "@/preview/recipe-mount";
 import { Suspense } from "react";
 
@@ -31,9 +32,10 @@ export const metadata = pageMetadata({
 export default async function CreatePage({
   searchParams,
 }: {
-  searchParams: Promise<{ preview?: string }>;
+  searchParams: Promise<{ preview?: string; path?: string }>;
 }) {
   const sp = await searchParams;
+  const previewPath = normalizePreviewPath(sp.path || "/");
   const recipes: CreateRecipeOption[] = listRecipes().map((r) => {
     const full = getRecipe(r.id) ?? r;
     const premium = isPremiumRecipe(full);
@@ -72,9 +74,19 @@ export default async function CreatePage({
           ]),
         ]}
       />
-      <CreateStudio recipes={recipes} previewRecipeId={previewRecipeId}>
-        <Suspense fallback={<CreatePreviewContentSkeleton />}>
-          <RecipePreviewMount recipeId={previewRecipeId} />
+      <CreateStudio
+        recipes={recipes}
+        previewRecipeId={previewRecipeId}
+        previewPath={previewPath}
+      >
+        <Suspense
+          key={`${previewRecipeId}:${previewPath}`}
+          fallback={<CreatePreviewContentSkeleton />}
+        >
+          <RecipePreviewMount
+            recipeId={previewRecipeId}
+            path={previewPath}
+          />
         </Suspense>
       </CreateStudio>
     </>

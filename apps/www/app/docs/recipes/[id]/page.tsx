@@ -17,6 +17,7 @@ import {
   pageMetadata,
   webPageJsonLd,
 } from "@/lib/seo";
+import { normalizePreviewPath } from "@/preview/match-route";
 import { RecipePreviewMount } from "@/preview/recipe-mount";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -43,10 +44,14 @@ export async function generateMetadata({
 
 export default async function RecipeDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ path?: string }>;
 }) {
   const { id } = await params;
+  const sp = await searchParams;
+  const previewPath = normalizePreviewPath(sp.path || "/");
   const recipe = getRecipe(id);
   if (!recipe) notFound();
 
@@ -144,15 +149,17 @@ npx @kurbo/dkit create ${recipe.id} my-site`
           defaultStyle={recipe.shadcnPreset}
           liveDemoUrl={recipe.demoUrl || undefined}
           liveDemoHost={recipe.demo?.host ?? recipe.id}
+          previewPath={previewPath}
         >
           <Suspense
+            key={previewPath}
             fallback={
               <div className="flex h-[70vh] items-center justify-center text-sm text-muted-foreground">
                 Loading preview…
               </div>
             }
           >
-            <RecipePreviewMount recipeId={recipe.id} />
+            <RecipePreviewMount recipeId={recipe.id} path={previewPath} />
           </Suspense>
         </RecipeStylePreview>
       </section>

@@ -10,7 +10,9 @@ import type { CreateThemeState } from "@/lib/create/themes";
 import { useShadcnThemeVars } from "@/lib/create/use-theme-vars";
 import { PreviewStyleProvider } from "@/preview/style-context";
 import { cn } from "@/lib/utils";
+import { normalizePreviewPath } from "@/preview/match-route";
 import {
+  useCallback,
   useId,
   useMemo,
   type CSSProperties,
@@ -18,20 +20,40 @@ import {
   type ReactNode,
 } from "react";
 
-function dummyPreviewUrl(recipeId: string, style: string): string {
-  return `https://${recipeId}.preview.dkit.run/?style=${encodeURIComponent(style)}`;
+function dummyPreviewUrl(
+  recipeId: string,
+  style: string,
+  path: string,
+): string {
+  const base = `https://${recipeId}.preview.dkit.run`;
+  const p = normalizePreviewPath(path);
+  const pathPart = p === "/" ? "/" : p;
+  return `${base}${pathPart}?style=${encodeURIComponent(style)}`;
 }
 
-/** Keep in-preview links from navigating the marketing site away. */
-function guardPreviewLinks(e: MouseEvent) {
+/**
+ * In-preview links: stay inside the morph (call onNavigatePath).
+ * External http(s) still open normally unless they're fake *.preview.dkit.run.
+ */
+function interceptPreviewLinks(
+  e: MouseEvent,
+  onNavigatePath?: (path: string) => void,
+) {
   const el = e.target as HTMLElement | null;
   const a = el?.closest?.("a");
   if (!a) return;
   const href = a.getAttribute("href");
   if (!href || href.startsWith("#") || href.startsWith("mailto:")) return;
-  if (href.startsWith("http") && !href.includes(".preview.dkit.run")) return;
+  if (href.startsWith("http")) {
+    if (!href.includes(".preview.dkit.run")) return;
+    e.preventDefault();
+    e.stopPropagation();
+    onNavigatePath?.(normalizePreviewPath(href));
+    return;
+  }
   e.preventDefault();
   e.stopPropagation();
+  onNavigatePath?.(normalizePreviewPath(href));
 }
 
 /**
@@ -62,6 +84,10 @@ export function MorphableRecipePreview({
   terminalLines,
   terminalStatus,
   terminalError,
+  /** Current in-preview path (browser chrome + Suspense key). */
+  previewPath = "/",
+  /** Soft-navigate inside the morph (updates `?path=` on create/docs). */
+  onNavigatePath,
 }: {
   recipeId: string;
   title: string;
@@ -78,24 +104,31 @@ export function MorphableRecipePreview({
   terminalLines?: DeployTerminalLine[];
   terminalStatus?: string | null;
   terminalError?: string | null;
+  previewPath?: string;
+  onNavigatePath?: (path: string) => void;
 }) {
   const style = theme.style || "nova";
   const localVars = useShadcnThemeVars(varsProp ? null : theme);
   const vars = varsProp ?? localVars;
-  const displayUrl = dummyPreviewUrl(recipeId, style);
-  const reactId = useId().replace(/:/g, "");
-  const scopeId = `p${reactId}`;
+  const path = normalizePreviewPath(previewPath);
+  const displayUrl = dummyPreviewUrl(recipeId, style, path);
+  // CSS attribute selectors need a stable, unescaped id (useId can include `_` / digits).
+  const scopeId = `p${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const packKey = useMemo(() => stylePackKey(theme), [theme.style]);
   const primary = vars["--primary"] || vars["--color-primary"];
   const muted = vars["--muted"] || vars["--color-muted"];
   const chart = vars["--chart-1"] || vars["--color-chart-1"];
   const showTabs = Boolean(onTabChange);
+  const onLinkClick = useCallback(
+    (e: MouseEvent) => interceptPreviewLinks(e, onNavigatePath),
+    [onNavigatePath],
+  );
 
   return (
     <div className={cn("flex flex-col gap-3", fill && "h-full min-h-0")}>
       <div
         className={cn(
-          "flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-border bg-background shadow-sm",
+          "flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-border/80 bg-background shadow-2xl ring-1 ring-black/10",
           !fill && "h-[70vh]",
         )}
       >
@@ -155,15 +188,16 @@ export function MorphableRecipePreview({
             />
           </div>
         </div>
-        <PreviewThemeStyle scopeId={scopeId} vars={vars} />
         <PreviewStyleProvider style={style}>
           <div
             key={`${recipeId}:${packKey}`}
             data-dkit-preview-scope={scopeId}
             className="min-h-0 flex-1 overflow-hidden"
             style={vars as CSSProperties}
-            onClickCapture={tab === "browser" ? guardPreviewLinks : undefined}
+            onClickCapture={tab === "browser" ? onLinkClick : undefined}
           >
+            {/* Inside the scope so tokens always attach to the live preview root. */}
+            <PreviewThemeStyle scopeId={scopeId} vars={vars} />
             {tab === "terminal" ? (
               <DeployTerminal
                 command={
@@ -176,7 +210,12 @@ export function MorphableRecipePreview({
                 className="h-full"
               />
             ) : (
-              <div className="h-full min-h-0 overflow-auto">{children}</div>
+              <div
+                key={`${recipeId}:${path}`}
+                className="h-full min-h-0 overflow-auto"
+              >
+                {children}
+              </div>
             )}
           </div>
         </PreviewStyleProvider>

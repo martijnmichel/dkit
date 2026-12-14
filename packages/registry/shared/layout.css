@@ -5,8 +5,8 @@
  * Contract:
  * - `.container` — site content width (stepped like Tailwind’s container).
  *   Does **not** center. Minimal kit adds `margin-inline: auto` in minimal.css.
- *   Shadcn/Tailwind: project decides via `@utility container { margin-inline: auto }`
- *   (or class `mx-auto`) — examples/recipes may demonstrate that; shipped blocks do not.
+ *   Shadcn/recipes: add `mx-auto` on the element (`className="container mx-auto"`),
+ *   or opt in with `@utility container { margin-inline: auto }` in globals.
  * - `.dkit-shell--narrow` — reading/intro column as a % of the container (width only).
  */
 
