@@ -40,7 +40,7 @@ export async function SiteBrand({
             className="h-7 w-auto shrink-0 object-contain"
           />
         ) : null}
-        <span className="truncate text-lg leading-none">{name}</span>
+        <span className="font-heading truncate text-lg leading-none">{name}</span>
       </a>
       {showTagline && tagline ? (
         <p className="mt-1 max-w-sm text-sm leading-relaxed text-muted-foreground">

@@ -11,7 +11,7 @@ function ItemRow({ item }: { item: MenuItem }) {
   return (
     <li className="flex flex-col gap-1 py-3">
       <span className="flex items-baseline justify-between gap-4">
-        <span className="font-medium text-foreground">{item.title}</span>
+        <span className="font-heading font-medium text-foreground">{item.title}</span>
         {price ? (
           <span className="shrink-0 text-sm tabular-nums text-muted-foreground">
             {price}
@@ -70,7 +70,7 @@ export async function MenuSectionBlock({
 
   return (
     <section>
-      <h2 className="mb-4 text-lg font-semibold tracking-tight text-foreground">
+      <h2 className="font-heading mb-4 text-lg font-semibold tracking-tight text-foreground">
         {sectionData.title}
       </h2>
       {sectionData.description ? (

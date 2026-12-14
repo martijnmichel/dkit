@@ -16,7 +16,7 @@ export async function JobDetail({
     return (
       <div className="container mx-auto px-6 py-20 text-center text-muted-foreground">
       <div className="dkit-shell--narrow mx-auto">
-        <p className="text-2xl font-semibold text-foreground">
+        <p className="font-heading text-2xl font-semibold text-foreground">
           Position not found
         </p>
         <a
@@ -69,7 +69,7 @@ export async function JobDetail({
       ) : null}
 
       <section className="mt-16 border-t border-border pt-10">
-        <h2 className="mb-6 text-2xl font-semibold tracking-tight text-foreground">
+        <h2 className="font-heading mb-6 text-2xl font-semibold tracking-tight text-foreground">
           Apply for this role
         </h2>
         <CareersApplyForm jobId={job.id} />

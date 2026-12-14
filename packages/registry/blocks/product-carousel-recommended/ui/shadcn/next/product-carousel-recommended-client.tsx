@@ -35,7 +35,7 @@ export function ProductCarouselRecommendedClient({
         <p className="mb-2 text-xs font-medium tracking-[0.2em] text-primary uppercase">
           {eyebrow}
         </p>
-        <h2 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+        <h2 className="font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
           {title}
         </h2>
       </div>

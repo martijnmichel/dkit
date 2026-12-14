@@ -15,7 +15,7 @@ function ItemRow({ item, currency }: { item: MenuItem; currency?: string | null 
   return (
     <li className="flex flex-col gap-1 py-3">
       <span className="flex items-baseline justify-between gap-4">
-        <span className="font-medium text-foreground">{item.title}</span>
+        <span className="font-heading font-medium text-foreground">{item.title}</span>
         {price ? (
           <span className="shrink-0 text-sm tabular-nums text-muted-foreground">
             {price}
@@ -56,7 +56,7 @@ function SectionBlock({ section, currency }: { section: MenuSection; currency?: 
   const id = slugify(section.title);
   return (
     <section id={id} className="scroll-mt-20">
-      <h2 className="mb-4 text-lg font-semibold tracking-tight text-foreground">
+      <h2 className="font-heading mb-4 text-lg font-semibold tracking-tight text-foreground">
         {section.title}
       </h2>
       {section.description ? (
@@ -78,7 +78,7 @@ export async function MenuPage({ slug }: { slug: string }) {
     return (
       <div className="container mx-auto px-6 py-20 text-center text-muted-foreground">
       <div className="dkit-shell--narrow mx-auto">
-        <p className="text-2xl font-semibold text-foreground">Menu not found</p>
+        <p className="font-heading text-2xl font-semibold text-foreground">Menu not found</p>
         <p className="mt-2">The menu you're looking for doesn't exist.</p>
       </div>
     </div>

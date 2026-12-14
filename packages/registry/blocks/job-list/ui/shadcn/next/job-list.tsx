@@ -38,7 +38,7 @@ export async function JobList() {
                 className="group flex gap-5 rounded-xl px-4 py-5 transition-colors hover:bg-muted/60"
               >
                 <span className="min-w-0 flex-1">
-                  <span className="block text-xl font-medium tracking-tight text-foreground transition-colors group-hover:text-primary">
+                  <span className="font-heading block text-xl font-medium tracking-tight text-foreground transition-colors group-hover:text-primary">
                     {job.title}
                   </span>
                   {job.summary ? (

@@ -19,7 +19,7 @@ function ItemRow({ item, currency }: { item: MenuItem; currency?: string | null 
   return (
     <li className="flex flex-col gap-1 py-3">
       <span className="flex items-baseline justify-between gap-4">
-        <span className="font-medium text-foreground">{item.title}</span>
+        <span className="font-heading font-medium text-foreground">{item.title}</span>
         {price ? (
           <span className="shrink-0 text-sm tabular-nums text-muted-foreground">
             {price}
@@ -59,7 +59,7 @@ function BadgeRow({ item }: { item: MenuItem }) {
 function SectionBlock({ section, currency }: { section: MenuSection; currency?: string | null }) {
   return (
     <div className="mb-8 last:mb-0">
-      <h3 className="mb-3 text-base font-semibold text-foreground">{section.title}</h3>
+      <h3 className="font-heading mb-3 text-base font-semibold text-foreground">{section.title}</h3>
       {section.description ? (
         <p className="mb-3 text-sm text-muted-foreground">{section.description}</p>
       ) : null}

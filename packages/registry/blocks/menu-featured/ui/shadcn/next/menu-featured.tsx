@@ -27,7 +27,7 @@ export async function MenuFeatured() {
         <p className="mb-3 text-xs font-medium tracking-[0.2em] text-primary uppercase">
           From the kitchen
         </p>
-        <h2 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+        <h2 className="font-heading text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
           Featured dishes
         </h2>
       </header>
@@ -69,7 +69,7 @@ export async function MenuFeatured() {
               )}
               <span className="flex flex-1 flex-col gap-1 p-4">
                 <span className="flex items-baseline justify-between gap-2">
-                  <span className="font-medium text-foreground transition-colors group-hover:text-primary">
+                  <span className="font-heading font-medium text-foreground transition-colors group-hover:text-primary">
                     {item.title}
                   </span>
                   {price ? (

@@ -17,7 +17,7 @@ export async function TestimonialsListCards() {
         <p className="mb-3 text-xs font-medium tracking-[0.2em] text-primary uppercase">
           Testimonials
         </p>
-        <h2 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+        <h2 className="font-heading text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
           What our clients say
         </h2>
       </header>

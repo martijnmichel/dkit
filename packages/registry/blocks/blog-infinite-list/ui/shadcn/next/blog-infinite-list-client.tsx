@@ -46,7 +46,7 @@ export function BlogInfiniteListClient({
                   </span>
                 )}
                 <span className="min-w-0 flex-1">
-                  <span className="block text-xl font-medium tracking-tight text-foreground transition-colors group-hover:text-primary">
+                  <span className="font-heading block text-xl font-medium tracking-tight text-foreground transition-colors group-hover:text-primary">
                     {row.title}
                   </span>
                   {row.excerpt ? (

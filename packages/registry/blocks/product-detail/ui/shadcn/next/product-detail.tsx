@@ -24,7 +24,7 @@ export async function ProductDetail({ slug }: { slug: string }) {
     return (
       <div className="container mx-auto px-6 py-20 text-center text-muted-foreground">
         <div className="dkit-shell--narrow mx-auto">
-          <p className="text-2xl font-semibold text-foreground">
+          <p className="font-heading text-2xl font-semibold text-foreground">
             Product not found
           </p>
           <a

@@ -17,7 +17,7 @@ function ItemRow({ item, currency }: { item: MenuItem; currency?: string | null 
   return (
     <li className="flex flex-col gap-1 py-3">
       <span className="flex items-baseline justify-between gap-4">
-        <span className="font-medium text-foreground">{item.title}</span>
+        <span className="font-heading font-medium text-foreground">{item.title}</span>
         {price ? (
           <span className="shrink-0 text-sm tabular-nums text-muted-foreground">
             {price}
@@ -61,7 +61,7 @@ export async function MenuAccordion({ slug }: { slug: string }) {
     return (
       <div className="container mx-auto px-6 py-20 text-center text-muted-foreground">
       <div className="dkit-shell--narrow mx-auto">
-        <p className="text-2xl font-semibold text-foreground">Menu not found</p>
+        <p className="font-heading text-2xl font-semibold text-foreground">Menu not found</p>
         <p className="mt-2">The menu you're looking for doesn't exist.</p>
       </div>
     </div>
@@ -103,7 +103,7 @@ export async function MenuAccordion({ slug }: { slug: string }) {
       <Accordion type="multiple" className="rounded-xl border border-border px-5">
         {sections.map((section) => (
           <AccordionItem key={section.id} value={String(section.id)}>
-            <AccordionTrigger className="text-base font-semibold">
+            <AccordionTrigger className="font-heading text-base font-semibold">
               {section.title}
             </AccordionTrigger>
             <AccordionContent>

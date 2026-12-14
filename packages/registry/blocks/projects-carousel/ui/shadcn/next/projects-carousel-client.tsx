@@ -37,7 +37,7 @@ export function ProjectsCarouselClient({
         <p className="mb-3 text-xs font-medium tracking-[0.2em] text-primary uppercase">
           Portfolio
         </p>
-        <h2 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+        <h2 className="font-heading text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
           Selected work
         </h2>
       </div>
@@ -73,7 +73,7 @@ export function ProjectsCarouselClient({
                         .join(" · ")}
                     </p>
                   )}
-                  <h3 className="text-2xl font-semibold tracking-tight text-foreground transition-colors group-hover:text-primary sm:text-3xl">
+                  <h3 className="font-heading text-2xl font-semibold tracking-tight text-foreground transition-colors group-hover:text-primary sm:text-3xl">
                     {project.title}
                   </h3>
                   {project.summary ? (

@@ -79,7 +79,7 @@ export function ProductCarouselViewedClient({
     <section className="w-full py-12 sm:py-16">
       <div className="container mx-auto mb-8 px-6">
         <div className="dkit-shell--narrow mx-auto">
-        <h2 className="text-2xl font-semibold tracking-tight text-foreground">
+        <h2 className="font-heading text-2xl font-semibold tracking-tight text-foreground">
           Previously viewed
         </h2>
         </div>

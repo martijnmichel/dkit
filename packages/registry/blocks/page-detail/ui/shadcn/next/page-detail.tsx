@@ -14,7 +14,7 @@ export async function PageDetail({
     return (
       <div className="container mx-auto px-6 py-20 text-center text-muted-foreground">
       <div className="dkit-shell--narrow mx-auto">
-        <p className="text-2xl font-semibold text-foreground">Page not found</p>
+        <p className="font-heading text-2xl font-semibold text-foreground">Page not found</p>
         <a
           href={basePath}
           className={cn(buttonVariants({ variant: "link" }), "mt-4")}

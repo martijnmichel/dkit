@@ -32,7 +32,7 @@ export async function MenuIndex() {
                     className="group flex items-baseline justify-between gap-4 rounded-xl px-4 py-5 transition-colors hover:bg-muted/60"
                   >
                     <span>
-                      <span className="block text-xl font-medium tracking-tight text-foreground transition-colors group-hover:text-primary">
+                      <span className="font-heading block text-xl font-medium tracking-tight text-foreground transition-colors group-hover:text-primary">
                         {menu.title}
                       </span>
                       {menu.summary ? (
