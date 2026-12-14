@@ -10,13 +10,14 @@ describe("railway-creds", () => {
     assert.equal(slugifyName("My Blog!!"), "my-blog");
   });
 
-  it("derives email/password from project + folder, random static token", () => {
+  it("derives email from project; random password + static token", () => {
     const a = generateRailwayAdminCreds({
       projectName: "railway-test",
       folderName: "railway-test",
     });
     assert.equal(a.adminEmail, "admin@railway-test.example.com");
-    assert.equal(a.adminPassword, "railway-test-admin");
+    assert.ok(a.adminPassword.length >= 16);
+    assert.ok(!/admin|railway-test/i.test(a.adminPassword));
     assert.ok(a.staticToken.length >= 32);
 
     const b = generateRailwayAdminCreds({
@@ -24,7 +25,8 @@ describe("railway-creds", () => {
       folderName: "my-site",
     });
     assert.equal(b.adminEmail, "admin@acme-cms.example.com");
-    assert.equal(b.adminPassword, "acme-cms-my-site");
+    assert.ok(b.adminPassword.length >= 16);
+    assert.notEqual(a.adminPassword, b.adminPassword);
     assert.notEqual(a.staticToken, b.staticToken);
   });
 });

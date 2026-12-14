@@ -142,8 +142,16 @@ describe("ensureShadcnComponents --preset", () => {
     assert.equal(res.ok, true, res.error);
     const inv = readInvocations(dir);
     assert.equal(inv.length, 2);
-    assert.deepEqual(inv[0], ["init", "--preset", "lyra", "--force", "--yes"]);
+    assert.deepEqual(inv[0], [
+      "init",
+      "--preset",
+      "lyra",
+      "--force",
+      "--yes",
+      "--silent",
+    ]);
     assert.ok(inv[1]!.includes("add") && inv[1]!.includes("button"));
+    assert.ok(inv[1]!.includes("--silent"));
     assert.ok(fs.existsSync(path.join(dir, "components", "ui", "button.tsx")));
     assert.ok(logs.some((l) => l.includes("init --preset lyra")));
   });
@@ -157,7 +165,14 @@ describe("ensureShadcnComponents --preset", () => {
     });
     assert.equal(res.ok, true, res.error);
     const inv = readInvocations(dir);
-    assert.deepEqual(inv[0], ["init", "--preset", code, "--force", "--yes"]);
+    assert.deepEqual(inv[0], [
+      "init",
+      "--preset",
+      code,
+      "--force",
+      "--yes",
+      "--silent",
+    ]);
   });
 
   it("passes init URLs through unchanged", () => {
@@ -170,7 +185,14 @@ describe("ensureShadcnComponents --preset", () => {
     });
     assert.equal(res.ok, true, res.error);
     const inv = readInvocations(dir);
-    assert.deepEqual(inv[0], ["init", "--preset", url, "--force", "--yes"]);
+    assert.deepEqual(inv[0], [
+      "init",
+      "--preset",
+      url,
+      "--force",
+      "--yes",
+      "--silent",
+    ]);
   });
 
   it("uses init --defaults when no preset", () => {
@@ -179,10 +201,10 @@ describe("ensureShadcnComponents --preset", () => {
     const res = ensureShadcnComponents(dir, "next", ["button"], () => {});
     assert.equal(res.ok, true, res.error);
     const inv = readInvocations(dir);
-    assert.deepEqual(inv[0], ["init", "--defaults", "--force"]);
+    assert.deepEqual(inv[0], ["init", "--defaults", "--force", "--silent"]);
   });
 
-  it("runs bare init when initMode=interactive", () => {
+  it("runs bare init when initMode=interactive (no --silent)", () => {
     const dir = tmpDir();
     installFakeShadcnBin(dir);
     const res = ensureShadcnComponents(dir, "next", ["button"], () => {}, {
@@ -232,7 +254,7 @@ describe("ensureShadcnInitialized", () => {
     });
     assert.equal(res.ok, true, res.error);
     assert.deepEqual(readInvocations(dir), [
-      ["init", "--preset", "lyra", "--force", "--yes"],
+      ["init", "--preset", "lyra", "--force", "--yes", "--silent"],
     ]);
   });
 

@@ -238,39 +238,82 @@ function resolveLocalShadcnBin(
   return fs.existsSync(bin) ? bin : null;
 }
 
+function withSilentFlag(args: string[]): string[] {
+  if (args.includes("--silent") || args.includes("-s")) return args;
+  // Keep interactive init noisy (TTY questions); mute preset/defaults/add.
+  const interactiveInit =
+    args[0] === "init" &&
+    !args.includes("--yes") &&
+    !args.includes("--defaults") &&
+    !args.includes("--preset") &&
+    !args.includes("-p");
+  if (interactiveInit) return args;
+  return [...args, "--silent"];
+}
+
 function runShadcn(
   projectRoot: string,
   framework: Framework,
   args: string[],
 ): { ok: boolean; command: string; status: number | null } {
+  const quietArgs = withSilentFlag(args);
+  const interactiveInit =
+    quietArgs[0] === "init" &&
+    !quietArgs.includes("--yes") &&
+    !quietArgs.includes("--defaults") &&
+    !quietArgs.includes("--silent") &&
+    !quietArgs.includes("-s");
+
   const local = resolveLocalShadcnBin(projectRoot, framework);
   if (local) {
-    const command = `${shadcnBinName(framework)} ${args.join(" ")}`;
-    const res = spawnSync(local, args, {
+    const command = `${shadcnBinName(framework)} ${quietArgs.join(" ")}`;
+    const res = spawnSync(local, quietArgs, {
       cwd: projectRoot,
-      stdio: "inherit",
+      stdio: interactiveInit ? "inherit" : ["ignore", "pipe", "pipe"],
       shell: false,
+      encoding: "utf8",
       env: process.env,
     });
+    if (res.status !== 0 && !interactiveInit) {
+      const detail = [res.stderr, res.stdout]
+        .filter((s): s is string => Boolean(s?.trim()))
+        .join("\n")
+        .trim()
+        .slice(-600);
+      return {
+        ok: false,
+        command: detail ? `${command}\n${detail}` : command,
+        status: res.status,
+      };
+    }
     return { ok: res.status === 0, command, status: res.status };
   }
 
   const pkg = shadcnPackage(framework);
-  // Interactive `shadcn init` (no --yes on npx) needs a real TTY.
-  const interactiveInit =
-    args[0] === "init" &&
-    !args.includes("--yes") &&
-    !args.includes("--defaults");
+  // Interactive `shadcn init` needs a real TTY (no npx --yes).
   const fullArgs = interactiveInit
-    ? [pkg, ...args]
-    : ["--yes", pkg, ...args];
+    ? [pkg, ...quietArgs]
+    : ["--yes", pkg, ...quietArgs];
   const command = `npx ${fullArgs.join(" ")}`;
   const res = spawnSync("npx", fullArgs, {
     cwd: projectRoot,
-    stdio: "inherit",
+    stdio: interactiveInit ? "inherit" : ["ignore", "pipe", "pipe"],
     shell: false,
+    encoding: "utf8",
     env: process.env,
   });
+  if (res.status !== 0 && !interactiveInit) {
+    const detail = [res.stderr, res.stdout]
+      .filter((s): s is string => Boolean(s?.trim()))
+      .join("\n")
+      .trim()
+      .slice(-600);
+    return {
+      ok: false,
+      command: detail ? `${command}\n${detail}` : command,
+      status: res.status,
+    };
+  }
   return { ok: res.status === 0, command, status: res.status };
 }
 

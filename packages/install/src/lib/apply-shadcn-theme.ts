@@ -584,6 +584,18 @@ export async function reapplyShadcnPresetAfterSite(opts: {
     opts.log(`Aligned layout fonts → ${layout.patched}`);
   }
 
+  // If shadcn skipped layout (syntax guard on empty/odd layouts), inject ourselves.
+  if (fonts.length && layoutMissingFontDeps(opts.projectRoot, fonts)) {
+    const snap = layoutFontSnapFromDeps(fonts);
+    if (snap) {
+      const restored = restoreLayoutFonts(opts.projectRoot, snap);
+      if (restored.patched) {
+        opts.log(`Injected preset fonts into ${restored.patched}`);
+      }
+      stripRecipeFontDisplayOverride(opts.projectRoot);
+    }
+  }
+
   // Alias again in case font add rewrote @theme
   const file = findGlobalsCss(opts.projectRoot);
   if (file) {
@@ -593,4 +605,85 @@ export async function reapplyShadcnPresetAfterSite(opts: {
   }
 
   return { ok: true };
+}
+
+/** slug `space-grotesk` → Google import `Space_Grotesk` */
+function slugToGoogleFontImport(slug: string): string {
+  return slug
+    .split("-")
+    .map((p) => p.charAt(0).toUpperCase() + p.slice(1))
+    .join("_");
+}
+
+function slugToConstName(slug: string, kind: "sans" | "heading"): string {
+  const base = slug
+    .split("-")
+    .map((p, i) =>
+      i === 0 ? p : p.charAt(0).toUpperCase() + p.slice(1),
+    )
+    .join("");
+  return kind === "heading" ? `${base}Heading` : base;
+}
+
+/** Build a layout font snapshot from init registry font deps. */
+export function layoutFontSnapFromDeps(
+  deps: string[],
+): LayoutFontSnapshot | null {
+  const imports = new Set<string>();
+  const consts: string[] = [];
+  const names: string[] = [];
+
+  for (const d of deps) {
+    if (d.startsWith("font-heading-")) {
+      const slug = d.slice("font-heading-".length);
+      if (!slug || slug === "inherit") continue;
+      const imp = slugToGoogleFontImport(slug);
+      const name = slugToConstName(slug, "heading");
+      imports.add(imp);
+      consts.push(
+        `const ${name} = ${imp}({ subsets: ["latin"], variable: "--font-heading" });`,
+      );
+      names.push(name);
+    } else if (d.startsWith("font-") && d !== "font") {
+      const slug = d.slice("font-".length);
+      if (!slug) continue;
+      const imp = slugToGoogleFontImport(slug);
+      const name = slugToConstName(slug, "sans");
+      imports.add(imp);
+      consts.push(
+        `const ${name} = ${imp}({ subsets: ["latin"], variable: "--font-sans" });`,
+      );
+      names.push(name);
+    }
+  }
+
+  if (!consts.length) return null;
+  return {
+    importLine: `import { ${[...imports].join(", ")} } from "next/font/google";`,
+    consts,
+    names,
+  };
+}
+
+function layoutMissingFontDeps(
+  projectRoot: string,
+  deps: string[],
+): boolean {
+  const file = findAppLayout(projectRoot);
+  if (!file) return true;
+  const src = fs.readFileSync(file, "utf8");
+  for (const d of deps) {
+    if (d.startsWith("font-heading-")) {
+      const slug = d.slice("font-heading-".length);
+      if (slug === "inherit") continue;
+      const imp = slugToGoogleFontImport(slug);
+      if (!src.includes(imp)) return true;
+      if (!src.includes("--font-heading")) return true;
+    } else if (d.startsWith("font-") && d !== "font") {
+      const slug = d.slice("font-".length);
+      const imp = slugToGoogleFontImport(slug);
+      if (!src.includes(imp)) return true;
+    }
+  }
+  return false;
 }

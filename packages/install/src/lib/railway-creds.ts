@@ -1,4 +1,4 @@
-import { randomSecret } from "@dkit/provision";
+import { randomPassword, randomSecret } from "@dkit/provision";
 
 export type RailwayAdminCreds = {
   projectName: string;
@@ -9,7 +9,7 @@ export type RailwayAdminCreds = {
   staticToken: string;
 };
 
-/** Slug for emails / passwords: lowercase alnum + hyphens. */
+/** Slug for admin email local-part host: lowercase alnum + hyphens. */
 export function slugifyName(name: string): string {
   return (
     name
@@ -22,8 +22,8 @@ export function slugifyName(name: string): string {
 }
 
 /**
- * Admin email/password from Railway project + folder name (memorable for first login).
- * Static token is always a fresh random secret.
+ * Admin email from Railway project name; password + static token are random secrets.
+ * `folderName` is accepted for call-site compatibility (no longer used for password).
  */
 export function generateRailwayAdminCreds(opts: {
   projectName: string;
@@ -31,23 +31,15 @@ export function generateRailwayAdminCreds(opts: {
 }): RailwayAdminCreds {
   const projectName = opts.projectName.trim() || "dkit";
   const projectSlug = slugifyName(projectName);
-  const folderSlug = slugifyName(opts.folderName || projectName);
 
   // Use example.com — Directus rejects reserved TLDs like .local
   const adminEmail = `admin@${projectSlug}.example.com`;
-  let adminPassword =
-    projectSlug === folderSlug
-      ? `${projectSlug}-admin`
-      : `${projectSlug}-${folderSlug}`;
-  if (adminPassword.length < 8) {
-    adminPassword = `${adminPassword}-${randomSecret(6)}`;
-  }
 
   return {
     projectName,
     projectSlug,
     adminEmail,
-    adminPassword,
+    adminPassword: randomPassword(18),
     staticToken: randomSecret(32),
   };
 }

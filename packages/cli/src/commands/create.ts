@@ -479,6 +479,8 @@ export function createCommand(): Command {
 
         let wroteCompose = false;
         let creds: { url: string; token: string } | null = null;
+        /** Shown after UI install so credentials aren’t buried mid-log. */
+        let railwayNote: string | null = null;
 
         // Resume: bootstrap-only dir already has Railway Directus from a prior attempt
         const existingCreds = getDirectusCreds(projectRoot);
@@ -515,7 +517,7 @@ export function createCommand(): Command {
             if (hosted.mode !== "railway") {
               throw new Error("Expected Railway Directus setup");
             }
-            p.note(railwaySetupNote(hosted), "Directus (Railway)");
+            railwayNote = railwaySetupNote(hosted);
             creds = { url: hosted.url, token: hosted.token };
           } catch (e) {
             const fallback = await promptAfterRailwayFailure({
@@ -627,6 +629,9 @@ export function createCommand(): Command {
             `pnpm dev  # or npm run dev`,
           ].filter(Boolean) as string[];
 
+          if (railwayNote) {
+            p.note(railwayNote, "Directus (Railway)");
+          }
           p.note(nextSteps.join("\n"), "Next steps");
           p.outro(
             installed.deferredSchema
