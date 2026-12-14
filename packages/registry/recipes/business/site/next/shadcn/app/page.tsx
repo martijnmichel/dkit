@@ -29,7 +29,7 @@ export default async function HomePage() {
           }}
         />
         <div className="relative container mx-auto py-24 md:py-32">
-          <h1 className="mt-3 max-w-3xl font-[family-name:var(--font-display)] text-4xl tracking-tight md:text-6xl">
+          <h1 className="mt-3 max-w-3xl font-heading text-4xl tracking-tight md:text-6xl">
             Work that moves your business forward
           </h1>
           <p className="mt-5 max-w-xl text-lg text-muted-foreground">
@@ -57,7 +57,7 @@ export default async function HomePage() {
 
       <section className="container mx-auto py-16 md:py-24">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 className="font-[family-name:var(--font-display)] text-2xl tracking-tight md:text-3xl">
+          <h2 className="font-heading text-2xl tracking-tight md:text-3xl">
             Services
           </h2>
           <Link
@@ -78,7 +78,7 @@ export default async function HomePage() {
                   className="group flex flex-wrap items-baseline justify-between gap-3 py-6"
                 >
                   <span>
-                    <span className="block font-[family-name:var(--font-display)] text-xl tracking-tight transition group-hover:text-primary">
+                    <span className="block font-heading text-xl tracking-tight transition group-hover:text-primary">
                       {service.title}
                     </span>
                     {service.summary ? (
@@ -103,7 +103,7 @@ export default async function HomePage() {
         <section className="border-t bg-muted/30">
           <div className="container mx-auto py-16 md:py-24">
             <div className="flex flex-wrap items-end justify-between gap-4">
-              <h2 className="font-[family-name:var(--font-display)] text-2xl tracking-tight md:text-3xl">
+              <h2 className="font-heading text-2xl tracking-tight md:text-3xl">
                 Team
               </h2>
               <Link
@@ -134,7 +134,7 @@ export default async function HomePage() {
                           {member.name}
                         </span>
                       )}
-                      <span className="mt-3 block font-medium transition group-hover:text-primary">
+                      <span className="mt-3 block font-heading font-medium tracking-tight transition group-hover:text-primary">
                         {member.name}
                       </span>
                       {member.role ? (
@@ -155,7 +155,7 @@ export default async function HomePage() {
         <section className="border-t">
           <div className="container mx-auto py-16 md:py-24">
             <div className="flex flex-wrap items-end justify-between gap-4">
-              <h2 className="font-[family-name:var(--font-display)] text-2xl tracking-tight md:text-3xl">
+              <h2 className="font-heading text-2xl tracking-tight md:text-3xl">
                 Locations
               </h2>
               <Link
@@ -173,7 +173,7 @@ export default async function HomePage() {
                     className="group flex flex-wrap items-baseline justify-between gap-3 py-6"
                   >
                     <span>
-                      <span className="block font-[family-name:var(--font-display)] text-xl tracking-tight transition group-hover:text-primary">
+                      <span className="block font-heading text-xl tracking-tight transition group-hover:text-primary">
                         {loc.name}
                       </span>
                       <span className="mt-1 block text-sm text-muted-foreground">
@@ -192,7 +192,7 @@ export default async function HomePage() {
         <section className="border-t bg-muted/30">
           <div className="container mx-auto py-16 md:py-24">
             <div className="flex flex-wrap items-end justify-between gap-4">
-              <h2 className="font-[family-name:var(--font-display)] text-2xl tracking-tight md:text-3xl">
+              <h2 className="font-heading text-2xl tracking-tight md:text-3xl">
                 Careers
               </h2>
               <Link
@@ -210,7 +210,7 @@ export default async function HomePage() {
                     className="group flex flex-wrap items-baseline justify-between gap-3 py-6"
                   >
                     <span>
-                      <span className="block font-[family-name:var(--font-display)] text-xl tracking-tight transition group-hover:text-primary">
+                      <span className="block font-heading text-xl tracking-tight transition group-hover:text-primary">
                         {job.title}
                       </span>
                       {job.summary ? (
@@ -235,13 +235,13 @@ export default async function HomePage() {
       {quotes.length > 0 ? (
         <section className="border-t">
           <div className="container mx-auto py-16 md:py-24">
-            <h2 className="font-[family-name:var(--font-display)] text-2xl tracking-tight md:text-3xl">
+            <h2 className="font-heading text-2xl tracking-tight md:text-3xl">
               What clients say
             </h2>
             <ul className="mt-12 grid gap-10 md:grid-cols-3">
               {quotes.map((t) => (
                 <li key={t.id}>
-                  <blockquote className="text-base leading-relaxed">
+                  <blockquote className="font-heading text-base leading-relaxed tracking-tight">
                     “{t.quote}”
                   </blockquote>
                   <p className="mt-4 text-sm text-muted-foreground">
@@ -259,7 +259,7 @@ export default async function HomePage() {
         <section className="border-t">
           <div className="mx-auto max-w-3xl px-6 py-16 md:py-24">
             <div className="flex flex-wrap items-end justify-between gap-4">
-              <h2 className="font-[family-name:var(--font-display)] text-2xl tracking-tight md:text-3xl">
+              <h2 className="font-heading text-2xl tracking-tight md:text-3xl">
                 FAQ
               </h2>
               <Link
@@ -272,7 +272,7 @@ export default async function HomePage() {
             <ul className="mt-10 space-y-8">
               {faqs.map((item) => (
                 <li key={item.id}>
-                  <h3 className="font-medium tracking-tight">{item.question}</h3>
+                  <h3 className="font-heading font-medium tracking-tight">{item.question}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                     {item.answer}
                   </p>

@@ -21,7 +21,7 @@ export default async function HomePage() {
           }}
         />
         <div className="relative container mx-auto py-24 md:py-32">
-          <h1 className="mt-3 max-w-3xl font-[family-name:var(--font-display)] text-4xl tracking-tight md:text-6xl">
+          <h1 className="mt-3 max-w-3xl font-heading text-4xl tracking-tight md:text-6xl">
             Selected work
           </h1>
           <p className="mt-5 max-w-xl text-lg text-muted-foreground">
@@ -49,7 +49,7 @@ export default async function HomePage() {
 
       <section className="container mx-auto py-16 md:py-24">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 className="font-[family-name:var(--font-display)] text-2xl tracking-tight md:text-3xl">
+          <h2 className="font-heading text-2xl tracking-tight md:text-3xl">
             Projects
           </h2>
           <Link
@@ -82,7 +82,7 @@ export default async function HomePage() {
                         {project.title}
                       </span>
                     )}
-                    <span className="mt-4 block font-[family-name:var(--font-display)] text-lg tracking-tight transition group-hover:text-primary">
+                    <span className="mt-4 block font-heading text-lg tracking-tight transition group-hover:text-primary">
                       {project.title}
                     </span>
                     {project.summary ? (
@@ -101,13 +101,13 @@ export default async function HomePage() {
       {quotes.length > 0 ? (
         <section className="border-t">
           <div className="container mx-auto py-16 md:py-24">
-            <h2 className="font-[family-name:var(--font-display)] text-2xl tracking-tight md:text-3xl">
+            <h2 className="font-heading text-2xl tracking-tight md:text-3xl">
               Kind words
             </h2>
             <ul className="mt-12 space-y-12">
               {quotes.map((t) => (
                 <li key={t.id} className="max-w-2xl">
-                  <blockquote className="font-[family-name:var(--font-display)] text-xl leading-snug tracking-tight md:text-2xl">
+                  <blockquote className="font-heading text-xl leading-snug tracking-tight md:text-2xl">
                     “{t.quote}”
                   </blockquote>
                   <p className="mt-4 text-sm text-muted-foreground">

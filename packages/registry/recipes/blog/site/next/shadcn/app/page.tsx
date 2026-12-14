@@ -21,7 +21,7 @@ export default async function HomePage() {
           }}
         />
         <div className="relative container mx-auto py-24 md:py-32">
-          <h1 className="mt-3 max-w-3xl font-[family-name:var(--font-display)] text-4xl tracking-tight md:text-6xl">
+          <h1 className="mt-3 max-w-3xl font-heading text-4xl tracking-tight md:text-6xl">
             Stories worth sharing
           </h1>
           <p className="mt-5 max-w-xl text-lg text-muted-foreground">
@@ -49,7 +49,7 @@ export default async function HomePage() {
 
       <section className="container mx-auto py-16">
         <div className="flex items-end justify-between gap-4">
-          <h2 className="font-[family-name:var(--font-display)] text-2xl tracking-tight">
+          <h2 className="font-heading text-2xl tracking-tight">
             Latest posts
           </h2>
           <Link
@@ -91,7 +91,7 @@ export default async function HomePage() {
                       />
                     ) : null}
                     <span className="min-w-0 flex-1">
-                      <span className="block font-[family-name:var(--font-display)] text-xl tracking-tight transition-colors group-hover:text-primary">
+                      <span className="block font-heading text-xl tracking-tight transition-colors group-hover:text-primary">
                         {post.title}
                       </span>
                       {post.excerpt ? (
