@@ -70,7 +70,6 @@ export function syncInputPaths(recipeId, siteDkitPath) {
         "schema",
         "access",
         "services/seed.json",
-        "services/seed.multilocale.json",
         "services/flows.json",
       ]) {
         const p = path.join(mdir, rel);

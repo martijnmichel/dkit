@@ -48,6 +48,10 @@ import { ensureShadcnComponents } from "./shadcn.js";
 import { installDependency } from "./install-dep.js";
 import { normalizeNavSeedItems } from "./nav-seed.js";
 import {
+  normalizeTranslationSeedItems,
+  translatedFieldsFromSnapshot,
+} from "./translation-seed.js";
+import {
   routeTargetsFromBlocks,
   writeModuleCategoryRoute,
   writeModuleFormRoute,
@@ -392,13 +396,30 @@ export async function installModulesBatch(
         flows = applyCollectionPrefixToFlows(flows, opts.collectionPrefix);
       }
       if (seed) {
+        let nextSeed = seed;
+        // Flat seeds (module + recipe overlay); multilocales schemas need
+        // translations[]. Derive fields from this module's (unprefixed) snapshot.
+        const fieldsByCollection = translatedFieldsFromSnapshot(mod.snapshot);
+        if (
+          nextSeed.items &&
+          Object.keys(fieldsByCollection).length > 0
+        ) {
+          nextSeed = {
+            ...nextSeed,
+            items: normalizeTranslationSeedItems(nextSeed.items, {
+              fieldsByCollection,
+              multilocale: Boolean(config.multilocale),
+              defaultLocale: config.defaultLocale ?? "en-US",
+            }),
+          };
+        }
         if (config.multilocale) {
-          seed = remapSeedTranslationLocales(
-            seed,
+          nextSeed = remapSeedTranslationLocales(
+            nextSeed,
             config.defaultLocale ?? "en-US",
           );
         }
-        seed = applyCollectionPrefixToSeed(seed, opts.collectionPrefix);
+        seed = applyCollectionPrefixToSeed(nextSeed, opts.collectionPrefix);
       }
 
       const logicalCollections =

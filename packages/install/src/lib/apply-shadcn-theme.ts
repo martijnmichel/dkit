@@ -320,10 +320,10 @@ export function restoreLayoutFonts(
     "",
   );
 
-  // Insert import after last type-only / early import, before ./globals or first local import
+  // Insert import before globals.css (`./` or `../` for app/[locale]/layout)
   if (!src.includes("next/font/google")) {
     const globalsImport = src.match(
-      /import\s+["']\.\/globals\.css["']\s*;?/,
+      /import\s+["']\.\.?\/globals\.css["']\s*;?/,
     );
     if (globalsImport?.index != null) {
       const i = globalsImport.index;
@@ -338,6 +338,7 @@ export function restoreLayoutFonts(
 
   const constBlock = `${snap.consts.join("\n\n")}\n\n`;
   const insertBefore =
+    src.match(/export\s+function\s+generateStaticParams/) ??
     src.match(/export\s+async\s+function\s+generateMetadata/) ??
     src.match(/export\s+default\s+async\s+function/) ??
     src.match(/export\s+default\s+function/);
@@ -419,12 +420,31 @@ function ensureFontDisplayAlias(source: string): string {
   return source;
 }
 
+/**
+ * Root layout that owns `<html>` / next/font.
+ * Multilocale Next ≥16.3 removes `app/layout` and uses `app/[locale]/layout`
+ * as the root — font re-apply must target that file.
+ */
 function findAppLayout(projectRoot: string): string | null {
-  for (const rel of ["app/layout.tsx", "src/app/layout.tsx", "app/layout.jsx", "src/app/layout.jsx"]) {
-    const abs = path.join(projectRoot, rel);
-    if (fs.existsSync(abs)) return abs;
-  }
-  return null;
+  const candidates = [
+    "app/layout.tsx",
+    "app/layout.jsx",
+    "app/[locale]/layout.tsx",
+    "app/[locale]/layout.jsx",
+    "src/app/layout.tsx",
+    "src/app/layout.jsx",
+    "src/app/[locale]/layout.tsx",
+    "src/app/[locale]/layout.jsx",
+  ].map((rel) => path.join(projectRoot, rel));
+
+  const existing = candidates.filter((abs) => fs.existsSync(abs));
+  if (!existing.length) return null;
+
+  const withHtmlOrFonts = existing.find((abs) => {
+    const src = fs.readFileSync(abs, "utf8");
+    return /<html\b/.test(src) || /next\/font\/google/.test(src);
+  });
+  return withHtmlOrFonts ?? existing[0]!;
 }
 
 /**

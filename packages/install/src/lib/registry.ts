@@ -147,7 +147,9 @@ function loadModuleDir(dir: string): LoadedModule {
 
 /**
  * When project `multilocale` is on and the module supports it, prefer
- * `*.multilocale.*` overlays for schema / access / seed / lib / types.
+ * `*.multilocale.*` overlays for schema / access / lib / types.
+ * Seed stays a single flat `services/seed.json` — install wraps translated
+ * fields into `translations[]` when multilocales is on.
  */
 export function resolveModuleArtifacts(
   mod: LoadedModule,
@@ -161,7 +163,6 @@ export function resolveModuleArtifacts(
   const dir = mod.dir;
   const snapshotPath = path.join(dir, "schema", "snapshot.multilocale.json");
   const accessPath = path.join(dir, "access", "policies.multilocale.json");
-  const seedPath = path.join(dir, "services", "seed.multilocale.json");
   const libPath = path.join(dir, "lib.multilocale.ts");
   const typesPath = path.join(dir, "types.multilocale.ts");
 
@@ -171,9 +172,7 @@ export function resolveModuleArtifacts(
   const access = fs.existsSync(accessPath)
     ? readJsonIfExists(accessPath)
     : mod.access;
-  const seed = fs.existsSync(seedPath)
-    ? loadSeedBundle(path.join(dir, "services"), seedPath)
-    : mod.seed;
+  const seed = mod.seed;
   const libFile = fs.existsSync(libPath) ? libPath : mod.libFile;
   const typesFile = fs.existsSync(typesPath) ? typesPath : mod.typesFile;
 

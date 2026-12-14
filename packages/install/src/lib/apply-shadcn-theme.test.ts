@@ -102,6 +102,45 @@ describe("applyShadcnThemeTokens", () => {
 });
 
 describe("snapshotLayoutFonts / restoreLayoutFonts", () => {
+  it("finds app/[locale]/layout when root app/layout was removed (multilocale)", () => {
+    const dir = tmpDir();
+    const localeApp = path.join(dir, "app", "[locale]");
+    fs.mkdirSync(localeApp, { recursive: true });
+    fs.writeFileSync(
+      path.join(localeApp, "layout.tsx"),
+      `import { Fraunces, Geist } from "next/font/google";
+import { cn } from "@/lib/utils";
+const display = Fraunces({ subsets: ["latin"], variable: "--font-display" });
+const sans = Geist({ subsets: ["latin"], variable: "--font-sans" });
+export default function L({ children }: { children: React.ReactNode }) {
+  return <html className={cn(display.variable, sans.variable, "font-sans")}><body>{children}</body></html>;
+}
+`,
+      "utf8",
+    );
+
+    const stripped = stripRecipeFontDisplayOverride(dir);
+    assert.equal(stripped.patched, "app/[locale]/layout.tsx");
+    assert.ok(
+      !fs
+        .readFileSync(path.join(localeApp, "layout.tsx"), "utf8")
+        .includes("Fraunces"),
+    );
+
+    const snap = layoutFontSnapFromDeps([
+      "font-ibm-plex-sans",
+      "font-heading-manrope",
+    ]);
+    assert.ok(snap);
+    const restored = restoreLayoutFonts(dir, snap!);
+    assert.equal(restored.patched, "app/[locale]/layout.tsx");
+    const src = fs.readFileSync(path.join(localeApp, "layout.tsx"), "utf8");
+    assert.match(src, /IBM_Plex_Sans/);
+    assert.match(src, /Manrope/);
+    assert.match(src, /--font-heading/);
+    assert.ok(!src.includes("--font-display"));
+  });
+
   it("restores next/font into a font-agnostic recipe layout", () => {
     const dir = tmpDir();
     const app = path.join(dir, "app");
