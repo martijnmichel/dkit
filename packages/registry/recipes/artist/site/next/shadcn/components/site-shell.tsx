@@ -12,8 +12,8 @@ export async function SiteShell({ children }: { children: ReactNode }) {
     <MaintenanceGate>
       <div className="flex min-h-screen flex-col">
         <header className="pt-8 pb-4">
-          <div className="container mx-auto flex items-baseline justify-between gap-8">
-            <div className="flex items-baseline gap-4">
+          <div className="container mx-auto flex items-center justify-between gap-8">
+            <div className="flex items-center gap-4">
               <SiteBrand showTagline={false} homeHref="/" />
               <LocaleSwitcher />
             </div>
