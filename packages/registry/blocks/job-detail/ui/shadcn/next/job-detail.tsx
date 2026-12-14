@@ -41,7 +41,7 @@ export async function JobDetail({
       </a>
 
       <header className="border-b border-border pb-10">
-        <h1 className="text-4xl font-semibold leading-[1.15] tracking-tight text-foreground sm:text-5xl">
+        <h1 className="font-heading text-4xl font-semibold leading-[1.15] tracking-tight text-foreground sm:text-5xl">
           {job.title}
         </h1>
         <div className="mt-4 flex flex-wrap items-center gap-2">

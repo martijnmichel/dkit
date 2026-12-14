@@ -43,6 +43,13 @@
   text-underline-offset: 2px;
 }
 
+.dkit-prose :where(h1, h2, h3) {
+  font-family: var(
+    --font-heading,
+    var(--font-display, inherit)
+  );
+}
+
 .dkit-prose :where(h2) {
   margin-top: 2.5rem;
   font-size: 1.5rem;

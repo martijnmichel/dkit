@@ -46,7 +46,7 @@ export async function LocationDetail({
       </a>
 
       <header className="border-b border-border pb-10">
-        <h1 className="text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
+        <h1 className="font-heading text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
           {location.name}
         </h1>
         {addressLines.length > 0 ? (

@@ -30,7 +30,7 @@ export async function PageDetail({
     <article className="container mx-auto px-6 py-16 sm:py-20">
       <div className="dkit-shell--narrow mx-auto">
       <header className="border-b border-border pb-10">
-        <h1 className="text-4xl font-semibold leading-[1.15] tracking-tight text-foreground sm:text-5xl">
+        <h1 className="font-heading text-4xl font-semibold leading-[1.15] tracking-tight text-foreground sm:text-5xl">
           {page.title}
         </h1>
         {page.published_at ? (

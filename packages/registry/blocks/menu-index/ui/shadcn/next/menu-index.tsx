@@ -8,7 +8,7 @@ export async function MenuIndex() {
     <div className="container mx-auto px-6 py-16 sm:py-20">
       <div className="dkit-shell--narrow mx-auto">
       <header className="mb-12 border-b border-border pb-10">
-        <h1 className="text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
+        <h1 className="font-heading text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
           Menus
         </h1>
         <p className="mt-4 text-base leading-relaxed text-muted-foreground">

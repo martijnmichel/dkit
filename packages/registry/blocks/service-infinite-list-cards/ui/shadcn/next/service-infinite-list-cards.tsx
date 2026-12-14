@@ -10,7 +10,7 @@ export async function ServiceInfiniteListCards() {
         <p className="mb-3 text-xs font-medium tracking-[0.2em] text-primary uppercase">
           What we offer
         </p>
-        <h1 className="text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
+        <h1 className="font-heading text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
           Services
         </h1>
         <p className="mt-4 text-muted-foreground">

@@ -148,14 +148,8 @@ async function setupRailway(
     staticToken: opts.staticToken?.trim() || generated.staticToken,
   };
 
-  p.note(
-    [
-      `Project:  ${creds.projectName}`,
-      `Admin:    ${creds.adminEmail}`,
-      `Password: ${creds.adminPassword}`,
-      `Token:    (random static token → .env.local)`,
-    ].join("\n"),
-    "Directus credentials",
+  p.log.info(
+    `Provisioning Railway project "${creds.projectName}" (credentials printed at the end)…`,
   );
 
   spin.start("Provisioning Directus on Railway…");
@@ -289,9 +283,12 @@ function writeRailwayHostToDkitJson(
 
 export function railwaySetupNote(
   result: Extract<SetupDirectusResult, { mode: "railway" }>,
+  opts?: { webUrl?: string },
 ): string {
+  const webUrl = opts?.webUrl?.trim() || "http://localhost:3000";
   const lines = [
-    `URL: ${result.url}`,
+    `Web: ${webUrl}`,
+    `CMS: ${result.url}`,
     `Admin: ${result.adminEmail}`,
     result.adminPassword ? `Password: ${result.adminPassword}` : null,
     `Token: written to .env.local (DIRECTUS_TOKEN)`,

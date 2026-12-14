@@ -91,7 +91,7 @@ export async function MenuPage({ slug }: { slug: string }) {
     return (
       <div className="container mx-auto px-6 py-16">
       <div className="dkit-shell--narrow mx-auto">
-        <h1 className="mb-6 text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
+        <h1 className="font-heading mb-6 text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
           {tree.title}
         </h1>
         <p className="rounded-xl border border-dashed border-border px-6 py-12 text-center text-muted-foreground">
@@ -106,7 +106,7 @@ export async function MenuPage({ slug }: { slug: string }) {
     <div className="container mx-auto px-6 py-16 sm:py-20">
       <div className="dkit-shell--narrow mx-auto">
       <header className="mb-12 border-b border-border pb-10">
-        <h1 className="text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
+        <h1 className="font-heading text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
           {tree.title}
         </h1>
         {tree.summary ? (

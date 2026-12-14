@@ -53,7 +53,7 @@ export async function TeamDetail({
             {member.name.charAt(0)}
           </span>
         )}
-        <h1 className="text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
+        <h1 className="font-heading text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
           {member.name}
         </h1>
         {member.role ? (

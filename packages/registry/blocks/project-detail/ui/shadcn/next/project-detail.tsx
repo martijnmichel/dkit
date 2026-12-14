@@ -50,7 +50,7 @@ export async function ProjectDetail({
       ) : null}
 
       <header className="border-b border-border pb-10">
-        <h1 className="text-4xl font-semibold leading-[1.15] tracking-tight text-foreground sm:text-5xl">
+        <h1 className="font-heading text-4xl font-semibold leading-[1.15] tracking-tight text-foreground sm:text-5xl">
           {project.title}
         </h1>
         <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">

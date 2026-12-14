@@ -630,7 +630,7 @@ export function createCommand(): Command {
           ].filter(Boolean) as string[];
 
           if (railwayNote) {
-            p.note(railwayNote, "Directus (Railway)");
+            p.note(railwayNote, "Project");
           }
           p.note(nextSteps.join("\n"), "Next steps");
           p.outro(

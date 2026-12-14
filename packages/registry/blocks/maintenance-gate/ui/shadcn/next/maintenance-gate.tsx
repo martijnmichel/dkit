@@ -51,7 +51,7 @@ export async function MaintenanceGate({
         <p className="text-xs font-medium tracking-[0.2em] text-primary uppercase">
           {name}
         </p>
-        <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+        <h1 className="font-heading text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
           {heading}
         </h1>
         <p className="text-base leading-relaxed text-muted-foreground">{body}</p>

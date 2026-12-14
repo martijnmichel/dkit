@@ -53,7 +53,7 @@ export async function MenuItemDetail({ slug }: { slug: string }) {
       ) : null}
 
       <header className="border-b border-border pb-10">
-        <h1 className="text-4xl font-semibold leading-[1.15] tracking-tight text-foreground sm:text-5xl">
+        <h1 className="font-heading text-4xl font-semibold leading-[1.15] tracking-tight text-foreground sm:text-5xl">
           {item.title}
         </h1>
         {price ? (
