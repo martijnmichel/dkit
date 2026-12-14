@@ -355,6 +355,77 @@ export type EnsureShadcnComponentsOpts = {
 };
 
 /**
+ * Run `shadcn init` when components.json is missing (even with no components to add).
+ * Used by `dkit init` so shadcn is set up immediately — not deferred to first add.
+ */
+export function ensureShadcnInitialized(
+  projectRoot: string,
+  framework: Framework,
+  log: (message: string) => void,
+  opts: EnsureShadcnComponentsOpts = {},
+): { ok: boolean; error?: string; skipped?: boolean } {
+  if (framework !== "next" && framework !== "nuxt") {
+    return {
+      ok: false,
+      error: `shadcn auto-install is only supported for next/nuxt (got ${framework})`,
+    };
+  }
+
+  if (
+    framework === "nuxt" &&
+    !resolveLocalShadcnBin(projectRoot, framework) &&
+    !nodeSupportsShadcnVueLatest()
+  ) {
+    return {
+      ok: false,
+      error:
+        `shadcn-vue requires Node.js >= ${SHADCN_VUE_MIN_NODE} (current ${process.version}). ` +
+        `Upgrade Node, then re-run dkit add.`,
+    };
+  }
+
+  if (hasShadcnConfig(projectRoot)) {
+    log(`shadcn already initialized (${detectShadcnPrimitiveBase(projectRoot)})`);
+    return { ok: true, skipped: true };
+  }
+
+  const preset = opts.preset?.trim() || "";
+  const mode =
+    opts.initMode ?? (preset.length > 0 ? "preset" : "defaults");
+  let initArgs: string[];
+  let label: string;
+  if (mode === "preset") {
+    if (!preset) {
+      return {
+        ok: false,
+        error: "shadcn initMode=preset requires a --shadcn-preset value",
+      };
+    }
+    initArgs = ["init", "--preset", preset, "--force", "--yes"];
+    label = `init --preset ${preset}`;
+  } else if (mode === "interactive") {
+    initArgs = ["init"];
+    label = "init (interactive)";
+  } else {
+    initArgs = ["init", "--defaults", "--force"];
+    label = "init --defaults";
+  }
+  log(
+    framework === "nuxt"
+      ? `shadcn-vue not found — running ${label}…`
+      : `shadcn/ui not found — running ${label}…`,
+  );
+  const init = runShadcn(projectRoot, framework, initArgs);
+  if (!init.ok) {
+    return {
+      ok: false,
+      error: shadcnFailureHint(framework, init.command, init.status),
+    };
+  }
+  return { ok: true };
+}
+
+/**
  * Ensure shadcn is initialized and required components exist.
  * Auto-runs `shadcn init --preset …` (or `--defaults`) then `shadcn add … -y` when missing.
  * Leaves installed components as-is (Base UI or Radix per components.json).
@@ -369,62 +440,14 @@ export function ensureShadcnComponents(
   const unique = [...new Set(needed.map((c) => c.trim()).filter(Boolean))];
   if (!unique.length) return { ok: true };
 
-  if (framework !== "next" && framework !== "nuxt") {
-    return {
-      ok: false,
-      error: `shadcn auto-install is only supported for next/nuxt (got ${framework})`,
-    };
-  }
-
-  // Fail fast with a clear engine message instead of undici's cryptic zstd crash.
-  if (
-    framework === "nuxt" &&
-    !resolveLocalShadcnBin(projectRoot, framework) &&
-    !nodeSupportsShadcnVueLatest()
-  ) {
-    return {
-      ok: false,
-      error:
-        `shadcn-vue requires Node.js >= ${SHADCN_VUE_MIN_NODE} (current ${process.version}). ` +
-        `Upgrade Node, then re-run dkit add.`,
-    };
-  }
-
-  if (!hasShadcnConfig(projectRoot)) {
-    const preset = opts.preset?.trim() || "";
-    const mode =
-      opts.initMode ??
-      (preset.length > 0 ? "preset" : "defaults");
-    let initArgs: string[];
-    let label: string;
-    if (mode === "preset") {
-      if (!preset) {
-        return {
-          ok: false,
-          error: "shadcn initMode=preset requires a --shadcn-preset value",
-        };
-      }
-      initArgs = ["init", "--preset", preset, "--force", "--yes"];
-      label = `init --preset ${preset}`;
-    } else if (mode === "interactive") {
-      initArgs = ["init"];
-      label = "init (interactive)";
-    } else {
-      initArgs = ["init", "--defaults", "--force"];
-      label = "init --defaults";
-    }
-    log(
-      framework === "nuxt"
-        ? `shadcn-vue not found — running ${label}…`
-        : `shadcn/ui not found — running ${label}…`,
-    );
-    const init = runShadcn(projectRoot, framework, initArgs);
-    if (!init.ok) {
-      return {
-        ok: false,
-        error: shadcnFailureHint(framework, init.command, init.status),
-      };
-    }
+  const initialized = ensureShadcnInitialized(
+    projectRoot,
+    framework,
+    log,
+    opts,
+  );
+  if (!initialized.ok) {
+    return { ok: false, error: initialized.error };
   }
 
   const installed = listInstalledShadcnComponents(projectRoot);

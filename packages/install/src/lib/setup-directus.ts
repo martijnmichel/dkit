@@ -299,3 +299,63 @@ export function railwaySetupNote(
   ].filter(Boolean);
   return lines.join("\n");
 }
+
+export type RailwayFailureFallback =
+  | { kind: "compose"; composePath: string }
+  | { kind: "existing" }
+  | { kind: "skip" };
+
+/**
+ * After Railway provisioning fails: don’t abort — offer compose / existing URL / skip.
+ * `--yes` → skip (caller defers schema or exits if credentials are required).
+ */
+export async function promptAfterRailwayFailure(opts: {
+  projectRoot: string;
+  yes?: boolean;
+  error: unknown;
+}): Promise<RailwayFailureFallback> {
+  const message =
+    opts.error instanceof Error ? opts.error.message : String(opts.error);
+  p.log.warn(message);
+  if (opts.yes) {
+    p.log.info(
+      "Railway provisioning failed — continuing without hosted Directus (--yes).",
+    );
+    return { kind: "skip" };
+  }
+
+  const pick = await p.select({
+    message: "Railway failed — how do you want to continue?",
+    options: [
+      {
+        value: "compose" as const,
+        label: "Write local Docker Compose instead",
+        hint: "docker/directus/compose.yaml",
+      },
+      {
+        value: "existing" as const,
+        label: "I already have a Directus URL",
+        hint: "paste URL + static admin token",
+      },
+      {
+        value: "skip" as const,
+        label: "Continue without Directus",
+        hint: "frontend only — dkit create --continue later",
+      },
+    ],
+    initialValue: "compose" as const,
+  });
+  cancelIf(pick);
+
+  if (pick === "compose") {
+    const local = setupLocal(opts.projectRoot);
+    if (local.mode !== "local") {
+      throw new Error("Expected local Directus compose fallback");
+    }
+    p.log.step(`wrote ${local.composePath}`);
+    p.note(local.instructions, "Directus");
+    return { kind: "compose", composePath: local.composePath };
+  }
+  if (pick === "existing") return { kind: "existing" };
+  return { kind: "skip" };
+}

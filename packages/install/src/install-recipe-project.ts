@@ -35,11 +35,17 @@ import {
   type LoadedModule,
 } from "./lib/registry.js";
 import { normalizeBasePath } from "./lib/routes.js";
-import { scaffoldFrameworkApp } from "./lib/scaffold.js";
+import {
+  ensurePnpmEslintPeerRules,
+  scaffoldFrameworkApp,
+} from "./lib/scaffold.js";
 import {
   reapplyShadcnPresetAfterSite,
   snapshotShadcnThemeTokens,
+  snapshotLayoutFonts,
+  restoreLayoutFonts,
   applyShadcnThemeTokens,
+  stripRecipeFontDisplayOverride,
 } from "./lib/apply-shadcn-theme.js";
 import { DEFAULT_SHADCN_PRESET } from "./lib/shadcn.js";
 import { writeDkitRuntimeConfig } from "./lib/write-config.js";
@@ -170,6 +176,10 @@ export async function installRecipeProject(
       report(opts, "scaffold", "next.config: disabled cacheComponents for Directus");
     }
     report(opts, "scaffold", "Next.js project created");
+  } else {
+    // Already scaffolded (e.g. create ran create-next-app first) — still mute
+    // ESLint 10 peer WARNs before pnpm add / shadcn.
+    ensurePnpmEslintPeerRules(projectRoot);
   }
 
   const configStub = DkitProjectConfigSchema.parse({
@@ -285,6 +295,7 @@ export async function installRecipeProject(
     );
   }
 
+  const priorConfig = readProjectConfig(projectRoot);
   let config = DkitProjectConfigSchema.parse({
     framework: "next",
     uiAdapter: "shadcn" as UiAdapter,
@@ -295,6 +306,11 @@ export async function installRecipeProject(
     localeAdapter,
     ...(multilocale ? { localeFolder: "[locale]", locales } : {}),
     recipe: recipeId,
+    // Keep Railway host pointers written by setupDirectus before install
+    ...(priorConfig?.host ? { host: priorConfig.host } : {}),
+    ...(priorConfig?.licenseKey
+      ? { licenseKey: priorConfig.licenseKey }
+      : {}),
   });
 
   if (url && token) {
@@ -435,10 +451,14 @@ export async function installRecipeProject(
     writeProjectConfig(projectRoot, config);
   }
 
-  // Interactive init left Theme Tokens in globals — snapshot before recipe wipe.
+  // Interactive shadcn left Theme Tokens + fonts — snapshot before recipe wipe.
   const themeSnap =
     shadcnInitMode === "interactive"
       ? snapshotShadcnThemeTokens(projectRoot)
+      : null;
+  const fontSnap =
+    shadcnInitMode === "interactive"
+      ? snapshotLayoutFonts(projectRoot)
       : null;
 
   report(opts, "site", "Writing recipe site pages…");
@@ -451,7 +471,7 @@ export async function installRecipeProject(
   for (const f of site.written) report(opts, "site", `wrote ${f}`);
   for (const f of site.skipped) report(opts, "site", `skipped ${f}`);
 
-  // Restore preset Theme Tokens (+ fonts) wiped by recipe globals/layout.
+  // Restore Theme Tokens + fonts wiped by recipe globals/layout.
   if (preset) {
     const theme = await reapplyShadcnPresetAfterSite({
       projectRoot,
@@ -466,10 +486,19 @@ export async function installRecipeProject(
         `Warning: could not re-apply shadcn Theme Tokens (${theme.error})`,
       );
     }
-  } else if (themeSnap) {
-    const tokens = applyShadcnThemeTokens(projectRoot, themeSnap);
-    if (tokens.patched) {
-      report(opts, "site", `Restored shadcn Theme Tokens → ${tokens.patched}`);
+  } else if (themeSnap || fontSnap) {
+    if (themeSnap) {
+      const tokens = applyShadcnThemeTokens(projectRoot, themeSnap);
+      if (tokens.patched) {
+        report(opts, "site", `Restored shadcn Theme Tokens → ${tokens.patched}`);
+      }
+    }
+    if (fontSnap) {
+      const fonts = restoreLayoutFonts(projectRoot, fontSnap);
+      if (fonts.patched) {
+        report(opts, "site", `Restored shadcn fonts → ${fonts.patched}`);
+      }
+      stripRecipeFontDisplayOverride(projectRoot);
     }
   }
 

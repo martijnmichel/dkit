@@ -35,6 +35,7 @@ import {
 import { ensurePremiumAccess } from "@dkit/install/lib/premium-fetch.js";
 import { normalizeBasePath } from "@dkit/install/lib/routes.js";
 import {
+  promptAfterRailwayFailure,
   railwaySetupNote,
   setupDirectus,
   type DirectusSetupMode,
@@ -44,6 +45,13 @@ import {
   SHADCN_PRESET_OPTIONS,
   resolveShadcnPreset,
 } from "@dkit/install/lib/shadcn.js";
+import {
+  ensurePnpmEslintPeerRules,
+  isCreateBootstrapOnlyDir,
+  scaffoldFrameworkApp,
+} from "@dkit/install/lib/scaffold.js";
+import { patchNextConfigForDirectus } from "@dkit/install/lib/patch-next-config.js";
+import { detectPackageManager } from "@dkit/install/lib/framework.js";
 
 function cancelIf<T>(value: T | symbol): asserts value is T {
   if (p.isCancel(value)) {
@@ -258,7 +266,7 @@ export function createCommand(): Command {
 
         if (fs.existsSync(projectRoot)) {
           const files = fs.readdirSync(projectRoot).filter((f) => f !== ".git");
-          if (files.length) {
+          if (files.length && !isCreateBootstrapOnlyDir(files)) {
             p.cancel(
               `Directory "${dirName}" exists and is not empty. Choose another name.`,
             );
@@ -315,7 +323,7 @@ export function createCommand(): Command {
           p.log.info("shadcn: interactive init (when components are needed)");
         }
 
-        // Directus source choice only — provision runs after create-next-app
+        // Directus source choice — provision runs after create-next-app
         let setupMode: DirectusSetupMode | null = null;
         if (opts.directusCompose) setupMode = "local";
         else if (opts.railway) setupMode = "railway";
@@ -440,7 +448,7 @@ export function createCommand(): Command {
           const preexisting = fs
             .readdirSync(projectRoot)
             .filter((f) => f !== ".git");
-          if (preexisting.length) {
+          if (preexisting.length && !isCreateBootstrapOnlyDir(preexisting)) {
             p.cancel(
               `Directory "${dirName}" is not empty (${preexisting.slice(0, 5).join(", ")}). Choose another name.`,
             );
@@ -448,9 +456,38 @@ export function createCommand(): Command {
           }
         }
 
+        // create-next-app first — Railway / compose write .env + dkit.json after
+        const hasPackageJson = fs.existsSync(
+          path.join(projectRoot, "package.json"),
+        );
+        if (!hasPackageJson) {
+          p.log.step("Creating Next.js app…");
+          const pm = detectPackageManager(parentCwd);
+          const scaffold = scaffoldFrameworkApp(projectRoot, "next", pm);
+          if (!scaffold.ok) {
+            p.cancel(scaffold.error ?? "create-next-app failed");
+            process.exit(1);
+            return;
+          }
+          if (patchNextConfigForDirectus(projectRoot)) {
+            p.log.step("next.config: disabled cacheComponents for Directus");
+          }
+          p.log.step("Next.js project created");
+        } else {
+          ensurePnpmEslintPeerRules(projectRoot);
+        }
+
         let wroteCompose = false;
         let creds: { url: string; token: string } | null = null;
-        if (setupMode === "local") {
+
+        // Resume: bootstrap-only dir already has Railway Directus from a prior attempt
+        const existingCreds = getDirectusCreds(projectRoot);
+        if (existingCreds.url && existingCreds.token) {
+          creds = { url: existingCreds.url, token: existingCreds.token };
+          p.log.info(`Using Directus from .env.local (${creds.url})`);
+        }
+
+        if (!creds && setupMode === "local") {
           try {
             const local = await setupDirectus({
               projectRoot,
@@ -466,7 +503,7 @@ export function createCommand(): Command {
             process.exit(1);
             return;
           }
-        } else if (setupMode === "railway") {
+        } else if (!creds && setupMode === "railway") {
           try {
             const hosted = await setupDirectus({
               projectRoot,
@@ -481,20 +518,60 @@ export function createCommand(): Command {
             p.note(railwaySetupNote(hosted), "Directus (Railway)");
             creds = { url: hosted.url, token: hosted.token };
           } catch (e) {
-            p.log.warn(e instanceof Error ? e.message : String(e));
-            p.log.info(
-              "Railway provisioning failed — enter an existing Directus URL and token instead.",
-            );
+            const fallback = await promptAfterRailwayFailure({
+              projectRoot,
+              yes: opts.yes,
+              error: e,
+            });
+            if (fallback.kind === "compose") {
+              wroteCompose = true;
+            } else if (fallback.kind === "skip") {
+              // Frontend only — skip URL/token prompt
+            } else {
+              // existing → promptCreds below
+              try {
+                creds = await promptCreds({
+                  url: opts.url,
+                  token: opts.token,
+                  yes: opts.yes,
+                  afterCompose: false,
+                  projectRoot,
+                });
+              } catch (err) {
+                p.cancel(err instanceof Error ? err.message : String(err));
+                process.exit(1);
+                return;
+              }
+            }
           }
         }
 
-        if (!creds) {
+        // Local compose / no host yet: prompt for URL+token (or defer on --yes)
+        if (!creds && wroteCompose) {
           try {
             creds = await promptCreds({
               url: opts.url,
               token: opts.token,
               yes: opts.yes,
-              afterCompose: wroteCompose,
+              afterCompose: true,
+              projectRoot,
+            });
+          } catch (e) {
+            p.cancel(e instanceof Error ? e.message : String(e));
+            process.exit(1);
+            return;
+          }
+        } else if (
+          !creds &&
+          setupMode !== "railway" &&
+          (opts.url || opts.token || !opts.yes)
+        ) {
+          try {
+            creds = await promptCreds({
+              url: opts.url,
+              token: opts.token,
+              yes: opts.yes,
+              afterCompose: false,
               projectRoot,
             });
           } catch (e) {
@@ -525,7 +602,7 @@ export function createCommand(): Command {
             collectionPrefix,
             seed,
             force: opts.force !== false,
-            scaffold: true,
+            scaffold: false,
             uiOnly: deferSchema,
             directusLicenseKey: opts.directusLicenseKey,
             onProgress: (ev) => {

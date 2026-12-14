@@ -43,6 +43,7 @@ import { writeLocaleBridge } from "@dkit/install/lib/write-locale.js";
 import { installDependency } from "@dkit/install/lib/install-dep.js";
 import { writeSharedUi } from "@dkit/install/lib/write-shared-ui.js";
 import {
+  promptAfterRailwayFailure,
   railwaySetupNote,
   setupDirectus,
   type DirectusSetupMode,
@@ -50,6 +51,7 @@ import {
 import {
   DEFAULT_SHADCN_PRESET,
   SHADCN_PRESET_OPTIONS,
+  ensureShadcnInitialized,
   resolveShadcnPreset,
 } from "@dkit/install/lib/shadcn.js";
 
@@ -234,10 +236,20 @@ export function initCommand(): Command {
             provisionedUrl = hosted.url;
             provisionedToken = hosted.token;
           } catch (e) {
-            p.log.warn(e instanceof Error ? e.message : String(e));
-            p.log.info(
-              "Railway provisioning failed — enter an existing Directus URL and token instead.",
-            );
+            const fallback = await promptAfterRailwayFailure({
+              projectRoot,
+              yes: opts.yes,
+              error: e,
+            });
+            if (fallback.kind === "compose") {
+              wroteCompose = true;
+            } else if (fallback.kind === "skip") {
+              p.cancel(
+                "Directus is required for dkit init. Re-run with compose, Railway, or --url/--token.",
+              );
+              process.exit(1);
+            }
+            // "existing" → interactive URL/token wizard below
           }
         }
 
@@ -278,24 +290,29 @@ export function initCommand(): Command {
               })
             : [defaultLocale];
           const uiAdapter = parseUiAdapterFlag(opts.ui) ?? "shadcn";
+          const yesPreset =
+            uiAdapter === "shadcn"
+              ? (() => {
+                  const r = resolveShadcnPreset({
+                    flag: opts.shadcnPreset,
+                    yes: true,
+                  });
+                  return r.mode === "preset"
+                    ? { preset: r.preset, initMode: "preset" as const }
+                    : {
+                        preset: DEFAULT_SHADCN_PRESET,
+                        initMode: "defaults" as const,
+                      };
+                })()
+              : undefined;
           await finishInit({
             projectRoot,
             url,
             token,
             framework,
             uiAdapter,
-            shadcnPreset:
-              uiAdapter === "shadcn"
-                ? (() => {
-                    const r = resolveShadcnPreset({
-                      flag: opts.shadcnPreset,
-                      yes: true,
-                    });
-                    return r.mode === "preset"
-                      ? r.preset
-                      : DEFAULT_SHADCN_PRESET;
-                  })()
-                : undefined,
+            shadcnPreset: yesPreset?.preset,
+            shadcnInitMode: yesPreset?.initMode,
             collectionPrefix: "dkit_",
             multilocale,
             defaultLocale,
@@ -440,6 +457,7 @@ export function initCommand(): Command {
         }
 
         let shadcnPreset: string | undefined;
+        let shadcnInitMode: "preset" | "defaults" | "interactive" | undefined;
         if (uiAdapter === "shadcn") {
           const resolved = resolveShadcnPreset({
             flag: opts.shadcnPreset,
@@ -447,15 +465,15 @@ export function initCommand(): Command {
           });
           if (resolved.mode === "preset") {
             shadcnPreset = resolved.preset;
+            shadcnInitMode = "preset";
             p.log.info(`shadcn preset: ${shadcnPreset}`);
           } else if (resolved.mode === "defaults") {
             shadcnPreset = DEFAULT_SHADCN_PRESET;
-            p.log.info("shadcn: init --defaults (stored as nova)");
+            shadcnInitMode = "defaults";
+            p.log.info("shadcn: init --defaults");
           } else {
-            // Interactive: don’t store a preset — first `dkit add` runs bare `shadcn init`.
-            p.log.info(
-              "shadcn: no preset stored — first add will run interactive init",
-            );
+            shadcnInitMode = "interactive";
+            p.log.info("shadcn: interactive init");
           }
         }
 
@@ -591,6 +609,7 @@ export function initCommand(): Command {
           framework,
           uiAdapter,
           shadcnPreset,
+          shadcnInitMode,
           collectionPrefix: normalizeCollectionPrefix(prefixAnswer),
           multilocale,
           defaultLocale,
@@ -747,8 +766,10 @@ async function finishInit(args: {
   token: string;
   framework: Framework;
   uiAdapter: UiAdapter;
-  /** Stored for first `shadcn init --preset` on `dkit add`. */
+  /** Named/opaque preset stored in dkit.json when known. */
   shadcnPreset?: string;
+  /** How to run `shadcn init` now (not deferred to first add). */
+  shadcnInitMode?: "preset" | "defaults" | "interactive";
   collectionPrefix: string;
   multilocale: boolean;
   defaultLocale: string;
@@ -818,6 +839,25 @@ async function finishInit(args: {
   writePathHelpers(args.projectRoot, config);
   const localeFile = writeLocaleBridge(args.projectRoot, config);
 
+  if (args.uiAdapter === "shadcn") {
+    const initMode =
+      args.shadcnInitMode ??
+      (args.shadcnPreset ? "preset" : "defaults");
+    const shadcn = ensureShadcnInitialized(
+      args.projectRoot,
+      args.framework,
+      (m) => p.log.step(m),
+      {
+        preset: args.shadcnPreset,
+        initMode,
+      },
+    );
+    if (!shadcn.ok) {
+      p.cancel(shadcn.error ?? "shadcn init failed");
+      process.exit(1);
+    }
+  }
+
   const localeRuntimeNotes: string[] = [];
   if (
     args.multilocale &&
@@ -855,10 +895,10 @@ async function finishInit(args: {
   const uiHint =
     args.uiAdapter === "shadcn"
       ? args.framework === "nuxt"
-        ? "UI kit shadcn: dkit add will auto-install missing shadcn-vue components."
+        ? "UI kit shadcn: missing shadcn-vue components install on dkit add."
         : args.shadcnPreset
-          ? `UI kit shadcn (${args.shadcnPreset}): dkit add will init with this preset if needed.`
-          : "UI kit shadcn: dkit add will auto-install missing shadcn/ui components."
+          ? `UI kit shadcn (${args.shadcnPreset}): theme applied; components install on dkit add.`
+          : "UI kit shadcn: theme applied; missing components install on dkit add."
       : "Minimal kit: semantic HTML + dkit-prose / dkit-card (blocks fall back if they only ship shadcn).";
 
   const localeLines = args.multilocale

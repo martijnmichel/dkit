@@ -148,18 +148,68 @@ export function writeCartSidebarRailStub(
   return file;
 }
 
+/** True when site chrome (or app) imports cart UI peers. */
+export function projectReferencesCartUi(projectRoot: string): boolean {
+  const roots = [
+    path.join(projectRoot, "components"),
+    path.join(projectRoot, "app"),
+    path.join(projectRoot, "src", "components"),
+    path.join(projectRoot, "src", "app"),
+  ];
+  const needle =
+    /@\/components\/dkit\/cart\/(drawer|sidebar-rail)|components\/dkit\/cart\/(drawer|sidebar-rail)/;
+  for (const root of roots) {
+    if (!fs.existsSync(root)) continue;
+    const stack = [root];
+    while (stack.length) {
+      const dir = stack.pop()!;
+      for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+        const abs = path.join(dir, ent.name);
+        if (ent.isDirectory()) {
+          if (ent.name === "node_modules" || ent.name === ".next") continue;
+          stack.push(abs);
+          continue;
+        }
+        if (!/\.(tsx|ts|jsx|js)$/.test(ent.name)) continue;
+        // Skip the stub files themselves
+        if (abs.includes(`${path.sep}cart${path.sep}`)) continue;
+        try {
+          if (needle.test(fs.readFileSync(abs, "utf8"))) return true;
+        } catch {
+          /* ignore unreadable */
+        }
+      }
+    }
+  }
+  return false;
+}
+
+function configHasCartModule(config: DkitProjectConfig): boolean {
+  return Boolean(config.modules && "cart" in config.modules);
+}
+
 /**
- * Ensure site-shell peer stubs exist (settings / navigation / cart drawer).
+ * Ensure site-shell peer stubs exist (settings / navigation).
+ * Cart drawer/rail stubs only when the project imports them or cart is installed —
+ * not on every recipe (artist/blog must not get an empty `components/dkit/cart`).
  * Safe to call on every add — never overwrites real installed UI.
  */
 export function writeSiteShellPeerStubs(
   projectRoot: string,
   config: DkitProjectConfig,
 ): string[] {
-  return [
+  const written: Array<string | null> = [
     ...writeModuleUiStubs(projectRoot, config, "settings"),
     ...writeModuleUiStubs(projectRoot, config, "navigation"),
-    writeCartDrawerStub(projectRoot, config),
-    writeCartSidebarRailStub(projectRoot, config),
-  ].filter((p): p is string => Boolean(p));
+  ];
+  if (
+    configHasCartModule(config) ||
+    projectReferencesCartUi(projectRoot)
+  ) {
+    written.push(
+      writeCartDrawerStub(projectRoot, config),
+      writeCartSidebarRailStub(projectRoot, config),
+    );
+  }
+  return written.filter((p): p is string => Boolean(p));
 }

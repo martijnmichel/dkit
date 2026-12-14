@@ -27,6 +27,7 @@ export { writeRecipeSite, type WriteRecipeSiteResult } from "./lib/write-recipe-
 export { scaffoldFrameworkApp } from "./lib/scaffold.js";
 export {
   ensureShadcnComponents,
+  ensureShadcnInitialized,
   resolveShadcnPreset,
   DEFAULT_SHADCN_PRESET,
   SHADCN_PRESET_OPTIONS,
@@ -36,6 +37,10 @@ export {
   applyShadcnThemeTokens,
   fetchShadcnInit,
   resolveShadcnInitUrl,
+  stripRecipeFontDisplayOverride,
+  snapshotLayoutFonts,
+  restoreLayoutFonts,
+  snapshotShadcnThemeTokens,
 } from "./lib/apply-shadcn-theme.js";
 export {
   loadRegistryIndex,

@@ -255,6 +255,132 @@ export function snapshotShadcnThemeTokens(
   };
 }
 
+export type LayoutFontSnapshot = {
+  /** Full `import { … } from "next/font/google"` line */
+  importLine: string;
+  /** `const x = Font({ … })` blocks that bind --font-* */
+  consts: string[];
+  /** Const names whose `.variable` should land on `<html>` */
+  names: string[];
+};
+
+/** Capture next/font bindings before recipe layout overwrites them. */
+export function snapshotLayoutFonts(
+  projectRoot: string,
+): LayoutFontSnapshot | null {
+  const file = findAppLayout(projectRoot);
+  if (!file) return null;
+  return extractLayoutFontPieces(fs.readFileSync(file, "utf8"));
+}
+
+function extractLayoutFontPieces(src: string): LayoutFontSnapshot | null {
+  if (!/next\/font\/google/.test(src)) return null;
+  const importMatch = src.match(
+    /import\s*\{[^}]+\}\s*from\s*["']next\/font\/google["']\s*;?/,
+  );
+  if (!importMatch) return null;
+
+  const consts: string[] = [];
+  const names: string[] = [];
+  const constRe =
+    /const\s+(\w+)\s*=\s*[A-Za-z0-9_]+\(\s*\{([^}]*)\}\s*\);?/g;
+  let m: RegExpExecArray | null;
+  while ((m = constRe.exec(src))) {
+    if (!/variable:\s*['"]--font-/.test(m[2] ?? "")) continue;
+    consts.push(m[0].trim());
+    names.push(m[1]!);
+  }
+  if (!consts.length) return null;
+  return { importLine: importMatch[0].trim(), consts, names };
+}
+
+/**
+ * Re-inject snapped next/font into the font-agnostic recipe layout.
+ */
+export function restoreLayoutFonts(
+  projectRoot: string,
+  snap: LayoutFontSnapshot,
+): { patched?: string; skipped?: string } {
+  const file = findAppLayout(projectRoot);
+  if (!file) return { skipped: "app/layout not found" };
+  if (!snap.consts.length) return { skipped: "empty font snapshot" };
+
+  let src = fs.readFileSync(file, "utf8");
+
+  // Drop any existing next/font (should be none on font-agnostic recipes)
+  src = src.replace(
+    /import\s*\{[^}]+\}\s*from\s*["']next\/font\/google["']\s*;?\s*/g,
+    "",
+  );
+  src = src.replace(
+    /const\s+\w+\s*=\s*[A-Za-z0-9_]+\(\s*\{[^}]*variable:\s*['"]--font-[^'"]+['"][^}]*\}\s*\);?\s*/g,
+    "",
+  );
+
+  // Insert import after last type-only / early import, before ./globals or first local import
+  if (!src.includes("next/font/google")) {
+    const globalsImport = src.match(
+      /import\s+["']\.\/globals\.css["']\s*;?/,
+    );
+    if (globalsImport?.index != null) {
+      const i = globalsImport.index;
+      src =
+        src.slice(0, i) +
+        `${snap.importLine}\n` +
+        src.slice(i);
+    } else {
+      src = `${snap.importLine}\n${src}`;
+    }
+  }
+
+  const constBlock = `${snap.consts.join("\n\n")}\n\n`;
+  const insertBefore =
+    src.match(/export\s+async\s+function\s+generateMetadata/) ??
+    src.match(/export\s+default\s+async\s+function/) ??
+    src.match(/export\s+default\s+function/);
+  if (insertBefore?.index != null) {
+    src =
+      src.slice(0, insertBefore.index) +
+      constBlock +
+      src.slice(insertBefore.index);
+  } else {
+    src = `${src.trimEnd()}\n\n${constBlock}`;
+  }
+
+  const varList = snap.names.map((n) => `${n}.variable`).join(", ");
+  if (/className=\{cn\(\s*"font-sans"\s*\)\}/.test(src)) {
+    src = src.replace(
+      /className=\{cn\(\s*"font-sans"\s*\)\}/,
+      `className={cn("font-sans", ${varList})}`,
+    );
+  } else if (/className=\{cn\(([^)]*)\)\}/.test(src)) {
+    src = src.replace(/className=\{cn\(([^)]*)\)\}/, (_full, inner: string) => {
+      const cleaned = inner
+        .replace(/\b\w+\.variable\s*,?\s*/g, "")
+        .replace(/,\s*,/g, ",")
+        .replace(/^\s*,\s*/, "")
+        .replace(/,\s*$/, "")
+        .trim();
+      const parts = [cleaned, varList].filter(Boolean).join(", ");
+      return `className={cn(${parts})}`;
+    });
+  } else if (/className="font-sans"/.test(src)) {
+    src = src.replace(
+      /className="font-sans"/,
+      `className={cn("font-sans", ${varList})}`,
+    );
+    if (!/from ["']@\/lib\/utils["']/.test(src)) {
+      src = src.replace(
+        /(import\s+["']\.\/globals\.css["']\s*;?)/,
+        `$1\nimport { cn } from "@/lib/utils";`,
+      );
+    }
+  }
+
+  fs.writeFileSync(file, src, "utf8");
+  return { patched: path.relative(projectRoot, file) };
+}
+
 /** Replace or insert a CSS rule block for `selector { … }`. */
 function upsertCssBlock(
   source: string,
@@ -274,21 +400,105 @@ function upsertCssBlock(
   return `${source.trimEnd()}\n\n${block}\n`;
 }
 
-/** Ensure recipe `--font-display` tracks shadcn heading/sans. */
+/** Ensure recipe `--font-display` tracks shadcn heading (fallback sans). */
 function ensureFontDisplayAlias(source: string): string {
+  const alias =
+    "--font-display: var(--font-heading, var(--font-sans));";
   if (/--font-display\s*:/.test(source)) {
-    return source.replace(
-      /--font-display\s*:\s*[^;]+;/,
-      "--font-display: var(--font-heading);",
-    );
+    return source.replace(/--font-display\s*:\s*[^;]+;/, alias);
   }
   if (/@theme\s+inline\s*\{/.test(source)) {
     return source.replace(
       /@theme\s+inline\s*\{/,
-      "@theme inline {\n  --font-display: var(--font-heading);",
+      `@theme inline {\n  ${alias}`,
     );
   }
   return source;
+}
+
+function findAppLayout(projectRoot: string): string | null {
+  for (const rel of ["app/layout.tsx", "src/app/layout.tsx", "app/layout.jsx", "src/app/layout.jsx"]) {
+    const abs = path.join(projectRoot, rel);
+    if (fs.existsSync(abs)) return abs;
+  }
+  return null;
+}
+
+/**
+ * Recipe layouts hardcode Fraunces (etc.) as `--font-display`, which wins over
+ * preset heading fonts after `shadcn add font-*`. Strip those overrides and
+ * drop unused `next/font/google` imports so `--font-display` aliases to heading.
+ */
+export function stripRecipeFontDisplayOverride(
+  projectRoot: string,
+): { patched?: string; skipped?: string } {
+  const file = findAppLayout(projectRoot);
+  if (!file) return { skipped: "app/layout not found" };
+  let src = fs.readFileSync(file, "utf8");
+  const original = src;
+
+  // const display = Fraunces({ … variable: "--font-display" … });
+  // Flat object only (next/font configs) — do not span other consts.
+  const constRe =
+    /const\s+(\w+)\s*=\s*([A-Za-z0-9_]+)\(\s*\{([^}]*)\}\s*\);?\s*/g;
+  const removedConsts: string[] = [];
+  const removedFonts = new Set<string>();
+  src = src.replace(
+    constRe,
+    (full, constName: string, fontFn: string, body: string) => {
+      if (!/variable:\s*['"]--font-display['"]/.test(body)) return full;
+      removedConsts.push(constName);
+      removedFonts.add(fontFn);
+      return "";
+    },
+  );
+
+  for (const name of removedConsts) {
+    // cn(display.variable, …) / className={display.variable}
+    src = src.replace(
+      new RegExp(`\\b${name}\\.variable\\s*,\\s*`, "g"),
+      "",
+    );
+    src = src.replace(
+      new RegExp(`,\\s*${name}\\.variable\\b`, "g"),
+      "",
+    );
+    src = src.replace(new RegExp(`\\b${name}\\.variable\\b`, "g"), "");
+  }
+
+  // Drop unused identifiers from `import { … } from "next/font/google"`
+  src = src.replace(
+    /import\s*\{([^}]+)\}\s*from\s*["']next\/font\/google["']\s*;?/,
+    (full, inner: string) => {
+      const parts = inner
+        .split(",")
+        .map((s: string) => s.trim())
+        .filter(Boolean);
+      const stillUsed = parts.filter((id: string) => {
+        const bare = id.replace(/\s+as\s+\w+$/, "").trim();
+        if (removedFonts.has(bare)) {
+          // Keep if still referenced elsewhere (e.g. shadcn reused Geist)
+          const re = new RegExp(`\\b${bare}\\b`);
+          const withoutImport = src.replace(full, "");
+          return re.test(withoutImport);
+        }
+        const re = new RegExp(`\\b${bare}\\b`);
+        const withoutImport = src.replace(full, "");
+        return re.test(withoutImport);
+      });
+      if (!stillUsed.length) return "";
+      return `import { ${stillUsed.join(", ")} } from "next/font/google";`;
+    },
+  );
+
+  // Tidy double blanks / empty cn()
+  src = src.replace(/\n{3,}/g, "\n\n");
+  src = src.replace(/cn\(\s*,/g, "cn(");
+  src = src.replace(/,\s*\)/g, ")");
+
+  if (src === original) return { skipped: "no --font-display override" };
+  fs.writeFileSync(file, src, "utf8");
+  return { patched: path.relative(projectRoot, file) };
 }
 
 /**
@@ -366,6 +576,12 @@ export async function reapplyShadcnPresetAfterSite(opts: {
         error: `${add.command} failed (exit ${add.status})`,
       };
     }
+  }
+
+  // Recipe Fraunces `--font-display` must not override preset heading
+  const layout = stripRecipeFontDisplayOverride(opts.projectRoot);
+  if (layout.patched) {
+    opts.log(`Aligned layout fonts → ${layout.patched}`);
   }
 
   // Alias again in case font add rewrote @theme

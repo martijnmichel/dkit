@@ -3,6 +3,7 @@ import * as p from "@clack/prompts";
 import pc from "picocolors";
 import { upsertEnvLocal } from "@dkit/install/lib/env.js";
 import {
+  promptAfterRailwayFailure,
   railwaySetupNote,
   setupDirectus,
   type DirectusSetupMode,
@@ -117,14 +118,29 @@ export function setupCommand(): Command {
           p.note(railwaySetupNote(result), "Directus (Railway)");
           p.outro(pc.green(`Hosted Directus ready → ${result.url}`));
         } catch (e) {
-          if (mode !== "railway" || opts.yes) {
+          if (mode !== "railway") {
             p.cancel(e instanceof Error ? e.message : String(e));
             process.exit(1);
           }
-          p.log.warn(e instanceof Error ? e.message : String(e));
-          p.log.info(
-            "Railway provisioning failed — enter an existing Directus URL and token instead.",
-          );
+          const fallback = await promptAfterRailwayFailure({
+            projectRoot,
+            yes: opts.yes,
+            error: e,
+          });
+          if (fallback.kind === "compose") {
+            p.outro(
+              pc.green(
+                "Compose ready — start Directus, create a static token, then dkit init / create",
+              ),
+            );
+            return;
+          }
+          if (fallback.kind === "skip") {
+            p.cancel(
+              "Railway failed and no fallback chosen. Re-run with --local or an existing URL.",
+            );
+            process.exit(1);
+          }
           const creds = await promptExistingDirectus();
           upsertEnvLocal(projectRoot, {
             DIRECTUS_URL: creds.url,

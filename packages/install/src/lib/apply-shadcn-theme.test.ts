@@ -6,7 +6,10 @@ import { afterEach, describe, it } from "node:test";
 import {
   applyShadcnThemeTokens,
   resolveShadcnInitUrl,
+  restoreLayoutFonts,
+  snapshotLayoutFonts,
   snapshotShadcnThemeTokens,
+  stripRecipeFontDisplayOverride,
 } from "./apply-shadcn-theme.js";
 
 const dirs: string[] = [];
@@ -93,5 +96,102 @@ describe("applyShadcnThemeTokens", () => {
     const src = fs.readFileSync(path.join(app, "globals.css"), "utf8");
     assert.match(src, /--background: oklch\(1 0 0\);/);
     assert.match(src, /--primary: oklch\(0\.5 0\.2 280\);/);
+  });
+});
+
+describe("snapshotLayoutFonts / restoreLayoutFonts", () => {
+  it("restores next/font into a font-agnostic recipe layout", () => {
+    const dir = tmpDir();
+    const app = path.join(dir, "app");
+    fs.mkdirSync(app);
+
+    fs.writeFileSync(
+      path.join(app, "layout.tsx"),
+      `import { Inter, Space_Grotesk } from "next/font/google";
+import "./globals.css";
+import { cn } from "@/lib/utils";
+
+const spaceGroteskHeading = Space_Grotesk({subsets:['latin'],variable:'--font-heading'});
+const inter = Inter({subsets:['latin'],variable:'--font-sans'});
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html className={cn("font-sans", inter.variable, spaceGroteskHeading.variable)}>
+      <body>{children}</body>
+    </html>
+  );
+}
+`,
+      "utf8",
+    );
+    const snap = snapshotLayoutFonts(dir);
+    assert.ok(snap);
+    assert.equal(snap!.names.length, 2);
+
+    fs.writeFileSync(
+      path.join(app, "layout.tsx"),
+      `import "./globals.css";
+import { cn } from "@/lib/utils";
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" className={cn("font-sans")}>
+      <body>{children}</body>
+    </html>
+  );
+}
+`,
+      "utf8",
+    );
+
+    const res = restoreLayoutFonts(dir, snap!);
+    assert.equal(res.patched, "app/layout.tsx");
+    const src = fs.readFileSync(path.join(app, "layout.tsx"), "utf8");
+    assert.match(src, /next\/font\/google/);
+    assert.match(src, /Inter/);
+    assert.match(src, /Space_Grotesk/);
+    assert.match(src, /inter\.variable/);
+    assert.match(src, /spaceGroteskHeading\.variable/);
+    assert.ok(!src.includes("Fraunces"));
+  });
+});
+
+describe("stripRecipeFontDisplayOverride", () => {
+  it("removes Fraunces --font-display so preset heading wins", () => {
+    const dir = tmpDir();
+    const app = path.join(dir, "app");
+    fs.mkdirSync(app);
+    fs.writeFileSync(
+      path.join(app, "layout.tsx"),
+      `import { Fraunces, Geist, Inter, Space_Grotesk } from "next/font/google";
+import { cn } from "@/lib/utils";
+
+const spaceGroteskHeading = Space_Grotesk({subsets:['latin'],variable:'--font-heading'});
+
+const display = Fraunces({
+  subsets: ["latin"],
+  variable: "--font-display",
+});
+
+const inter = Inter({subsets:['latin'],variable:'--font-sans'});
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html className={cn(display.variable, "font-sans", inter.variable, spaceGroteskHeading.variable)}>
+      <body>{children}</body>
+    </html>
+  );
+}
+`,
+      "utf8",
+    );
+    const res = stripRecipeFontDisplayOverride(dir);
+    assert.equal(res.patched, "app/layout.tsx");
+    const src = fs.readFileSync(path.join(app, "layout.tsx"), "utf8");
+    assert.ok(!src.includes("Fraunces"));
+    assert.ok(!src.includes("--font-display"));
+    assert.ok(!src.includes("display.variable"));
+    assert.match(src, /Inter/);
+    assert.match(src, /Space_Grotesk/);
   });
 });

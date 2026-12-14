@@ -6,6 +6,7 @@ import { afterEach, describe, it } from "node:test";
 import { DkitProjectConfigSchema } from "@dkit/shared";
 import {
   ensureShadcnComponents,
+  ensureShadcnInitialized,
   isKnownShadcnPreset,
   resolveShadcnPreset,
 } from "./shadcn.js";
@@ -217,6 +218,36 @@ describe("ensureShadcnComponents --preset", () => {
       preset: "nova",
     });
     assert.equal(res.ok, true);
+    assert.deepEqual(readInvocations(dir), []);
+  });
+});
+
+describe("ensureShadcnInitialized", () => {
+  it("runs init even when no components are needed", () => {
+    const dir = tmpDir();
+    installFakeShadcnBin(dir);
+    const res = ensureShadcnInitialized(dir, "next", () => {}, {
+      preset: "lyra",
+      initMode: "preset",
+    });
+    assert.equal(res.ok, true, res.error);
+    assert.deepEqual(readInvocations(dir), [
+      ["init", "--preset", "lyra", "--force", "--yes"],
+    ]);
+  });
+
+  it("skips when components.json already exists", () => {
+    const dir = tmpDir();
+    installFakeShadcnBin(dir);
+    fs.writeFileSync(
+      path.join(dir, "components.json"),
+      JSON.stringify({ style: "base-nova" }),
+    );
+    const res = ensureShadcnInitialized(dir, "next", () => {}, {
+      initMode: "defaults",
+    });
+    assert.equal(res.ok, true);
+    assert.equal(res.skipped, true);
     assert.deepEqual(readInvocations(dir), []);
   });
 });
