@@ -85,12 +85,12 @@ export function ProductCarouselCategoryClient({
           }
         }
       `}</style>
-      <div className="dkit-product-carousel-category__intro container">
-        <div className="dkit-shell--narrow">
+      <div className="dkit-product-carousel-category__intro container mx-auto">
+        <div className="dkit-shell--narrow mx-auto">
         <h2>More in this category</h2>
         </div>
       </div>
-      <div className="dkit-product-carousel-category__frame container">
+      <div className="dkit-product-carousel-category__frame container mx-auto">
         <div
           ref={scrollerRef}
           className="dkit-product-carousel-category__track"

@@ -85,8 +85,8 @@ export function ProductDetailClient({
   }, [variantId, searchParams, selectVariant]);
 
   return (
-    <article className="container px-6 py-16 sm:py-20">
-      <div className="dkit-shell--narrow">
+    <article className="container mx-auto px-6 py-16 sm:py-20">
+      <div className="dkit-shell--narrow mx-auto">
         <a
           href={basePath}
           className={cn(buttonVariants({ variant: "ghost" }), "mb-10")}

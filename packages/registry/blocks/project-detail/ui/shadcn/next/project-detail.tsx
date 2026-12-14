@@ -12,8 +12,8 @@ export async function ProjectDetail({
   const project = await getProjectBySlug(slug);
   if (!project) {
     return (
-      <div className="container px-6 py-20 text-center text-muted-foreground">
-      <div className="dkit-shell--narrow">
+      <div className="container mx-auto px-6 py-20 text-center text-muted-foreground">
+      <div className="dkit-shell--narrow mx-auto">
         <p className="text-2xl font-semibold text-foreground">
           Project not found
         </p>
@@ -31,8 +31,8 @@ export async function ProjectDetail({
   const imageUrl = projectImageUrl(project);
 
   return (
-    <article className="container px-6 py-16 sm:py-20">
-      <div className="dkit-shell--narrow">
+    <article className="container mx-auto px-6 py-16 sm:py-20">
+      <div className="dkit-shell--narrow mx-auto">
       <a
         href={basePath}
         className={cn(buttonVariants({ variant: "ghost" }), "mb-10")}

@@ -18,8 +18,8 @@ export async function ServiceListCards() {
   );
 
   return (
-    <div className="container px-6 py-16 sm:py-20">
-      <header className="mb-12 dkit-shell--narrow">
+    <div className="container mx-auto px-6 py-16 sm:py-20">
+      <header className="mb-12 dkit-shell--narrow mx-auto">
         <p className="mb-3 text-xs font-medium tracking-[0.2em] text-primary uppercase">
           What we offer
         </p>

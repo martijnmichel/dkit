@@ -152,12 +152,12 @@ export function ProjectsCarouselClient({
         }
       `}</style>
 
-      <header className="dkit-projects-carousel__intro container">
+      <header className="dkit-projects-carousel__intro container mx-auto">
         <p className="dkit-projects-carousel__eyebrow">Portfolio</p>
         <h2>Selected work</h2>
       </header>
 
-      <div className="dkit-projects-carousel__frame container">
+      <div className="dkit-projects-carousel__frame container mx-auto">
         <div
           ref={scrollerRef}
           className="dkit-projects-carousel__track"

@@ -59,8 +59,8 @@ export async function MenuAccordion({ slug }: { slug: string }) {
 
   if (!tree) {
     return (
-      <div className="container px-6 py-20 text-center text-muted-foreground">
-      <div className="dkit-shell--narrow">
+      <div className="container mx-auto px-6 py-20 text-center text-muted-foreground">
+      <div className="dkit-shell--narrow mx-auto">
         <p className="text-2xl font-semibold text-foreground">Menu not found</p>
         <p className="mt-2">The menu you're looking for doesn't exist.</p>
       </div>
@@ -73,8 +73,8 @@ export async function MenuAccordion({ slug }: { slug: string }) {
 
   if (sections.length === 0) {
     return (
-      <div className="container px-6 py-16">
-      <div className="dkit-shell--narrow">
+      <div className="container mx-auto px-6 py-16">
+      <div className="dkit-shell--narrow mx-auto">
         <h1 className="mb-6 text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
           {tree.title}
         </h1>
@@ -87,8 +87,8 @@ export async function MenuAccordion({ slug }: { slug: string }) {
   }
 
   return (
-    <div className="container px-6 py-16 sm:py-20">
-      <div className="dkit-shell--narrow">
+    <div className="container mx-auto px-6 py-16 sm:py-20">
+      <div className="dkit-shell--narrow mx-auto">
       <header className="mb-12 border-b border-border pb-10">
         <h1 className="text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
           {tree.title}

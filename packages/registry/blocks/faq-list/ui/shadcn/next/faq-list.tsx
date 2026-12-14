@@ -25,8 +25,8 @@ export async function FaqList() {
 
   if (items.length === 0) {
     return (
-      <div className="container px-6 py-16">
-      <div className="dkit-shell--narrow">
+      <div className="container mx-auto px-6 py-16">
+      <div className="dkit-shell--narrow mx-auto">
         <p className="rounded-xl border border-dashed border-border px-6 py-12 text-center text-muted-foreground">
           No FAQ items published yet.
         </p>
@@ -39,8 +39,8 @@ export async function FaqList() {
   const hasCategories = !(groups.size === 1 && groups.has(""));
 
   return (
-    <div className="container px-6 py-16 sm:py-20">
-      <div className="dkit-shell--narrow">
+    <div className="container mx-auto px-6 py-16 sm:py-20">
+      <div className="dkit-shell--narrow mx-auto">
       <header className="mb-12 border-b border-border pb-10">
         <h1 className="text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
           Frequently asked questions

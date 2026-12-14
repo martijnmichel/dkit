@@ -32,7 +32,7 @@ export function TestimonialsCarouselClient({
 
   return (
     <section className="w-full overflow-x-clip bg-muted/40 py-16 sm:py-24">
-      <div className="container mb-12 px-6 text-center">
+      <div className="container mx-auto mb-12 px-6 text-center">
         <p className="mb-3 text-xs font-medium tracking-[0.2em] text-primary uppercase">
           Testimonials
         </p>
@@ -43,7 +43,7 @@ export function TestimonialsCarouselClient({
 
       <Carousel
         opts={{ align: "center", loop: slides.length > 1 }}
-        className="container px-12 sm:px-16"
+        className="container mx-auto px-12 sm:px-16"
       >
         <CarouselContent className="-ml-0">
           {slides.map((t) => (

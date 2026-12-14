@@ -98,11 +98,11 @@ export function ProductCarouselRecommendedClient({
           }
         }
       `}</style>
-      <div className="dkit-product-carousel-recommended__intro container">
+      <div className="dkit-product-carousel-recommended__intro container mx-auto">
         <p className="dkit-product-carousel-recommended__eyebrow">{eyebrow}</p>
         <h2>{title}</h2>
       </div>
-      <div className="dkit-product-carousel-recommended__frame container">
+      <div className="dkit-product-carousel-recommended__frame container mx-auto">
         <div
           ref={scrollerRef}
           className="dkit-product-carousel-recommended__track"

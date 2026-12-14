@@ -15,7 +15,7 @@ const GLOBAL_CSS_CANDIDATES = [
 /**
  * Install shared page shell styles (idempotent overwrite of generated file).
  * Blocks use `.container` + `.dkit-shell--narrow`. Centering is not in this
- * file — shadcn/recipes add `mx-auto` (or a project `@utility container`).
+ * file — markup adds `mx-auto` on those elements.
  */
 export function writeSharedLayout(
   projectRoot: string,
