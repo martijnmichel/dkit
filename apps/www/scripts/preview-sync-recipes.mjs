@@ -60,6 +60,29 @@ function rewriteImports(source, recipeId) {
   );
 }
 
+/**
+ * `buttonVariants` must be callable from RSC. `@/preview/ui/button` is
+ * `"use client"` (Button + hooks), so split the cva helper to a server-safe path.
+ */
+function rewriteButtonVariantsImports(source) {
+  return source.replace(
+    /import\s*\{\s*([^}]+)\s*\}\s*from\s*["']@\/preview\/ui\/button["']\s*;/g,
+    (_, names) => {
+      const list = names.split(",").map((n) => n.trim()).filter(Boolean);
+      const hasBv = list.includes("buttonVariants");
+      const others = list.filter((n) => n !== "buttonVariants");
+      const lines = [];
+      if (others.length) {
+        lines.push(`import { ${others.join(", ")} } from "@/preview/ui/button";`);
+      }
+      if (hasBv) {
+        lines.push(`import { buttonVariants } from "@/preview/button-variants";`);
+      }
+      return lines.join("\n") || _;
+    },
+  );
+}
+
 function stripRootHtmlBody(src) {
   return src
     .replace(/<html([^>]*)>/, "<div data-dkit-recipe-root$1>")
@@ -267,6 +290,9 @@ function rewriteStockButtons(src) {
 
 function transformContent(content, recipeId, kind, relPosix) {
   let out = rewriteImports(content, recipeId);
+  if (kind === "mount" || kind === "recipe") {
+    out = rewriteButtonVariantsImports(out);
+  }
   if (kind === "recipe" || kind === "mount") {
     if (/\.(tsx|jsx|css)$/.test(relPosix) || relPosix.endsWith(".tsx")) {
       out = rewriteDisplayFontClass(out);

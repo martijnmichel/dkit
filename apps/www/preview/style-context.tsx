@@ -7,15 +7,17 @@ import {
   useMemo,
   type ReactNode,
 } from "react";
+import {
+  getPreviewStyle as readPreviewStyle,
+  setPreviewStyle,
+} from "@/preview/active-style";
 import { normalizeStyle, type PreviewStyle } from "@/preview/styles";
 
 const StyleCtx = createContext<PreviewStyle>("nova");
 
-/** Module mirror for non-React callers (buttonVariants in RSC/className). */
-let activePreviewStyle: PreviewStyle = "nova";
-
+/** @deprecated Prefer `@/preview/active-style` — kept for existing imports. */
 export function getPreviewStyle(): PreviewStyle {
-  return activePreviewStyle;
+  return readPreviewStyle();
 }
 
 export function PreviewStyleProvider({
@@ -27,12 +29,12 @@ export function PreviewStyleProvider({
 }) {
   const value = useMemo(() => normalizeStyle(style), [style]);
   useLayoutEffect(() => {
-    activePreviewStyle = value;
+    setPreviewStyle(value);
     return () => {
-      activePreviewStyle = "nova";
+      setPreviewStyle("nova");
     };
   }, [value]);
-  activePreviewStyle = value;
+  setPreviewStyle(value);
   return <StyleCtx.Provider value={value}>{children}</StyleCtx.Provider>;
 }
 

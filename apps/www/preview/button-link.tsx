@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { buttonVariants } from "@/preview/ui/button";
+import { buttonVariants } from "@/preview/button-variants";
 import { usePreviewStyle } from "@/preview/style-context";
 import { cn } from "@/lib/utils";
 

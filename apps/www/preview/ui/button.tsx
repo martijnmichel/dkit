@@ -1,7 +1,7 @@
 "use client";
 
 import type { ComponentType, ReactNode } from "react";
-import { getPreviewStyle, usePreviewStyle } from "@/preview/style-context";
+import { usePreviewStyle } from "@/preview/style-context";
 import * as sera from "@/preview/generated/ui/sera";
 import * as luma from "@/preview/generated/ui/luma";
 import * as vega from "@/preview/generated/ui/vega";
@@ -10,6 +10,9 @@ import * as rhea from "@/preview/generated/ui/rhea";
 import * as nova from "@/preview/generated/ui/nova";
 import * as lyra from "@/preview/generated/ui/lyra";
 import * as mira from "@/preview/generated/ui/mira";
+
+/** Re-export for client callers; RSC must import from `@/preview/button-variants`. */
+export { buttonVariants } from "@/preview/button-variants";
 
 const PACKS = {
   sera,
@@ -31,11 +34,4 @@ export function Button(props: Props) {
     | undefined;
   if (!Comp) return null;
   return <Comp {...props} />;
-}
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function buttonVariants(...args: any[]) {
-  const style = getPreviewStyle();
-  const fn = (PACKS[style] as any)["buttonVariants"] ?? (sera as any)["buttonVariants"];
-  return typeof fn === "function" ? fn(...args) : "";
 }
