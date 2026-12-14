@@ -7,6 +7,7 @@
  * (`cssVars.light` / `cssVars.dark`), not `@theme` alone.
  */
 import fs from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
 import { decodePreset, isPresetCode } from "shadcn/preset";
 import type { Framework } from "@dkit/shared";
@@ -14,6 +15,8 @@ import {
   isKnownShadcnPreset,
   runShadcnForApply,
 } from "./shadcn.js";
+
+const requireFromHere = createRequire(import.meta.url);
 
 export type ShadcnInitCssVars = {
   light?: Record<string, string>;
@@ -586,7 +589,7 @@ export async function reapplyShadcnPresetAfterSite(opts: {
 
   // If shadcn skipped layout (syntax guard on empty/odd layouts), inject ourselves.
   if (fonts.length && layoutMissingFontDeps(opts.projectRoot, fonts)) {
-    const snap = layoutFontSnapFromDeps(fonts);
+    const snap = layoutFontSnapFromDeps(fonts, opts.projectRoot);
     if (snap) {
       const restored = restoreLayoutFonts(opts.projectRoot, snap);
       if (restored.patched) {
@@ -607,12 +610,107 @@ export async function reapplyShadcnPresetAfterSite(opts: {
   return { ok: true };
 }
 
-/** slug `space-grotesk` → Google import `Space_Grotesk` */
-function slugToGoogleFontImport(slug: string): string {
+/**
+ * Official Next `import` ids for every font in shadcn create presets
+ * (`PRESET_FONTS` / apps/v4/lib/font-definitions.ts `import` field).
+ * Keep in sync when shadcn adds fonts.
+ */
+export const SHADCN_GOOGLE_FONT_IMPORTS: Readonly<Record<string, string>> = {
+  geist: "Geist",
+  inter: "Inter",
+  "noto-sans": "Noto_Sans",
+  "nunito-sans": "Nunito_Sans",
+  figtree: "Figtree",
+  roboto: "Roboto",
+  raleway: "Raleway",
+  "dm-sans": "DM_Sans",
+  "public-sans": "Public_Sans",
+  outfit: "Outfit",
+  oxanium: "Oxanium",
+  manrope: "Manrope",
+  "space-grotesk": "Space_Grotesk",
+  montserrat: "Montserrat",
+  "ibm-plex-sans": "IBM_Plex_Sans",
+  "source-sans-3": "Source_Sans_3",
+  "instrument-sans": "Instrument_Sans",
+  "jetbrains-mono": "JetBrains_Mono",
+  "geist-mono": "Geist_Mono",
+  "noto-serif": "Noto_Serif",
+  "roboto-slab": "Roboto_Slab",
+  merriweather: "Merriweather",
+  lora: "Lora",
+  "playfair-display": "Playfair_Display",
+  "eb-garamond": "EB_Garamond",
+  "instrument-serif": "Instrument_Serif",
+};
+
+/**
+ * slug `ibm-plex-sans` → Next google import `IBM_Plex_Sans`.
+ * Order: shadcn table → Next font-data → heuristic fallback.
+ */
+export function slugToGoogleFontImport(
+  slug: string,
+  projectRoot?: string,
+): string {
+  const fromShadcn = SHADCN_GOOGLE_FONT_IMPORTS[slug];
+  if (fromShadcn) return fromShadcn;
+  const fromNext = lookupNextGoogleFontImport(slug, projectRoot);
+  if (fromNext) return fromNext;
   return slug
     .split("-")
-    .map((p) => p.charAt(0).toUpperCase() + p.slice(1))
+    .map((p) => {
+      if (/^\d+$/.test(p)) return p;
+      if (p.length <= 3 && p === p.toLowerCase()) return p.toUpperCase();
+      return p.charAt(0).toUpperCase() + p.slice(1);
+    })
     .join("_");
+}
+
+function lookupNextGoogleFontImport(
+  slug: string,
+  projectRoot?: string,
+): string | null {
+  const needle = slug.replace(/-/g, "").toLowerCase();
+  if (!needle) return null;
+
+  const candidates: string[] = [];
+  if (projectRoot) {
+    candidates.push(
+      path.join(
+        projectRoot,
+        "node_modules/next/dist/compiled/@next/font/dist/google/font-data.json",
+      ),
+    );
+  }
+  try {
+    const req = projectRoot
+      ? createRequire(path.join(projectRoot, "package.json"))
+      : requireFromHere;
+    candidates.push(
+      req.resolve(
+        "next/dist/compiled/@next/font/dist/google/font-data.json",
+      ),
+    );
+  } catch {
+    /* next not resolvable from install package / project */
+  }
+
+  for (const file of candidates) {
+    try {
+      if (!fs.existsSync(file)) continue;
+      const data = JSON.parse(fs.readFileSync(file, "utf8")) as Record<
+        string,
+        unknown
+      >;
+      const key = Object.keys(data).find(
+        (k) => k.replace(/\s+/g, "").toLowerCase() === needle,
+      );
+      if (key) return key.replace(/ /g, "_");
+    } catch {
+      /* try next candidate */
+    }
+  }
+  return null;
 }
 
 function slugToConstName(slug: string, kind: "sans" | "heading"): string {
@@ -628,6 +726,7 @@ function slugToConstName(slug: string, kind: "sans" | "heading"): string {
 /** Build a layout font snapshot from init registry font deps. */
 export function layoutFontSnapFromDeps(
   deps: string[],
+  projectRoot?: string,
 ): LayoutFontSnapshot | null {
   const imports = new Set<string>();
   const consts: string[] = [];
@@ -637,7 +736,7 @@ export function layoutFontSnapFromDeps(
     if (d.startsWith("font-heading-")) {
       const slug = d.slice("font-heading-".length);
       if (!slug || slug === "inherit") continue;
-      const imp = slugToGoogleFontImport(slug);
+      const imp = slugToGoogleFontImport(slug, projectRoot);
       const name = slugToConstName(slug, "heading");
       imports.add(imp);
       consts.push(
@@ -647,7 +746,7 @@ export function layoutFontSnapFromDeps(
     } else if (d.startsWith("font-") && d !== "font") {
       const slug = d.slice("font-".length);
       if (!slug) continue;
-      const imp = slugToGoogleFontImport(slug);
+      const imp = slugToGoogleFontImport(slug, projectRoot);
       const name = slugToConstName(slug, "sans");
       imports.add(imp);
       consts.push(
@@ -676,12 +775,12 @@ function layoutMissingFontDeps(
     if (d.startsWith("font-heading-")) {
       const slug = d.slice("font-heading-".length);
       if (slug === "inherit") continue;
-      const imp = slugToGoogleFontImport(slug);
+      const imp = slugToGoogleFontImport(slug, projectRoot);
       if (!src.includes(imp)) return true;
       if (!src.includes("--font-heading")) return true;
     } else if (d.startsWith("font-") && d !== "font") {
       const slug = d.slice("font-".length);
-      const imp = slugToGoogleFontImport(slug);
+      const imp = slugToGoogleFontImport(slug, projectRoot);
       if (!src.includes(imp)) return true;
     }
   }

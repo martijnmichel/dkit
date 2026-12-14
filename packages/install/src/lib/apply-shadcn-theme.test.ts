@@ -5,10 +5,12 @@ import path from "node:path";
 import { afterEach, describe, it } from "node:test";
 import {
   applyShadcnThemeTokens,
+  layoutFontSnapFromDeps,
   resolveShadcnInitUrl,
   restoreLayoutFonts,
   snapshotLayoutFonts,
   snapshotShadcnThemeTokens,
+  slugToGoogleFontImport,
   stripRecipeFontDisplayOverride,
 } from "./apply-shadcn-theme.js";
 
@@ -193,5 +195,63 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     assert.ok(!src.includes("display.variable"));
     assert.match(src, /Inter/);
     assert.match(src, /Space_Grotesk/);
+  });
+});
+
+describe("slugToGoogleFontImport", () => {
+  /** Every font in shadcn PRESET_FONTS / font-definitions.ts */
+  const SHADCN_PRESET_FONTS: Array<[string, string]> = [
+    ["geist", "Geist"],
+    ["inter", "Inter"],
+    ["noto-sans", "Noto_Sans"],
+    ["nunito-sans", "Nunito_Sans"],
+    ["figtree", "Figtree"],
+    ["roboto", "Roboto"],
+    ["raleway", "Raleway"],
+    ["dm-sans", "DM_Sans"],
+    ["public-sans", "Public_Sans"],
+    ["outfit", "Outfit"],
+    ["oxanium", "Oxanium"],
+    ["manrope", "Manrope"],
+    ["space-grotesk", "Space_Grotesk"],
+    ["montserrat", "Montserrat"],
+    ["ibm-plex-sans", "IBM_Plex_Sans"],
+    ["source-sans-3", "Source_Sans_3"],
+    ["instrument-sans", "Instrument_Sans"],
+    ["jetbrains-mono", "JetBrains_Mono"],
+    ["geist-mono", "Geist_Mono"],
+    ["noto-serif", "Noto_Serif"],
+    ["roboto-slab", "Roboto_Slab"],
+    ["merriweather", "Merriweather"],
+    ["lora", "Lora"],
+    ["playfair-display", "Playfair_Display"],
+    ["eb-garamond", "EB_Garamond"],
+    ["instrument-serif", "Instrument_Serif"],
+  ];
+
+  it("maps every shadcn preset font to its Next google import id", () => {
+    for (const [slug, imp] of SHADCN_PRESET_FONTS) {
+      assert.equal(
+        slugToGoogleFontImport(slug),
+        imp,
+        `slug ${slug}`,
+      );
+    }
+  });
+
+  it("layoutFontSnapFromDeps uses valid Next import ids", () => {
+    const snap = layoutFontSnapFromDeps([
+      "font-ibm-plex-sans",
+      "font-heading-manrope",
+      "font-jetbrains-mono",
+      "font-heading-eb-garamond",
+    ]);
+    assert.ok(snap);
+    assert.match(snap!.importLine, /IBM_Plex_Sans/);
+    assert.ok(!snap!.importLine.includes("Ibm_Plex_Sans"));
+    assert.match(snap!.importLine, /Manrope/);
+    assert.match(snap!.importLine, /JetBrains_Mono/);
+    assert.ok(!snap!.importLine.includes("Jetbrains_Mono"));
+    assert.match(snap!.importLine, /EB_Garamond/);
   });
 });
