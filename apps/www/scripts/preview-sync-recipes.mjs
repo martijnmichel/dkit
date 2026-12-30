@@ -430,7 +430,7 @@ function writeLoaders(ids) {
     `} from "@/preview/match-route";`,
     ``,
     `export type RecipePreviewModule = {`,
-    `  Page: ComponentType<{ params?: Promise<Record<string, string>> }>;`,
+    `  Page: ComponentType<{ params: Promise<Record<string, string>> }>;`,
     `  Layout: ComponentType<{ children: ReactNode }>;`,
     `  params: Record<string, string>;`,
     `  path: string;`,
@@ -441,7 +441,13 @@ function writeLoaders(ids) {
     ``,
     `const ROUTES: Record<string, PreviewRoutePattern[]> = ${JSON.stringify(recipeRoutes, null, 2)};`,
     ``,
-    `async function importPage(recipeId: string, importPath: string) {`,
+    `// Recipe pages are a mix of static pages (no props) and Next.js slug pages`,
+    `// that require \`params: Promise<{ slug: string }>\`. Preview always supplies`,
+    `// \`params\`, so the loader asserts the shared Page contract.`,
+    `async function importPage(`,
+    `  recipeId: string,`,
+    `  importPath: string,`,
+    `): Promise<RecipePreviewModule["Page"] | null> {`,
     `  switch (\`\${recipeId}:\${importPath}\`) {`,
   ];
 
@@ -449,7 +455,7 @@ function writeLoaders(ids) {
     for (const r of recipeRoutes[id]) {
       lines.push(`    case ${JSON.stringify(`${id}:${r.importPath}`)}:`);
       lines.push(
-        `      return (await import(${JSON.stringify(`@/preview/recipes/${id}/${r.importPath}`)})).default;`,
+        `      return (await import(${JSON.stringify(`@/preview/recipes/${id}/${r.importPath}`)})).default as RecipePreviewModule["Page"];`,
       );
     }
   }

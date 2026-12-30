@@ -7,7 +7,7 @@ import {
 } from "@/preview/match-route";
 
 export type RecipePreviewModule = {
-  Page: ComponentType<{ params?: Promise<Record<string, string>> }>;
+  Page: ComponentType<{ params: Promise<Record<string, string>> }>;
   Layout: ComponentType<{ children: ReactNode }>;
   params: Record<string, string>;
   path: string;
@@ -189,88 +189,94 @@ const ROUTES: Record<string, PreviewRoutePattern[]> = {
   ]
 };
 
-async function importPage(recipeId: string, importPath: string) {
+// Recipe pages are a mix of static pages (no props) and Next.js slug pages
+// that require `params: Promise<{ slug: string }>`. Preview always supplies
+// `params`, so the loader asserts the shared Page contract.
+async function importPage(
+  recipeId: string,
+  importPath: string,
+): Promise<RecipePreviewModule["Page"] | null> {
   switch (`${recipeId}:${importPath}`) {
     case "artist:page":
-      return (await import("@/preview/recipes/artist/page")).default;
+      return (await import("@/preview/recipes/artist/page")).default as RecipePreviewModule["Page"];
     case "artist:contact/page":
-      return (await import("@/preview/recipes/artist/contact/page")).default;
+      return (await import("@/preview/recipes/artist/contact/page")).default as RecipePreviewModule["Page"];
     case "artist:pages/[slug]/page":
-      return (await import("@/preview/recipes/artist/pages/[slug]/page")).default;
+      return (await import("@/preview/recipes/artist/pages/[slug]/page")).default as RecipePreviewModule["Page"];
     case "artist:testimonials/page":
-      return (await import("@/preview/recipes/artist/testimonials/page")).default;
+      return (await import("@/preview/recipes/artist/testimonials/page")).default as RecipePreviewModule["Page"];
     case "artist:work/page":
-      return (await import("@/preview/recipes/artist/work/page")).default;
+      return (await import("@/preview/recipes/artist/work/page")).default as RecipePreviewModule["Page"];
     case "artist:work/[slug]/page":
-      return (await import("@/preview/recipes/artist/work/[slug]/page")).default;
+      return (await import("@/preview/recipes/artist/work/[slug]/page")).default as RecipePreviewModule["Page"];
     case "blog:page":
-      return (await import("@/preview/recipes/blog/page")).default;
+      return (await import("@/preview/recipes/blog/page")).default as RecipePreviewModule["Page"];
     case "blog:blog/page":
-      return (await import("@/preview/recipes/blog/blog/page")).default;
+      return (await import("@/preview/recipes/blog/blog/page")).default as RecipePreviewModule["Page"];
     case "blog:blog/[slug]/page":
-      return (await import("@/preview/recipes/blog/blog/[slug]/page")).default;
+      return (await import("@/preview/recipes/blog/blog/[slug]/page")).default as RecipePreviewModule["Page"];
     case "blog:contact/page":
-      return (await import("@/preview/recipes/blog/contact/page")).default;
+      return (await import("@/preview/recipes/blog/contact/page")).default as RecipePreviewModule["Page"];
     case "blog:pages/[slug]/page":
-      return (await import("@/preview/recipes/blog/pages/[slug]/page")).default;
+      return (await import("@/preview/recipes/blog/pages/[slug]/page")).default as RecipePreviewModule["Page"];
     case "business:page":
-      return (await import("@/preview/recipes/business/page")).default;
+      return (await import("@/preview/recipes/business/page")).default as RecipePreviewModule["Page"];
     case "business:careers/page":
-      return (await import("@/preview/recipes/business/careers/page")).default;
+      return (await import("@/preview/recipes/business/careers/page")).default as RecipePreviewModule["Page"];
     case "business:careers/[slug]/page":
-      return (await import("@/preview/recipes/business/careers/[slug]/page")).default;
+      return (await import("@/preview/recipes/business/careers/[slug]/page")).default as RecipePreviewModule["Page"];
     case "business:contact/page":
-      return (await import("@/preview/recipes/business/contact/page")).default;
+      return (await import("@/preview/recipes/business/contact/page")).default as RecipePreviewModule["Page"];
     case "business:faq/page":
-      return (await import("@/preview/recipes/business/faq/page")).default;
+      return (await import("@/preview/recipes/business/faq/page")).default as RecipePreviewModule["Page"];
     case "business:locations/page":
-      return (await import("@/preview/recipes/business/locations/page")).default;
+      return (await import("@/preview/recipes/business/locations/page")).default as RecipePreviewModule["Page"];
     case "business:locations/[slug]/page":
-      return (await import("@/preview/recipes/business/locations/[slug]/page")).default;
+      return (await import("@/preview/recipes/business/locations/[slug]/page")).default as RecipePreviewModule["Page"];
     case "business:pages/[slug]/page":
-      return (await import("@/preview/recipes/business/pages/[slug]/page")).default;
+      return (await import("@/preview/recipes/business/pages/[slug]/page")).default as RecipePreviewModule["Page"];
     case "business:services/page":
-      return (await import("@/preview/recipes/business/services/page")).default;
+      return (await import("@/preview/recipes/business/services/page")).default as RecipePreviewModule["Page"];
     case "business:services/[slug]/page":
-      return (await import("@/preview/recipes/business/services/[slug]/page")).default;
+      return (await import("@/preview/recipes/business/services/[slug]/page")).default as RecipePreviewModule["Page"];
     case "business:team/page":
-      return (await import("@/preview/recipes/business/team/page")).default;
+      return (await import("@/preview/recipes/business/team/page")).default as RecipePreviewModule["Page"];
     case "business:team/[slug]/page":
-      return (await import("@/preview/recipes/business/team/[slug]/page")).default;
+      return (await import("@/preview/recipes/business/team/[slug]/page")).default as RecipePreviewModule["Page"];
     case "business:testimonials/page":
-      return (await import("@/preview/recipes/business/testimonials/page")).default;
+      return (await import("@/preview/recipes/business/testimonials/page")).default as RecipePreviewModule["Page"];
     case "influencer:page":
-      return (await import("@/preview/recipes/influencer/page")).default;
+      return (await import("@/preview/recipes/influencer/page")).default as RecipePreviewModule["Page"];
     case "influencer:blog/page":
-      return (await import("@/preview/recipes/influencer/blog/page")).default;
+      return (await import("@/preview/recipes/influencer/blog/page")).default as RecipePreviewModule["Page"];
     case "influencer:blog/[slug]/page":
-      return (await import("@/preview/recipes/influencer/blog/[slug]/page")).default;
+      return (await import("@/preview/recipes/influencer/blog/[slug]/page")).default as RecipePreviewModule["Page"];
     case "influencer:book/page":
-      return (await import("@/preview/recipes/influencer/book/page")).default;
+      return (await import("@/preview/recipes/influencer/book/page")).default as RecipePreviewModule["Page"];
     case "influencer:collabs/page":
-      return (await import("@/preview/recipes/influencer/collabs/page")).default;
+      return (await import("@/preview/recipes/influencer/collabs/page")).default as RecipePreviewModule["Page"];
     case "influencer:collabs/[slug]/page":
-      return (await import("@/preview/recipes/influencer/collabs/[slug]/page")).default;
+      return (await import("@/preview/recipes/influencer/collabs/[slug]/page")).default as RecipePreviewModule["Page"];
     case "influencer:contact/page":
-      return (await import("@/preview/recipes/influencer/contact/page")).default;
+      return (await import("@/preview/recipes/influencer/contact/page")).default as RecipePreviewModule["Page"];
     case "influencer:pages/[slug]/page":
-      return (await import("@/preview/recipes/influencer/pages/[slug]/page")).default;
+      return (await import("@/preview/recipes/influencer/pages/[slug]/page")).default as RecipePreviewModule["Page"];
     case "influencer:testimonials/page":
-      return (await import("@/preview/recipes/influencer/testimonials/page")).default;
+      return (await import("@/preview/recipes/influencer/testimonials/page")).default as RecipePreviewModule["Page"];
     case "restaurant:page":
-      return (await import("@/preview/recipes/restaurant/page")).default;
+      return (await import("@/preview/recipes/restaurant/page")).default as RecipePreviewModule["Page"];
     case "restaurant:book/page":
-      return (await import("@/preview/recipes/restaurant/book/page")).default;
+      return (await import("@/preview/recipes/restaurant/book/page")).default as RecipePreviewModule["Page"];
     case "restaurant:contact/page":
-      return (await import("@/preview/recipes/restaurant/contact/page")).default;
+      return (await import("@/preview/recipes/restaurant/contact/page")).default as RecipePreviewModule["Page"];
     case "restaurant:faq/page":
-      return (await import("@/preview/recipes/restaurant/faq/page")).default;
+      return (await import("@/preview/recipes/restaurant/faq/page")).default as RecipePreviewModule["Page"];
     case "restaurant:menu/page":
-      return (await import("@/preview/recipes/restaurant/menu/page")).default;
+      return (await import("@/preview/recipes/restaurant/menu/page")).default as RecipePreviewModule["Page"];
     case "restaurant:menu/[slug]/page":
-      return (await import("@/preview/recipes/restaurant/menu/[slug]/page")).default;
+      return (await import("@/preview/recipes/restaurant/menu/[slug]/page")).default as RecipePreviewModule["Page"];
     case "restaurant:pages/[slug]/page":
-      return (await import("@/preview/recipes/restaurant/pages/[slug]/page")).default;
+      return (await import("@/preview/recipes/restaurant/pages/[slug]/page")).default as RecipePreviewModule["Page"];
     default: return null;
   }
 }
