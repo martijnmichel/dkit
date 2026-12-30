@@ -42,6 +42,20 @@ if (!status) {
     cwd: prem,
     stdio: "inherit",
   });
+}
+
+// Push even when the submodule was already committed locally. Parent commits
+// auto-commit registry-premium, but they do not push the private remote.
+let upstream = "";
+try {
+  upstream = sh("git rev-parse @{upstream}", prem);
+} catch {
+  upstream = "";
+}
+const head = sh("git rev-parse HEAD", prem);
+if (upstream && upstream === head) {
+  console.log("premium: already on origin");
+} else {
   shInherit("git push origin HEAD", prem);
   console.log("premium: pushed to origin");
 }

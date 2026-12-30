@@ -15,6 +15,11 @@ RUN pnpm install --frozen-lockfile
 RUN test -f packages/registry-premium/package.json \
   && pnpm --dir packages/registry-premium pack:items \
   || (echo "WARN: packages/registry-premium missing — premium downloads will 500 until pack:items" && mkdir -p packages/registry-premium/dist)
+# Workspace packages export gitignored dist; www imports @dkit/install and @dkit/provision.
+RUN pnpm --filter @dkit/shared build \
+  && pnpm --filter @dkit/schema build \
+  && pnpm --filter @dkit/provision build \
+  && pnpm --filter @dkit/install build
 RUN pnpm --filter @dkit/www build
 
 FROM node:22-alpine
