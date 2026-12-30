@@ -71,6 +71,8 @@ if [ ! -f packages/cli/dist/bin.js ]; then
   pnpm install --frozen-lockfile --ignore-scripts
   pnpm --filter @dkit/shared build
   pnpm --filter @dkit/schema build
+  pnpm --filter @dkit/provision build
+  pnpm --filter @dkit/install build
   pnpm --filter @kurbo/dkit build
 fi
 
