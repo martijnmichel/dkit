@@ -5,9 +5,12 @@
 **/.next
 **/out
 **/dist
+# Packed recipe sites for www create/docs previews (gitignored; pack before image build).
+!docker/demo/dist
+!docker/demo/dist/**
 **/coverage
 examples
-# Keep docker/demo in context (www recipes.json + demo Dockerfile/sync).
+# Keep docker/demo in context (www recipes.json + packed dist + demo Dockerfile/sync).
 docker/directus
 docker/www
 deploy

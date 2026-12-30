@@ -9,6 +9,8 @@ COPY tsconfig.base.json ./
 COPY packages ./packages
 COPY apps/www ./apps/www
 COPY docker/demo/recipes.json ./docker/demo/recipes.json
+# Gitignored pack output; preview-sync-recipes copies these sites into the www previewer.
+COPY docker/demo/dist ./docker/demo/dist
 
 RUN pnpm install --frozen-lockfile
 # Premium tarballs for /api/registry/v1/items/* (requires submodule present in packages/)

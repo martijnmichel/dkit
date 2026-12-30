@@ -22,6 +22,21 @@ jobs:
           submodules: recursive
           token: ${{ secrets.GH_PAT }}
 
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install
+      - name: Pack recipe demos for www previewer
+        run: |
+          pnpm --filter @dkit/shared build
+          pnpm --filter @dkit/schema build
+          pnpm --filter @dkit/provision build
+          pnpm --filter @dkit/install build
+          pnpm --filter @kurbo/dkit build
+          pnpm demos:pack
+
       - uses: docker/login-action@v4
         with:
           registry: ghcr.io
